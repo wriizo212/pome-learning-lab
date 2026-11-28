@@ -16,7 +16,7 @@ main{max-width:1540px;margin:auto;padding:24px 4% 50px}
 .stage,.world canvas{background-color:#202c29;background-image:radial-gradient(ellipse at 50% 45%,#61746555,transparent 65%),radial-gradient(#a4bd9b35 .8px,transparent .9px);background-size:auto,16px 16px}.world canvas{height:clamp(350px,48vh,570px)}
 .detail,.world .toolbar{background:#15221f}.toolbar{padding:13px 18px}.toolbar button{min-height:40px}.stagehead{align-items:center}.metric strong{font-variant-numeric:tabular-nums;color:#deedbc}
 .games{gap:8px}.games button{padding:14px 16px;align-content:center}.actions button{padding:12px 15px}.actions b{display:inline-grid;place-items:center;width:28px;height:28px;background:#30443a;border-radius:6px;color:#ecf8d2}
-.result{background:#263d30;padding:12px 16px;color:#eff4e6}.world{overflow:hidden}.stage svg{height:clamp(280px,30vw,420px)}
+.result{background:#263d30;padding:12px 16px;color:#eff4e6}.world{overflow:hidden}.stage svg:not(.ico){height:clamp(280px,30vw,420px)}
 @media(max-width:800px){header{flex-wrap:wrap;gap:6px}header nav{margin-top:0;max-width:100%}nav button,nav a{font-size:14px}.grid{grid-template-columns:1fr}.field-cover{min-height:295px}.field-cover:before{background:linear-gradient(90deg,#091914e0,#11251c83 73%,#081a1644)}.field-cover figcaption{font-size:10px}.games{scroll-snap-type:x proximity}.games button{scroll-snap-align:start}.stagehead{flex-wrap:wrap}.world canvas{height:350px}main{padding:16px 4% 42px}}
 }
 @media screen {

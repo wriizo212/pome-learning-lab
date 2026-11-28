@@ -32,6 +32,8 @@
     return n;
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // Write text only when it changes (loops run every frame; rewriting would rebuild icons and translations).
+  const setText = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
   const shuffle = list => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
   const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   function meter(label, icon) {
@@ -119,9 +121,9 @@
       pondM.set(S.pond, Math.round(S.pond) + '%', S.pond > 86 ? 'bad' : S.pond > 70 ? 'warn' : '');
       riverM.set(S.river, Math.round(S.river) + '%', S.river < 40 ? 'bad' : S.river < 70 ? 'warn' : 'good');
       const left = Math.max(0, Math.ceil(S.end - S.t));
-      clock.textContent = '⏱ Storm ends in 0:' + String(left).padStart(2, '0');
-      rain.textContent = storm > 1.4 ? '🌧️🌧️🌧️ Heavy rain' : storm > 1 ? '🌧️🌧️ Rain' : '🌦️ Drizzle';
-      storeLabel.textContent = S.cooldown > 0 ? 'pumping…' : S.storage + ' left';
+      setText(clock, '⏱ Storm ends in 0:' + String(left).padStart(2, '0'));
+      setText(rain, storm > 1.4 ? '🌧️🌧️🌧️ Heavy rain' : storm > 1 ? '🌧️🌧️ Rain' : '🌦️ Drizzle');
+      setText(storeLabel, S.cooldown > 0 ? 'pumping…' : S.storage + ' left');
       tools[0].disabled = S.storage <= 0;
       api.model({success: S.river >= 45, storm: clamp(.35 + .65 * S.t / S.end, 0, 1)});
       api.progress('Storm ' + Math.round(S.t / S.end * 100) + '% · Score ' + S.score, Math.min(5, 1 + Math.floor(S.t / S.end * 5)), 5);

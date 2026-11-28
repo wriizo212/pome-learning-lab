@@ -1,16 +1,16 @@
-import {populate} from './process/crew.mjs?v=shift23';
-import {explore} from './process/explore.mjs?v=shift23';
-import {arcadeProcess} from './process/arcade-flows.mjs?v=shift23';
-import {legend} from './process/molecules.mjs?v=shift23';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=shift23';
-import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=shift23';
-import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=shift23';
-import {arcadePlay} from './process/play.mjs?v=shift23';
-import {addWaves} from './process/molecules.mjs?v=shift23';
-import {hdZoom,hardware} from './process/hd.mjs?v=shift23';
-import {frameBudget} from './process/frame-budget.mjs?v=shift23';
-import {warmShaders,densityKnob} from './process/warmup.mjs?v=shift23';
-import {arcadeWeather} from './process/arcade-weather.mjs?v=shift23';
+import {populate} from './process/crew.mjs?v=shift26';
+import {explore} from './process/explore.mjs?v=shift26';
+import {arcadeProcess} from './process/arcade-flows.mjs?v=shift26';
+import {legend} from './process/molecules.mjs?v=shift26';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=shift26';
+import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=shift26';
+import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=shift26';
+import {arcadePlay} from './process/play.mjs?v=shift26';
+import {addWaves} from './process/molecules.mjs?v=shift26';
+import {hdZoom,hardware} from './process/hd.mjs?v=shift26';
+import {frameBudget} from './process/frame-budget.mjs?v=shift26';
+import {warmShaders,densityKnob} from './process/warmup.mjs?v=shift26';
+import {arcadeWeather} from './process/arcade-weather.mjs?v=shift26';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export function mount(T, host, onPick) {
   let tierName=resolveTier(),tier=TIERS[tierName];

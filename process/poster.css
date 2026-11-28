@@ -165,3 +165,6 @@
 .dec-check li.ok{background:#1f4a32;border-color:#b6f08a;color:#eaffd5}.dec-check .dec-score{margin-left:auto;font-weight:800;color:var(--lime)}
 /* Compact lesson bar on narrow screens */
 @media(max-width:760px){.lesson-bar{padding:6px 10px;gap:6px}.lesson-steps{flex-wrap:nowrap;overflow-x:auto}.lesson-steps button{font-size:12px;padding:4px 8px;white-space:nowrap}.lesson-steps small{display:none}.lesson-now p{display:none}.lesson-ctl button{padding:4px 8px;font-size:12px}}
+
+/* Phones: let wide tables scroll sideways */
+@media(max-width:700px){#compare table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}}

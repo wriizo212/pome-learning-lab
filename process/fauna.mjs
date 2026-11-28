@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {blobShadow} from './life.mjs?v=shift23';
+import {blobShadow} from './life.mjs?v=shift26';
 
 /*
  Plantation animals, each with a real role on an oil palm estate:

@@ -1,17 +1,17 @@
-import {frameBudget} from './frame-budget.mjs?v=shift23';
-import {warmShaders,densityKnob} from './warmup.mjs?v=shift23';
-import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift23';
-import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift23';
-import {reactorScenery} from './reactor-scenery.mjs?v=shift23';
-import {hdZoom,hardware} from './hd.mjs?v=shift23';
-import {reactorPlay} from './play.mjs?v=shift23';
+import {frameBudget} from './frame-budget.mjs?v=shift26';
+import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
+import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
+import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
+import {reactorScenery} from './reactor-scenery.mjs?v=shift26';
+import {hdZoom,hardware} from './hd.mjs?v=shift26';
+import {reactorPlay} from './play.mjs?v=shift26';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=shift23';
-import {explore} from './explore.mjs?v=shift23';
-import {reactorProcess} from './reactor-flows.mjs?v=shift23';
-import {legend} from './molecules.mjs?v=shift23';
+import {populate} from './crew.mjs?v=shift26';
+import {explore} from './explore.mjs?v=shift26';
+import {reactorProcess} from './reactor-flows.mjs?v=shift26';
+import {legend} from './molecules.mjs?v=shift26';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';

@@ -98,6 +98,14 @@ const D=new Map(Object.entries({
  'Catch the biogas':'Tangkap biogas','Pick Integrated recovery and move the Methane capture slider.':'Pilih Pemulihan bersepadu dan gerakkan gelangsar Tangkapan metana.','Save water':'Jimatkan air','Move the Water reuse slider and watch the result change.':'Gerakkan gelangsar Guna semula air dan lihat keputusan berubah.','Make your decision':'Buat keputusan anda','Answer the mill manager in the Your decision tab.':'Jawab pengurus kilang dalam tab Keputusan anda.',
  '* From the group\'s Part A poster; check the source before using it as evidence.':'* Daripada poster Part A kumpulan; semak sumbernya sebelum digunakan sebagai bukti.',
  // Lesson mode and tests (built by lesson.mjs)
+ // Feedback written by the page script
+ 'Please answer all three questions first.':'Sila jawab ketiga-tiga soalan dahulu.',
+ 'A defensible interim choice only if treatment adequacy and remaining risks are addressed. Explain why an upgrade is deferred and specify a realistic review or upgrade plan.':'Pilihan sementara yang boleh diterima hanya jika rawatan mencukupi dan risiko yang tinggal diuruskan. Terangkan mengapa naik taraf ditangguhkan dan nyatakan pelan semakan atau naik taraf yang realistik.',
+ 'A plausible staged choice given energy demand and limited recovery markets. It still requires trained operators, suitable pretreatment, safe gas handling and effluent verification.':'Pilihan berperingkat yang munasabah kerana kilang perlukan tenaga dan pasaran pemulihan masih terhad. Ia tetap perlukan operator terlatih, prarawatan yang sesuai, pengendalian gas yang selamat dan ujian air buangan.',
+ 'Potentially beneficial, but explain the investment and skills gap. Confirm water and sludge users and quality requirements before assuming recovery benefits.':'Berpotensi memberi manfaat, tetapi terangkan jurang pelaburan dan kemahiran. Pastikan ada pengguna air dan enap cemar serta keperluan mutunya sebelum menganggap ada manfaat pemulihan.',
+ 'Develop your reasoning further: name your choice, compare two criteria, identify a limitation and state a condition for implementation.':'Kembangkan hujah anda: nyatakan pilihan, bandingkan dua sebab, kenal pasti satu kelemahan dan nyatakan satu syarat pelaksanaan.',
+ 'Your response is ready for peer review. Check: two evidence-based criteria, one residual risk and one feasible implementation condition. Length alone does not establish accuracy.':'Jawapan anda sedia untuk disemak rakan. Pastikan ada: dua sebab berdasarkan bukti, satu risiko yang tinggal dan satu syarat pelaksanaan yang munasabah. Panjang jawapan tidak menjamin ketepatan.',
+ 'Pretreatment':'Prarawatan','Anaerobic treatment':'Rawatan anaerobik','Aerobic treatment and polishing':'Rawatan aerobik dan penggilapan','Biogas and energy':'Biogas dan tenaga','Sludge management':'Pengurusan enap cemar','Water destination':'Destinasi air',
  'Investigate':'Siasat','Explore':'Teroka','Experiment':'Eksperimen','Decide':'Putuskan','Reflect':'Refleksi'
 }));
 // Strings with numbers.
@@ -110,6 +118,7 @@ const P=[
  [/^([\d,]+) m³\/day$/,'$1 m³/hari'],
  [/^You changed (\d) things \((.*)\)\. Change one at a time so you know what caused the result\.$/,'Anda mengubah $1 perkara ($2). Ubah satu sahaja supaya anda tahu puncanya.'],
  [/^Mission progress:$/,'Kemajuan misi:'],
+ [/^(\d)\/3 correct\. High BOD can increase oxygen demand\. Gas recovery does not prove effluent compliance\. Sludge recovery requires treatment, quality checks and suitability for use\. Revisit your answers and try again\.$/,'$1/3 betul. BOD yang tinggi boleh meningkatkan keperluan oksigen. Tangkapan gas tidak membuktikan air buangan mematuhi had. Pemulihan enap cemar perlukan rawatan, semakan mutu dan kesesuaian penggunaan. Semak semula jawapan anda dan cuba lagi.'],
  [/^Scenario (\d+) saved\. Open Compare to review your experiments\.$/,'Senario $1 disimpan. Buka Bandingkan untuk menyemak eksperimen anda.']
 ];
 // icons.js swaps emoji for SVG icons and leaves the words as separate text, so register the words alone too.
