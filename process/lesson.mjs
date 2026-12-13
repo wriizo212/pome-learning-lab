@@ -81,9 +81,11 @@ function finishTest(){
 /* ---------- one learning record ---------- */
 const rec=document.createElement('dialog');rec.className='lesson-test lesson-record';document.body.append(rec);
 function gather(){
+ let adventure=null;
+ try{adventure=JSON.parse(sessionStorage.getItem('pome-voyage'))}catch{}
  let poster={};try{poster=JSON.parse(localStorage.getItem('pome-poster'))||{}}catch{}
  const choice=document.querySelector('[data-choice].active')?.textContent||'';
- return {prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,
+ return {adventure,prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,
   runs:(typeof runs!=='undefined'?runs:[]).map(v=>({mill:v.scenario,pathway:v.pathway,flow:v.flow,cod:v.cod,residualCOD:Math.round(v.residual),methane:Math.round(v.gas),waterReused:Math.round(v.water)})),
   choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,lessonStep:S.on?STEPS[S.step].en:'not started'};
 }
@@ -98,6 +100,7 @@ function showRecord(){
   <tr><th>${tx('Decision','Keputusan')}</th><td>${r.choice||'–'}</td></tr>
   <tr><th>${tx('Reasons','Hujah')}</th><td>${(r.recommendation||'–').replace(/</g,'&lt;')}</td></tr>
   <tr><th>${tx('Quizzes','Kuiz')}</th><td>${tx('Warm-up','Pemanasan')} ${r.pre??'–'} / 5 → ${tx('Final','Akhir')} ${r.post??'–'} / 5${gain!==null?` <b>(${gain>0?'+':''}${gain})</b>`:''}${r.quizScore!=null?` · ${tx('Concept check','Semakan konsep')} ${r.quizScore} / 3`:''}</td></tr>
+  ${r.adventure?`<tr><th>Adventure · Aqua One</th><td>${+r.adventure.pre}/3 → ${+r.adventure.post}/3 · ${tx('First scans','Imbasan pertama')} ${+r.adventure.first}/${+r.adventure.total}</td></tr>`:''}
   </tbody></table>
   <p class="lesson-sub">${tx('Illustrative educational model: values are not plant measurements.','Model pendidikan: nilai hanyalah anggaran, bukan ukuran loji sebenar.')}</p>
   <div class="lesson-test-btns"><button value="close" class="ghost">${tx('Close','Tutup')}</button><button type="button" data-dl>${tx('Download (JSON)','Muat turun (JSON)')}</button><button type="button" class="primary" data-print>🖨 ${tx('Print / save as PDF','Cetak / simpan PDF')}</button></div></form>`;

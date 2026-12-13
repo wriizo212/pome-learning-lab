@@ -1,0 +1,86 @@
+.reactor-view button.voy-launch{
+ display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 18px;margin:0;border:0;border-radius:0;
+ color:#f2fff9;background:radial-gradient(ellipse at 78% 115%,#196454,transparent 58%),#081e26;
+ font:600 16px/1.25 system-ui;cursor:pointer
+}
+.voy-launch .voy-logo{font-size:30px;color:#cbff8f}
+.voy-launch small{display:block;color:#b1d0d0;font:500 12px/1.5 system-ui}
+.voy-launch b{margin-left:auto;background:#d3fa85;color:#0a2924;padding:10px 16px;border-radius:24px;font-size:14px;white-space:nowrap}
+.voy-launch:hover b{background:white}
+body:has(.voy[open]){overflow:hidden}
+dialog.voy{
+ position:fixed;inset:0;border:0;max-width:none;max-height:none;width:100%;height:100%;height:100dvh;
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);margin:0;overflow:hidden;background:#081d24;
+ color:#eefefa;font:500 16px/1.5 system-ui,sans-serif;color-scheme:dark;box-sizing:border-box;border-radius:0
+}
+dialog.voy[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.voy *{box-sizing:border-box}
+.voy .voy-top,.voy .voy-tools,.voy .voy-name,.voy .voy-choices,.voy .voy-dock{display:flex;align-items:center;gap:8px}
+.voy-top{padding:10px 2vw;justify-content:space-between;border-bottom:1px solid #40595b}
+.voy-top strong{letter-spacing:.18em;font-size:14px;color:#d3ff89}
+.voy button{
+ font:600 14px/1.25 system-ui;white-space:normal;letter-spacing:normal;text-transform:none;
+ border-radius:12px;background:#16323b;border:1px solid #386063;color:#edfff8;cursor:pointer;
+ padding:10px 14px;width:auto;min-height:40px;margin:0;box-shadow:none;transition:background .15s
+}
+.voy button:hover,.voy button:focus-visible{background:#295354;border-color:#b6ffcc}
+.voy button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.voy button.voy-main{border:none;color:#142822;background:#cefc88;padding:16px 22px;font-size:16px}
+.voy button.voy-main:hover{background:#efffc9}
+.voy-view{position:relative;overflow:hidden;isolation:isolate}
+.voy-view canvas,.voy-drag{position:absolute;inset:0;width:100%;height:100%;display:block}
+.voy-view canvas{pointer-events:none}
+.voy-drag{cursor:grab;touch-action:none;background:linear-gradient(#04172452,transparent 22%,transparent 90%,#071d223a)}
+.voy-drag:active{cursor:grabbing}
+.voy-location,.voy-tip{position:absolute;pointer-events:none;border:1px solid #ffffff35;border-radius:22px;top:14px;left:2vw;background:#03171edd;padding:8px 16px;font-size:14px}
+.voy-tip{left:auto;right:2vw;font-size:12px;color:#e3fffc}
+.voy-progress{position:absolute;bottom:0;left:0;right:0;display:flex;gap:4px;pointer-events:none}
+.voy-progress i{flex:1;height:5px;background:#193539}
+.voy-progress i.now{background:#57effa}
+.voy-progress i.finished{background:#c5fe81}
+.voy-scans{position:absolute;left:50%;top:45.1%;transform:translate(-50%,-50%);display:flex;pointer-events:none}
+.voy .voy-scans button{
+ position:relative;width:min(27.1vw,156px);height:min(24vw,138px,30dvh);padding:0;pointer-events:auto;
+ background:radial-gradient(closest-side,transparent 20%,#02131b33 72%,#96fffa2c 95%,transparent 99%);
+ border:0;display:grid;place-items:center
+}
+.voy .voy-scans button:before{content:"";position:absolute;width:min(22vw,118px,28dvh);aspect-ratio:1;border-radius:50%;border:2px solid #a5faff;box-shadow:0 0 0 4px #002b3690,inset 0 0 22px #051d26a1}
+.voy .voy-scans button:hover:before{border-color:#d1ff89;box-shadow:0 0 18px #c0ff99}
+.voy-scans span{position:absolute;top:95%;background:#03191ff5;padding:6px 12px;border-radius:24px;font-size:15px;white-space:nowrap;color:#d5ff98}
+.voy .voy-dock{padding:15px 3vw 21px;gap:3vw;justify-content:space-between;max-height:40dvh;overflow:auto;align-items:flex-start;background:linear-gradient(115deg,#103039,#071b23)}
+.voy-talk{flex:1;min-width:0}
+.voy .voy-name{gap:16px;font-size:13px;letter-spacing:.14em;color:#71f3ec;margin-bottom:6px}
+.voy .voy-name button{background:transparent;min-height:30px;padding:5px 9px;font-size:12px;border-radius:18px}
+.voy-caption{max-width:84ch;font-size:clamp(15px,1.18vw,21px);text-wrap:pretty}
+.voy-caption strong,.voy-caption small{display:block;color:#dbfba7;margin:3px 0}
+.voy .voy-choices{align-self:center;max-width:56%;justify-content:flex-end}
+.voy [inert] button{opacity:.55;cursor:default}
+.voy-choices button{flex:1 1 auto;min-height:52px}
+@media(max-width:900px){
+ .voy-top strong,.voy-tip{display:none}
+ .voy .voy-tools{width:100%;justify-content:space-between;gap:4px}
+ .voy-tools button{font-size:12px;padding:8px 6px;min-height:38px}
+ .voy .voy-dock{display:block;max-height:47dvh;padding:12px 4vw 16px}
+ .voy .voy-choices{flex-wrap:wrap;max-width:none;margin-top:12px;justify-content:start}
+ .voy-choices button,.voy button.voy-main{padding:11px;min-height:42px;font-size:14px}
+ .voy-location{font-size:13px;top:8px}
+ .voy-scans span{padding:5px 8px;font-size:13px}
+}
+@media(max-width:520px){
+ .voy .voy-tools{display:grid;grid-template-columns:repeat(3,1fr)}
+ .voy-top{padding:5px 2vw}
+ .voy-tools button{min-height:34px;padding:6px 3px}
+ .voy .voy-choices{display:grid;grid-template-columns:1fr;gap:5px}
+ .voy .voy-caption{font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ dialog.voy[open]{grid-template-columns:58% 42%;grid-template-rows:auto 1fr}
+ .voy .voy-top{grid-column:1/-1;padding:4px 1vw}
+ .voy .voy-dock{display:block;max-height:none;padding:8px 12px}
+ .voy .voy-choices{max-width:100%;display:grid;grid-template-columns:1fr;margin-top:8px;gap:4px;justify-content:stretch}
+ .voy .voy-choices button{padding:8px;min-height:36px;font-size:13px}
+ .voy-caption{font-size:13px}.voy-tip{display:none}
+ .voy .voy-scans button{width:min(15.718vw,156px)}
+ .voy .voy-scans button:before{width:min(13vw,102px,26dvh)}
+ .voy-location{font-size:12px;top:6px;padding:5px 10px}
+}

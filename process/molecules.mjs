@@ -64,7 +64,7 @@ function buildGeometries(){
 }
 
 const kits={};
-function kit(detail=1){
+export function kit(detail=1){
  const key=detail>=1.5?'x':detail>=.9?'h':detail>=.6?'m':'l';if(kits[key])return kits[key];
  // x = zoomed-in HD: smooth atoms and round bonds.
  SEG={x:[13,9,7],h:[8,6,5],m:[7,5,4],l:[6,4,4]}[key];HSEG={x:[8,6],h:[6,4],m:[5,3],l:[4,3]}[key];
