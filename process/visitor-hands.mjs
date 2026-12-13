@@ -1,6 +1,6 @@
 import {classifyHand} from '../gesture/gesture-math.mjs';
 
-export function gestures(button,video,status,act){
+export function gestures(button,video,status,act,handFrame){
  let generation=0,stream,worker,detector,timer,deadline,last=-1,held='',since=0,fired=false,loading=false;
  let interval=80,lastSubmit=0,inFlight=false;
  const base=new URL('../gesture/',import.meta.url);
@@ -9,6 +9,7 @@ export function gestures(button,video,status,act){
   generation++;loading=false;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();worker=null;
   stream?.getTracks().forEach(track=>track.stop());stream=null;detector?.close();detector=null;
   video.srcObject=null;video.hidden=true;held='';fired=false;last=-1;inFlight=false;act('clear');act('hideAim');
+  handFrame?.(null,performance.now());
   button.textContent='Start gesture camera';button.setAttribute('aria-pressed','false');say(message);
  }
  function interpret(points,now){
@@ -25,7 +26,8 @@ export function gestures(button,video,status,act){
   if(id!==generation)return;
   clearTimeout(deadline);inFlight=false;const now=performance.now(),cost=now-lastSubmit;
   interval=Math.min(280,Math.max(worker?65:120,interval*.7+cost*(worker?1.7:3)*.3));
-  interpret(points,now);schedule(id);
+  if(handFrame)handFrame(points,now);else interpret(points,now);
+  schedule(id);
  }
  async function sample(id){
   if(id!==generation||inFlight)return;

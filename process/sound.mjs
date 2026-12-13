@@ -76,8 +76,23 @@ export function createSound(){
  }
  // One-shot sound placed in the world: quieter with distance, panned by direction.
  function at(name,x,z,radius=12){if(!enabled||!fx[name])return;const dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>radius)return;scale=Math.max(.05,(1-d/radius)**1.5);panAt=Math.max(-.9,Math.min(.9,Math.sin(Math.atan2(dx,-dz)+lyaw)));fx[name]();scale=1;panAt=0}
+ let motor=null;
+ function engine(power){
+  if(!enabled||!ctx||power===null){
+   if(motor){const {gain,rotors}=motor;gain.gain.setTargetAtTime(0,now(),.035);rotors.forEach(o=>o.stop(now()+.16));motor=null}
+   return
+  }
+  if(!motor){
+   const gain=ctx.createGain();gain.gain.value=0;gain.connect(master);
+   const rotors=['sine','triangle','sine'].map(type=>{const o=ctx.createOscillator();o.type=type;o.connect(gain);o.start();return o});
+   motor={gain,rotors}
+  }
+  const base=68+power*86;
+  motor.rotors.forEach((o,i)=>o.frequency.setTargetAtTime(i===0?base:i===1?base*2.02:base*3+.8,now(),.075));
+  motor.gain.gain.setTargetAtTime(.014+power*.024,now(),.09)
+ }
  return {
-  at,
+  at,engine,
   get enabled(){return enabled},
   enable(on=true){enabled=on;if(on){init();ctx?.resume()}else{ctx?.suspend();if('speechSynthesis' in window)speechSynthesis.cancel()}},
   fx,ambient,listen,say,hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
