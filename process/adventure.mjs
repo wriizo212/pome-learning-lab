@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=shift29';
 import {skiff} from './skiff.mjs?v=shift29';
-import {pilotConsole} from './pilot.mjs?v=shift29';
+import {pilotConsole} from './pilot.mjs?v=shift30';
 import {route,samples,tests,launch} from './voyage.mjs?v=shift27';
 
 const clamp=T.MathUtils.clamp;

@@ -1,5 +1,5 @@
-import {createAdventure} from './adventure.mjs?v=shift29';
-import {frameBudget} from './frame-budget.mjs?v=shift29';
+import {createAdventure} from './adventure.mjs?v=shift30';
+import {frameBudget} from './frame-budget.mjs?v=shift30';
 import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';

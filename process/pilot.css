@@ -7,6 +7,7 @@
 .voy .pilot button{background:var(--hud);padding:8px 13px;font-size:13px;border:1px solid #92c9c9a6;border-radius:22px;touch-action:none;user-select:none}
 .voy .pilot button:hover,.voy .pilot button.held,.voy .pilot button[aria-pressed=true]{color:#0a2727;background:var(--glow)}
 .pilot-controls{position:absolute;right:2%;top:13px;display:flex;gap:6px}
+.voy .pilot button.pilot-monitor{padding-inline:9px;min-width:34px}
 .pilot-strip,.pilot-target{
  position:absolute;background:var(--hud);padding:8px 14px;border:1px solid #83d9d369;
  display:flex;gap:14px;letter-spacing:.045em;border-radius:7px
@@ -59,7 +60,7 @@
 @media(max-width:650px),(max-height:540px){
  .pilot-controls{top:6px;right:6px}
  .voy .pilot-controls button{font-size:12px;padding:7px;min-height:34px;min-width:34px}
- .voy.piloting .voy-location{max-width:calc(100% - 133px);padding:6px 10px;line-height:1.2;font-size:12px}
+ .voy.piloting .voy-location{max-width:calc(100% - 172px);padding:6px 10px;line-height:1.2;font-size:12px}
  .pilot-target{top:53px;padding:5px 8px;font-size:10px}
  .pilot-preview{top:47px;max-width:105px}
  .pilot-preview video:not([hidden]){width:100%}

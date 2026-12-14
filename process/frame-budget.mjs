@@ -29,7 +29,7 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
  function target(){
   const dpr=window.devicePixelRatio||1,area=Math.max(1,(canvas.clientWidth||1)*(canvas.clientHeight||1));
   if(flying){
-   const cap=Math.min(pixels,tracking?1200000:1800000);
+   const cap=Math.min(pixels,pixels<=FULL_HD?1200000:1800000);
    return Math.max(.68,Math.min(dpr,1.6,Math.sqrt(cap/area))*scale)
   }
   return Math.max(Math.min(dpr,1),Math.min(dpr,2,Math.sqrt(pixels*boostK/area)));
@@ -76,10 +76,13 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
  return {
   flight(on,hands){
    if(flying===on&&tracking===hands)return;
-   if(flying!==on){scale=1;start=0;warmUntil=performance.now()+1200}
-   flying=on;tracking=hands;slowFlight=fastFlight=0;
-   if(hands&&gpuMs>12)scale=Math.min(scale,.9);
-   apply()
+   tracking=hands;
+   // Do not allocate a second drawing buffer while the video decoder starts.
+   // Reserve the integrated-GPU budget when entering flight and adjust during flight.
+   if(flying===on)return;
+   scale=on&&pixels<=FULL_HD&&gpuMs>12?.9:1;
+   start=0;warmUntil=performance.now()+1200;
+   flying=on;slowFlight=fastFlight=0;apply()
   },
   idle(){start=0;fastWindows=0;warmUntil=Math.max(warmUntil,performance.now()+800)},
   warm(){warmUntil=performance.now()+WARMUP},
