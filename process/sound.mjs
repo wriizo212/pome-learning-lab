@@ -1,5 +1,5 @@
 /*
- Procedural sound for the plant: everything is synthesised with Web Audio (no files).
+ Procedural sound for the plant: procedural effects and prerecorded neural narration.
  One-shot effects, positional ambient loops (gain and stereo pan follow the listener)
  and NPC voices through the browser's speech synthesis. Nothing plays until enabled
  from a user gesture.
@@ -91,10 +91,40 @@ export function createSound(){
   motor.rotors.forEach((o,i)=>o.frequency.setTargetAtTime(i===0?base:i===1?base*2.02:base*3+.8,now(),.075));
   motor.gain.gain.setTargetAtTime(.014+power*.024,now(),.09)
  }
+ // Use the existing audio context so a guide clip can start on automatic
+ // arrival, including mobile browsers that require a gesture to unlock audio.
+ let source=null,request=null;
+ function hush(){
+  request?.abort();request=null;
+  if(source){source.onended=null;source.stop();source.disconnect();source=null}
+  if(master)master.gain.setTargetAtTime(.7,now(),.06);
+  if('speechSynthesis' in window)speechSynthesis.cancel()
+ }
+ async function narrate(url,onVoice,fallback){
+  if(!enabled||!ctx){fallback();return}
+  const load=request=new AbortController();
+  const timeout=setTimeout(()=>load.abort(),8000);
+  try{
+   const response=await fetch(url,{signal:load.signal});
+   if(!response.ok)throw Error('Narration unavailable');
+   const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
+   if(load!==request||!enabled)return;
+   source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);
+   master.gain.setTargetAtTime(.32,now(),.06);
+   source.onended=()=>{
+    if(load!==request)return;
+    source.disconnect();source=null;request=null;
+    master.gain.setTargetAtTime(.7,now(),.12);onVoice(false)
+   };
+   source.start();onVoice(true)
+  }catch{
+   if(load===request){request=null;fallback()}
+  }finally{clearTimeout(timeout)}
+ }
  return {
   at,engine,
   get enabled(){return enabled},
   enable(on=true){enabled=on;if(on){init();ctx?.resume()}else{ctx?.suspend();if('speechSynthesis' in window)speechSynthesis.cancel()}},
-  fx,ambient,listen,say,hush(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+  fx,ambient,listen,say,hush,narrate
  };
 }

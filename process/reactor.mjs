@@ -1,17 +1,17 @@
-import {createAdventure} from './adventure.mjs?v=shift31';
-import {frameBudget} from './frame-budget.mjs?v=shift31';
+import {createAdventure} from './adventure.mjs?v=shift32';
+import {frameBudget} from './frame-budget.mjs?v=shift32';
 import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
 import {reactorScenery} from './reactor-scenery.mjs?v=shift29';
 import {hdZoom,hardware} from './hd.mjs?v=shift26';
-import {reactorPlay} from './play.mjs?v=shift28';
+import {reactorPlay} from './play.mjs?v=shift32';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
 import {populate} from './crew.mjs?v=shift26';
 import {explore} from './explore.mjs?v=shift26';
-import {reactorProcess} from './reactor-flows.mjs?v=shift29';
+import {reactorProcess} from './reactor-flows.mjs?v=shift32';
 import {legend} from './molecules.mjs?v=shift29';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');

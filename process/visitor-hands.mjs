@@ -1,6 +1,6 @@
 import {classifyHand} from '../gesture/gesture-math.mjs';
 
-export function gestures(button,video,status,act,handFrame){
+export function gestures(button,video,status,act,handFrame,monitor){
  let generation=0,stream,worker,detector,timer,deadline,last=-1,held='',since=0,fired=false,loading=false;
  let interval=80,lastSubmit=0,inFlight=false,frameToken=0;
  const base=new URL('../gesture/',import.meta.url);
@@ -25,36 +25,45 @@ export function gestures(button,video,status,act,handFrame){
  function schedule(id){
   if(id!==generation)return;
   if(handFrame&&video.requestVideoFrameCallback&&video.cancelVideoFrameCallback){
-   frameToken=video.requestVideoFrameCallback(now=>{
+   frameToken=video.requestVideoFrameCallback((now,meta)=>{
     if(id!==generation)return;
     clearTimeout(timer);frameToken=0;
-    if(now-lastSubmit<interval-8)schedule(id);else sample(id)
+    // Use the decoded timestamp. A hidden video's currentTime can lag behind
+    // the frame delivered here, incorrectly discarding every second sample.
+    if(inFlight||performance.now()-lastSubmit<interval-10)schedule(id);
+    else sample(id,meta.mediaTime)
    });
    timer=setTimeout(()=>{
     if(id!==generation)return;
-    video.cancelVideoFrameCallback(frameToken);frameToken=0;sample(id)
+    video.cancelVideoFrameCallback(frameToken);frameToken=0;
+    if(inFlight)schedule(id);else sample(id)
    },Math.max(290,interval*2))
   }else timer=setTimeout(()=>sample(id),Math.max(10,lastSubmit+interval-performance.now()))
  }
  function result(id,points){
   if(id!==generation)return;
   clearTimeout(deadline);inFlight=false;const now=performance.now(),cost=now-lastSubmit;
-  const minimum=handFrame?(worker?(points?64:105):160):worker?65:120;
-  interval=Math.min(230,Math.max(minimum,interval*.45+cost*(worker?1.55:3)*.55));
+  const active=handFrame&&worker&&(points||monitor?.active());
+  const minimum=handFrame?(worker?(active?51:105):160):worker?65:120;
+  // At 15 Hz a 55 ms detection can still consume the next frame. Avoid
+  // rounding that case up to two frame periods. Never queue a second job.
+  const spacing=active?Math.min(cost*1.04,66):cost*(worker?1.55:3);
+  interval=Math.min(230,Math.max(minimum,interval*.45+spacing*.55));
   if(handFrame)handFrame(points,now);else interpret(points,now);
-  schedule(id);
+  if(!frameToken)schedule(id);
  }
- async function sample(id){
+ async function sample(id,time=video.currentTime){
   if(id!==generation||inFlight)return;
   if(stream?.getVideoTracks()[0]?.readyState!=='live'){stop('Camera disconnected');return}
-  if(video.readyState<2||video.currentTime===last){timer=setTimeout(()=>sample(id),48);return}
-  last=video.currentTime;lastSubmit=performance.now();inFlight=true;
+  if(video.readyState<2||time===last){timer=setTimeout(()=>sample(id),48);return}
+  last=time;lastSubmit=performance.now();inFlight=true;
   try{
    if(worker){
     const bitmap=await createImageBitmap(video);if(id!==generation){bitmap.close();return}
-    worker.postMessage({type:'frame',hands:true,bitmap,time:lastSubmit},[bitmap]);
+    worker.postMessage({type:'frame',hands:true,bitmap,preview:!!monitor?.active(),time:lastSubmit},[bitmap]);
+    if(handFrame&&video.requestVideoFrameCallback&&video.cancelVideoFrameCallback)schedule(id);
     deadline=setTimeout(()=>{if(id===generation)stop('Tracking interrupted. Restart camera to retry.')},8000);
-   }else result(id,detector.detectForVideo(video,lastSubmit).landmarks[0]);
+   }else{if(monitor?.active())monitor.draw(null);result(id,detector.detectForVideo(video,lastSubmit).landmarks[0])}
   }catch{if(id===generation)stop('Tracking interrupted. Restart camera to retry.')}
  }
  function ready(id){if(id!==generation)return;loading=false;button.textContent='Stop gesture camera';button.setAttribute('aria-pressed','true');schedule(id)}
@@ -89,13 +98,13 @@ export function gestures(button,video,status,act,handFrame){
    if(track.readyState!=='live'){stop('Camera disconnected');return}
    video.hidden=false;say('Loading hand tracking…');
    if(!window.Worker||!window.createImageBitmap||!window.OffscreenCanvas){await fallback(id);return}
-   try{worker=new Worker(new URL('camera-worker.js',base))}catch{await fallback(id);return}
+   try{worker=new Worker(new URL('camera-worker.js?v=shift32',base))}catch{await fallback(id);return}
    let started=false;
    const fail=()=>{if(id!==generation||!worker)return;if(!started)fallback(id);else stop('Tracking interrupted. Restart camera to retry.')};
    worker.onerror=fail;worker.onmessage=({data})=>{
     if(id!==generation)return;
     if(data.type==='ready'){clearTimeout(deadline);started=true;interval=80;ready(id)}
-    else if(data.type==='result')result(id,data.hands?.[0]);
+    else if(data.type==='result'){if(monitor?.active())monitor.draw(data.tile);result(id,data.hands?.[0])}
     else if(data.type==='error')fail();
    };
    deadline=setTimeout(fail,30000);

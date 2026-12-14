@@ -2,7 +2,7 @@
  Builds the offline files for POME Lab: icons, manifest and sw.js.
  Run after changing files or bumping the ?v= version:  node tools/build-pwa.cjs
  The service worker precaches every page, script, style and image (except the large
- gesture-camera models, which are cached the first time the camera is used).
+ gesture-camera models and voice clips, which are cached on first use).
 */
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),{execSync}=require('child_process');
 const root=path.join(__dirname,'..');process.chdir(root);
@@ -39,7 +39,7 @@ fs.writeFileSync('manifest.webmanifest',JSON.stringify({
 },null,1));
 
 /* ---- service worker ---- */
-const files=execSync('git ls-files',{encoding:'utf8'}).split('\n').filter(f=>f&&!/^(tools\/|README|\.|sw\.js$)/.test(f)&&!/gesture\/vendor\//.test(f)&&!/\.test\./.test(f));
+const files=execSync('git ls-files',{encoding:'utf8'}).split('\n').filter(f=>f&&!f.startsWith('process/mira/')&&!/^(tools\/|README|\.|sw\.js$)/.test(f)&&!/gesture\/vendor\//.test(f)&&!/\.test\./.test(f));
 for(const extra of ['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'])if(!files.includes(extra))files.push(extra);
 const hash=require('crypto').createHash('sha1');for(const f of files.sort())hash.update(f+fs.statSync(f).size+fs.statSync(f).mtimeMs);
 const version=hash.digest('hex').slice(0,10);

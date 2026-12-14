@@ -1,5 +1,15 @@
 /* Inference runs off the UI thread; each input bitmap is closed after use. */
-let hand,face,vision,lib,numHands=1;
+let hand,face,vision,lib,numHands=1,preview;
+function thumbnail(bitmap){
+ // Keep video conversion on the worker. Return only a small mirrored RGBA tile.
+ if(!preview){
+  const tile=new OffscreenCanvas(160,120);
+  preview=tile.getContext('2d',{alpha:false,willReadFrequently:true});
+  preview.setTransform(-1,0,0,1,160,0)
+ }
+ preview.drawImage(bitmap,0,0,160,120);
+ return preview.getImageData(0,0,160,120)
+}
 self.onmessage=async ({data:d})=>{
  try{
   if(d.type==='init'){
@@ -9,7 +19,9 @@ self.onmessage=async ({data:d})=>{
    self.postMessage({type:'ready',hands:!!hand,face:!!face,numHands});return;
   }
   if(d.type==='frame'){
-   try{const h=d.hands&&hand?hand.detectForVideo(d.bitmap,d.time):null;const f=d.face&&face?face.detectForVideo(d.bitmap,d.time):null;self.postMessage({type:'result',time:d.time,hands:h?.landmarks||[],face:f?.faceLandmarks?.[0]||null,blendshapes:f?.faceBlendshapes?.[0]?.categories||[],handedness:h?.handedness||[]})}finally{d.bitmap.close()}
+   try{const h=d.hands&&hand?hand.detectForVideo(d.bitmap,d.time):null;const f=d.face&&face?face.detectForVideo(d.bitmap,d.time):null;let tile=null;
+    if(d.preview){try{tile=thumbnail(d.bitmap)}catch{/* Tracking can still run if conversion is unavailable. */}}
+    self.postMessage({type:'result',tile,time:d.time,hands:h?.landmarks||[],face:f?.faceLandmarks?.[0]||null,blendshapes:f?.faceBlendshapes?.[0]?.categories||[],handedness:h?.handedness||[]},tile?[tile.data.buffer]:[])}finally{d.bitmap.close()}
   }
  }catch(e){self.postMessage({type:'error',message:e.message||'Inference failed'})}
 };

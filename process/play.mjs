@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=shift28';
+import {createSound} from './sound.mjs?v=shift32';
 import {createLearning} from './learn.mjs?v=shift26';
 
 /*

@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {Flight} from './flight.mjs?v=shift31';
-import {gestures} from './visitor-hands.mjs?v=shift29';
+import {Flight} from './flight.mjs?v=shift32';
+import {gestures} from './visitor-hands.mjs?v=shift32';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const poses={idle:'Show hand|Tunjuk tangan',thrust:'Forward|Maju',reverse:'Reverse|Undur',turn:'Aim|Halakan',boost:'Boost|Pecut',brake:'Brake|Brek',view:'Switch view|Tukar pandangan',lock:'Align|Jajar'};
@@ -15,7 +15,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  box.innerHTML='<div class="pilot-sight" aria-hidden="true"></div><div class="pilot-marker"><b></b></div>'+
   '<div class="pilot-strip"><div class="pilot-speed"></div><div class="pilot-height"></div><div class="pilot-yaw"></div><div class="pilot-fps"></div></div>'+
   '<div class="pilot-target"></div><div class="pilot-controls"><button class="pilot-cam"></button><button class="pilot-monitor" hidden aria-pressed="false">◉</button><button class="pilot-help">?</button></div>'+
-  '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><div class="pilot-zone" aria-hidden="true"></div><i hidden></i></div><span role="status"></span></div>'+
+  '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><canvas width="160" height="120" class="pilot-tile" aria-hidden="true"></canvas><div class="pilot-zone" aria-hidden="true"></div><i hidden></i></div><span role="status"></span></div>'+
   '<div class="pilot-pad"><div class="pilot-stick"><b></b></div><div class="pilot-lift"><button data-key="KeyE">↑</button><button data-key="KeyQ">↓</button><button data-key="ShiftLeft">»</button><button data-key="Space">■</button></div></div>'+
   '<canvas class="pilot-radar" width="288" height="288" aria-hidden="true"></canvas><div class="pilot-manual" hidden></div>';
  view.append(box);
@@ -40,9 +40,21 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const proxy=document.createElement('button'),message=document.createElement('span');
  let running=false,paused=false,lastUI=0,pointer=null,originalTip='',prompt=null;
  let started=0,frames=0,results=0,rate=0,preview=false;
- const monitor=get('monitor');
- monitor.onclick=()=>{preview=!preview;refresh()};
+ const monitor=get('monitor'),tile=get('tile').getContext('2d',{alpha:false,willReadFrequently:true});
+ const feed={
+  active:()=>preview&&running&&!paused,
+  draw(image){
+   if(image)tile.putImageData(image,0,0);
+   else if(vid.readyState>=2){
+    tile.setTransform(-1,0,0,1,160,0);tile.drawImage(vid,0,0,160,120);tile.resetTransform()
+   }
+  }
+ };
+ const blank=()=>{tile.fillStyle='#041c24';tile.fillRect(0,0,160,120)};
+ blank();
+ monitor.onclick=()=>{preview=!preview;if(!preview)blank();refresh()};
  const stop=gestures(proxy,vid,message,()=>{},(points,now)=>{
+  if(!vid.srcObject)blank();
   if(!running||paused||!manual.hidden)return;
   if(vid.srcObject)results++;
   const fire=craft.hand.sample(points,now);
@@ -50,9 +62,9 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   dot.hidden=!points;
   if(points){
    const centre=k=>(points[0][k]+points[5][k]+points[9][k]+points[17][k])/4;
-   dot.style.left=(1-centre('x'))*100+'%';dot.style.top=centre('y')*100+'%'
+   if(preview){dot.style.left=(1-centre('x'))*100+'%';dot.style.top=centre('y')*100+'%'}
   }
- });
+ },feed);
  function refresh(){
   const on=proxy.getAttribute('aria-pressed')==='true',busy=proxy.textContent==='Cancel camera';
   cam.setAttribute('aria-pressed',String(on));

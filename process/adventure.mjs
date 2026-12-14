@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=shift29';
-import {skiff} from './skiff.mjs?v=shift31';
-import {pilotConsole} from './pilot.mjs?v=shift31';
+import {skiff} from './skiff.mjs?v=shift32';
+import {pilotConsole} from './pilot.mjs?v=shift32';
 import {route,samples,tests,launch} from './voyage.mjs?v=shift27';
 
 const clamp=T.MathUtils.clamp;
@@ -36,14 +36,26 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  let clock=0,talking=false,speechId=0,line='',mood=0,flight=null,heading=0,pitch=0,bank=0,pointer=null,hiddenLabels=[];
  const pos=new T.Vector3(),aim=new T.Vector3(),forward=new T.Vector3(),synth=window.speechSynthesis;
  function hush(){speechId++;talking=false;sound.hush()}
+ function clip(){
+  if(state==='intro')return 'intro';
+  if(state==='pre'||state==='post')return state+q;
+  if(state==='done')return sum(post)===3?'perfect':'review';
+  if(state==='fly'&&free&&pilot.running)return 'free';
+  return ({fly:'fly',learn:'say',ask:'extra',scan:wrong?'hint':'ask',correct:'why'})[state]+idx
+ }
  function speak(){
-  hush();if(paused||muted||!synth||!window.SpeechSynthesisUtterance)return;
+  hush();if(paused||muted)return;
+  const id=speechId,url=new URL('./mira/'+(language?'ms':'en')+'/'+clip()+'.mp3',import.meta.url);
+  sound.narrate(url,value=>{if(id===speechId)talking=value},()=>{if(id===speechId)fallback()})
+ }
+ function fallback(){
+  if(!synth||!window.SpeechSynthesisUtterance)return;
   const tag=language?'ms':'en',voices=synth.getVoices(),voice=voices.find(v=>v.lang.startsWith(tag))||voices.find(v=>v.lang.startsWith('en'));
   const useBM=language&&voice?.lang.startsWith('ms'),id=speechId;
   if(language&&!useBM)el('name').querySelector('b').textContent='◉ MIRA · Suara EN';
   const utter=new SpeechSynthesisUtterance(tr(line,useBM?1:0).replace(/UASB/g,'U A S B').replace(/POME/g,'Pome'));
   utter.lang=voice?.lang||'en-US';if(voice)utter.voice=voice;
-  utter.pitch=mood>0||state==='fly'?1.29:1.1;utter.rate=state==='fly'?1.08:.97;
+  utter.pitch=1;utter.rate=.98;
   utter.onstart=()=>{if(id===speechId)talking=true};
   utter.onend=utter.onerror=()=>{if(id===speechId)talking=false};
   synth.speak(utter)
@@ -51,7 +63,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  function tools(){
   el('tools').innerHTML=btn('view',first?'1P → 3P':'3P → 1P')+btn('centre','◎ '+tr(pilot?.running?'Align|Jajar':'Centre|Pusat'))+btn('pause',paused?tr('▶ Resume|▶ Sambung'):tr('Ⅱ Pause|Ⅱ Jeda'))+btn('sound',muted?tr('Sound off|Senyap'):tr('Sound on|Bunyi'))+btn('lang',language?'EN':'BM')+btn('exit',tr('Exit ×|Keluar ×'));
   panel.lang=language?'ms':'en';panel.setAttribute('aria-label','Adventure · Aqua One');
-  el('name').innerHTML='<b>◉ MIRA</b>'+btn('repeat',tr('↻ Replay voice|↻ Ulang suara'));
+  el('name').innerHTML='<b>◉ MIRA · '+tr('AI voice|Suara AI')+'</b>'+btn('repeat',tr('↻ Replay voice|↻ Ulang suara'));
   el('tip').textContent=tr('Drag to look around|Seret untuk melihat sekitar');
   for(const key of ['scans','dock'])el(key).inert=paused
  }
