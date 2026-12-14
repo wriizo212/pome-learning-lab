@@ -30,7 +30,16 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  /* ---------- sky, ground, road ---------- */
  const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8)});scene.background=null;scene.fog=new T.FogExp2(0xb3c5bd,.0105);
  const grassMat=new T.MeshStandardMaterial({map:texture(grass(texSize),{repeat:[46,46]}),roughness:.95});
- plane(150,150,grassMat,0,-.284,0);
+ const lawn=plane(150,150,grassMat,0,-.284,0);
+ // Broad variations of soil moisture break up a repeating grass tile. Bake them
+ // as vertex colours once instead of sampling another large texture each frame.
+ lawn.geometry.dispose();lawn.geometry=new T.PlaneGeometry(150,150,66,66);
+ const terrain=lawn.geometry.attributes.position,tones=[];
+ for(let k=0;k<terrain.count;k++){
+  const x=terrain.getX(k),z=terrain.getY(k),s=.82+.1*Math.sin(x*.51+Math.cos(z))+.09*Math.cos((x+z)*.72)+.08*Math.sin(z*.38-x*.3);
+  tones.push(s*.92,s,s*1.04)
+ }
+ lawn.geometry.setAttribute('color',new T.Float32BufferAttribute(tones,3));grassMat.vertexColors=true;
  const gravelMat=new T.MeshStandardMaterial({map:texture(gravel(texSize),{repeat:[9,6]}),roughness:.95});plane(16.5,11.2,gravelMat,0,-.278,.2);
  const road=new T.MeshStandardMaterial({map:texture(asphalt(texSize),{repeat:[38,1]}),roughness:.88});plane(150,2.5,road,0,-.272,6.45);
  const kerb=mat(0xc9c4b4,.8);box(0,-.29,5.17,150,.07,.1,kerb);box(0,-.29,7.73,150,.07,.1,kerb);
@@ -39,6 +48,22 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  const drainTex=texture(gravel(64,'#7aa79c'),{repeat:[40,1]});drainWater.map=drainTex;dynamic.push(t=>{drainTex.offset.x=-t*.15});
  // Painted platform top.
  const decal=plane(12.4,6.5,new T.MeshStandardMaterial({map:platformDecal(texSize*2,{keepouts:[[-5.75,-.05,-3.35,1.85],[1.95,-2.55,4.45,-1.35]]}),roughness:.88,polygonOffset:true,polygonOffsetFactor:-1}),0,.0915,0,scene);decal.receiveShadow=true;
+ // Damp patches follow the tank walls and drains. The same shapes darken the
+ // concrete albedo and reduce roughness towards the middle of a wet patch.
+ const damp=document.createElement('canvas');damp.width=512;damp.height=268;
+ const wet=damp.getContext('2d'),paving=decal.material.map.image,paint=paving.getContext('2d');
+ wet.fillStyle='#fff';wet.fillRect(0,0,512,268);
+ for(const [x,z,size] of [[-5.23,1.85,.6],[-4.2,1.83,.39],[-2.16,1.27,.32],[1.65,1.68,.57],[4.92,1.45,.42],[5.59,.75,.35]]){
+  const X=(6.2+x)*512/12.4,Y=(3.25+z)*268/6.5;
+  for(let j=0;j<14;j++){
+   const px=X+Math.cos(j*5)*size*34,py=Y+Math.sin(j*2.4)*size*13,r=size*(8+j*.95);
+   const gr=wet.createRadialGradient(px,py,0,px,py,r);
+   gr.addColorStop(0,'#303030');gr.addColorStop(.8,'#555555aa');gr.addColorStop(1,'#ffffff00');
+   wet.fillStyle=gr;wet.fillRect(px-r,py-r,2*r,2*r)
+  }
+ }
+ paint.save();paint.globalCompositeOperation='multiply';paint.globalAlpha=.56;paint.drawImage(damp,0,0,paving.width,paving.height);paint.restore();
+ decal.material.roughnessMap=new T.CanvasTexture(damp);
 
  /* ---------- oil palm plantation (instanced, sways in the wind) ---------- */
  function palmGeometry(){
@@ -241,5 +266,5 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
   for(const f of flies){const k=t*.5+f.ph;f.g.position.set(f.cx+1.2*Math.sin(k*.7)+.3*Math.sin(k*3.1),-.05+.25*Math.abs(Math.sin(k*1.3)),f.cz+.5*Math.sin(k*.9));f.g.rotation.y=k;const flap=1.1*Math.sin(t*28+f.ph);f.l.rotation.y=flap;f.r.rotation.y=Math.PI-flap}
   for(const fn of dynamic)fn(t);
  }
- return {update,setIntegrated(on){integ.visible=on;holdLabel.visible=!on},palmSpots,tower:TW,cows:animals.cows,airMain,reusePipe:[[6.15,.34,.7],[7.25,.34,.7],[7.25,.34,1.75],[7.6,.34,1.75]]};
+ return {update,farPalms:palmSets[1],setIntegrated(on){integ.visible=on;holdLabel.visible=!on},palmSpots,tower:TW,cows:animals.cows,airMain,reusePipe:[[6.15,.34,.7],[7.25,.34,.7],[7.25,.34,1.75],[7.6,.34,1.75]]};
 }

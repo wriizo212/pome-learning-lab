@@ -1,5 +1,7 @@
+import {buildAirframe} from './airframe.mjs?v=shift29';
+import {mergeStatic} from './life.mjs?v=shift26';
 import * as T from './three.module.min.js';
-import {kit} from './molecules.mjs?v=shift27';
+import {kit} from './molecules.mjs?v=shift29';
 
 // The instrument layer has its own depth buffer so the cockpit stays in front of cutaway walls.
 export function skiff(){
@@ -19,27 +21,8 @@ export function skiff(){
  const ball=(p,m,...args)=>part(p,oval,m,...args),bar=(p,m,...args)=>part(p,cube,m,...args);
  const hoop=(p,m,...args)=>part(p,circle,m,...args);
  const ship=group(deck),helm=group(deck),bot=group(deck),head=group(bot,0,.46,0);
- ball(ship,steel,0,0,0,1.09,.61,2.02);
- ball(ship,white,0,.15,-.07,1.04,.56,1.99);
- ball(ship,glass,0,.5,-.25,.79,.62,1.21);
- hoop(ship,gold,0,.48,.14,.77,.62,.75).rotation.x=.23;
- ball(ship,steel,0,.01,1.52,.71,.43,.56);
- bar(ship,cyan,0,.06,2.08,.72,.065,.04);
- const fans=[],jets=[],eyes=[],arms=[];
+ const drive=buildAirframe(ship),eyes=[],arms=[];
  for(const s of [-1,1]){
-  bar(ship,steel,s*1.25,0,.26,2,.16,.87).rotation.y=-s*.29;
-  ball(ship,gold,s*1.97,.07,.23,.49,.41,1.24);
-  const fan=group(ship,s*1.97,.43,.14);fan.rotation.x=-Math.PI/2;
-  ball(fan,black,0,0,0,.64,.64,.11);hoop(fan,white,0,0,.02,.66);hoop(fan,cyan,0,0,.12,.57);
-  const rotor=group(fan,0,0,.14);fans.push(rotor);
-  for(let i=0;i<3;i++)bar(rotor,steel,0,0,0,1.1,.09,.04).rotation.z=i*Math.PI/3;
-  ball(rotor,white,0,0,.05,.135);
-  ball(ship,steel,s*1.97,.02,1.33,.36,.36,.38);
-  hoop(ship,cyan,s*1.97,.02,1.64,.245);
-  jets.push(ball(ship,cyan,s*1.97,.02,1.66,.16,.16,.42));
-  const tail=group(ship,s*.84,.36,1.04);tail.rotation.z=-s*.36;
-  bar(tail,gold,0,0,0,.105,.87,.61).rotation.x=.36;
-  ball(tail,lime,0,.42,.17,.067);
   bar(helm,steel,s*2,-.16,0,2.24,.38,.43).rotation.z=s*.33;
   bar(helm,cyan,s*2,.05,.24,2.24,.04,.04).rotation.z=s*.33;
   bar(helm,black,s*2.94,1.04,0,.16,2.06,.25).rotation.z=-s*.39;
@@ -47,36 +30,29 @@ export function skiff(){
  }
  ball(helm,steel,0,-.18,0,1.55,.74,.46);ball(helm,black,0,-.21,.21,1.36,.69,.29);
  hoop(helm,lime,0,.095,.54,.235);bar(helm,lime,0,.095,.54,.68,.022,.02);
- // Procedural brushed alloy, enamel stripe and tail identification plate.
- const plate=document.createElement('canvas');plate.width=512;plate.height=128;
- const pen=plate.getContext('2d');
- pen.fillStyle='#0c242b';pen.fillRect(0,0,512,128);
- for(let i=0;i<128;i++){pen.fillStyle='rgba(137,207,220,'+(.045+.04*Math.sin(i*17))+')';pen.fillRect(0,i,512,1)}
- pen.fillStyle='#e4fff5';pen.font='900 76px system-ui';pen.fillText('A Q • 01',38,91);
- pen.fillStyle='#d7ff85';for(let i=0;i<3;i++){pen.beginPath();const x=373+i*39;pen.moveTo(x,23);pen.lineTo(x+24,23);pen.lineTo(x+8,100);pen.lineTo(x-16,100);pen.fill()}
- const badgeMap=new T.CanvasTexture(plate);badgeMap.colorSpace=T.SRGBColorSpace;
- const badge=new T.MeshBasicMaterial({map:badgeMap,toneMapped:false});
- part(ship,new T.PlaneGeometry(.85,.213),badge,0,.21,2.106);
- const vent=new T.BoxGeometry(.45,.037,.06),louvers=new T.InstancedMesh(vent,steel,8);
- const jig=new T.Object3D();ship.add(louvers);
- const streak=new T.MeshBasicMaterial({color:0x42efff,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false});
- const glow=new T.ConeGeometry(.2,1.25,20,1,true),plumes=[];
- const lamp=led(0xff6448),green=led(0x64ff99);
- for(const s of [-1,1]){
-  const x=s*1.97;
-  hoop(ship,steel,x,.02,1.60,.32);
-  hoop(ship,white,x,.02,1.5,.39);
-  const flame=part(ship,glow,streak,x,.02,2.26);flame.rotation.x=Math.PI/2;plumes.push(flame);
-  const rail=bar(ship,white,s*1.21,.136,.29,.66,.105,.71);rail.rotation.y=-s*.3;
-  for(let i=0;i<4;i++){
-   jig.position.set(s*1.2,.198,.055+i*.137);jig.rotation.y=-s*.3;jig.updateMatrix();
-   louvers.setMatrixAt((s===1?4:0)+i,jig.matrix)
+ const dash=instrument();
+ function instrument(){
+  const c=document.createElement('canvas');c.width=512;c.height=192;
+  const ctx=c.getContext('2d'),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.minFilter=T.LinearFilter;map.generateMipmaps=false;
+  const face=new T.MeshBasicMaterial({map,toneMapped:false});
+  for(const s of [-1,1]){
+   const p=group(helm,1.65*s,.18,.57);p.rotation.z=.20*s;
+   bar(p,steel,0,0,0,.99,.41,.05);bar(p,black,0,0,.04,.96,.38,.04);
+   part(p,new T.PlaneGeometry(.90,.34),face,0,0,.065);
+   for(let i=0;i<6;i++)bar(helm,i===0||i===5?hot:steel,s*(2.21+i*.055),.34+i*.021,.64,.028,.104,.024).rotation.z=s*.34;
+   mergeStatic(p);
   }
-  ball(ship,s===1?green:lamp,s*2.56,.43,.14,.096);
-  bar(ship,steel,s*.73,.12,1.32,.084,.13,1.1).rotation.x=.1;
-  ball(ship,white,s*.55,-.34,1.25,.18,.17,.52);
-  bar(ship,cyan,s*.63,-.23,1.67,.19,.046,.048);
-  const outer=hoop(ship,steel,0,.39,-.53,.8,.72,.7);outer.rotation.x=-.26*s;outer.position.z=s*.51;
+  let value=-1;
+  return speed=>{
+   const v=Math.round(speed*100);
+   if(v===value)return;value=v;
+   ctx.fillStyle='#071b24';ctx.fillRect(0,0,512,192);
+   ctx.font='bold 36px monospace';ctx.fillStyle='#84eade';ctx.fillText('AQ-01   /   VECTOR',21,44);
+   for(let i=0;i<22;i++){ctx.fillStyle=i>v*.21?'#234551':i<17?'#93ede1':'#f9ba59';ctx.fillRect(20+21*i,64,16,44)}
+   ctx.font='bold 50px monospace';ctx.fillStyle='#dcf7ad';ctx.fillText('THR   '+String(v).padStart(3,'0')+' %',20,169);map.needsUpdate=true
+  }
+ }
+ for(const s of [-1,1]){
   // Cushioned canopy frame, latch handles and backlit instrument bezels.
   bar(helm,white,s*2.84,.84,.3,.042,1.58,.06).rotation.z=-s*.39;
   bar(helm,steel,s*1.73,.02,.38,.78,.35,.13).rotation.z=s*.28;
@@ -85,6 +61,7 @@ export function skiff(){
   ball(helm,white,s*1.36,.13,.52,.044);
   ball(helm,white,s*2.09,.32,.52,.044)
  }
+ mergeStatic(helm);
  const horizon=group(helm,0,.095,.59),bars=[];
  for(const s of [-1,1]){
   bar(horizon,cyan,s*.104,0,0,.13,.014,.021);
@@ -97,7 +74,7 @@ export function skiff(){
   if(airframe.parent!==scene){scene.add(airframe);airframe.add(ship)}
   airframe.position.copy(craft.p);
   airframe.rotation.set(craft.pitch,-craft.yaw,0,'YXZ');
-  ship.position.set(0,.004*Math.sin(t*4),0);ship.scale.setScalar(.071);
+  ship.position.set(0,.004*Math.sin(t*4),0);ship.scale.setScalar(.081);
   ship.rotation.set(-craft.speed*.024,.015*Math.sin(t*2),craft.bank);
   ship.visible=!first
  }
@@ -126,7 +103,7 @@ export function skiff(){
   if(width!==w||height!==h){
    width=w;height=h;Object.assign(lens,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});lens.updateProjectionMatrix()
   }
-  const s=Math.min(w/10,h/9,58),r=Math.min(42,w*.066,h*.094);
+  const s=Math.min(w/10,h/8.1,65),r=Math.min(42,w*.066,h*.094);
   ship.visible=!first;helm.visible=first;
   if(ship.parent===deck){
    ship.scale.setScalar(s);ship.position.set(0,-h*.5+s*1.62+Math.sin(3*t)*s*.065,0);
@@ -134,10 +111,8 @@ export function skiff(){
   }
   horizon.rotation.z=-bank*.8;
   bars.forEach((b,i)=>{b.scale.y=.025+.04*(i%5);b.visible=(i%5)<=speed*5});
-  plumes.forEach(n=>{n.scale.y=.12+speed*1.5;n.position.z=1.68+.625*n.scale.y});
-  streak.opacity=.16+speed*.35+.035*Math.sin(t*36);
+  if(!first)drive(t,speed);else dash(speed);
   helm.scale.setScalar(Math.min(w/6,h*.28));helm.position.y=-h/2;helm.rotation.z=-bank*.22;
-  fans.forEach((n,i)=>n.rotation.z=t*(i?19:-19));jets.forEach(n=>n.scale.z=.27+speed*.96+.09*Math.sin(t*32));
   bot.scale.setScalar(r);bot.position.set(-w/2+r*2.02,-h/2+r*(1.87+.14*Math.sin(t*3)),150);
   if(ship.parent!==deck&&(touch.matches||w<=900)){
    const compact=Math.min(r,22,h*.064);bot.scale.setScalar(compact);

@@ -14,6 +14,8 @@
 .pilot-strip{bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap}
 .pilot-speed{color:var(--glow)}
 .pilot-yaw{color:#8af2ff}
+.pilot-fps{color:#b1cdc9;min-width:6ch}
+@media(max-width:430px){.pilot-fps{display:none}}
 .voy .pilot canvas.pilot-radar{position:absolute;inset:auto 2.4% 24px auto;width:clamp(114px,12vw,155px);height:auto;border-radius:50%;filter:drop-shadow(0 3px 5px #0515184d)}
 .pilot.boost{box-shadow:inset 0 -22px 80px #75ffed57}
 .pilot.boost .pilot-strip{border-color:#d2fb78}
@@ -39,6 +41,7 @@
 .voy .voy-choices button[data-voy=start]{white-space:nowrap}
 .voy.piloting .voy-choices{max-width:43%}
 .voy.piloting .voy-caption{font-size:14px}
+.voy.piloting .voy-caption strong{min-height:3em}
 @media(pointer:coarse),(max-width:900px){
  .voy .pilot canvas.pilot-radar{bottom:111px;right:16px;width:80px}
  .pilot-pad{display:block;position:absolute;bottom:13px;left:12px;right:12px}

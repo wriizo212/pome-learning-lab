@@ -2,10 +2,11 @@ import {classifyHand} from '../gesture/gesture-math.mjs';
 
 export function gestures(button,video,status,act,handFrame){
  let generation=0,stream,worker,detector,timer,deadline,last=-1,held='',since=0,fired=false,loading=false;
- let interval=80,lastSubmit=0,inFlight=false;
+ let interval=80,lastSubmit=0,inFlight=false,frameToken=0;
  const base=new URL('../gesture/',import.meta.url);
  const say=message=>{if(status.textContent!==message)status.textContent=message};
  function stop(message='Camera off'){
+  if(frameToken)video.cancelVideoFrameCallback?.(frameToken);frameToken=0;
   generation++;loading=false;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();worker=null;
   stream?.getTracks().forEach(track=>track.stop());stream=null;detector?.close();detector=null;
   video.srcObject=null;video.hidden=true;held='';fired=false;last=-1;inFlight=false;act('clear');act('hideAim');
@@ -21,17 +22,32 @@ export function gestures(button,video,status,act,handFrame){
   else{act('clear');if(!fired&&now-since>750&&command!=='clear'){act(command,1-points[8].x,points[8].y);fired=true}}
   say(({clear:hand?'Stopped':'Show a hand',move:'Walking / approaching',look:'Looking',inspect:'Pinch · inspect',cut:'Three fingers · cutaway',view:'Two fingers · camera view',role:'Four fingers · change worker'})[command]);
  }
- function schedule(id){if(id===generation)timer=setTimeout(()=>sample(id),Math.max(10,lastSubmit+interval-performance.now()))}
+ function schedule(id){
+  if(id!==generation)return;
+  if(handFrame&&video.requestVideoFrameCallback&&video.cancelVideoFrameCallback){
+   frameToken=video.requestVideoFrameCallback(now=>{
+    if(id!==generation)return;
+    clearTimeout(timer);frameToken=0;
+    if(now-lastSubmit<interval-8)schedule(id);else sample(id)
+   });
+   timer=setTimeout(()=>{
+    if(id!==generation)return;
+    video.cancelVideoFrameCallback(frameToken);frameToken=0;sample(id)
+   },Math.max(290,interval*2))
+  }else timer=setTimeout(()=>sample(id),Math.max(10,lastSubmit+interval-performance.now()))
+ }
  function result(id,points){
   if(id!==generation)return;
   clearTimeout(deadline);inFlight=false;const now=performance.now(),cost=now-lastSubmit;
-  interval=Math.min(280,Math.max(worker?65:120,interval*.7+cost*(worker?1.7:3)*.3));
+  const minimum=handFrame?(worker?(points?64:105):160):worker?65:120;
+  interval=Math.min(230,Math.max(minimum,interval*.45+cost*(worker?1.55:3)*.55));
   if(handFrame)handFrame(points,now);else interpret(points,now);
   schedule(id);
  }
  async function sample(id){
   if(id!==generation||inFlight)return;
-  if(video.readyState<2||video.currentTime===last){timer=setTimeout(()=>sample(id),24);return}
+  if(stream?.getVideoTracks()[0]?.readyState!=='live'){stop('Camera disconnected');return}
+  if(video.readyState<2||video.currentTime===last){timer=setTimeout(()=>sample(id),48);return}
   last=video.currentTime;lastSubmit=performance.now();inFlight=true;
   try{
    if(worker){
@@ -56,10 +72,22 @@ export function gestures(button,video,status,act,handFrame){
   if(stream||loading){stop();return}const id=++generation;loading=true;
   button.textContent='Cancel camera';say('Requesting camera…');
   try{
-   const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:320,max:640},height:{ideal:240,max:480},frameRate:{ideal:15,max:20}}});
+   let s;
+   try{
+    s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:320,max:handFrame?400:640},height:{ideal:240,max:handFrame?300:480},frameRate:{ideal:15,max:handFrame?15:20}}})
+   }catch(error){
+    if(id!==generation)return;
+    if(error.name!=='OverconstrainedError')throw error;
+    s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:15}}})
+   }
    if(id!==generation){s.getTracks().forEach(t=>t.stop());return}
-   stream=s;video.srcObject=s;await video.play();if(id!==generation)return;video.hidden=false;say('Loading hand tracking…');
-   stream.getVideoTracks()[0].onended=()=>{if(id===generation)stop('Camera disconnected')};
+   stream=s;
+   const track=s.getVideoTracks()[0];
+   if(!track||track.readyState!=='live'){stop('Camera disconnected');return}
+   track.onended=()=>{if(id===generation)stop('Camera disconnected')};
+   video.srcObject=s;await video.play();if(id!==generation)return;
+   if(track.readyState!=='live'){stop('Camera disconnected');return}
+   video.hidden=false;say('Loading hand tracking…');
    if(!window.Worker||!window.createImageBitmap||!window.OffscreenCanvas){await fallback(id);return}
    try{worker=new Worker(new URL('camera-worker.js',base))}catch{await fallback(id);return}
    let started=false;

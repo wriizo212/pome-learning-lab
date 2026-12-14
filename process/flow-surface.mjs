@@ -1,0 +1,83 @@
+import * as T from './three.module.min.js';
+
+// Tileable wave slopes and a turbulence mask packed into one small texture.
+// No reflection camera, framebuffer copy or per-frame height uploads.
+let ripples;
+function slopes(){
+ if(ripples)return ripples;
+ const n=128,a=new Uint8Array(n*n*4),h=new Float32Array(n*n);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const u=x*2*Math.PI/n,v=y*2*Math.PI/n;
+  h[y*n+x]=Math.sin(3*u+4*v+Math.sin(5*v))+.58*Math.cos(7*u-4*v+.9*Math.sin(6*u+3*v))+.29*Math.sin(11*u+9*v+Math.cos(8*v))+.14*Math.cos(19*v-17*u)
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const i=y*n+x;
+  a[i*4]=T.MathUtils.clamp(128+85*(h[y*n+((x+1)%n)]-h[y*n+((x+n-1)%n)]),0,255);
+  a[i*4+1]=T.MathUtils.clamp(128+85*(h[(y+1)%n*n+x]-h[(y+n-1)%n*n+x]),0,255);
+  a[i*4+2]=128+h[i]*56;a[i*4+3]=255
+ }
+ ripples=new T.DataTexture(a,n,n);ripples.wrapS=ripples.wrapT=T.RepeatWrapping;
+ ripples.generateMipmaps=true;ripples.minFilter=T.LinearMipmapLinearFilter;ripples.magFilter=T.LinearFilter;ripples.needsUpdate=true;
+ return ripples
+}
+export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
+ const uniforms={
+  clock:time,noiseMap:{value:slopes()},tint:{value:new T.Color(color)},alpha:{value:opacity},
+  source:{value:new T.Vector4(...spot)},rows:{value:new T.Vector3(rows[0]??99,rows[1]??99,rows[2]??99)},
+  chop:{value:calm},gloss:{value:rough<.1?1:0}
+ };
+ const material=new T.ShaderMaterial({
+  uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+  vertexShader:`
+   uniform float clock,chop;
+   uniform vec4 source;uniform vec3 rows;
+   varying vec3 wp;varying vec2 motion;
+   void main(){
+    wp=(modelMatrix*vec4(position,1.)).xyz;
+    vec3 dr=abs(rows-wp.zzz);
+    float aerate=max(0.,1.-min(min(dr.x,dr.y),dr.z)*5.);
+    float d=length(wp.xz-source.xy);
+    float impact=source.w*max(0.,1.-d/source.z);
+    motion=vec2(aerate,impact);
+    wp.y+=(.004+.007*chop)*sin(8.*wp.x+3.*wp.z+clock*2.4)
+          +(.003+.009*aerate)*sin(13.*wp.z-8.*wp.x-clock*4.)
+          +.024*impact*cos(38.*d-clock*7.);
+    gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);
+   }`,
+  fragmentShader:`
+   uniform sampler2D noiseMap;
+   uniform float clock,alpha,chop,gloss;
+   uniform vec4 source;uniform vec3 tint;
+   varying vec3 wp;varying vec2 motion;
+   void main(){
+    vec2 p=wp.xz;
+    vec3 a=texture2D(noiseMap,p*.89+clock*vec2(-.041,.035)).rgb;
+    vec3 b=texture2D(noiseMap,p.yx*vec2(1.76,-2.07)+clock*vec2(.024,.057)+a.rg*.046).rgb;
+    float agitation=motion.x+motion.y;
+    vec2 grad=(a.rg-.5+.62*(b.gr-.5))*(.49+agitation*.85+chop*.3);
+    vec2 toSource=p-source.xy;
+    grad+=toSource*(motion.y*1.25*cos(length(toSource)*38.-clock*7.));
+    vec3 n=normalize(vec3(grad.x,1.,grad.y));
+    vec3 view=normalize(cameraPosition-wp);
+    float facing=abs(dot(view,n));
+    vec3 refl=reflect(-view,n);
+    float fresnel=.12+gloss*.08+.68*pow(1.-min(1.,facing),3.);
+    float sky=smoothstep(-.08,.48,refl.y+.14*a.b);
+    vec3 env=mix(vec3(.035,.085,.07),vec3(.5,.76,.89),sky);
+    float gleam=max(dot(refl,normalize(vec3(-.48,.77,.48))),0.);
+    vec3 rgb=mix(tint*(.52+.72*a.b+.16*b.b),env,fresnel);
+    rgb+=vec3(1.,.93,.73)*(pow(gleam,145.)*1.6+.21*pow(gleam,17.));
+    float foam=smoothstep(.59,.83,b.b*.53+a.b*.47+agitation*.25);
+    foam*=min(1.,agitation*1.45);
+    rgb=mix(rgb,vec3(.85,.92,.82),foam*.87);
+    float cover=min(.96,alpha+.18*fresnel+.34*foam+.2*pow(gleam,32.));
+    if(!gl_FrontFacing)cover*=.48;
+    gl_FragColor=vec4(rgb,cover);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`
+ });
+ material.opacity=opacity;
+ material.onBeforeRender=()=>{uniforms.alpha.value=material.opacity};
+ return material
+}

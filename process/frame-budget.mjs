@@ -1,7 +1,7 @@
 /*
  Keeps the scene sharp first and smooth second.
 
- Resolution is fixed by a pixel budget, never by the frame rate: the canvas is drawn at
+ Outside Adventure the resolution is fixed by a pixel budget. The canvas is drawn at
  the screen's native resolution until it would exceed the tier's budget (about Full HD
  on the balanced tier), and never below one image pixel per CSS pixel. Scaling the
  image down to win frames is what made the scenes look blurry, so it no longer happens.
@@ -21,12 +21,17 @@ export const FULL_HD=1920*1080;
 export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={}){
  const WARMUP=3500,BUSY=13.5,SLOW_FPS=55,FAST_FPS=58;
  let pixels=cap>100?cap:FULL_HD,boostK=1,ratio=0;
+ let flying=false,tracking=false,scale=1,fastFlight=0,slowFlight=0;
  let start=0,frames=0,warmUntil=performance.now()+WARMUP,slowWindows=0,fastWindows=0,lastStruggle=-1e9,recoveredAt=-1e9,recoverBlocked=false;
  let frameStart=0,cpuMs=0,gpuMs=null,frameNo=0,active=null;const pending=[];
  const gl=renderer.getContext(),timer=gl.getExtension?.('EXT_disjoint_timer_query_webgl2'),canvas=renderer.domElement;
  // Native resolution, limited to the pixel budget and to 2x (beyond that the eye gains nothing).
  function target(){
   const dpr=window.devicePixelRatio||1,area=Math.max(1,(canvas.clientWidth||1)*(canvas.clientHeight||1));
+  if(flying){
+   const cap=Math.min(pixels,tracking?1200000:1800000);
+   return Math.max(.68,Math.min(dpr,1.6,Math.sqrt(cap/area))*scale)
+  }
   return Math.max(Math.min(dpr,1),Math.min(dpr,2,Math.sqrt(pixels*boostK/area)));
  }
  function apply(){const r=Math.round(target()*100)/100;if(Math.abs(r-ratio)>.01){ratio=r;renderer.setPixelRatio(r)}}
@@ -37,6 +42,20 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
  }
  function decide(now,fps){
   apply();
+  if(flying){
+   // Keep the HTML instruments at native resolution. Adapt only the 3D buffer,
+   // with a long recovery interval to avoid a sawtooth in visual quality.
+   if(document.hidden||now<warmUntil)return;
+   if(fps<54&&(gpuMs===null||gpuMs>9||cpuMs>10)){
+    fastFlight=0;
+    if(++slowFlight>=2&&ratio>.69){scale=Math.max(.68,scale-(fps<42?.14:.08));slowFlight=0;apply()}
+   }else{
+    slowFlight=0;
+    if(fps>=58&&(gpuMs===null||gpuMs<10)){if(++fastFlight>=10){scale=Math.min(1,scale+.06);fastFlight=0;apply()}}
+    else fastFlight=0
+   }
+   return
+  }
   if(now<warmUntil||document.hidden){slowWindows=fastWindows=0;return}
   const work=Math.max(cpuMs,gpuMs??0),measured=gpuMs!==null;
   const slow=fps<SLOW_FPS&&(measured?work>BUSY:true);
@@ -55,6 +74,13 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
   }else fastWindows=0;
  }
  return {
+  flight(on,hands){
+   if(flying===on&&tracking===hands)return;
+   if(flying!==on){scale=1;start=0;warmUntil=performance.now()+1200}
+   flying=on;tracking=hands;slowFlight=fastFlight=0;
+   if(hands&&gpuMs>12)scale=Math.min(scale,.9);
+   apply()
+  },
   idle(){start=0;fastWindows=0;warmUntil=Math.max(warmUntil,performance.now()+800)},
   warm(){warmUntil=performance.now()+WARMUP},
   // Pixel budget for the current quality tier (legacy callers may still pass a ratio; it is ignored).

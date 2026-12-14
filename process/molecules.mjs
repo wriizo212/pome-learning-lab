@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {waterMaterial} from './flow-surface.mjs?v=shift29';
 
 /*
  Shared chemistry kit: ball-and-stick molecules (CPK colours) and particles that the
@@ -107,9 +108,8 @@ export function lerpPath(pts,f,out){const n=pts.length-1,u=clamp01(f)*n,i=Math.m
 // calm: base agitation; rows: up to 3 z-lines of strong agitation (aeration diffusers); spot: [x,z,radius,strength].
 export const liquidClock={value:0};
 export function liquidSurface(parent,{x,y,z,w,d,r,color,opacity=.86,rough=.18,calm=0,rows=[],spot=[0,0,1,0]}){
- const geo=r?new T.CircleGeometry(r,48,0,Math.PI*2):new T.PlaneGeometry(w,d,Math.max(8,Math.round(w*16)),Math.max(6,Math.round(d*16)));geo.rotateX(-Math.PI/2);
- const mat=new T.MeshStandardMaterial({color,roughness:rough,metalness:.15,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});
- addWaves(mat,{calm,rows,spot});
+ const geo=r?new T.RingGeometry(0,r,48,12):new T.PlaneGeometry(w,d,Math.max(8,Math.round(w*16)),Math.max(6,Math.round(d*16)));geo.rotateX(-Math.PI/2);
+ const mat=waterMaterial({color,opacity,calm,rows,spot,rough},liquidClock);
  const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.receiveShadow=true;m.renderOrder=2;parent.add(m);
  return {mesh:m,mat,update(){}};
 }

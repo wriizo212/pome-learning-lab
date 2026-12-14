@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
-import {skiff} from './skiff.mjs?v=shift28';
-import {pilotConsole} from './pilot.mjs?v=shift28';
+import {flightWorld} from './flight-world.mjs?v=shift29';
+import {skiff} from './skiff.mjs?v=shift29';
+import {pilotConsole} from './pilot.mjs?v=shift29';
 import {route,samples,tests,launch} from './voyage.mjs?v=shift27';
 
 const clamp=T.MathUtils.clamp;
@@ -14,7 +15,7 @@ const intro='Hi, captain! I’m Mira. Let’s follow a drop of wastewater and di
 const topics=['Screening|Penapisan','Microbes & energy|Mikrob dan tenaga','Water quality|Kualiti air'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const vector=a=>new T.Vector3(...a);
-export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated,toggle,molecules}){
+export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated,toggle,molecules,environment}){
  const launchBtn=document.createElement('button'),panel=document.createElement('dialog'),sound=play.sound;
  const anchor=document.createComment('reactor canvas');
  launchBtn.className='voy-launch';launchBtn.id='adventure';panel.className='voy';
@@ -31,7 +32,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  const el=k=>panel.querySelector('.voy-'+k);
  const btn=(id,label,cls='')=>'<button type="button" data-voy="'+id+'" class="'+cls+'">'+label+'</button>';
  const main=(id,label)=>btn(id,tr(label),'voy-main');
- let pilot,manual=false,free=false,hud,old,state,stops,idx,q,choices,wrong,pre,post,scans,first=false,paused=false,muted=false;
+ let world,pilot,manual=false,free=false,hud,old,state,stops,idx,q,choices,wrong,pre,post,scans,first=false,paused=false,muted=false;
  let clock=0,talking=false,speechId=0,line='',mood=0,flight=null,heading=0,pitch=0,bank=0,pointer=null,hiddenLabels=[];
  const pos=new T.Vector3(),aim=new T.Vector3(),forward=new T.Vector3(),synth=window.speechSynthesis;
  function hush(){speechId++;talking=false;sound.hush()}
@@ -116,6 +117,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   language=lang();hud??=skiff();pilot??=pilotConsole({scene,camera,panel,sound,tr,command:id=>panel.querySelector('[data-voy='+id+']')?.click()});stops=integrated()?route:route.slice(0,-1);
   old={mode:visitor.mode(),near:camera.near,fov:camera.fov,cut:toggle.getAttribute('aria-pressed'),chem:molecules.getAttribute('aria-pressed'),sound:sound.enabled,tab:canvas.tabIndex};
   visitor.stop();visitor.setMode('orbit');if(old.cut!=='true')toggle.click();if(old.chem!=='true')molecules.click();
+  world??=flightWorld(scene,renderer,environment());world.enter();
   old.fog=scene.fog;scene.fog=new T.FogExp2(0xc3d7d6,.018);
   scene.traverse(n=>{if(n.isSprite&&n.userData.r==null){hiddenLabels.push([n,n.layers.mask]);n.layers.disableAll()}});
   camera.near=.023;camera.fov=60;camera.updateProjectionMatrix();
@@ -128,7 +130,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   pilot.end();hud.park();hush();sound.enable(old.sound);panel.close();anchor.replaceWith(canvas);canvas.tabIndex=old.tab;
   camera.near=old.near;camera.fov=old.fov;camera.updateProjectionMatrix();
   if(old.cut!=='true')toggle.click();if(old.chem!=='true')molecules.click();
-  scene.fog=old.fog;hiddenLabels.forEach(([n,mask])=>n.layers.mask=mask);hiddenLabels=[];flight=pointer=null;
+  world.leave();scene.fog=old.fog;hiddenLabels.forEach(([n,mask])=>n.layers.mask=mask);hiddenLabels=[];flight=pointer=null;
   if(old.mode!=='orbit')visitor.setMode(old.mode);
   else launchBtn.focus({preventScroll:true})
  }
@@ -217,7 +219,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   }
   if(!paused&&!muted){camera.getWorldDirection(forward);sound.listen(pos.x,pos.z,-Math.atan2(forward.x,-forward.z),dt)}
   hud.mount(scene,pilot.running?pilot.craft:null,cockpit,clock);
-  renderer.render(scene,camera);
+  world.prepare(camera,pilot.tracking,pilot.running?pilot.craft:null);renderer.render(scene,camera);
   hud.render(renderer,{w:canvas.clientWidth,h:canvas.clientHeight,t:reduced.matches?0:clock,bank:pilot.running?bank:bank+speed*.23,speed,talking,mood,first:cockpit})
  }
  return {get active(){return panel.open},get paused(){return paused},render,close}

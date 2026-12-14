@@ -13,7 +13,7 @@ export class HandPilot{
   const h=classifyHand(points);
   if(!h){this.reset();return}
   const pose=h.count===0?'brake':h.pinchRatio<.27?'lock':h.count===5?'thrust':h.count===4?'reverse':h.count===3?'boost':h.count===2?'view':'turn';
-  const k=now-this.at>350?1:.48;
+  const k=now-this.at>350?1:1-Math.exp(-(now-this.at)/83);
   this.x+=(dead(.5-h.palm.x)-this.x)*k;this.y+=(dead(.53-h.palm.y)-this.y)*k;
   this.at=now;this.pose=pose;
   this.thrust=pose==='thrust'||pose==='boost'?1:pose==='reverse'?-.6:0;
@@ -45,7 +45,7 @@ export class Flight{
  }
  clear(){
   this.keys.clear();this.hand.reset();this.stick.x=this.stick.y=0;
-  this.v.setScalar(0);this.turn=this.bank=this.speed=this.bump=0;this.boost=false;
+  this.v.setScalar(0);this.turn=this.bank=this.speed=this.bump=this.handX=this.handY=0;this.boost=false;
  }
  begin(pos,points,free){
   this.clear();this.free=free;this.p.copy(pos);this.points=points;this.gate=0;
@@ -60,8 +60,12 @@ export class Flight{
   const h=this.hand;h.expire(now);
   const key=k=>Number(this.keys.has(k)),stick=this.stick;
   const steering=!!h.thrust||h.pose==='turn';
-  const yaw=key('ArrowRight')-key('ArrowLeft')+(steering?h.x:0);
-  const tilt=key('ArrowUp')-key('ArrowDown')+(steering?h.y:0);
+  // Smooth at render frequency, independent of camera cadence. Brake and tracking
+  // loss bypass the steering filter so a stale measurement cannot keep turning.
+  this.handX=steering?damp(this.handX,h.x,18,dt):0;
+  this.handY=steering?damp(this.handY,h.y,18,dt):0;
+  const yaw=key('ArrowRight')-key('ArrowLeft')+this.handX;
+  const tilt=key('ArrowUp')-key('ArrowDown')+this.handY;
   const advance=clamp(key('KeyW')-key('KeyS')+stick.y+h.thrust,-1,1);
   const slide=clamp(key('KeyD')-key('KeyA')+stick.x,-1,1),lift=key('KeyE')-key('KeyQ');
   const brake=key('Space')||h.pose==='brake';

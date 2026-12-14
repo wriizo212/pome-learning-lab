@@ -27,7 +27,18 @@ const ship=new Flight();
 ship.begin(new Vector3(0,3,5),[[0,3,0]],true);
 ship.hand.sample(pose(5,-.21),100);
 ship.step(.05,110);assert.ok(ship.speed>0&&ship.yaw>0);
+assert.ok(ship.handX<ship.hand.x,'render interpolates rather than stepping to a new hand position');
 ship.hand.sample(pose(0),160);ship.step(.05,165);assert.ok(ship.speed<.17);
+assert.equal(ship.handX,0,'closed fist must also stop steering');
+const responses=[8,12,15].map(rate=>{
+ const f=new Flight();f.begin(new Vector3(0,3,5),[[0,3,0]],true);
+ f.hand.sample(pose(1),0);
+ for(let i=1;i<=rate;i++)f.hand.sample(pose(1,-.2),i*500/rate);
+ return f.hand.x
+});
+assert.ok(Math.max(...responses)-Math.min(...responses)<.001,'response is independent of sampling cadence');
+ship.hand.sample(pose(5,.28),200);ship.step(.03,205);
+ship.step(.03,700);assert.equal(ship.handX,0,'stalled video clears steering');
 ship.clear();ship.keys.add('KeyE');
 for(let i=0;i<100;i++)ship.step(.05,i*50);
 assert.ok(ship.p.y<=8.5&&ship.p.y>8.3);

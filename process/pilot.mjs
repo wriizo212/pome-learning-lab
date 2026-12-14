@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {Flight} from './flight.mjs?v=shift28';
-import {gestures} from './visitor-hands.mjs?v=shift28';
+import {Flight} from './flight.mjs?v=shift29';
+import {gestures} from './visitor-hands.mjs?v=shift29';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const poses={idle:'Show hand|Tunjuk tangan',thrust:'Forward|Maju',reverse:'Reverse|Undur',turn:'Aim|Halakan',boost:'Boost|Pecut',brake:'Brake|Brek',view:'Switch view|Tukar pandangan',lock:'Align|Jajar'};
@@ -11,7 +11,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const craft=new Flight(),view=panel.querySelector('.voy-view'),box=document.createElement('div');
  box.className='pilot';box.hidden=true;
  box.innerHTML='<div class="pilot-sight"></div><div class="pilot-marker"><b></b></div>'+
-  '<div class="pilot-strip"><div class="pilot-speed"></div><div class="pilot-height"></div><div class="pilot-yaw"></div></div>'+
+  '<div class="pilot-strip"><div class="pilot-speed"></div><div class="pilot-height"></div><div class="pilot-yaw"></div><div class="pilot-fps"></div></div>'+
   '<div class="pilot-target"></div><div class="pilot-controls"><button class="pilot-cam"></button><button class="pilot-help">?</button></div>'+
   '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><i hidden></i></div><span role="status"></span></div>'+
   '<div class="pilot-pad"><div class="pilot-stick"><b></b></div><div class="pilot-lift"><button data-key="KeyE">↑</button><button data-key="KeyQ">↓</button><button data-key="ShiftLeft">»</button><button data-key="Space">■</button></div></div>'+
@@ -22,8 +22,10 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const stick=get('stick'),nub=stick.firstChild,marker=get('marker'),target=get('target');
  const proxy=document.createElement('button'),message=document.createElement('span');
  let running=false,paused=false,lastUI=0,pointer=null,originalTip='',prompt=null;
+ let started=0,frames=0,results=0,rate=0;
  const stop=gestures(proxy,vid,message,()=>{},(points,now)=>{
   if(!running||paused||!manual.hidden)return;
+  if(vid.srcObject)results++;
   const fire=craft.hand.sample(points,now);
   if(fire==='view')command('view');if(fire==='lock')craft.align();
   dot.hidden=!points;
@@ -36,8 +38,8 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   const on=proxy.getAttribute('aria-pressed')==='true',busy=proxy.textContent==='Cancel camera';
   cam.setAttribute('aria-pressed',String(on));
   set(cam,tr(on?'■ Camera|■ Kamera':busy?'Cancel|Batal':'✋ Hands|✋ Tangan'));
-  const text=on?tr(poses[craft.hand.pose])+(craft.hand.progress?' '+Math.round(craft.hand.progress*100)+'%':''):message.textContent;
-  set(status,text==='Camera off'?'':text);
+  const text=on?tr(poses[craft.hand.pose])+(craft.hand.progress?' '+Math.round(craft.hand.progress*100)+'%':'')+(rate?' · '+rate+' Hz':''):message.textContent;
+  set(status,text==='Camera off'?'':text==='Camera disconnected'?tr('Camera disconnected • Try again|Kamera terputus • Cuba lagi'):text);
   get('preview').hidden=vid.hidden&&!status.textContent;
   dot.hidden=vid.hidden||craft.hand.pose==='idle';
   const tip=panel.querySelector('.voy-caption strong');
@@ -150,6 +152,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   set(marker.firstChild,(back?'↶ ':Math.abs(x)>=40?x>0?'→ ':'← ':'')+craft.distance.toFixed(1)+' m');
  }
  function start(at,points,free){
+  started=performance.now();frames=results=rate=0;set(get('fps'),'– FPS');
   craft.begin(at,points,free);running=true;box.hidden=false;ring.visible=path.visible=true;
   panel.classList.add('piloting');refresh()
  }
@@ -159,6 +162,11 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  }
  function update(dt,t,first,reduce){
   const now=performance.now(),hold=paused||!manual.hidden;
+  if(!paused)frames++;
+  if(now-started>=1000){
+   set(get('fps'),paused?'Ⅱ':Math.round(1000*frames/(now-started))+' FPS');
+   rate=Math.round(1000*results/(now-started));frames=results=0;started=now
+  }
   const event=hold?null:craft.step(dt,now);
   if(event==='gate')sound.fx.pickup();
   if(event==='dock')return {dock:true};
@@ -174,5 +182,5 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   }
   return {cockpit}
  }
- return {craft,start,end,update,key,get running(){return running},pause(value){paused=value;if(value){release();stop();sound.engine(null)}box.inert=value}}
+ return {craft,start,end,update,key,get running(){return running},get tracking(){return running&&!!vid.srcObject},pause(value){paused=value;if(value){release();stop();sound.engine(null)}box.inert=value}}
 }

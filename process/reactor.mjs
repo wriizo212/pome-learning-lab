@@ -1,9 +1,9 @@
-import {createAdventure} from './adventure.mjs?v=shift28';
-import {frameBudget} from './frame-budget.mjs?v=shift26';
+import {createAdventure} from './adventure.mjs?v=shift29';
+import {frameBudget} from './frame-budget.mjs?v=shift29';
 import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
-import {reactorScenery} from './reactor-scenery.mjs?v=shift26';
+import {reactorScenery} from './reactor-scenery.mjs?v=shift29';
 import {hdZoom,hardware} from './hd.mjs?v=shift26';
 import {reactorPlay} from './play.mjs?v=shift28';
 import * as T from './three.module.min.js';
@@ -11,8 +11,8 @@ import * as T from './three.module.min.js';
 import {batchStations} from './batch.mjs';
 import {populate} from './crew.mjs?v=shift26';
 import {explore} from './explore.mjs?v=shift26';
-import {reactorProcess} from './reactor-flows.mjs?v=shift26';
-import {legend} from './molecules.mjs?v=shift26';
+import {reactorProcess} from './reactor-flows.mjs?v=shift29';
+import {legend} from './molecules.mjs?v=shift29';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';
@@ -22,7 +22,7 @@ const canvas=view.querySelector('canvas'), select=view.querySelector('select'), 
 const units=[...diagram.querySelectorAll('[data-stage]')];
 units.forEach((u,i)=>select.add(new Option(u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
-try{renderer=new T.WebGLRenderer({canvas,antialias:tierName!=='lite',powerPreference:'high-performance'})}catch{view.remove()}
+try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove()}
 if(renderer) build();
 function build(){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(37,1,.1,170);
@@ -152,7 +152,7 @@ function build(){
  const UNIT_INFO=['inlet','uasb','aeration','biogas engine','drying bed','outlet'];
  updateMotion();view.querySelector('.reactor-controls').onclick=e=>{switch(e.target.dataset.command){case 'home':home();break;case 'in':zoom(-1);break;case 'out':zoom(1);break;case 'motion':paused=!paused;updateMotion();break;case 'molecules':{const on=molecules.getAttribute('aria-pressed')!=='true';molecules.setAttribute('aria-pressed',String(on));flows.chem.show(on);view.querySelector('.chem-legend').hidden=!on;break}case 'section':budget.refreshShadows();cut=!cut;solids.forEach(m=>m.visible=!cut);toggle.setAttribute('aria-pressed',String(cut));break}};
  solids.forEach(m=>m.visible=false);
- const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules});
+ const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}};
  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.009,dy*.007);drag.x=e.clientX;drag.y=e.clientY};
  canvas.onpointercancel=()=>drag=null;canvas.onpointerup=e=>{if(drag&&drag.moved<6&&document.pointerLockElement!==canvas){const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
