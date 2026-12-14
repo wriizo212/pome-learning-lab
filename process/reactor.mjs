@@ -1,11 +1,11 @@
-import {createAdventure} from './adventure.mjs?v=shift33';
-import {frameBudget} from './frame-budget.mjs?v=shift32';
+import {createAdventure} from './adventure.mjs?v=shift34';
+import {frameBudget} from './frame-budget.mjs?v=shift34';
 import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
 import {reactorScenery} from './reactor-scenery.mjs?v=shift29';
 import {hdZoom,hardware} from './hd.mjs?v=shift26';
-import {reactorPlay} from './play.mjs?v=shift32';
+import {reactorPlay} from './play.mjs?v=shift34';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';

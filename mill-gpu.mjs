@@ -5,10 +5,10 @@ import {legend} from './process/molecules.mjs?v=shift26';
 import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=shift26';
 import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=shift26';
-import {arcadePlay} from './process/play.mjs?v=shift26';
+import {arcadePlay} from './process/play.mjs?v=shift34';
 import {addWaves} from './process/molecules.mjs?v=shift26';
 import {hdZoom,hardware} from './process/hd.mjs?v=shift26';
-import {frameBudget} from './process/frame-budget.mjs?v=shift26';
+import {frameBudget} from './process/frame-budget.mjs?v=shift34';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=shift26';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=shift26';
 /* GPU mill diorama. Dimensions share a single model-space scale. */

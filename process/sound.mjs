@@ -1,11 +1,12 @@
+import {voiceURL} from './voice-index.mjs?v=shift34';
 /*
  Procedural sound for the plant: procedural effects and prerecorded neural narration.
  One-shot effects, positional ambient loops (gain and stereo pan follow the listener)
- and NPC voices through the browser's speech synthesis. Nothing plays until enabled
+ and locally hosted dialogue with speech synthesis for custom lines. Nothing plays until enabled
  from a user gesture.
 */
 export function createSound(){
- let ctx=null,master=null,enabled=false,noiseBuf=null,scale=1,panAt=0,lx=0,lz=0,lyaw=0;const loops=[];let voices=[];
+ let ctx=null,master=null,enabled=false,noiseBuf=null,scale=1,panAt=0,lx=0,lz=0,lyaw=0;const loops=[];
  function init(){
   if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=(b+.02*w)/1.02;d[i]=w*.6+b*3}
@@ -65,14 +66,25 @@ export function createSound(){
    const ang=Math.atan2(dx,-dz)+yaw;l.panner.pan.setTargetAtTime(Math.max(-.9,Math.min(.9,Math.sin(ang))),now(),.15)}
   birdTimer-=dt;if(birdTimer<=0){birdTimer=2+Math.random()*5;const f=2600+Math.random()*1800,pan=Math.random()*1.6-.8;for(let i=0;i<2+Math.random()*3;i++)setTimeout(()=>tone(f*(1+.1*Math.random()),.08,{type:'sine',gain:.03,to:f*1.35,pan}),i*110)}
  }
- // NPC voices with per-character pitch; callbacks drive lip movement.
- function loadVoices(){voices=(speechSynthesis?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang))}
- if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
- function say(text,{pitch=1,rate=1,voice=0,onstart,onend}={}){
-  if(!enabled||!('speechSynthesis' in window)){onstart?.();const ms=Math.min(9000,600+text.length*55);setTimeout(()=>onend?.(),ms);return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=pitch;u.rate=rate;u.lang='en-GB';
-  const pick=voices.filter(v=>/en-(GB|IN|AU|SG|MY)/i.test(v.lang));const list=pick.length?pick:voices;if(list.length)u.voice=list[voice%list.length];
-  u.onstart=()=>onstart?.();u.onend=u.onerror=()=>onend?.();speechSynthesis.speak(u);
+ // Fixed lines share the same local audio path as the guide. Only custom
+ // descriptions and offline cache misses need a browser voice.
+ function say(text,{voice=0,onstart,onend}={}){
+  hush();
+  if(!enabled){onend?.();return}
+  const url=voiceURL(text);
+  const fallback=()=>{
+   if(!('speechSynthesis' in window)){onend?.();return}
+   const u=new SpeechSynthesisUtterance(text);
+   const list=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+   const premium=list.filter(v=>/natural|neural|premium|enhanced|google/i.test(v.name));
+   const pool=premium.length?premium:list;
+   u.voice=pool[voice%pool.length]||null;u.lang=u.voice?.lang||'en-GB';
+   utter=u;u.onstart=()=>{if(utter===u)onstart?.()};
+   u.onend=u.onerror=()=>{if(utter===u){utter=null;onend?.()}};
+   speechSynthesis.speak(u)
+  };
+  if(url)narrate(url,active=>active?onstart?.():onend?.(),fallback);
+  else fallback()
  }
  // One-shot sound placed in the world: quieter with distance, panned by direction.
  function at(name,x,z,radius=12){if(!enabled||!fx[name])return;const dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>radius)return;scale=Math.max(.05,(1-d/radius)**1.5);panAt=Math.max(-.9,Math.min(.9,Math.sin(Math.atan2(dx,-dz)+lyaw)));fx[name]();scale=1;panAt=0}
@@ -93,38 +105,80 @@ export function createSound(){
  }
  // Use the existing audio context so a guide clip can start on automatic
  // arrival, including mobile browsers that require a gesture to unlock audio.
- let source=null,request=null;
+ // Share pending decodes and keep at most eight recent clips. Audio is
+ // predecoded off the render loop, including the next likely line.
+ const cache=new Map();
+ let playing=null,utter=null,epoch=0,meter=null;
+ const wave=new Uint8Array(256);
+ function bufferFor(url){
+  const key=url.href;
+  if(cache.has(key)){
+   const data=cache.get(key);cache.delete(key);cache.set(key,data);return data
+  }
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),4200);
+  const data=fetch(url,{signal:ctrl.signal}).then(res=>{
+   if(!res.ok)throw Error('Audio unavailable');
+   return res.arrayBuffer()
+  }).then(bytes=>ctx.decodeAudioData(bytes)).catch(e=>{
+   if(cache.get(key)===data)cache.delete(key);throw e
+  }).finally(()=>clearTimeout(timeout));
+  cache.set(key,data);if(cache.size>8)cache.delete(cache.keys().next().value);
+  return data
+ }
+ function warm(url){
+  if(!enabled||!ctx||!url||navigator.connection?.saveData)return;
+  bufferFor(url).catch(()=>{})
+ }
  function hush(){
-  request?.abort();request=null;
-  if(source){source.onended=null;source.stop();source.disconnect();source=null}
+  epoch++;
+  if(utter){const u=utter;utter=null;speechSynthesis.cancel();u.onend=null;u.onerror=null}
+  if(playing){
+   const {src,fade,onVoice}=playing;playing=null;
+   fade.gain.setTargetAtTime(0,now(),.005);src.stop(now()+.035);onVoice(false)
+  }
   if(master)master.gain.setTargetAtTime(.7,now(),.06);
-  if('speechSynthesis' in window)speechSynthesis.cancel()
  }
  async function narrate(url,onVoice,fallback){
   if(!enabled||!ctx){fallback();return}
-  const load=request=new AbortController();
-  const timeout=setTimeout(()=>load.abort(),8000);
+  const id=++epoch;
   try{
-   const response=await fetch(url,{signal:load.signal});
-   if(!response.ok)throw Error('Narration unavailable');
-   const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
-   if(load!==request||!enabled)return;
-   source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);
-   master.gain.setTargetAtTime(.32,now(),.06);
-   source.onended=()=>{
-    if(load!==request)return;
-    source.disconnect();source=null;request=null;
-    master.gain.setTargetAtTime(.7,now(),.12);onVoice(false)
+   let buffer;
+   try{buffer=await bufferFor(url)}
+   catch{
+    // Retry once on a cold decode or a service worker handover. Never
+    // bring an earlier line back after the player has changed station.
+    if(id!==epoch||!enabled)return;
+    buffer=await bufferFor(url)
+   }
+   if(id!==epoch||!enabled)return;
+   if(!meter){meter=ctx.createAnalyser();meter.fftSize=wave.length;meter.connect(ctx.destination)}
+   const src=ctx.createBufferSource(),fade=ctx.createGain();
+   src.buffer=buffer;src.connect(fade).connect(meter);
+   master.gain.setTargetAtTime(.28,now(),.05);
+   src.onended=()=>{
+    src.disconnect();fade.disconnect();
+    if(id!==epoch)return;
+    playing=null;master.gain.setTargetAtTime(.7,now(),.12);onVoice(false)
    };
-   source.start();onVoice(true)
+   playing={src,fade,onVoice};src.start();onVoice(true)
   }catch{
-   if(load===request){request=null;fallback()}
-  }finally{clearTimeout(timeout)}
+   if(id===epoch){playing=null;master.gain.setTargetAtTime(.7,now(),.1);fallback()}
+  }
+ }
+ function amplitude(){
+  if(!playing||!meter)return 0;
+  meter.getByteTimeDomainData(wave);
+  let peak=0;
+  for(let i=0;i<wave.length;i+=4)peak=Math.max(peak,Math.abs(wave[i]-128));
+  return Math.min(1,peak/32)
  }
  return {
   at,engine,
   get enabled(){return enabled},
-  enable(on=true){enabled=on;if(on){init();ctx?.resume()}else{ctx?.suspend();if('speechSynthesis' in window)speechSynthesis.cancel()}},
-  fx,ambient,listen,say,hush,narrate
+  get speaking(){return !!(playing||utter)},
+  enable(on=true){enabled=on;if(on){init();ctx?.resume()}else{hush();ctx?.suspend()}},
+  pause(value){if(enabled){if(value)ctx?.suspend();else ctx?.resume()}},
+  fx,ambient,listen,say,hush,narrate,warm,amplitude,
+  prepareLine(text){warm(voiceURL(text))}
  };
 }

@@ -99,7 +99,7 @@ export function skiff(){
   })
  }
  scan(null);
- function render(renderer,{w,h,t,bank,speed,talking,mood,first}){
+ function render(renderer,{w,h,t,bank,speed,talking,voiceLevel=0,mood,first}){
   if(width!==w||height!==h){
    width=w;height=h;Object.assign(lens,{left:-w/2,right:w/2,top:h/2,bottom:-h/2});lens.updateProjectionMatrix()
   }
@@ -125,7 +125,7 @@ export function skiff(){
    eyes[i].material=mood<0?hot:mood>0?lime:cyan;
    arms[i].rotation.z=(i?1:-1)*(mood>0?1.96+.35*Math.sin(10*t):i&&talking?1.36+.34*Math.sin(t*6):.21+.15*Math.sin(t*3))
   }
-  mouth.scale.y=talking?.08+Math.sin(t*23)*.053:.032;
+  mouth.scale.y=talking?.025+.112*voiceLevel:.032;
   const gap=Math.min(w*.271,156),size=Math.min(31,w*.056,h*.083);
   items.forEach((n,i)=>{
    if(!n.visible)return;

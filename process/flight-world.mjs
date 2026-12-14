@@ -109,17 +109,42 @@ function dynamicBatches(scene){
      if(root)continue;
      if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
      sphere.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
-     if(!frustum.intersectsSphere(sphere)||sphere.radius*690<camera.position.distanceTo(sphere.center))continue;
+     if(!frustum.intersectsSphere(sphere)||sphere.radius*sphere.radius*476100<camera.position.distanceToSquared(sphere.center))continue;
      batch.setMatrixAt(n,o.matrixWorld);batch.setColorAt(n++,o.material.color)
     }
-    batch.count=n;batch.instanceMatrix.needsUpdate=true;
-    if(batch.instanceColor)batch.instanceColor.needsUpdate=true
+    batch.count=n;
+    if(n){
+     batch.instanceMatrix.needsUpdate=true;
+     if(batch.instanceColor)batch.instanceColor.needsUpdate=true
+    }
    }
+   return frustum
   }
  }
 }
 
+// The flow simulation regenerates the full pools every tick. Compact only the
+// draw list, after camera placement, so turning never restarts a reaction.
+export function visibleMolecules(pools,frustum,ball){
+ for(const {mesh} of pools){
+  const matrix=mesh.instanceMatrix.array;
+  let count=0;
+  for(let i=0;i<mesh.count;i++){
+   const off=i*16;
+   ball.center.fromArray(matrix,off+12);
+   // All chemical instances use uniform scale. Include the full length of
+   // the longest model and a margin so bonds cannot pop at screen edges.
+   ball.radius=4*Math.sqrt(matrix[off]**2+matrix[off+1]**2+matrix[off+2]**2);
+   if(!frustum.intersectsSphere(ball))continue;
+   if(i!==count)matrix.copyWithin(count*16,off,off+16);
+   count++
+  }
+  mesh.count=count
+ }
+}
+
 export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details,getTier}){
+ const chemicals=Object.values(flows.chem.pools),ball=new T.Sphere();
  const sky=scene.children.find(m=>m.material?.uniforms?.zen)?.material.uniforms;
  const hemi=scene.children.find(m=>m.isHemisphereLight);
  const far=scenery.farPalms,trees=plantation(),peaks=ridges(),pool=dynamicBatches(scene);
@@ -159,7 +184,8 @@ export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details
    shadow.position.set(x+.04*y,floor,z-.056*y);
    shadow.scale.set(1+y*.27,.68+y*.19,1);shadow.material.opacity=.47/(1+y*.58)
   }
-  pool.update(camera)
+  const frustum=pool.update(camera);
+  if(craft||close)visibleMolecules(chemicals,frustum,ball)
  }
  return {enter,leave,prepare}
 }

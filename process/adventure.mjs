@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
-import {flightWorld} from './flight-world.mjs?v=shift29';
-import {skiff} from './skiff.mjs?v=shift32';
-import {pilotConsole} from './pilot.mjs?v=shift33';
-import {route,samples,tests,launch} from './voyage.mjs?v=shift27';
+import {flightWorld} from './flight-world.mjs?v=shift34';
+import {skiff} from './skiff.mjs?v=shift34';
+import {pilotConsole} from './pilot.mjs?v=shift34';
+import {route,samples,tests,launch} from './voyage.mjs?v=shift34';
 
 const clamp=T.MathUtils.clamp;
 const sum=a=>a.filter(Boolean).length;
@@ -11,7 +11,7 @@ function shuffle(keys){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
 }
-const intro='Hi, captain! I’m Mira. Let’s follow a drop of wastewater and discover how the mill recovers energy. First, make three predictions.|Hai, kapten! Saya Mira. Jom ikut setitis air sisa dan lihat bagaimana kilang mendapatkan semula tenaga. Mula-mula, buat tiga ramalan.';
+const intro='Hey, Captain! I’m Mira. Ready to follow a drop of mill wastewater? Let’s start with three quick questions.|Hai, kapten! Saya Mira. Jom ikut perjalanan air sisa kilang. Sebelum tu, cuba jawab tiga soalan ringkas.';
 const topics=['Screening|Penapisan','Microbes & energy|Mikrob dan tenaga','Water quality|Kualiti air'];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const vector=a=>new T.Vector3(...a);
@@ -43,10 +43,25 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(state==='fly'&&free&&pilot.running)return 'free';
   return ({fly:'fly',learn:'say',ask:'extra',scan:wrong?'hint':'ask',correct:'why'})[state]+idx
  }
+ function voiceURL(key){return new URL('./mira/'+(language?'ms':'en')+'/'+key+'.mp3?v=shift34',import.meta.url)}
+ function ahead(){
+  if(state==='intro')return ['free','pre0'];
+  if(state==='pre'||state==='post')return q<2?[state+(q+1)]:state==='pre'?['fly0']:['perfect','review'];
+  if(state==='fly'&&!free)return ['say'+idx];
+  if(state==='learn')return ['extra'+idx,'ask'+idx];
+  if(state==='ask')return ['ask'+idx];
+  if(state==='scan')return ['why'+idx,'hint'+idx];
+  if(state==='correct')return idx+1<stops.length?['fly'+(idx+1)]:['post0'];
+  return []
+ }
  function speak(){
   hush();if(paused||muted)return;
-  const id=speechId,url=new URL('./mira/'+(language?'ms':'en')+'/'+clip()+'.mp3',import.meta.url);
-  sound.narrate(url,value=>{if(id===speechId)talking=value},()=>{if(id===speechId)fallback()})
+  const id=speechId,url=voiceURL(clip());
+  sound.narrate(url,value=>{
+   if(id!==speechId)return;
+   talking=value;
+   if(value)for(const key of ahead())sound.warm(voiceURL(key))
+  },()=>{if(id===speechId)fallback()})
  }
  function fallback(){
   if(!synth||!window.SpeechSynthesisUtterance)return;
@@ -67,7 +82,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   el('tip').textContent=tr('Drag to look around|Seret untuk melihat sekitar');
   for(const key of ['scans','dock'])el(key).inert=paused
  }
- function paint(){
+ function paint(replay=true){
   tools();const stop=stops[idx];let title='',actions='',prompt='',note='';
   mood=0;hud.scan(null);el('scans').replaceChildren();
   const stage=String(idx+1).padStart(2,'0')+' / '+stops.length;
@@ -93,7 +108,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
     if(pilot.running){
      prompt=tr(matchMedia('(pointer:coarse),(max-width:900px)').matches?'Left stick to fly • Drag to steer • ↑ ↓ altitude • » boost • ■ brake|Kayu bedik kiri untuk terbang • Seret untuk membelok • ↑ ↓ ketinggian • » pecut • ■ brek':'WASD • E ↑ Q ↓ • Shift » • F align • Drag to steer|WASD • E ↑ Q ↓ • Shift » • F jajar • Seret untuk membelok');
      if(free){
-      line='Explore at your own pace. Choose a station, then align to face its ring. Open the hand controls to fly with your camera.|Teroka ikut rentak anda. Pilih stesen dan jajar ke arah gelang. Buka kawalan tangan untuk terbang dengan kamera.';
+      line='You’re flying! Pick a station and tap Align. Want to steer with your hand? Tap Hands.|Sekarang, kapten yang pandu! Pilih stesen dan tekan Jajar. Nak guna kamera? Tekan Tangan.';
       actions=btn('waypoint',tr('Next beacon|Sasaran lain'))+main('again','Back to base|Balik ke pangkalan')
      }else actions=btn('assist',tr('Mira • Auto'))+main('arrive','Dock ↓|Berlabuh ↓')
     }else actions=btn('takeover',tr('Take control|Ambil kawalan'))+btn('arrive',tr('Skip flight ↓|Langkau penerbangan ↓'))
@@ -116,7 +131,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   el('caption').innerHTML=(prompt?'<strong>'+prompt+'</strong>':'')+tr(line)+(note?'<small>'+note+'</small>':'');
   el('choices').innerHTML=actions;el('dock').scrollTop=0;
   el('progress').innerHTML=stops.map((s,i)=>'<i class="'+(i<scans.length?'finished':i===idx?'now':'')+'"></i>').join('');
-  speak()
+  if(replay)speak()
  }
  function change(next){state=next;paint()}
  function centre(){heading=pitch=bank=0;pointer=null}
@@ -180,15 +195,15 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(id==='exit')return close();
   if(id==='view'){first=!first;tools();return}
   if(id==='centre')return pilot.running?pilot.craft.align():centre();
-  if(id==='pause'){paused=!paused;pilot.pause(paused);sound.enable(!paused&&!muted);tools();speak();return}
-  if(id==='sound'){muted=!muted;sound.enable(!paused&&!muted);tools();speak();return}
+  if(id==='pause'){paused=!paused;pilot.pause(paused);sound.pause(paused);tools();return}
+  if(id==='sound'){muted=!muted;sound.enable(!muted);sound.pause(paused);tools();speak();return}
   if(id==='lang'){language=1-language;paint();return}
   if(id==='repeat')return speak();
   if(id==='start'||id==='mission'){manual=id==='mission';q=0;test('pre')}
   if(id==='free'){free=true;idx=0;takeoff()}
   if(id==='takeover')takeoff();
   if(id==='assist')autoFly();
-  if(id==='waypoint'){idx=(idx+1)%stops.length;pilot.craft.goal.set(...stops[idx].cam);pilot.craft.align();paint()}
+  if(id==='waypoint'){idx=(idx+1)%stops.length;pilot.craft.goal.set(...stops[idx].cam);pilot.craft.align();paint(false)}
   if(id.startsWith('answer'))answer(Number(id.slice(-1)));
   if(id==='arrive')arrive();
   if(id==='scan'||id==='learn'||id==='ask')change(id);
@@ -223,7 +238,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   }
   let cockpit=first;
   if(pilot.running){
-   const result=pilot.update(dt,clock,first,reduced.matches);
+   const result=pilot.update(dt,clock,first,reduced.matches,w,h);
    if(result.dock)arrive();
    else{pos.copy(pilot.craft.p);speed=pilot.craft.speed/4.3;bank=pilot.craft.bank;cockpit=result.cockpit}
   }
@@ -234,7 +249,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(!paused&&!muted){camera.getWorldDirection(forward);sound.listen(pos.x,pos.z,-Math.atan2(forward.x,-forward.z),dt)}
   hud.mount(scene,pilot.running?pilot.craft:null,cockpit,clock);
   world.prepare(camera,pilot.tracking,pilot.running?pilot.craft:null);renderer.render(scene,camera);
-  hud.render(renderer,{w,h,t:reduced.matches?0:clock,bank:pilot.running?bank:bank+speed*.23,speed,talking,mood,first:cockpit})
+  hud.render(renderer,{w,h,t:reduced.matches?0:clock,bank:pilot.running?bank:bank+speed*.23,speed,talking,voiceLevel:talking?sound.amplitude():0,mood,first:cockpit})
  }
  return {get active(){return panel.open},get paused(){return paused},render,close}
 }

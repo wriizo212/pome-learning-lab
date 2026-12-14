@@ -2,7 +2,7 @@ import {classifyHand} from '../gesture/gesture-math.mjs';
 
 export function gestures(button,video,status,act,handFrame,monitor){
  let generation=0,stream,worker,detector,timer,deadline,last=-1,held='',since=0,fired=false,loading=false;
- let interval=80,lastSubmit=0,inFlight=false,frameToken=0;
+ let interval=80,lastSubmit=0,inFlight=false,frameToken=0,transferVideo=false;
  const base=new URL('../gesture/',import.meta.url);
  const say=message=>{if(status.textContent!==message)status.textContent=message};
  function stop(message='Camera off'){
@@ -63,8 +63,21 @@ export function gestures(button,video,status,act,handFrame,monitor){
   last=time;lastSubmit=performance.now();inFlight=true;
   try{
    if(worker){
-    const bitmap=await createImageBitmap(video);if(id!==generation){bitmap.close();return}
-    worker.postMessage({type:'frame',hands:true,bitmap,preview:!!monitor?.active(),time:lastSubmit},[bitmap]);
+    // Transfer the decoded frame handle directly where WebCodecs is available.
+    // Keep pixel conversion away from the same thread that steers the craft.
+    let sent=false;
+    if(transferVideo){
+     let frame;
+     try{
+      frame=new VideoFrame(video,{timestamp:Math.round(lastSubmit*1000)});
+      worker.postMessage({type:'frame',hands:true,frame,preview:!!monitor?.active(),time:lastSubmit},[frame]);
+      sent=true
+     }catch{frame?.close();transferVideo=false}
+    }
+    if(!sent){
+     const bitmap=await createImageBitmap(video);if(id!==generation){bitmap.close();return}
+     worker.postMessage({type:'frame',hands:true,bitmap,preview:!!monitor?.active(),time:lastSubmit},[bitmap])
+    }
     if(handFrame&&video.requestVideoFrameCallback&&video.cancelVideoFrameCallback)schedule(id);
     deadline=setTimeout(()=>{if(id===generation)stop('Tracking interrupted. Restart camera to retry.')},8000);
    }else{if(monitor?.active())monitor.draw(null);result(id,detector.detectForVideo(video,lastSubmit).landmarks[0])}
@@ -102,17 +115,21 @@ export function gestures(button,video,status,act,handFrame,monitor){
    if(track.readyState!=='live'){stop('Camera disconnected');return}
    video.hidden=false;say('Loading hand tracking…');
    if(!window.Worker||!window.createImageBitmap||!window.OffscreenCanvas){await fallback(id);return}
-   try{worker=new Worker(new URL('camera-worker.js?v=shift32',base))}catch{await fallback(id);return}
+   try{worker=new Worker(new URL('camera-worker.js?v=shift34',base))}catch{await fallback(id);return}
    let started=false;
    const fail=()=>{if(id!==generation||!worker)return;if(!started)fallback(id);else stop('Tracking interrupted. Restart camera to retry.')};
    worker.onerror=fail;worker.onmessage=({data})=>{
     if(id!==generation)return;
-    if(data.type==='ready'){clearTimeout(deadline);started=true;interval=80;ready(id)}
+    if(data.type==='ready'){
+     transferVideo=!!(handFrame&&window.VideoFrame&&data.videoFrame);
+     clearTimeout(deadline);started=true;interval=80;ready(id)
+    }
+    else if(data.type==='useBitmap'){transferVideo=false;clearTimeout(deadline);inFlight=false;if(!frameToken)schedule(id)}
     else if(data.type==='result'){if(monitor?.active())monitor.draw(data.tile);result(id,data.hands?.[0])}
     else if(data.type==='error')fail();
    };
    deadline=setTimeout(fail,30000);
-   worker.postMessage({type:'init',base:new URL('./',base).href,hands:true,numHands:1});
+   worker.postMessage({type:'init',base:new URL('./',base).href,hands:true,numHands:1,pilot:!!handFrame});
   }catch(e){if(id===generation)stop(e.name==='NotAllowedError'?'Camera permission was declined. You can use the movement controls.':'Camera unavailable. Check the device and try again.')}
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});window.addEventListener('pagehide',()=>stop());

@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=shift32';
-import {createLearning} from './learn.mjs?v=shift26';
+import {createSound} from './sound.mjs?v=shift34';
+import {createLearning} from './learn.mjs?v=shift34';
 
 /*
  Interactive play layer shared by the Mill Arcade and the main UASB simulator: walk as a
@@ -101,7 +101,6 @@ const QUIZ_KIT={operator:QUIZ[0],sampler:QUIZ[1],tech:QUIZ[2],handler:QUIZ[3],of
  guard:[{q:'Before entering a treatment plant you should…',options:['Sign in and wear the right PPE','Run straight to the digester','Light a cigarette'],answer:0,why:'Signing in and PPE keep everyone safe and accounted for.'}],
  harvester:[{q:'How does a harvester know a bunch is ripe?',options:['A few loose fruits have dropped to the ground','The fronds turn blue','The trunk gets taller'],answer:0,why:'Ripe bunches turn reddish-orange and shed a few loose fruits.'},{q:'Why must bunches reach the mill quickly?',options:['Bruised fruit spoils and the oil quality drops','They get heavier','The bunches grow back'],answer:0,why:'Free fatty acids rise in bruised fruit, lowering the oil quality.'}],
  angler:[{q:'Why do fish leave a river polluted with untreated POME?',options:['Bacteria use up the dissolved oxygen','The water gets too cold','There is too much light'],answer:0,why:'Decomposing organics consume the oxygen fish need to breathe.'}]};
-const VOICE=[{pitch:.92,rate:1},{pitch:1.35,rate:1.04},{pitch:.78,rate:.97},{pitch:1.22,rate:1.02},{pitch:1,rate:.95},{pitch:.85,rate:.98},{pitch:.95,rate:1.03},{pitch:.7,rate:.9}];
 const JOBTALK={rake:'raking fibre off the screen so it does not choke the pumps',dump:'tipping the screenings into the skip',valve:'trimming the feed valve so the reactor is not overloaded',clipboard:'writing readings in the log',dip:'taking a water sample',test:'testing pH, DO and COD at the bench',tablet:'checking readings on my tablet',kneel:'servicing the engine — plugs and the gas filter',shovel:'shovelling dried sludge cake',tip:'tipping cake on the compost heap',detector:'sniffing the gas line for leaks',walk:'walking to my next job'};
 
 export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isPond=()=>false,isPolluted=()=>false},cfg){
@@ -126,8 +125,8 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  viewport.append(hud);
  const $=s=>hud.querySelector(s),toast=$('.play-toast'),prompt=$('.play-prompt'),status=$('.play-status'),staminaBar=$('.play-stamina i'),heldEl=$('.play-held'),card=$('.play-card'),talkEl=$('.play-talk'),questEl=$('.play-quests'),tip=$('.play-tip'),cross=$('.play-cross'),actions=$('.play-actions');
  let toastTimer=0;function say(msg,ms=3200){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),ms)}
- function showCard(key,custom,found){const d=custom||INFO[key];if(!d)return false;if(found||key)learn?.discover(found||key,d[0],d[1]);card.querySelector('h4').textContent=d[0];card.querySelector('p').textContent=d[1];card.hidden=false;sound.fx.ui();return true}
- card.querySelector('.close').onclick=()=>{card.hidden=true;canvas.focus({preventScroll:true})};
+ function showCard(key,custom,found){const d=custom||INFO[key];if(!d)return false;if(found||key)learn?.discover(found||key,d[0],d[1]);card.querySelector('h4').textContent=d[0];card.querySelector('p').textContent=d[1];card.hidden=false;sound.fx.ui();sound.prepareLine(d[0]+'. '+d[1]);return true}
+ card.querySelector('.close').onclick=()=>{card.hidden=true;sound.hush();canvas.focus({preventScroll:true})};
  card.querySelector('.speak').onclick=()=>{if(!sound.enabled)setSound(true);sound.say(card.querySelector('h4').textContent+'. '+card.querySelector('p').textContent,{pitch:1,rate:1})};
  function renderQuests(){const list=Object.values(quests);const ol=questEl.querySelector('ol');ol.replaceChildren(...list.filter(q=>q.on||q.done).map(q=>{const li=document.createElement('li');li.className=q.done?'done':'';li.innerHTML=`<b></b><small></small>`;li.querySelector('b').textContent=q.title;li.querySelector('small').textContent=q.done?'Done':q.hint;return li}));
   questEl.querySelector('summary b').textContent=list.filter(q=>q.done).length+'/'+list.length;}
@@ -171,12 +170,12 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  const TREES=cfg.trees(ctx);
  const BLOCKED=['Excuse me!','Coming through, please.','Mind the way!','Sorry, could I pass?'];
  let talking=null;
- function npcSay(i,text,done){const a=world.roles[i].actor;sound.say(text,{...VOICE[i%VOICE.length],voice:i,onstart:()=>a.talk(true),onend:()=>{a.talk(false);done?.()}})}
+ function npcSay(i,text,done){const a=world.roles[i].actor;sound.say(text,{voice:i,onstart:()=>a.talk(true),onend:()=>{a.talk(false);done?.()}})}
  function openTalk(i){if(talking!==null)endTalk();talking=i;world.hold(i,'talk');const a=world.roles[i].actor;visitor.faceTowards(a.g.position.x,a.g.position.z);
   talkEl.hidden=false;talkEl.querySelector('header b').textContent=world.roles[i].person+' · '+world.roles[i].name;talkEl.dataset.crew=i;node(i,'start');if(document.pointerLockElement===canvas)document.exitPointerLock()}
  function node(i,id){const tree=TREES[i];if(id==='quizme'){const bank=QUIZ_KIT[world.roles[i].spec.kit]||QUIZ[0],item=bank[Math.floor(Math.random()*bank.length)],who=world.roles[i].person;endTalk();learn.quiz(item,{by:who+' asks you',reward:15});return}
   if(id==='end'){npcSay(i,['Take care!','See you around.','Stay safe out there.'][Math.floor(Math.random()*3)]);endTalk();return}
-  const n=tree[id];const text=typeof n==='function'?n():n;const line=talkEl.querySelector('.line');line.textContent='';let k=0;const typer=setInterval(()=>{line.textContent=text.slice(0,k+=2);if(k>=text.length)clearInterval(typer)},18);
+  const n=tree[id];const text=typeof n==='function'?n():n;const line=talkEl.querySelector('.line');line.textContent=text;
   npcSay(i,text);const choices=talkEl.querySelector('.choices');choices.replaceChildren(...[...tree.options().slice(0,-1),['Quiz me!','quizme'],tree.options().at(-1)].map(([label,next],j)=>{const b=document.createElement('button');b.innerHTML=`<kbd>${j+1}</kbd> `;b.append(label);b.onclick=()=>{sound.fx.click();node(i,next)};return b}));}
  function endTalk(){if(talking===null)return;const i=talking;talking=null;setTimeout(()=>{world.hold(i,null);world.roles[i].actor.talk(false)},600);talkEl.hidden=true;canvas.focus({preventScroll:true})}
  talkEl.querySelector('.close').onclick=()=>{sound.hush();endTalk()};
@@ -261,7 +260,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
   const walking=visitor.isWalking();for(const a of amb)if(a.tag==='gas')a.on=!isPond();
   camera.getWorldDirection(fwd);sound.listen(camera.position.x,camera.position.z,-Math.atan2(fwd.x,-fwd.z),dt);
   spray=Math.max(0,spray-dt);dig=Math.max(0,dig-dt);if(valveTurning>0){valveTurning-=dt;world.turnValve(dt)}
-  for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking)npcSay(e.i,BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
+  for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
   if(talking!==null){const a=world.roles[talking].actor;if(Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
   if(!walking){ring.visible=false;return}
   staminaBar.style.width=Math.round(visitor.stamina*100)+'%';

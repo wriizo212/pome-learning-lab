@@ -1,6 +1,7 @@
+import {FlightCheck} from './flight-check.mjs?v=shift34';
 import * as T from './three.module.min.js';
 import {Flight} from './flight.mjs?v=shift32';
-import {gestures} from './visitor-hands.mjs?v=shift33';
+import {gestures} from './visitor-hands.mjs?v=shift34';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const poses={idle:'Show hand|Tunjuk tangan',thrust:'Forward|Maju',reverse:'Reverse|Undur',turn:'Aim|Halakan',boost:'Boost|Pecut',brake:'Brake|Brek',view:'Switch view|Tukar pandangan',lock:'Align|Jajar'};
@@ -15,7 +16,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  box.innerHTML='<div class="pilot-sight" aria-hidden="true"></div><div class="pilot-marker"><b></b></div>'+
   '<div class="pilot-strip"><div class="pilot-speed"></div><div class="pilot-height"></div><div class="pilot-yaw"></div><div class="pilot-fps"></div></div>'+
   '<div class="pilot-target"></div><div class="pilot-controls"><button class="pilot-cam"></button><button class="pilot-monitor" hidden aria-pressed="false">◉</button><button class="pilot-help">?</button></div>'+
-  '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><canvas width="160" height="120" class="pilot-tile" aria-hidden="true"></canvas><div class="pilot-zone" aria-hidden="true"></div><i hidden></i></div><span role="status"></span></div>'+
+  '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><canvas width="160" height="120" class="pilot-tile" aria-hidden="true"></canvas><div class="pilot-zone" aria-hidden="true"></div><i hidden></i></div><span role="status"></span><div class="pilot-check" hidden><output></output><button type="button"></button></div></div>'+
   '<div class="pilot-pad"><div class="pilot-stick"><b></b></div><div class="pilot-lift"><button data-key="KeyE">↑</button><button data-key="KeyQ">↓</button><button data-key="ShiftLeft">»</button><button data-key="Space">■</button></div></div>'+
   '<canvas class="pilot-radar" width="288" height="288" aria-hidden="true"></canvas><div class="pilot-manual" hidden></div>';
  view.append(box);
@@ -42,6 +43,11 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  let started=0,frames=0,results=0,rate=0,preview=false;
  let previousFrame=0,lastMiss=-Infinity,limitUntil=0;
  const monitor=get('monitor'),tile=get('tile').getContext('2d',{alpha:false,willReadFrequently:true});
+ const check=new FlightCheck(),test=get('check'),testBtn=test.querySelector('button'),report=test.querySelector('output');
+ testBtn.onclick=()=>{
+  if(check.state==='waiting'||check.state==='running')check.cancel();else check.arm();
+  refresh()
+ };
  const feed={
   active:()=>preview&&running&&!paused,
   busy:()=>performance.now()<limitUntil,
@@ -54,12 +60,13 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  };
  const blank=()=>{tile.fillStyle='#041c24';tile.fillRect(0,0,160,120)};
  blank();
- monitor.onclick=()=>{preview=!preview;if(!preview)blank();refresh()};
+ monitor.onclick=()=>{preview=!preview;if(!preview){check.cancel();blank()}refresh()};
  const stop=gestures(proxy,vid,message,()=>{},(points,now)=>{
-  if(!vid.srcObject)blank();
+  if(!vid.srcObject){check.cancel();blank()}
   if(!running||paused||!manual.hidden)return;
   if(vid.srcObject)results++;
   const fire=craft.hand.sample(points,now);
+  check.sample(craft.hand,now);
   if(fire==='view')command('view');if(fire==='lock')craft.align();
   dot.hidden=!points;
   if(points){
@@ -69,17 +76,25 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  },feed);
  function refresh(){
   const on=proxy.getAttribute('aria-pressed')==='true',busy=proxy.textContent==='Cancel camera';
-  cam.setAttribute('aria-pressed',String(on));
+  if(cam.getAttribute('aria-pressed')!==String(on))cam.setAttribute('aria-pressed',String(on));
   set(cam,tr(on?'■ Camera|■ Kamera':busy?'Cancel|Batal':'Hands|Tangan'));
   const text=on?tr(poses[craft.hand.pose])+(craft.hand.progress?' '+Math.round(craft.hand.progress*100)+'%':'')+(rate?' · '+rate+' Hz':''):message.textContent;
   set(status,text==='Camera off'?'':text==='Camera disconnected'?tr('Camera disconnected • Try again|Kamera terputus • Cuba lagi'):text);
   const caption=tr(preview?'Hide preview|Tutup pratonton':'Show preview|Buka pratonton');
-  monitor.title=caption;monitor.setAttribute('aria-label',caption);
-  monitor.hidden=!on;monitor.setAttribute('aria-pressed',String(preview));
+  if(monitor.title!==caption){monitor.title=caption;monitor.setAttribute('aria-label',caption)}
+  if(monitor.hidden===on)monitor.hidden=!on;
+  if(monitor.getAttribute('aria-pressed')!==String(preview))monitor.setAttribute('aria-pressed',String(preview));
   // The video track can feed the worker without adding another compositor layer.
   // Keep permission and connection errors visible even with the preview off.
-  get('preview').hidden=on?!preview:busy||!status.textContent;
+  const hidden=on?!preview:busy||!status.textContent;
+  if(get('preview').hidden!==hidden)get('preview').hidden=hidden;
   dot.hidden=vid.hidden||craft.hand.pose==='idle';
+  const testing=on&&preview&&craft.free;
+  if(test.hidden===testing)test.hidden=!testing;
+  if(testing){
+   set(report,check.label(performance.now(),tr));
+   set(testBtn,tr(check.state==='waiting'||check.state==='running'?'Cancel test|Batal ujian':check.state==='complete'?'Test again|Uji lagi':'Test gestures|Uji gesture'))
+  }
   const tip=panel.querySelector('.voy-caption strong');
   if(tip!==prompt){prompt=tip;originalTip=tip?.textContent}
   if(tip&&running)set(tip,on?tr('Open palm to fly • Fist to brake • 1 aim • 2 view • 3 boost • 4 reverse • Pinch to align|Buka tapak tangan untuk maju • Genggam untuk brek • 1 halakan • 2 pandangan • 3 pecut • 4 undur • Cubit untuk jajar'):originalTip)
@@ -152,9 +167,13 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const map=new T.Vector3();
  const screen=get('radar').getContext('2d');
  // North-up scope. Local X/Z offsets are in the same model units as the hull.
+ let lastX,lastZ,lastYaw,goalX,goalZ;
  function radar(){
   if(!screen)return;
   const ctx=screen,p=craft.p;
+  // Skip the scope redraw until the map or heading moves visibly.
+  if(goalX===craft.goal.x&&goalZ===craft.goal.z&&Math.abs(lastX-p.x)<.014&&Math.abs(lastZ-p.z)<.014&&Math.abs(lastYaw-craft.yaw)<.003)return;
+  goalX=craft.goal.x;goalZ=craft.goal.z;lastX=p.x;lastZ=p.z;lastYaw=craft.yaw;
   ctx.clearRect(0,0,288,288);ctx.save();ctx.translate(144,144);
   function disc(x,y,r,fill,stroke){
    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
@@ -181,7 +200,8 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  }
  // Initialise the 2D backing store and font before switching to manual flight.
  radar();
- function navigate(t){
+ let markerX,markerY;
+ function navigate(t,w,h){
   ring.position.copy(craft.goal);ring.lookAt(camera.position);ring.rotateZ(t*.27);
   ring.scale.setScalar(1+.04*Math.sin(t*3));
   path.count=0;
@@ -195,7 +215,11 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   camera.updateMatrixWorld();map.copy(craft.goal).project(camera);
   const back=map.z>1||map.z< -1;
   const x=clip((back?-map.x:map.x)*50,-40,40)||0,y=clip(-map.y*50,-32,30)||0;
-  marker.style.left=50+x+'%';marker.style.top=50+y+'%';
+  const px=Math.round(x*w/100),py=Math.round(y*h/100);
+  if(markerX!==px||markerY!==py){
+   markerX=px;markerY=py;
+   marker.style.transform='translate(-50%,-185%) translate3d('+px+'px,'+py+'px,0)'
+  }
   set(marker.firstChild,(back?'↶ ':Math.abs(x)>=40?x>0?'→ ':'← ':'')+craft.distance.toFixed(1)+' m');
  }
  function start(at,points,free){
@@ -207,7 +231,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   if(!running)return;
   running=false;ring.visible=path.visible=false;box.hidden=true;panel.classList.remove('piloting');help(false);stop();sound.engine(null)
  }
- function update(dt,t,first,reduce){
+ function update(dt,t,first,reduce,w,h){
   const now=performance.now(),hold=paused||!manual.hidden;
   // Back off inference on repeated missed refreshes, then try full speed
   // again after a calm period. Keep flight physics and input smoothing live.
@@ -219,6 +243,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
    }
    previousFrame=now
   }
+  if(hold)check.cancel();else check.frame(now);
   if(!paused)frames++;
   if(now-started>=1000){
    set(get('fps'),paused?'Ⅱ':Math.round(1000*frames/(now-started))+' FPS');
@@ -228,7 +253,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   if(event==='gate')sound.fx.pickup();
   if(event==='dock')return {dock:true};
   const cockpit=craft.place(camera,first,dt,reduce);
-  navigate(t);
+  navigate(t,w,h);
   if(now-lastUI>66){
    lastUI=now;refresh();radar();sound.engine(hold?null:craft.speed/4.3);
    set(get('speed'),craft.speed.toFixed(1)+' m/s');

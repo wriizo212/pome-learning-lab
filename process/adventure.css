@@ -1,4 +1,4 @@
-@import url('./pilot.css?v=shift32');
+@import url('./pilot.css?v=shift34');
 .reactor-view button.voy-launch{
  display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 18px;margin:0;border:0;border-radius:0;
  color:#f2fff9;background:radial-gradient(ellipse at 78% 115%,#196454,transparent 58%),#081e26;

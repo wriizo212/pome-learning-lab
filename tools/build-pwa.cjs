@@ -39,7 +39,7 @@ fs.writeFileSync('manifest.webmanifest',JSON.stringify({
 },null,1));
 
 /* ---- service worker ---- */
-const files=execSync('git ls-files',{encoding:'utf8'}).split('\n').filter(f=>f&&!f.startsWith('process/mira/')&&!/^(tools\/|README|\.|sw\.js$)/.test(f)&&!/gesture\/vendor\//.test(f)&&!/\.test\./.test(f));
+const files=execSync('git ls-files',{encoding:'utf8'}).split('\n').filter(f=>f&&!f.endsWith('.mp3')&&!/^(tools\/|README|\.|sw\.js$)/.test(f)&&!/gesture\/vendor\//.test(f)&&!/\.test\./.test(f));
 for(const extra of ['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'])if(!files.includes(extra))files.push(extra);
 const hash=require('crypto').createHash('sha1');for(const f of files.sort())hash.update(f+fs.statSync(f).size+fs.statSync(f).mtimeMs);
 const version=hash.digest('hex').slice(0,10);

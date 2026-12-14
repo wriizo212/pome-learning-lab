@@ -45,13 +45,13 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
  function quiz(item,{by='',reward=20,onDone}={}){
   quizItem=item;answered=false;quizDone=onDone;quizEl.hidden=false;quizEl.querySelector('.by').textContent=by;quizEl.querySelector('h4').textContent=item.q;quizEl.querySelector('.why').textContent='';quizEl.querySelector('.next').hidden=true;
   quizEl.dataset.reward=reward;quizEl.querySelector('.opts').replaceChildren(...item.options.map((o,i)=>{const b=document.createElement('button');b.innerHTML=`<kbd>${i+1}</kbd> `;b.append(o);b.onclick=()=>answer(i);return b}));
-  if(document.pointerLockElement)document.exitPointerLock();if(sound.enabled)sound.say(item.q,{pitch:1.02,rate:1.02});
+  if(document.pointerLockElement)document.exitPointerLock();if(sound.enabled){sound.say(item.q);sound.prepareLine(item.why)}
  }
  function answer(i){if(answered||!quizItem)return;answered=true;const ok=i===quizItem.answer,btns=[...quizEl.querySelectorAll('.opts button')];
   btns.forEach((b,k)=>{b.disabled=true;b.dataset.state=k===quizItem.answer?'right':k===i?'wrong':''});
   quizEl.querySelector('.why').textContent=(ok?'Correct! ':'Not quite. ')+quizItem.why;quizEl.querySelector('.next').hidden=false;quizEl.querySelector('.next').focus({preventScroll:true});
   if(ok){S.correct++;sound.fx.success();award(Number(quizEl.dataset.reward),'quiz');if(S.correct>=5)badge('ace')}else{sound.fx.beep(-.6);award(5,'quiz')}save();
-  if(sound.enabled)sound.say((ok?'Correct! ':'Not quite. ')+quizItem.why,{pitch:1.02,rate:1.04})}
+  if(sound.enabled)sound.say(quizItem.why)}
  quizEl.querySelector('.next').onclick=()=>{quizEl.hidden=true;sound.hush();const d=quizDone;quizDone=quizItem=null;d?.();visitor.controls.ownerDocument&&viewport.querySelector('canvas')?.focus({preventScroll:true})};
  function handleKey(code){if(!quizEl.hidden){if(code.startsWith('Digit'))answer(Number(code.slice(5))-1);else if(code==='KeyE'&&answered)quizEl.querySelector('.next').click();return true}return false}
 
