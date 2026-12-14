@@ -1,4 +1,4 @@
-import {createAdventure} from './adventure.mjs?v=shift32';
+import {createAdventure} from './adventure.mjs?v=shift33';
 import {frameBudget} from './frame-budget.mjs?v=shift32';
 import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';

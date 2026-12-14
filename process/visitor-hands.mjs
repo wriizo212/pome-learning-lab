@@ -44,7 +44,11 @@ export function gestures(button,video,status,act,handFrame,monitor){
   if(id!==generation)return;
   clearTimeout(deadline);inFlight=false;const now=performance.now(),cost=now-lastSubmit;
   const active=handFrame&&worker&&(points||monitor?.active());
-  const minimum=handFrame?(worker?(active?51:105):160):worker?65:120;
+  let minimum=worker?65:120;
+  if(handFrame){
+   minimum=worker?105:160;
+   if(active)minimum=monitor?.busy()?92:51
+  }
   // At 15 Hz a 55 ms detection can still consume the next frame. Avoid
   // rounding that case up to two frame periods. Never queue a second job.
   const spacing=active?Math.min(cost*1.04,66):cost*(worker?1.55:3);

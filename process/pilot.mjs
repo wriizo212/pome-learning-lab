@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {Flight} from './flight.mjs?v=shift32';
-import {gestures} from './visitor-hands.mjs?v=shift32';
+import {gestures} from './visitor-hands.mjs?v=shift33';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const poses={idle:'Show hand|Tunjuk tangan',thrust:'Forward|Maju',reverse:'Reverse|Undur',turn:'Aim|Halakan',boost:'Boost|Pecut',brake:'Brake|Brek',view:'Switch view|Tukar pandangan',lock:'Align|Jajar'};
@@ -40,9 +40,11 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const proxy=document.createElement('button'),message=document.createElement('span');
  let running=false,paused=false,lastUI=0,pointer=null,originalTip='',prompt=null;
  let started=0,frames=0,results=0,rate=0,preview=false;
+ let previousFrame=0,lastMiss=-Infinity,limitUntil=0;
  const monitor=get('monitor'),tile=get('tile').getContext('2d',{alpha:false,willReadFrequently:true});
  const feed={
   active:()=>preview&&running&&!paused,
+  busy:()=>performance.now()<limitUntil,
   draw(image){
    if(image)tile.putImageData(image,0,0);
    else if(vid.readyState>=2){
@@ -207,6 +209,16 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  }
  function update(dt,t,first,reduce){
   const now=performance.now(),hold=paused||!manual.hidden;
+  // Back off inference on repeated missed refreshes, then try full speed
+  // again after a calm period. Keep flight physics and input smoothing live.
+  if(hold||!vid.srcObject){previousFrame=limitUntil=0;lastMiss=-Infinity}
+  else{
+   if(previousFrame&&now-previousFrame>26){
+    if(now-lastMiss<500)limitUntil=now+3500;
+    lastMiss=now
+   }
+   previousFrame=now
+  }
   if(!paused)frames++;
   if(now-started>=1000){
    set(get('fps'),paused?'Ⅱ':Math.round(1000*frames/(now-started))+' FPS');
