@@ -22,6 +22,7 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
  const WARMUP=3500,BUSY=13.5,SLOW_FPS=55,FAST_FPS=58;
  let pixels=cap>100?cap:FULL_HD,boostK=1,ratio=0;
  let flying=false,tracking=false,scale=1,fastFlight=0,slowFlight=0;
+ let previous=0,lateFrames=0;
  let start=0,frames=0,warmUntil=performance.now()+WARMUP,slowWindows=0,fastWindows=0,lastStruggle=-1e9,recoveredAt=-1e9,recoverBlocked=false;
  let frameStart=0,cpuMs=0,gpuMs=null,frameNo=0,active=null;const pending=[];
  const gl=renderer.getContext(),timer=gl.getExtension?.('EXT_disjoint_timer_query_webgl2'),canvas=renderer.domElement;
@@ -40,18 +41,21 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
   for(let i=pending.length-1;i>=0;i--){const q=pending[i];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))continue;
    const disjoint=gl.getParameter(timer.GPU_DISJOINT_EXT);if(!disjoint){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(ms<200)gpuMs=gpuMs===null?ms:gpuMs*.7+ms*.3}gl.deleteQuery(q);pending.splice(i,1)}
  }
- function decide(now,fps){
+ function decide(now,fps,late){
   apply();
   if(flying){
    // Keep the HTML instruments at native resolution. Adapt only the 3D buffer,
    // with a long recovery interval to avoid a sawtooth in visual quality.
    if(document.hidden||now<warmUntil)return;
-   if(fps<54&&(gpuMs===null||gpuMs>9||cpuMs>10)){
+   // A burst of fast frames can hide repeated missed refreshes in the average.
+   // Leave isolated camera permission or startup stalls out of the decision.
+   const uneven=late>=4;
+   if((fps<57||uneven)&&(gpuMs===null||gpuMs>9||cpuMs>10)){
     fastFlight=0;
-    if(++slowFlight>=2&&ratio>.69){scale=Math.max(.68,scale-(fps<42?.14:.08));slowFlight=0;apply()}
+    if(++slowFlight>=(tracking&&uneven?1:2)&&ratio>.69&&scale>.68){scale=Math.max(.68,scale-(fps<42?.14:.08));slowFlight=0;apply()}
    }else{
     slowFlight=0;
-    if(fps>=58&&(gpuMs===null||gpuMs<10)){if(++fastFlight>=10){scale=Math.min(1,scale+.06);fastFlight=0;apply()}}
+    if(!uneven&&fps>=58&&(gpuMs===null||gpuMs<10)){if(++fastFlight>=10){scale=Math.min(1,scale+.06);fastFlight=0;apply()}}
     else fastFlight=0
    }
    return
@@ -96,9 +100,11 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
   tick(now){
    frameStart=performance.now();
    if(timer&&!active&&frameNo++%6===0){active=gl.createQuery();gl.beginQuery(timer.TIME_ELAPSED_EXT,active)}
-   if(!start){start=now;frames=0;apply();return}
+   if(!start){previous=start=now;frames=lateFrames=0;apply();return}
+   if(flying&&now-previous>24)lateFrames++;
+   previous=now;
    frames++;
-   if(now-start>=1000){const fps=frames*1000/(now-start);report?.(Math.round(fps),this.stats);start=now;frames=0;decide(now,fps)}
+   if(now-start>=1000){const fps=frames*1000/(now-start);report?.(Math.round(fps),this.stats);start=now;frames=0;decide(now,fps,lateFrames);lateFrames=0}
   },
   end(){
    cpuMs=cpuMs*.9+(performance.now()-frameStart)*.1;

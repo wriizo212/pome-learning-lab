@@ -1,5 +1,5 @@
-import {createAdventure} from './adventure.mjs?v=shift30';
-import {frameBudget} from './frame-budget.mjs?v=shift30';
+import {createAdventure} from './adventure.mjs?v=shift31';
+import {frameBudget} from './frame-budget.mjs?v=shift31';
 import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -179,7 +179,7 @@ function build(){
  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.07,(now-last)/1000);last=now;if(!vis||view.hidden||document.hidden){budget.idle();return}
  const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;if(w!==width||h!==height){w=width;h=height;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;dynamic.forEach(fn=>fn(t));
- if(adventure.active){world.takeEvents();adventure.render(dt);budget.end();return}
+ if(adventure.active){world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;const dd=cd*Math.max(1,1.52/camera.aspect);

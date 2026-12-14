@@ -17,21 +17,19 @@
 .pilot-yaw{color:#8af2ff}
 .pilot-fps{color:#b1cdc9;min-width:6ch}
 @media(max-width:430px){.pilot-fps{display:none}}
-.voy .pilot canvas.pilot-radar{position:absolute;inset:auto 2.4% 24px auto;width:clamp(114px,12vw,155px);height:auto;border-radius:50%;filter:drop-shadow(0 3px 5px #0515184d)}
+.voy .pilot canvas.pilot-radar{position:absolute;inset:auto 2.4% 24px auto;width:clamp(114px,12vw,155px);height:auto}
 .pilot.boost{box-shadow:inset 0 -22px 80px #75ffed57}
 .pilot.boost .pilot-strip{border-color:#d2fb78}
 .pilot-target{top:61px;left:2%;color:var(--glow);font-size:11px;border-left:3px solid currentColor}
 .boost .pilot-target{color:#ffc474}
-.pilot-sight,.pilot-sight:after,.pilot-sight:before{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.pilot-sight{width:35px;height:35px;border:1px solid #eaffffdd;border-radius:100%;filter:drop-shadow(0 1px 2px #002733)}
-.pilot-sight:after,.pilot-sight:before{content:"";height:2px;width:55px;background:linear-gradient(to right,white 24%,transparent 24% 76%,white 76%)}
-.pilot-sight:after{width:4px;height:4px;border-radius:50%;background:white}
+.pilot-sight{position:absolute;left:calc(50% - 32px);top:calc(50% - 32px);width:64px;height:64px;background-size:100% 100%}
 .pilot-marker{position:absolute;transform:translate(-50%,-185%);white-space:nowrap}
 .pilot-marker b{display:block;border:1px solid var(--glow);color:var(--glow);background:var(--hud);border-radius:6px;padding:4px 9px}
 .pilot-preview{position:absolute;top:62px;right:2%;max-width:190px;border-radius:12px;overflow:hidden;background:var(--hud)}
 .pilot-preview video:not([hidden]){display:block;width:clamp(94px,12vw,152px);height:auto;transform:scaleX(-1)}
 .pilot-feed{position:relative}
-.pilot-feed:has(video:not([hidden])):before{content:"";position:absolute;z-index:1;left:41.5%;top:44.5%;width:17%;height:17%;border-radius:3px;border:1px dashed #eaffbcbb}
+.pilot-zone{position:absolute;z-index:1;left:41.5%;top:44.5%;width:17%;height:17%;background-size:100% 100%}
+.pilot-feed video[hidden]+.pilot-zone{display:none}
 .pilot-feed i{z-index:2}
 .pilot-preview span{display:block;max-width:180px;padding:6px 8px;color:#ceff96;font:600 12px/1.3 system-ui;overflow-wrap:anywhere}
 .pilot-preview i{position:absolute;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:#deff87;outline:2px solid #18383b}
@@ -43,6 +41,10 @@
 .voy.piloting .voy-choices{max-width:43%}
 .voy.piloting .voy-caption{font-size:14px}
 .voy.piloting .voy-caption strong{min-height:3em}
+/* Hold the drawable area steady when the launch text becomes flight controls. */
+@media(min-width:901px) and (min-height:650px){
+ .voy .voy-dock{min-height:168px}
+}
 @media(pointer:coarse),(max-width:900px){
  .voy .pilot canvas.pilot-radar{bottom:111px;right:16px;width:80px}
  .pilot-pad{display:block;position:absolute;bottom:13px;left:12px;right:12px}

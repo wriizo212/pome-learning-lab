@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {frameBudget} from './frame-budget.mjs';
+
+globalThis.window={devicePixelRatio:1};
+globalThis.document={hidden:false};
+let ratio=0;
+const budget=frameBudget({
+ shadowMap:{},
+ domElement:{clientWidth:1000,clientHeight:600},
+ getContext:()=>({}),
+ setPixelRatio:value=>{ratio=value}
+});
+let t=Math.ceil(performance.now())+5000;
+function frame(ms){t+=ms;budget.tick(t);budget.end()}
+function smooth(){for(let i=0;i<60;i++)frame(i%3===0?16:17)}
+function uneven(){
+ // Still 60 frames per second, but five intervals miss a refresh.
+ for(let i=0;i<5;i++){frame(35);for(let j=0;j<11;j++)frame(15)}
+}
+budget.flight(true,false);
+frame(0);smooth();
+budget.flight(true,true);
+assert.equal(ratio,1);
+frame(100);for(let i=0;i<50;i++)frame(18);
+assert.equal(ratio,1,'one startup delay should not resize the buffer');
+uneven();
+assert.equal(ratio,.92,'repeated missed refreshes while tracking should lower 3D load');
+for(let i=0;i<9;i++)smooth();
+assert.equal(ratio,.92);
+smooth();
+assert.equal(ratio,.98,'restore detail gradually after sustained smooth rendering');
+budget.flight(false,false);
+assert.equal(ratio,1,'restore the normal process model');
+console.log('Adventure frame pacing OK');

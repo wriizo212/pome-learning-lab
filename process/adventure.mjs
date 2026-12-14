@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=shift29';
-import {skiff} from './skiff.mjs?v=shift29';
-import {pilotConsole} from './pilot.mjs?v=shift30';
+import {skiff} from './skiff.mjs?v=shift31';
+import {pilotConsole} from './pilot.mjs?v=shift31';
 import {route,samples,tests,launch} from './voyage.mjs?v=shift27';
 
 const clamp=T.MathUtils.clamp;
@@ -123,7 +123,9 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   camera.near=.023;camera.fov=60;camera.updateProjectionMatrix();
   canvas.before(anchor);canvas.tabIndex=-1;el('view').prepend(canvas);
   (document.fullscreenElement||document.body).append(panel);
-  panel.showModal();sound.enable(!muted);sound.fx.pickup();restart()
+  panel.showModal();sound.enable(!muted);sound.fx.pickup();restart();
+  hud.prepare(renderer,camera,scene);
+  pilot.prepare(renderer)
  }
  function close(){
   if(!panel.open)return;
@@ -198,7 +200,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  };
  window.addEventListener('keydown',keyboard,true);
  document.addEventListener('visibilitychange',()=>{if(panel.open&&document.hidden&&!paused)el('tools').querySelector('[data-voy=pause]').click()});
- function render(dt){
+ function render(dt,w,h){
   if(paused)dt=0;clock+=dt;
   let speed=0;bank*=Math.exp(-dt*4);
   if(flight){
@@ -220,7 +222,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(!paused&&!muted){camera.getWorldDirection(forward);sound.listen(pos.x,pos.z,-Math.atan2(forward.x,-forward.z),dt)}
   hud.mount(scene,pilot.running?pilot.craft:null,cockpit,clock);
   world.prepare(camera,pilot.tracking,pilot.running?pilot.craft:null);renderer.render(scene,camera);
-  hud.render(renderer,{w:canvas.clientWidth,h:canvas.clientHeight,t:reduced.matches?0:clock,bank:pilot.running?bank:bank+speed*.23,speed,talking,mood,first:cockpit})
+  hud.render(renderer,{w,h,t:reduced.matches?0:clock,bank:pilot.running?bank:bank+speed*.23,speed,talking,mood,first:cockpit})
  }
  return {get active(){return panel.open},get paused(){return paused},render,close}
 }

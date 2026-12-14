@@ -135,5 +135,13 @@ export function skiff(){
   const prev=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();
   try{renderer.render(deck,lens)}finally{renderer.autoClear=prev}
  }
- return {render,scan,mount,park};
+ // The chase camera moves the ship from the overlay into a foggy, lit scene.
+ // Compile that variant during the briefing, before the player takes control.
+ let prepared=false;
+ function prepare(renderer,camera,scene){
+  if(prepared||!renderer.compileAsync)return;
+  prepared=true;
+  renderer.compileAsync(ship,camera,scene).catch(()=>{prepared=false})
+ }
+ return {render,scan,mount,park,prepare};
 }

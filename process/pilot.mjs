@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {Flight} from './flight.mjs?v=shift29';
+import {Flight} from './flight.mjs?v=shift31';
 import {gestures} from './visitor-hands.mjs?v=shift29';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
@@ -10,14 +10,31 @@ const clip=T.MathUtils.clamp;
 export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const craft=new Flight(),view=panel.querySelector('.voy-view'),box=document.createElement('div');
  box.className='pilot';box.hidden=true;
- box.innerHTML='<div class="pilot-sight"></div><div class="pilot-marker"><b></b></div>'+
+ // Single, pre-rasterised transparent sights avoid compositing several new
+ // gradient, dashed-border and shadow layers during the first flight frame.
+ box.innerHTML='<div class="pilot-sight" aria-hidden="true"></div><div class="pilot-marker"><b></b></div>'+
   '<div class="pilot-strip"><div class="pilot-speed"></div><div class="pilot-height"></div><div class="pilot-yaw"></div><div class="pilot-fps"></div></div>'+
   '<div class="pilot-target"></div><div class="pilot-controls"><button class="pilot-cam"></button><button class="pilot-monitor" hidden aria-pressed="false">◉</button><button class="pilot-help">?</button></div>'+
-  '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><i hidden></i></div><span role="status"></span></div>'+
+  '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><div class="pilot-zone" aria-hidden="true"></div><i hidden></i></div><span role="status"></span></div>'+
   '<div class="pilot-pad"><div class="pilot-stick"><b></b></div><div class="pilot-lift"><button data-key="KeyE">↑</button><button data-key="KeyQ">↓</button><button data-key="ShiftLeft">»</button><button data-key="Space">■</button></div></div>'+
   '<canvas class="pilot-radar" width="288" height="288" aria-hidden="true"></canvas><div class="pilot-manual" hidden></div>';
  view.append(box);
  const get=name=>box.querySelector('.pilot-'+name);
+ function reticle(guide){
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.strokeStyle=guide?'#deffa4':'#efffff';g.fillStyle='#fff';
+  g.lineWidth=guide?7:3;g.shadowColor='#002833';g.shadowBlur=6;
+  if(guide){g.setLineDash([20,12]);g.strokeRect(5,5,118,118)}
+  else{
+   g.beginPath();g.arc(64,64,35,0,Math.PI*2);g.stroke();
+   g.fillRect(9,62,27,4);g.fillRect(92,62,27,4);
+   g.beginPath();g.arc(64,64,4,0,Math.PI*2);g.fill()
+  }
+  return 'url('+c.toDataURL()+')'
+ }
+ get('sight').style.backgroundImage=reticle(false);
+ get('zone').style.backgroundImage=reticle(true);
  const cam=get('cam'),vid=box.querySelector('video'),dot=get('preview').querySelector('i'),status=get('preview').querySelector('span'),manual=get('manual');
  const stick=get('stick'),nub=stick.firstChild,marker=get('marker'),target=get('target');
  const proxy=document.createElement('button'),message=document.createElement('span');
@@ -39,7 +56,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  function refresh(){
   const on=proxy.getAttribute('aria-pressed')==='true',busy=proxy.textContent==='Cancel camera';
   cam.setAttribute('aria-pressed',String(on));
-  set(cam,tr(on?'■ Camera|■ Kamera':busy?'Cancel|Batal':'✋ Hands|✋ Tangan'));
+  set(cam,tr(on?'■ Camera|■ Kamera':busy?'Cancel|Batal':'Hands|Tangan'));
   const text=on?tr(poses[craft.hand.pose])+(craft.hand.progress?' '+Math.round(craft.hand.progress*100)+'%':'')+(rate?' · '+rate+' Hz':''):message.textContent;
   set(status,text==='Camera off'?'':text==='Camera disconnected'?tr('Camera disconnected • Try again|Kamera terputus • Cuba lagi'):text);
   const caption=tr(preview?'Hide preview|Tutup pratonton':'Show preview|Buka pratonton');
@@ -111,6 +128,13 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  ring.add(marks);
  const path=new T.InstancedMesh(new T.OctahedronGeometry(.021),halo,14);
  path.frustumCulled=false;path.visible=false;scene.add(path);
+ let prepared=false;
+ function prepare(renderer){
+  if(prepared||!renderer.compileAsync)return;
+  prepared=true;
+  // Include the instanced marker shader while the briefing is on screen.
+  renderer.compileAsync(ring,camera,scene).catch(()=>{prepared=false})
+ }
  const map=new T.Vector3();
  const screen=get('radar').getContext('2d');
  // North-up scope. Local X/Z offsets are in the same model units as the hull.
@@ -141,6 +165,8 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   ctx.fillStyle='#63efef29';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,110,-2.09,-1.05);ctx.fill();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(13,13);ctx.lineTo(0,7);ctx.lineTo(-13,13);ctx.fill();ctx.restore()
  }
+ // Initialise the 2D backing store and font before switching to manual flight.
+ radar();
  function navigate(t){
   ring.position.copy(craft.goal);ring.lookAt(camera.position);ring.rotateZ(t*.27);
   ring.scale.setScalar(1+.04*Math.sin(t*3));
@@ -190,5 +216,5 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   }
   return {cockpit}
  }
- return {craft,start,end,update,key,get running(){return running},get tracking(){return running&&!!vid.srcObject},pause(value){paused=value;if(value){release();stop();sound.engine(null)}box.inert=value}}
+ return {craft,prepare,start,end,update,key,get running(){return running},get tracking(){return running&&!!vid.srcObject},pause(value){paused=value;if(value){release();stop();sound.engine(null)}box.inert=value}}
 }

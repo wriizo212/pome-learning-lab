@@ -15,9 +15,16 @@ function pose(n,shift=0){
 }
 const hand=new HandPilot();
 for(const [n,name] of ['brake','turn','view','boost','reverse','thrust'].entries()){
- hand.sample(pose(n),n*120);assert.equal(hand.pose,name)
+ hand.sample(pose(n),n*120);hand.sample(pose(n),n*120+25);assert.equal(hand.pose,name)
 }
 assert.equal(hand.thrust,1);hand.expire(1050);assert.equal(hand.thrust,0);
+const stable=new HandPilot();
+for(const [i,count] of [5,4,5,3,5,4].entries()){
+ stable.sample(pose(count),i*66);assert.equal(stable.pose,'thrust')
+}
+stable.sample(pose(4),396);assert.equal(stable.pose,'reverse');
+stable.sample(pose(0),462);assert.equal(stable.pose,'brake');
+stable.sample(pose(5),528);stable.sample(null,594);assert.equal(stable.thrust,0);
 hand.sample(pose(2),1100);assert.equal(hand.sample(pose(2),1800),'view');
 assert.equal(hand.sample(pose(2),2600),undefined);
 const pinch=pose(3);pinch[4]=pinch[8];

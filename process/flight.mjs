@@ -8,11 +8,17 @@ const toward=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // Flight commands expire even if the media stream stalls with a palm in view.
 export class HandPilot{
  constructor(){this.gate=new HoldGate(670);this.reset()}
- reset(){this.gate.reset();this.at=-Infinity;this.pose='idle';this.x=this.y=0;this.thrust=0;this.progress=0}
+ reset(){this.gate.reset();this.at=-Infinity;this.pending=null;this.pose='idle';this.x=this.y=0;this.thrust=0;this.progress=0}
  sample(points,now){
   const h=classifyHand(points);
   if(!h){this.reset();return}
-  const pose=h.count===0?'brake':h.pinchRatio<.27?'lock':h.count===5?'thrust':h.count===4?'reverse':h.count===3?'boost':h.count===2?'view':'turn';
+  let pose=h.count===0?'brake':h.pinchRatio<.27?'lock':h.count===5?'thrust':h.count===4?'reverse':h.count===3?'boost':h.count===2?'view':'turn';
+  // A single miscount of the thumb must not reverse the ship or fire a boost.
+  // Confirm changes between thrust modes on the next sample. Braking, aiming
+  // and missing landmarks always bypass this filter.
+  if(this.thrust&&pose!==this.pose&&['boost','thrust','reverse'].includes(pose)&&now-this.at<210&&this.pending!==pose){
+   this.pending=pose;pose=this.pose
+  }else this.pending=null;
   const k=now-this.at>350?1:1-Math.exp(-(now-this.at)/83);
   this.x+=(dead(.5-h.palm.x)-this.x)*k;this.y+=(dead(.53-h.palm.y)-this.y)*k;
   this.at=now;this.pose=pose;
