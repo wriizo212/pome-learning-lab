@@ -31,4 +31,24 @@ smooth();
 assert.equal(ratio,.98,'restore detail gradually after sustained smooth rendering');
 budget.flight(false,false);
 assert.equal(ratio,1,'restore the normal process model');
+const gl={
+ QUERY_RESULT_AVAILABLE:1,QUERY_RESULT:2,getExtension:()=>({}),
+ createQuery:()=>({}),beginQuery(){},endQuery(){},deleteQuery(){},
+ getParameter:()=>false,getQueryParameter:(_,key)=>key===1?true:24000000
+};
+const sizes=[];
+const busy=frameBudget({
+ shadowMap:{},domElement:{clientWidth:1000,clientHeight:600},
+ getContext:()=>gl,setPixelRatio:r=>sizes.push(r)
+});
+busy.flight(true,false);
+function tick(ms){t+=ms;busy.tick(t);busy.end()}
+for(let i=0;i<18;i++)tick(17);
+assert.deepEqual(sizes,[1],'GPU time alone is insufficient to cut resolution');
+for(let i=0;i<5;i++)tick(31);
+assert.equal(sizes.length,2,'respond in less than a second to repeat GPU overload');
+for(let i=0;i<25;i++)tick(30);
+assert.equal(sizes.length,2,'avoid repeated buffer allocations during the cooldown');
+busy.flight(false,false);
+assert.equal(sizes.at(-1),1);
 console.log('Adventure frame pacing OK');

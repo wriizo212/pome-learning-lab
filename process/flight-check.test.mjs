@@ -16,6 +16,8 @@ for(let i=0;i<=1520;i++){
 assert.equal(check.state,'complete');
 assert.equal(check.passed,3);
 assert.equal(check.longest,120);
+assert.equal(check.smooth,15);
+assert.match(check.label(17000,t=>t.split('|')[0]),/15\/15 s/);
 assert.ok(check.minimum<100);
 check.arm();check.cancel();check.sample({pose:'thrust'},20000);
 assert.equal(check.state,'off');

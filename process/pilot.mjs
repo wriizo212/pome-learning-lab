@@ -1,4 +1,4 @@
-import {FlightCheck} from './flight-check.mjs?v=shift34';
+import {FlightCheck} from './flight-check.mjs?v=shift35';
 import * as T from './three.module.min.js';
 import {Flight} from './flight.mjs?v=shift32';
 import {gestures} from './visitor-hands.mjs?v=shift34';

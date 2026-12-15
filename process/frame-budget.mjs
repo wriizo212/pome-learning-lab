@@ -23,6 +23,7 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
  let pixels=cap>100?cap:FULL_HD,boostK=1,ratio=0;
  let flying=false,tracking=false,scale=1,fastFlight=0,slowFlight=0;
  let previous=0,lateFrames=0;
+ let heavySamples=0,nextResize=0;
  let start=0,frames=0,warmUntil=performance.now()+WARMUP,slowWindows=0,fastWindows=0,lastStruggle=-1e9,recoveredAt=-1e9,recoverBlocked=false;
  let frameStart=0,cpuMs=0,gpuMs=null,frameNo=0,active=null;const pending=[];
  const gl=renderer.getContext(),timer=gl.getExtension?.('EXT_disjoint_timer_query_webgl2'),canvas=renderer.domElement;
@@ -39,7 +40,20 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;apply();
  function pollTimer(){
   for(let i=pending.length-1;i>=0;i--){const q=pending[i];if(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))continue;
-   const disjoint=gl.getParameter(timer.GPU_DISJOINT_EXT);if(!disjoint){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(ms<200)gpuMs=gpuMs===null?ms:gpuMs*.7+ms*.3}gl.deleteQuery(q);pending.splice(i,1)}
+   const disjoint=gl.getParameter(timer.GPU_DISJOINT_EXT);
+   if(!disjoint){
+    const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;
+    if(ms<200)gpuMs=gpuMs===null?ms:gpuMs*.7+ms*.3;
+    heavySamples=flying&&ms>15&&ms<200?heavySamples+1:0
+   }else heavySamples=0;
+   gl.deleteQuery(q);pending.splice(i,1)}
+ }
+ function lighten(now,amount){
+  if(now<nextResize||ratio<=.69||scale<=.68)return;
+  scale=Math.max(.68,scale-amount);
+  heavySamples=fastFlight=slowFlight=0;
+  nextResize=now+1250;
+  apply()
  }
  function decide(now,fps,late){
   apply();
@@ -52,7 +66,7 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
    const uneven=late>=4;
    if((fps<57||uneven)&&(gpuMs===null||gpuMs>9||cpuMs>10)){
     fastFlight=0;
-    if(++slowFlight>=(tracking&&uneven?1:2)&&ratio>.69&&scale>.68){scale=Math.max(.68,scale-(fps<42?.14:.08));slowFlight=0;apply()}
+    if(++slowFlight>=(tracking&&uneven?1:2))lighten(now,fps<42?.14:.08)
    }else{
     slowFlight=0;
     if(!uneven&&fps>=58&&(gpuMs===null||gpuMs<10)){if(++fastFlight>=10){scale=Math.min(1,scale+.06);fastFlight=0;apply()}}
@@ -86,9 +100,9 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
    if(flying===on)return;
    scale=on&&pixels<=FULL_HD&&gpuMs>12?.9:1;
    start=0;warmUntil=performance.now()+1200;
-   flying=on;slowFlight=fastFlight=0;apply()
+   flying=on;slowFlight=fastFlight=heavySamples=0;nextResize=0;apply()
   },
-  idle(){start=0;fastWindows=0;warmUntil=Math.max(warmUntil,performance.now()+800)},
+  idle(){start=0;fastWindows=heavySamples=0;warmUntil=Math.max(warmUntil,performance.now()+800)},
   warm(){warmUntil=performance.now()+WARMUP},
   // Pixel budget for the current quality tier (legacy callers may still pass a ratio; it is ignored).
   setCap(c){if(c>100)pixels=c;apply();warmUntil=performance.now()+WARMUP},
@@ -104,6 +118,11 @@ export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={
    if(flying&&now-previous>24)lateFrames++;
    previous=now;
    frames++;
+   // During takeoff, react to three consecutive expensive GPU samples and
+   // actual missed refreshes without waiting for two whole FPS windows.
+   if(flying&&!document.hidden&&heavySamples>=3&&lateFrames>=3&&now-start>=250){
+    lighten(now,Math.min(.18,Math.max(.07,scale*(1-Math.sqrt(13.5/gpuMs)))))
+   }
    if(now-start>=1000){const fps=frames*1000/(now-start);report?.(Math.round(fps),this.stats);start=now;frames=0;decide(now,fps,lateFrames);lateFrames=0}
   },
   end(){
