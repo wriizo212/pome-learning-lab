@@ -38,7 +38,13 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
   book.hidden=false;if(document.pointerLockElement)document.exitPointerLock()}
  bookBtn.onclick=openBook;book.querySelector('.close').onclick=()=>{book.hidden=true};
  book.querySelector('.reset').onclick=()=>{if(!confirm('Reset your XP, badges, notebook and trail for this scene?'))return;S={xp:0,found:{},badges:{},step:0,correct:0,asked:{}};save();render();book.hidden=true;placeMarker()};
- trailBtn.onclick=()=>{if(!visitor.isWalking())bar.querySelector('.play-go').click();if(S.step>=trail.length){S.step=0;save()}placeMarker();say(`Trail: walk to the glowing marker — ${trail[S.step].title}.`,4200)};
+ let guided=key!=='ponds';
+ trailBtn.onclick=()=>{
+  if(key==='ponds'){
+   guided=!guided||S.step>=trail.length;
+   trailBtn.setAttribute('aria-pressed',guided);
+   if(!guided){quizEl.hidden=true;quizItem=null;sound.hush();say('Free exploration. Resume the trail at any time.');return}
+  }if(!visitor.isWalking())bar.querySelector('.play-go').click();if(S.step>=trail.length){S.step=0;save()}placeMarker();say(`Trail: walk to the glowing marker — ${trail[S.step].title}.`,4200)};
 
  /* ---------- quiz ---------- */
  let quizDone=null,quizItem=null,answered=false;
@@ -77,8 +83,8 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
 
  let lastStage=-2,acc=0;
  function update(dt){
-  const walking=visitor.isWalking();level.hidden=stageList.hidden=!walking;marker.visible=walking&&S.step<trail.length;
-  if(!walking){guide.hidden=true;return}
+  const walking=visitor.isWalking();level.hidden=!walking;stageList.hidden=!walking||!guided;marker.visible=walking&&guided&&S.step<trail.length;
+  if(!walking||!guided){guide.hidden=true;return}
   const t=performance.now()/1000;ring.scale.setScalar(1+.08*Math.sin(t*3));ringMat.opacity=.6+.3*Math.sin(t*3);beam.rotation.y=t*.5;
   if((acc+=dt)<.12)return;acc=0;const p=visitor.position;
   // Direction pointer to the next checkpoint, relative to where the camera looks.

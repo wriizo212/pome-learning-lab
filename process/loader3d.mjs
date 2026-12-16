@@ -6,7 +6,7 @@
  While a scene loads, the flat diagram stays visible with a small "Loading 3D…" note.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='shift35';
+const V='pond36';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
 const note=document.createElement('p');note.className='load3d';note.hidden=true;stage?.querySelector('svg:not(.ico)')?.before(note);
@@ -23,6 +23,10 @@ if(stage){
  new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))load(wanted())},{rootMargin:'700px'}).observe(stage);
  opt(0)?.addEventListener('click',()=>load('ponds'));opt(1)?.addEventListener('click',()=>load('reactor'));opt(2)?.addEventListener('click',()=>load('reactor'));
  // Jump to the mission, keeping its first sound behind a deliberate launch tap.
+ if(location.hash==='#ponds'){
+  opt(0)?.click();
+  load('ponds').then(()=>document.querySelector('.ponds-view .reactor-frame')?.scrollIntoView({block:'center'}))
+ }
  if(location.hash==='#adventure'){
   opt(1)?.click();
   load('reactor').then(()=>document.getElementById('adventure')?.scrollIntoView({block:'center'}))

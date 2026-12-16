@@ -21,7 +21,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  let player=world.roles[0].actor,pos=player.g.position;
  const label=document.createElement('label');label.textContent='Play as ';const role=document.createElement('select');world.roles.forEach((r,i)=>role.add(new Option((r.person?r.person+' · ':'')+r.name,i)));label.append(role);picker.parentElement.after(label);
  const listeners={};const on=(name,fn)=>(listeners[name]||=[]).push(fn),emit=(name,...a)=>(listeners[name]||[]).forEach(fn=>fn(...a));
- role.onchange=()=>{emit('role-change',player);player.g.visible=true;player.g.position.y=.11;baseY=.11;player=world.roles[Number(role.value)].actor;pos=player.g.position;heading=bodyYaw=player.g.rotation.y;setMode(picker.value==='orbit'?'third':picker.value)};
+ role.onchange=()=>{emit('role-change',player);player.g.visible=true;player.g.position.y=ground(pos.x,pos.z,baseY);player=world.roles[Number(role.value)].actor;pos=player.g.position;baseY=pos.y;heading=bodyYaw=player.g.rotation.y;setMode(picker.value==='orbit'?'third':picker.value)};
  let heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false;
  const vel=new T.Vector2(),baseFov=camera.fov,camPos=new T.Vector3(),camReady={v:false};
  let obstacles=arcade?[[-7.6,-5.8,-3.4,-1.8],[.75,1.05,-3.75,-3.45],[4.9,5.1,-3.4,-3.2],[-5.98,-5.9,-2.25,-.05],[-2.53,.7,-3.25,.02],[.53,4.73,-1.63,.96],[1.59,4.57,-4.21,-2.04],[-4.54,-.67,1.67,3.44],[4.95,5.45,-.42,1.02],
@@ -37,7 +37,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  function setMode(mode){
   if(picker.value==='orbit'||mode!=='orbit')heading=bodyYaw=player.g.rotation.y;
   world.control(mode==='orbit'?null:player);world.setPlayer?.(mode==='orbit'?null:pos);picker.value=mode;pad.hidden=mode==='orbit';player.g.visible=mode!=='first';
-  keys.clear();forward=turn=vertical=0;vel.set(0,0);action=null;camReady.v=false;if(mode==='orbit'){camera.fov=baseFov;camera.updateProjectionMatrix();if(document.pointerLockElement===canvas)document.exitPointerLock()}
+  baseY=ground(pos.x,pos.z,pos.y);jumpY=vy=landing=0;grounded=true;jumpQueued=false;keys.clear();forward=turn=vertical=0;vel.set(0,0);action=null;camReady.v=false;if(mode==='orbit'){camera.fov=baseFov;camera.updateProjectionMatrix();if(document.pointerLockElement===canvas)document.exitPointerLock()}
   canvas.focus({preventScroll:true});emit('mode',mode);
  }
  picker.onchange=()=>setMode(picker.value);
@@ -98,10 +98,10 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   const bob=grounded&&moved>1e-4?Math.sin(stridePhase*2)*(run?.03:.015):0;
   eye.copy(pos);eye.y+=.83+bob-landing*.06;direction.set(-Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt));
   if(picker.value==='third'){
-   right.set(Math.cos(heading),0,-Math.sin(heading));want.copy(eye).addScaledVector(right,.32);want.y+=.12;
-   chase.copy(direction).multiplyScalar(-2.15);chase.y=.55+Math.max(0,-tilt)*.4;let reach=1;for(let g=.1;g<=1.01;g+=.1){if(solid(want.x+chase.x*g,want.z+chase.z*g)){reach=Math.max(.15,g-.1);break}}
+   right.set(Math.cos(heading),0,-Math.sin(heading));want.copy(eye).addScaledVector(right,.32);want.y+=.21;
+   chase.copy(direction).multiplyScalar(-2.15);chase.y=.61+Math.max(0,-tilt)*.4;let reach=1;for(let g=.1;g<=1.01;g+=.1){if(solid(want.x+chase.x*g,want.z+chase.z*g)){reach=Math.max(.15,g-.1);break}}
    want.addScaledVector(chase,reach);if(!camReady.v){camPos.copy(want);camReady.v=true}camPos.lerp(want,1-Math.exp(-dt*14));camera.position.copy(camPos);
-   camera.lookAt(eye.x+direction.x*2+right.x*.32,eye.y+direction.y*2+.1,eye.z+direction.z*2+right.z*.32);
+   camera.lookAt(eye.x+direction.x*2+right.x*.32,eye.y+direction.y*2-.08,eye.z+direction.z*2+right.z*.32);
   }else{camera.position.copy(eye);camera.lookAt(eye.addScaledVector(direction,2))}
   const fov=baseFov+(run?7:0)+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;

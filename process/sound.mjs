@@ -1,4 +1,4 @@
-import {voiceURL} from './voice-index.mjs?v=shift34';
+import {voiceURL} from './voice-index.mjs?v=pond36';
 /*
  Procedural sound for the plant: procedural effects and prerecorded neural narration.
  One-shot effects, positional ambient loops (gain and stereo pan follow the listener)
@@ -24,6 +24,9 @@ export function createSound(){
   p.pan.value=Math.max(-1,Math.min(1,pan+panAt));g.gain.setValueAtTime(0,now());g.gain.linearRampToValueAtTime(gain*scale,now()+attack);g.gain.exponentialRampToValueAtTime(.0008,now()+dur);o.connect(g).connect(p).connect(master);o.start();o.stop(now()+dur+.05);
  }
  const fx={
+  ratchet(){tone(1050,.04,{gain:.045,to:680});noise(.11,{freq:3600,q:2,gain:.11})},
+  paddle(){noise(.28,{freq:1320,to:510,q:.7,gain:.12});tone(190,.09,{gain:.025,to:86})},
+  pour(){noise(.46,{freq:850,to:1700,q:1,gain:.085});tone(440,.12,{gain:.02,to:720})},
   step(surface='gravel',run=false){const v=run?1.4:1;if(surface==='grass')noise(.12,{freq:900,q:.7,gain:.09*v,decay:.1});else if(surface==='metal'){tone(240+Math.random()*40,.12,{type:'triangle',gain:.06*v});noise(.08,{freq:3000,q:2,gain:.05*v})}else{noise(.14,{freq:1500+Math.random()*700,q:.9,gain:.14*v,decay:.12});noise(.06,{freq:4200,q:1.5,gain:.05*v})}},
   jump(){noise(.18,{freq:600,q:.6,gain:.1})},
   land(power=1){noise(.22,{type:'lowpass',freq:420,gain:.22*Math.min(1.5,power)});noise(.12,{freq:1800,q:.8,gain:.1*power})},

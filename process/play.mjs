@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=shift34';
-import {createLearning} from './learn.mjs?v=shift34';
+import {createSound} from './sound.mjs?v=pond36';
+import {createLearning} from './learn.mjs?v=pond36';
 
 /*
  Interactive play layer shared by the Mill Arcade and the main UASB simulator: walk as a
@@ -103,9 +103,9 @@ const QUIZ_KIT={operator:QUIZ[0],sampler:QUIZ[1],tech:QUIZ[2],handler:QUIZ[3],of
  angler:[{q:'Why do fish leave a river polluted with untreated POME?',options:['Bacteria use up the dissolved oxygen','The water gets too cold','There is too much light'],answer:0,why:'Decomposing organics consume the oxygen fish need to breathe.'}]};
 const JOBTALK={rake:'raking fibre off the screen so it does not choke the pumps',dump:'tipping the screenings into the skip',valve:'trimming the feed valve so the reactor is not overloaded',clipboard:'writing readings in the log',dip:'taking a water sample',test:'testing pH, DO and COD at the bench',tablet:'checking readings on my tablet',kneel:'servicing the engine — plugs and the gas filter',shovel:'shovelling dried sludge cake',tip:'tipping cake on the compost heap',detector:'sniffing the gas line for leaks',walk:'walking to my next job'};
 
-export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isPond=()=>false,isPolluted=()=>false},cfg){
+export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,watch,isPond=()=>false,isPolluted=()=>false},cfg){
  const sound=createSound();let learn=null;
- Object.assign(INFO,cfg.info||{});
+ const info={...INFO,...cfg.info};
  const mat=(c,r=.5,m=.1,x={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...x});
  const quests=Object.fromEntries(Object.entries(cfg.quests).map(([k,q])=>[k,{...q,done:false,on:false}]));
  const W=cfg.words;
@@ -125,7 +125,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  viewport.append(hud);
  const $=s=>hud.querySelector(s),toast=$('.play-toast'),prompt=$('.play-prompt'),status=$('.play-status'),staminaBar=$('.play-stamina i'),heldEl=$('.play-held'),card=$('.play-card'),talkEl=$('.play-talk'),questEl=$('.play-quests'),tip=$('.play-tip'),cross=$('.play-cross'),actions=$('.play-actions');
  let toastTimer=0;function say(msg,ms=3200){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),ms)}
- function showCard(key,custom,found){const d=custom||INFO[key];if(!d)return false;if(found||key)learn?.discover(found||key,d[0],d[1]);card.querySelector('h4').textContent=d[0];card.querySelector('p').textContent=d[1];card.hidden=false;sound.fx.ui();sound.prepareLine(d[0]+'. '+d[1]);return true}
+ function showCard(key,custom,found){const d=custom||info[key];if(!d)return false;if(found||key)learn?.discover(found||key,d[0],d[1]);card.querySelector('h4').textContent=d[0];card.querySelector('p').textContent=d[1];card.hidden=false;sound.fx.ui();sound.prepareLine(d[0]+'. '+d[1]);return true}
  card.querySelector('.close').onclick=()=>{card.hidden=true;sound.hush();canvas.focus({preventScroll:true})};
  card.querySelector('.speak').onclick=()=>{if(!sound.enabled)setSound(true);sound.say(card.querySelector('h4').textContent+'. '+card.querySelector('p').textContent,{pitch:1,rate:1})};
  function renderQuests(){const list=Object.values(quests);const ol=questEl.querySelector('ol');ol.replaceChildren(...list.filter(q=>q.on||q.done).map(q=>{const li=document.createElement('li');li.className=q.done?'done':'';li.innerHTML=`<b></b><small></small>`;li.querySelector('b').textContent=q.title;li.querySelector('small').textContent=q.done?'Done':q.hint;return li}));
@@ -143,12 +143,13 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  learn=createLearning({viewport,bar,sound,scene,camera,visitor,key:cfg.key,trail:cfg.trail,stages:cfg.stages,say});
  let held=null,sample=null,lastPrompt='',tick=0;
  visitor.on('mode',m=>{const walking=m!=='orbit';status.hidden=!walking;prompt.hidden=true;lastPrompt='';questEl.hidden=!walking;actions.hidden=!walking||!matchMedia('(pointer:coarse)').matches;cross.classList.toggle('show',m==='first');if(!walking)endTalk();else viewport.querySelector('.chem-legend')?.removeAttribute('open');renderQuests()});
- visitor.on('role-change',()=>{if(held)drop(true);endTalk()});
+ visitor.on('role-change',()=>{if(held)drop(true);sound.hush();endTalk()});
 
  /* ---------- world items ---------- */
  function itemModel(kind){const g=new T.Group();
   if(kind==='bottle'){const glass=new T.Mesh(new T.CylinderGeometry(.03,.03,.1,14),mat(0xdff3ee,.1,0,{transparent:true,opacity:.6}));glass.position.y=.05;const cap=new T.Mesh(new T.CylinderGeometry(.024,.024,.025,12),mat(0x2d6fb0));cap.position.y=.112;g.add(glass,cap)}
-  if(kind==='rake'){const h=new T.Mesh(new T.CylinderGeometry(.014,.014,1.1,8),mat(0x9a7448,.85));h.rotation.z=Math.PI/2;h.position.y=.03;const head=new T.Mesh(new T.BoxGeometry(.04,.05,.36),mat(0xadbcbe,.4,.6));head.position.set(.55,.03,0);g.add(h,head);g.rotation.y=.6}
+  if(kind==='rake'){const h=new T.Mesh(new T.CylinderGeometry(.014,.014,1.1,8),mat(0x9a7448,.85));h.rotation.z=Math.PI/2;h.position.y=.03;const head=new T.Mesh(new T.BoxGeometry(.04,.05,.36),mat(0xadbcbe,.4,.6));head.position.set(.55,.03,0);g.add(h,head);
+   for(let k=-4;k<=4;k++){const tine=new T.Mesh(new T.BoxGeometry(.013,.082,.012),head.material);tine.position.set(.55,-.019,k*.038);g.add(tine)}g.rotation.y=.6}
   if(kind==='detector'){const b=new T.Mesh(new T.BoxGeometry(.07,.12,.04),mat(0xe0b52a,.5));b.position.y=.06;const sc=new T.Mesh(new T.PlaneGeometry(.045,.03),mat(0x2a3a30,.3,0,{emissive:0x4cff7a,emissiveIntensity:.6}));sc.position.set(0,.085,.021);g.add(b,sc)}
   if(kind==='shovel'){const h=new T.Mesh(new T.CylinderGeometry(.016,.016,.85,8),mat(0x9a7448,.85));h.rotation.z=Math.PI/2;h.position.y=.03;const bl=new T.Mesh(new T.BoxGeometry(.25,.02,.2),mat(0xadbcbe,.4,.6));bl.position.set(.5,.02,0);g.add(h,bl);g.rotation.y=-.4}
   if(kind==='extinguisher'){const b=new T.Mesh(new T.CylinderGeometry(.06,.06,.36,14),mat(0xc8291f,.35,.3));b.position.y=.18;const t=new T.Mesh(new T.CylinderGeometry(.03,.03,.06,10),mat(0x222,.5));t.position.y=.39;g.add(b,t)}
@@ -156,8 +157,35 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  const ring=new T.Mesh(new T.TorusGeometry(.2,.012,6,32),new T.MeshBasicMaterial({color:0xd9f58a,transparent:true,opacity:.75,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
  for(const [x,y,z] of cfg.crates||[]){const crate=new T.Mesh(new T.BoxGeometry(.42,.4,.36),mat(0x8c6a3b,.85));crate.position.set(x,y+.2,z);crate.castShadow=crate.receiveShadow=true;crate.userData.info='control';scene.add(crate)}
  const items=Object.entries(cfg.items).map(([kind,d])=>{const m=itemModel(kind);m.position.set(...d.at);scene.add(m);return {kind,name:d.name,mesh:m,held:false,groundY:d.at[1]}});
- function pick(it){if(held)drop();it.held=true;it.mesh.visible=false;held=it;world.equip(visitor.player,it.kind);visitor.setHeld(it.kind);sound.fx.pickup();heldEl.textContent='Holding: '+it.name;say('Picked up the '+it.name.toLowerCase()+'. '+(INFO[it.kind==='extinguisher'?'extinguisher-item':it.kind]?.[1]||''),4800)}
- function drop(silent){if(!held)return;const p=visitor.position,h=visitor.heading,dx=p.x-Math.sin(h)*.45,dz=p.z-Math.cos(h)*.45,gy=cfg.walk?.ground?cfg.walk.ground(dx,dz)-.02:0;held.mesh.position.set(dx,gy+(held.kind==='extinguisher'?0:.01),dz);held.mesh.visible=true;held.held=false;
+ // First-person tools stay on the camera side of the near plane.
+ let gripTime=0,grip=null;
+ function updateGrip(dt){
+  if(!pond)return;
+  if(!held||visitor.mode()!=='first'){if(grip)grip.visible=false;return}
+  if(!held.grip){
+   const g=new T.Group(),tool=held.mesh.clone(),glove=new T.Group(),leather=mat(0xbd883e),seam=mat(0x91672d);
+   function finger(x,y,z,w,h,d,m=leather){
+    const piece=new T.Mesh(new T.SphereGeometry(1,12,8),m);piece.scale.set(w,h,d);piece.position.set(x,y,z);glove.add(piece);return piece
+   }
+   finger(.015,-.008,.006,.031,.033,.042);
+   for(let i=0;i<4;i++)finger(-.004,.009,.026-i*.018,.029,.021,.009).rotation.z=.36;
+   finger(-.025,.009,.016,.013,.028,.014,seam).rotation.z=-.48;
+   finger(.04,-.043,.034,.039,.049,.042,mat(0x18384b)).rotation.z=.57;
+   finger(.027,-.027,.024,.042,.012,.043,seam).rotation.z=.56;
+   tool.visible=true;tool.position.set(0,0,0);tool.traverse(m=>{delete m.userData.info;m.castShadow=false});
+   if(held.kind==='rake'||held.kind==='shovel'){tool.rotation.y=Math.PI*.5;tool.position.z=-.26;tool.scale.setScalar(.72)}
+   else tool.scale.setScalar(.78);
+   glove.position.set(.002,.007,.012);
+   g.add(tool,glove);scene.add(g);held.grip=g
+  }
+  if(grip)grip.visible=false;grip=held.grip;grip.visible=true;
+  gripTime+=dt;const use=visitor.busy()?Math.sin(gripTime*4):0;
+  grip.quaternion.copy(camera.quaternion);
+  grip.position.set(Math.min(.178,.126*camera.aspect),-.156+.006*Math.sin(gripTime*2)+.044*use,-.46-.053*use).applyQuaternion(grip.quaternion).add(camera.position);
+  grip.rotateX(-.08+use*.28);grip.rotateY(.18);
+ }
+ function pick(it){if(held)drop();it.held=true;it.mesh.visible=false;held=it;world.equip(visitor.player,it.kind);visitor.setHeld(it.kind);sound.fx.pickup();heldEl.textContent='Holding: '+it.name;say('Picked up the '+it.name.toLowerCase()+'. '+(info[it.kind==='extinguisher'?'extinguisher-item':it.kind]?.[1]||''),4800)}
+ function drop(silent){if(!held)return;const p=visitor.position,h=visitor.heading,dx=p.x-Math.sin(h)*.45,dz=p.z-Math.cos(h)*.45,gy=cfg.walk?.ground?cfg.walk.ground(dx,dz)-.02:0;if(pond&&cfg.walk.block(dx,dz))held.mesh.position.set(p.x,p.y+.01,p.z);else held.mesh.position.set(dx,gy+(held.kind==='extinguisher'?0:.01),dz);held.mesh.visible=true;held.held=false;
   const prop=visitor.player.props[held.kind];if(prop)prop.visible=false;visitor.setHeld(null);if(!silent){sound.fx.drop();say('Put down the '+held.name.toLowerCase()+'.')}held=null;sample=null;heldEl.textContent='Hands free'}
 
  /* ---------- places ---------- */
@@ -167,17 +195,43 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  /* ---------- conversations ---------- */
  const job=i=>world.roles[i].state;
  const ctx={world,quests,renderQuests,isPond,isPolluted,W,job,JOBTALK};
- const TREES=cfg.trees(ctx);
+ const TREES=cfg.trees(ctx),pond=cfg.key==='ponds';
+ if(pond){
+  const rows=visitor.controls.querySelectorAll('.crew-board li');
+  rows.forEach((row,i)=>{
+   const tools=document.createElement('div');tools.className='pond-role';
+   for(const [label,run] of [
+    ['Play',()=>{if(!sound.enabled)setSound(true);visitor.selectRole(i);viewport.scrollIntoView({block:'center'})}],
+    ['Talk',()=>{
+     if(visitor.isWalking()&&visitor.roleIndex()===i)visitor.setMode('orbit');
+     if(!sound.enabled)setSound(true);
+     viewport.scrollIntoView({block:'center'});openTalk(i,true)
+    }]
+   ]){
+    const b=document.createElement('button');b.textContent=label;b.type='button';b.setAttribute('aria-label',label+' · '+world.roles[i].person);
+    b.onclick=run;tools.append(b)
+   }
+   row.append(tools)
+  });
+  const replay=document.createElement('button');replay.textContent='↻ Replay';
+  replay.onclick=()=>{if(talking===null)return;if(!sound.enabled)setSound(true);npcSay(talking,talkEl.dataset.line)};
+  talkEl.querySelector('header .close').before(replay);
+  for(const [i,r] of world.roles.entries())r.actor.tag.userData.npc=i;
+ }
  const BLOCKED=['Excuse me!','Coming through, please.','Mind the way!','Sorry, could I pass?'];
- let talking=null;
+ let talking=null,radio=false;
  function npcSay(i,text,done){const a=world.roles[i].actor;sound.say(text,{voice:i,onstart:()=>a.talk(true),onend:()=>{a.talk(false);done?.()}})}
- function openTalk(i){if(talking!==null)endTalk();talking=i;world.hold(i,'talk');const a=world.roles[i].actor;visitor.faceTowards(a.g.position.x,a.g.position.z);
-  talkEl.hidden=false;talkEl.querySelector('header b').textContent=world.roles[i].person+' · '+world.roles[i].name;talkEl.dataset.crew=i;node(i,'start');if(document.pointerLockElement===canvas)document.exitPointerLock()}
+ function openTalk(i,remote=false){if(visitor.busy()||learn.busy)return;if(talking!==null)endTalk();radio=remote;card.hidden=true;talking=i;world.hold(i,'talk');const a=world.roles[i].actor;if(!radio)visitor.faceTowards(a.g.position.x,a.g.position.z);else if(!visitor.isWalking())watch?.(i);
+  talkEl.hidden=false;talkEl.querySelector('header b').textContent=(radio?'Radio · ':'')+world.roles[i].person+' · '+world.roles[i].name;talkEl.dataset.crew=i;node(i,'start');if(document.pointerLockElement===canvas)document.exitPointerLock()}
  function node(i,id){const tree=TREES[i];if(id==='quizme'){const bank=QUIZ_KIT[world.roles[i].spec.kit]||QUIZ[0],item=bank[Math.floor(Math.random()*bank.length)],who=world.roles[i].person;endTalk();learn.quiz(item,{by:who+' asks you',reward:15});return}
-  if(id==='end'){npcSay(i,['Take care!','See you around.','Stay safe out there.'][Math.floor(Math.random()*3)]);endTalk();return}
+  if(id==='end'){npcSay(i,tree.bye||['Take care!','See you around.','Stay safe out there.'][Math.floor(Math.random()*3)]);endTalk();return}
   const n=tree[id];const text=typeof n==='function'?n():n;const line=talkEl.querySelector('.line');line.textContent=text;
-  npcSay(i,text);const choices=talkEl.querySelector('.choices');choices.replaceChildren(...[...tree.options().slice(0,-1),['Quiz me!','quizme'],tree.options().at(-1)].map(([label,next],j)=>{const b=document.createElement('button');b.innerHTML=`<kbd>${j+1}</kbd> `;b.append(label);b.onclick=()=>{sound.fx.click();node(i,next)};return b}));}
- function endTalk(){if(talking===null)return;const i=talking;talking=null;setTimeout(()=>{world.hold(i,null);world.roles[i].actor.talk(false)},600);talkEl.hidden=true;canvas.focus({preventScroll:true})}
+  talkEl.dataset.line=text;npcSay(i,text);
+  const opts=tree.options(id);
+  if(pond&&id==='start')sound.prepareLine(tree.work);
+  if(pond&&id==='question'){sound.prepareLine(tree.yes);sound.prepareLine(tree.no)}
+  const choices=talkEl.querySelector('.choices');choices.replaceChildren(...(pond?opts:[...opts.slice(0,-1),['Quiz me!','quizme'],opts.at(-1)]).map(([label,next],j)=>{const b=document.createElement('button');b.innerHTML=`<kbd>${j+1}</kbd> `;b.append(label);b.onclick=()=>{sound.fx.click();node(i,next)};return b}));}
+ function endTalk(){if(talking===null)return;const i=talking;talking=null;setTimeout(()=>{if(talking!==i){world.hold(i,null);world.roles[i].actor.talk(false)}},600);talkEl.hidden=true;canvas.focus({preventScroll:true})}
  talkEl.querySelector('.close').onclick=()=>{sound.hush();endTalk()};
 
  /* ---------- interaction targets ---------- */
@@ -194,7 +248,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  }
  function useLabel(){if(!held)return null;
   if(held.kind==='bottle'){if(sample)return inZone(cfg.benchZone)?null:'F · Pour away the sample';for(const z of Object.keys(cfg.samples))if(z!=='bench'&&inZone(z))return 'F · Fill the bottle here';return null}
-  if(held.kind==='rake')return inZone(cfg.rakeZone)?'F · Rake the screen':null;
+  if(held.kind==='rake')return inZone(cfg.rakeZone)?(pond?'F · Skim floating oil':'F · Rake the screen'):null;
   if(held.kind==='shovel')return inZone(cfg.shovelZone)?'F · Turn the drying cake':null;
   if(held.kind==='detector')return 'F · Take a gas reading';
   if(held.kind==='extinguisher')return 'F · Spray';
@@ -203,14 +257,14 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  /* ---------- actions ---------- */
  let spray=0,dig=0,valveTurning=0;
  function readLog(){faceZone(cfg.logZone);showCard(null,cfg.log({isPond,isPolluted,t:performance.now()/1000}));complete('power')}
- function turnValve(){faceZone('valve');if(!visitor.act('valve',3,()=>say('Feed trimmed: the reactor gets a steadier, gentler load.')))return;valveTurning=3;sound.fx.squeak();setTimeout(()=>sound.fx.squeak(),1200)}
+ function turnValve(){faceZone('valve');if(!visitor.act('valve',3,()=>{flows.trim?.();say(pond?'Inlet adjusted. Watch the flow into the first pond.':'Feed trimmed: the reactor gets a steadier, gentler load.')}))return;valveTurning=3;sound.fx.squeak();setTimeout(()=>sound.fx.squeak(),1200)}
  function testSample(){faceZone(cfg.benchZone);world.equip(visitor.player,'probe');if(!visitor.act('test',4.5,()=>{const src=sample;showCard(null,cfg.samples[src]({isPolluted,isPond}));sound.fx.beep(0);if(src===cfg.sampleQuest)complete('sample');sample=null;heldEl.textContent='Holding: Sample bottle (empty)'}))return;sound.fx.click()}
  function use(){if(!held||visitor.busy())return;const k=held.kind;
   if(k==='bottle'){if(sample){sample=null;heldEl.textContent='Holding: Sample bottle (empty)';sound.fx.splash();say('Sample poured away.');return}
    const z=Object.keys(cfg.samples).find(inZone);if(!z){say(cfg.sampleHint);return}
    faceZone(z);world.equip(visitor.player,'dipper');visitor.act('dip',4,()=>{sample=z;heldEl.textContent='Holding: Sample bottle ('+cfg.sampleNames[z]+')';say('Bottle filled. Take it to the field bench and press E to test it.')});setTimeout(()=>sound.fx.splash(),1300);return}
-  if(k==='rake'){if(!inZone(cfg.rakeZone)){say('Stand at the screen to rake it.');return}faceZone(cfg.rakeZone);visitor.act('rake',5.2,()=>{const n=flows.clearScreen?.()||0;say(n?`Screen cleared: ${n} pieces of fibre lifted out.`:'The screen is already clean.');complete('screen')});[0,1300,2600,3900].forEach(t=>setTimeout(()=>sound.fx.scrape(),t+700));return}
-  if(k==='shovel'){if(!inZone(cfg.shovelZone)){say('Stand at the edge of the drying area to turn the cake.');return}faceZone(cfg.shovelZone);visitor.act('shovel',6.4,()=>{say('Cake turned: the wet underside now faces the sun.');complete('cake')});dig=6.4;[0,3200].forEach(t=>setTimeout(()=>sound.fx.shovel(),t+500));return}
+  if(k==='rake'){if(!inZone(cfg.rakeZone)){say(pond?'Stand at the yellow rail beside the oil trap.':'Stand at the screen to rake it.');return}faceZone(cfg.rakeZone);visitor.act('rake',5.2,()=>{const n=flows.clearScreen?.()||0;say(pond?'Oil trap skimmed. Watch fresh oil drift in.':n?`Screen cleared: ${n} pieces of fibre lifted out.`:'The screen is already clean.');complete('screen')});[0,1300,2600,3900].forEach(t=>setTimeout(()=>sound.fx.scrape(),t+700));return}
+  if(k==='shovel'){if(!inZone(cfg.shovelZone)){say('Stand at the edge of the drying area to turn the cake.');return}faceZone(cfg.shovelZone);visitor.act('shovel',6.4,()=>{flows.turnBed?.(visitor.position.x);say('Cake turned: the wet underside now faces the sun.');complete('cake')});dig=6.4;[0,3200].forEach(t=>setTimeout(()=>sound.fx.shovel(),t+500));return}
   if(k==='detector'){visitor.act('detector',3.5,gasReading);[0,500,1000,1500,2000,2500].forEach(t=>setTimeout(()=>sound.fx.beep(.2),t));return}
   if(k==='extinguisher'){visitor.act('spray',2.5,()=>say('Remember: pull, aim, squeeze, sweep.'));spray=2.5;sound.fx.spray();return}}
  function gasReading(){const p=visitor.position,pond=isPond();let lel=0,h2s=0;
@@ -220,9 +274,11 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
   if(cfg.gasQuest&&cfg.gasQuest(p))complete('gas')}
 
  function key(code){
-  if(learn?.handleKey(code))return;
+  if(talking===null&&learn?.handleKey(code))return;
   if(code.startsWith('Digit')&&talking!==null){const b=talkEl.querySelectorAll('.choices button')[Number(code.slice(5))-1];b?.click();return}
-  if(code==='KeyE'){if(talking!==null){endTalk();return}const t=target();if(t)t.run();else if(held&&useLabel())use();return}
+  if(visitor.busy())return;
+  if(code==='KeyE'){if(talking!==null){sound.hush();endTalk();return}const t=target();if(t)t.run();else if(held&&useLabel())use();return}
+  if(talking!==null)return;
   if(code==='KeyF'){use();return}
   if(code==='KeyQ'){drop();return}
  }
@@ -234,13 +290,19 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  const hidden=new T.MeshBasicMaterial({visible:false});
  for(const [k,p,s] of cfg.infoBoxes){const m=new T.Mesh(new T.BoxGeometry(...s),hidden);m.position.set(...p);m.userData.info=k;scene.add(m)}
  let infoTargets=[];scene.traverse(o=>{if(o.userData.info&&(o.isMesh||o.isSprite))infoTargets.push(o)});world.roles.forEach((r,i)=>r.actor.g.traverse(o=>{if(o.isMesh)o.userData.npc=i}));
- const ray=new T.Raycaster(),v2=new T.Vector2();
+ const v2world=new T.Vector3(),ray=new T.Raycaster(),v2=new T.Vector2();
  function hitAt(u,v,withPalms=true){v2.set(u*2-1,1-v*2);ray.setFromCamera(v2,camera);ray.far=45;
-  const list=withPalms?infoTargets:infoTargets.filter(o=>o.userData.info!=='palm');
-  const npcMeshes=[];world.roles.forEach(r=>{if(r.actor!==visitor.player)r.actor.g.traverse(o=>{if(o.isMesh&&o.visible)npcMeshes.push(o)})});
-  const hits=ray.intersectObjects([...list,...npcMeshes],false).filter(h=>h.object.visible!==false&&(h.object.parent?.visible!==false));return hits[0]?.object}
- function infoFor(o){if(o.userData.npc!==undefined){const i=o.userData.npc,r=world.roles[i];return [r.person+' · '+r.name,`${ROLE_INFO[r.spec.kit]||cfg.roleInfo[i]||''} Right now: ${r.state.label.toLowerCase()}. Walk up and press E to talk.`]}return INFO[o.userData.info]}
- function handleClick(u,v){const o=hitAt(u,v);if(!o)return false;const d=infoFor(o);if(!d)return false;showCard(null,d,o.userData.npc!==undefined?'crew-'+o.userData.npc:o.userData.info);return true}
+  const list=withPalms?infoTargets:infoTargets.filter(o=>!['palm','ponds:palm'].includes(o.userData.info));
+  const npcMeshes=[];world.roles.forEach(r=>{if(!visitor.isWalking()||r.actor!==visitor.player)r.actor.g.traverse(o=>{if((o.isMesh||o.isSprite)&&o.visible)npcMeshes.push(o)})});
+  const hits=ray.intersectObjects([...list,...npcMeshes],false).filter(h=>{
+   if(h.object.isSprite&&h.object.material.opacity<=.14)return false;
+   for(let m=h.object;m;m=m.parent)if(!m.visible)return false;
+   return true
+  });return (pond?hits.find(h=>h.object.isSprite&&h.object.material.opacity>.14)??hits[0]:hits[0])?.object}
+ function infoFor(o){if(o.userData.npc!==undefined){const i=o.userData.npc,r=world.roles[i];return [r.person+' · '+r.name,`${(pond?cfg.roleInfo[i]:ROLE_INFO[r.spec.kit])||cfg.roleInfo[i]||''} Right now: ${r.state.label.toLowerCase()}. Walk up and press E to talk.`]}return info[o.userData.info]}
+ function handleClick(u,v){const o=hitAt(u,v);if(!o)return false;
+  if(pond&&o.userData.npc!==undefined&&talking===null&&visitor.isWalking()&&o.getWorldPosition(v2world).distanceTo(visitor.position)<2.2){openTalk(o.userData.npc);return true}
+  const d=infoFor(o);if(!d)return false;if(talking!==null){sound.hush();endTalk()}showCard(null,d,o.userData.npc!==undefined?'crew-'+o.userData.npc:o.userData.info);return true}
  let hoverT=0;
  canvas.addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement===canvas)return;const now=performance.now();if(now-hoverT<120)return;hoverT=now;const r=canvas.getBoundingClientRect();
   const o=hitAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,false),d=o&&infoFor(o);if(d){tip.textContent=d[0];tip.hidden=false;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+12)+'px';canvas.style.cursor='help'}else{tip.hidden=true;canvas.style.cursor=''}});
@@ -256,12 +318,12 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,isP
  flows.hook?.((C,t)=>{if(spray>0){const p=visitor.position,h=visitor.heading;for(let k=0;k<26;k++){const f=((t*3+k/26)%1),r=.25+f*1.6;C.put('steam',p.x-Math.sin(h)*r+(Math.sin(k*7.3)*.25*f),p.y+.64-f*.35+Math.sin(k)*.1*f,p.z-Math.cos(h)*r+(Math.cos(k*5.1)*.25*f),.04+.18*f,k)}}
   if(dig>0&&((dig*1.25)%1)<.3){const p=visitor.position,h=visitor.heading;for(let k=0;k<5;k++)C.put('floc',p.x-Math.sin(h)*(.9+k*.05),p.y+.14+.2*Math.sin(k),p.z-Math.cos(h)*(.9+k*.05),.035,k)}});
  function update(dt){
-  learn?.update(dt);
+  learn?.update(dt);updateGrip(dt);
   const walking=visitor.isWalking();for(const a of amb)if(a.tag==='gas')a.on=!isPond();
   camera.getWorldDirection(fwd);sound.listen(camera.position.x,camera.position.z,-Math.atan2(fwd.x,-fwd.z),dt);
   spray=Math.max(0,spray-dt);dig=Math.max(0,dig-dt);if(valveTurning>0){valveTurning-=dt;world.turnValve(dt)}
-  for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
-  if(talking!==null){const a=world.roles[talking].actor;if(Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
+  for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,TREES[e.i]?.passing||BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
+  if(talking!==null){const a=world.roles[talking].actor;if(pond)a.voiceLevel=sound.amplitude();if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
   if(!walking){ring.visible=false;return}
   staminaBar.style.width=Math.round(visitor.stamina*100)+'%';
   if((tick+=dt)<.1)return;tick=0;
@@ -513,13 +575,13 @@ export function pondsPlay(env){
   benchZone:'bench',rakeZone:'intake',shovelZone:'drying',logZone:'control',log:pondLog,
   gasSources:[{x:-4.2,z:0,r:2.6,lel:2,pond:16,h2s:2,pondH2s:10,fall:.9},{x:1.4,z:0,r:2.2,pond:3,pondH2s:2,fall:.6},{x:-8.9,z:-.2,h2s:3,fall:1.1}],
   gasQuest:p=>E(p)===0,
-  infoBoxes:[['skip',[-9.9,.25,2.1],[.65,.5,.5]],['bench',[4,.45,4],[.85,.9,.5]],['ponds:heap',[2.5,.2,-4.9],[.8,.4,.8]],['valve',[-8.3,.9,1.15],[.35,.35,.3]],['extinguisher',[-8.85,.2,-2.55],[.15,.45,.15]],['ponds:flow meter',[-8.3,.9,-1.6],[.4,.9,.2]]],
+  infoBoxes:[...env.extraInfo,['ponds:bench',[4,.5,4],[.9,1,.55]],['skip',[-9.9,.25,2.1],[.65,.5,.5]],['ponds:heap',[2.5,.2,-4.9],[.8,.4,.8]],['valve',[-8.3,.9,1.15],[.35,.35,.3]],['extinguisher',[-8.85,.2,-2.55],[.15,.45,.15]],['ponds:flow meter',[-8.3,.9,-1.6],[.4,.9,.2]]],
   ambient:[['hum',-12.6,-.6,{freq:58,gain:.16,radius:9}],['hum',-9.6,-3,{freq:92,gain:.12,radius:5}],['hum',6.4,0,{freq:140,gain:.08,radius:4.5}],['bubbles',-4.2,0,{freq:300,gain:.08,radius:4.5}],['water',9.5,1.6,{gain:.14,radius:3}],['water',11.4,-3,{gain:.12,radius:4}],['water',11.4,6,{gain:.12,radius:4}],['water',-8.9,-.2,{gain:.08,radius:2.5}]],
   surface:(x,z)=>env.edge(x,z)>=0||Math.abs(z-4.95)<.65||Math.abs(z+7.1)<.65?'gravel':'grass',
   roleInfo:['Runs the oil trap and the pond inlet.','Samples every pond, the discharge and the river.','Keeps the transfer pump and meters working.','Dries and moves the sludge dug out of the ponds.','Checks the open ponds for methane and H₂S.','Cuts ripe bunches in the palms next to the ponds.','Fishes in the river below the ponds.'],
   words:{reactor:'anaerobic pond',basin:'aerobic pond',waterQ:'Is the river safe below the ponds?',waterA:dirty=>dirty?'Not after this storm. The ponds overflowed, so half-treated POME went into the river and the oxygen dropped.':'Most days, yes, if the ponds are not overloaded. But they are slow and they fill up with sludge, so we sample every day.',
    cakeA:()=>'We dig it out of the anaerobic pond every so often, dry it on these beds, then it is checked and composted or sent for disposal. Ponds do not turn it into fertiliser by themselves.',shovelSpot:'by the drying beds',binder:{rake:'by the oil trap'}},
-  info:{'ponds:mill':['Palm oil mill','Fresh fruit bunches are sterilised with steam, pressed for oil and clarified. Each tonne of bunches leaves behind hot, oily wastewater: POME.'],
+  info:{...env.notes,rake:['Skimming rake','Stand beside the yellow rail and press F to lift floating oil and fibre out of the trap.'],'ponds:mill':['Palm oil mill','Fresh fruit bunches are sterilised with steam, pressed for oil and clarified. Each tonne of bunches leaves behind hot, oily wastewater: POME.'],
    'ponds:sterilisers':['Sterilisers','Steam cooks the fruit bunches. The condensate is one of the main sources of POME.'],
    'ponds:oil trap':['Oil trap','A tank with baffles. The POME slows down, oil floats and is skimmed off, and some heat escapes before the ponds.'],
    'ponds:pump house':['Pump house and control room','Pumps move POME between ponds when gravity is not enough. The log records levels, flows and pump hours.'],
@@ -535,6 +597,6 @@ export function pondsPlay(env){
    'ponds:heap':['Sludge stockpile','Dried sludge waits here for testing before composting or disposal.'],
    'ponds:aerator':['Floating aerator','A motor spins paddles that throw water into the air, mixing in oxygen for the aerobic bacteria.'],
    'ponds:egret':['Cattle egret','Water birds come to the shallow aerobic pond to feed. Clean, oxygen-rich water supports more life.']},
-  trees:ctx=>crewTrees(ctx,ctx.W)
+  trees:env.pondTalk
  });
 }

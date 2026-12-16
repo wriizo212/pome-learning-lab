@@ -133,7 +133,7 @@ export function sky(scene,{zenith=0x4d7f99,horizon=0xb7c9c0,ground=0x55624f,sunD
  One vertex-coloured geometry, meant for InstancedMesh + windify().
 */
 // lod: 0 = full detail, 1 = mid-distance, 2 = far (very light, for plantation rows).
-export function oilPalm({fronds=30,leaflets=22,height=2.6,trunkR=.19,seed=7,bunches=3,boots=true,lod=0}={}){
+export function oilPalm({fronds=30,leaflets=22,height=2.6,trunkR=.19,seed=7,bunches=3,boots=true,lod=0,estate=false}={}){
  let s=seed>>>0;const r=()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296);
  const pos=[],nor=[],col=[],c=new T.Color(),tmp=new T.Color();
  function push(geo,color,vary=0){const g=geo.index?geo.toNonIndexed():geo;g.computeVertexNormals();const p=g.attributes.position.array,n=g.attributes.normal.array;
@@ -144,7 +144,7 @@ export function oilPalm({fronds=30,leaflets=22,height=2.6,trunkR=.19,seed=7,bunc
  const tp=trunk.attributes.position;for(let i=0;i<tp.count;i++){const y=tp.getY(i),k=1+.07*Math.sin(y*22)+.05*(r()-.5);tp.setX(i,tp.getX(i)*k+.04*Math.sin(y*.9));tp.setZ(i,tp.getZ(i)*k)}
  push(trunk,0x5e5040,.12);
  // Leaf boots: the cut bases of old fronds spiral up the trunk (137.5° phyllotaxis).
- if(boots){const n=Math.round(height*(lod?7:15));for(let i=0;i<n;i++){const y=.35+i/n*(height-.45),a=i*2.39996,b=new T.CylinderGeometry(.018,.042,.17,5);b.rotateX(Math.PI/2);b.scale(1,.55,1);b.translate(0,0,.085);b.rotateX(-.75);b.rotateY(a);b.translate(Math.sin(a)*trunkR*.8+.04*Math.sin(y*.9),y,Math.cos(a)*trunkR*.8);push(b,i%3?0x6b5940:0x7c6a4c,.12)}
+ if(boots){const n=Math.round(height*(estate?31:lod?7:15));for(let i=0;i<n;i++){const y=.35+i/n*(height-.45),a=i*2.39996,b=new T.CylinderGeometry(estate?.039:.018,estate?.083:.042,.17,5,1,estate);b.rotateX(Math.PI/2);b.scale(1,estate?.77:.55,1);b.translate(0,0,.085);b.rotateX(-.75);b.rotateY(a);b.translate(Math.sin(a)*trunkR*.8+.04*Math.sin(y*.9),y,Math.cos(a)*trunkR*.8);push(b,i%3?0x6b5940:0x7c6a4c,.12)}
   for(let i=0;i<4;i++){const a=r()*6.28,y=.6+r()*(height-1),f=new T.ConeGeometry(.05,.13,5,1,true);f.rotateX(-1.1);f.rotateY(a);f.translate(Math.sin(a)*trunkR*1.15,y,Math.cos(a)*trunkR*1.15);push(f,0x5f8a37,.1)}}
  const top=height+.04;
  // Spear leaves: tightly folded young fronds pointing straight up.
@@ -156,24 +156,28 @@ export function oilPalm({fronds=30,leaflets=22,height=2.6,trunkR=.19,seed=7,bunc
   const L=(1.75+.35*r())*(.75+.35*Math.min(1,age*1.6))*(height/2.6),phi0=1.15-1.15*age+.12,droop=.7+1.4*age+(dead?1.2:0);
   const base=[ca*trunkR*.6,top-.22*age,sa*trunkR*.6],pts=[],dirs=[];let p=[...base],segs=lod>1?6:lod?9:14;
   for(let k=0;k<=segs;k++){const t=k/segs,ph=phi0-droop*t*t,d=[Math.cos(ph)*ca,Math.sin(ph),Math.cos(ph)*sa];pts.push([...p]);dirs.push(d);p=[p[0]+d[0]*L/segs,p[1]+d[1]*L/segs,p[2]+d[2]*L/segs]}
-  const green=dead?0x9a8a4c:age>.8?0x4e6f2d:age<.2?0x7aa543:0x5c8636;
+  const green=estate?(dead?0x846136:age>.77?0x244c28:age<.22?0x89ae44:0x436e2e):dead?0x9a8a4c:age>.8?0x4e6f2d:age<.2?0x7aa543:0x5c8636;
   // Rachis (midrib) as a tapered ribbon.
   const rib=[];for(let k=0;k<segs;k++){const w0=.03*(1-k/segs)+.006,w1=.03*(1-(k+1)/segs)+.006,a0=pts[k],a1=pts[k+1];
    const q=(pt,w,sgn)=>[pt[0]+side[0]*w*sgn,pt[1]+.008,pt[2]+side[2]*w*sgn];rib.push(...q(a0,w0,-1),...q(a0,w0,1),...q(a1,w1,1),...q(a0,w0,-1),...q(a1,w1,1),...q(a1,w1,-1))}
   tri(rib,dead?0x8a7a44:0x9aa060,.05);
   // Leaflets (pinnae) in two planes, longest mid-frond, drooping at the tips.
   const leaf=[];for(let k=0;k<leaflets;k++){const t=.1+.88*k/leaflets,idx=Math.min(segs-1,Math.floor(t*segs)),f=t*segs-idx;
-   const P=pts[idx].map((v,m)=>v+(pts[idx+1][m]-v)*f),D=dirs[idx];const len=(.12+.42*Math.sin(Math.PI*Math.min(1,t*1.05)))*(height/2.6),w=.028+.012*Math.sin(Math.PI*t);
+   const P=pts[idx].map((v,m)=>v+(pts[idx+1][m]-v)*f),D=dirs[idx];const len=(.12+.42*Math.sin(Math.PI*Math.min(1,t*1.05)))*(height/2.6),w=(estate?.69:1)*(.028+.012*Math.sin(Math.PI*t));
    for(const sgn of [-1,1]){const up=((k+(sgn>0?1:0))%2?.55:-.25)+(r()-.5)*.2;
     const dir=[side[0]*sgn*.85+D[0]*.45,up*.6+D[1]*.3,side[2]*sgn*.85+D[2]*.45],dl=Math.hypot(...dir);dir[0]/=dl;dir[1]/=dl;dir[2]/=dl;
     const tip=[P[0]+dir[0]*len,P[1]+dir[1]*len-(.06+.1*age)*len,P[2]+dir[2]*len],mid=[P[0]+dir[0]*len*.55,P[1]+dir[1]*len*.55-.02*len,P[2]+dir[2]*len*.55];
     const b1=[P[0]-D[0]*w,P[1]-D[1]*w,P[2]-D[2]*w],b2=[P[0]+D[0]*w,P[1]+D[1]*w,P[2]+D[2]*w],m1=[mid[0]-D[0]*w*.8,mid[1]-D[1]*w*.8,mid[2]-D[2]*w*.8],m2=[mid[0]+D[0]*w*.8,mid[1]+D[1]*w*.8,mid[2]+D[2]*w*.8];
-    leaf.push(...b1,...b2,...m2,...b1,...m2,...m1,...m1,...m2,...tip)}}
+    if(estate){
+     // A pitched mid-vein splits the pinna into two differently lit faces.
+     const ridge=[mid[0],mid[1]+.016,mid[2]];tip[1]-=len*(.05+r()*.18);
+     leaf.push(...b1,...b2,...ridge,...b1,...ridge,...m1,...b2,...m2,...ridge,...m1,...ridge,...tip,...ridge,...m2,...tip)
+    }else leaf.push(...b1,...b2,...m2,...b1,...m2,...m1,...m1,...m2,...tip)}}
   tri(leaf,green,.1);
  }
  // Fresh fruit bunches in the frond axils.
  for(let b=0;b<bunches;b++){const a=b*2.1+r(),ripe=b%2===0,cx=Math.cos(a)*trunkR*1.25,cz=Math.sin(a)*trunkR*1.25,cy=top-.32-r()*.12;
-  for(let k=0;k<(lod>1?7:lod?12:22);k++){const u=r()*6.28,v=r()*3.14,rr=.085+.02*r(),fr=new T.IcosahedronGeometry(lod?.034:.027,lod?0:1);fr.translate(cx+Math.sin(v)*Math.cos(u)*rr,cy+Math.cos(v)*rr*1.3,cz+Math.sin(v)*Math.sin(u)*rr);
+  for(let k=0;k<(estate?52:lod>1?7:lod?12:22);k++){const u=r()*6.28,v=r()*3.14,rr=.085+.02*r(),fr=new T.IcosahedronGeometry(lod?.034:.027,lod||estate?0:1);if(estate){fr.scale(1.18,1.64,1.18);fr.rotateZ(u)}fr.translate(cx+Math.sin(v)*Math.cos(u)*rr,cy+Math.cos(v)*rr*1.3,cz+Math.sin(v)*Math.sin(u)*rr);
    push(fr,ripe?(k%3?0xc4461f:0xe0782c):(k%3?0x241513:0x3a1c16),.08)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
  return g;
