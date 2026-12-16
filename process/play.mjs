@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=pond36';
-import {createLearning} from './learn.mjs?v=pond36';
+import {createSound} from './sound.mjs?v=pond37';
+import {createLearning} from './learn.mjs?v=pond37';
 
 /*
  Interactive play layer shared by the Mill Arcade and the main UASB simulator: walk as a

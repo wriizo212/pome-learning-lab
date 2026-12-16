@@ -3,6 +3,7 @@ import {readFileSync,statSync} from 'node:fs';
 import {pondTalk,shifts,fieldNotes} from './pond-voices.mjs';
 import {voiceURL} from './voice-index.mjs';
 
+import {layers} from './pond-layers.mjs';
 const scripts=new Set();
 function expectAudio(line){
  const url=voiceURL(line);
@@ -10,6 +11,7 @@ function expectAudio(line){
  assert.ok(statSync(url).size>3000);
  scripts.add(url.href)
 }
+for(const stage of layers){assert.equal(stage.length,3);for(const row of stage)expectAudio(row.join('. '))}
 let dirty=false,rendered=0;
 const quests=Object.fromEntries(shifts.filter(s=>s.job).map(s=>[s.job,{}]));
 const trees=pondTalk({quests,renderQuests(){rendered++},isPolluted:()=>dirty});

@@ -1,15 +1,16 @@
 import * as T from './three.module.min.js';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=pond36';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=pond37';
 import {TIERS,resolveTier} from './quality.mjs?v=shift26';
 import {frameBudget} from './frame-budget.mjs?v=shift34';
 import {warmShaders} from './warmup.mjs?v=shift26';
-import {populate} from './crew.mjs?v=pond36';
-import {explore} from './explore.mjs?v=pond36';
-import {pondsPlay} from './play.mjs?v=pond36';
-import {pondWater} from './pond-water.mjs?v=pond36';
-import {fieldWork} from './pond-work.mjs?v=pond36';
-import {chemistryLens} from './pond-chemistry.mjs?v=pond36';
-import {fieldNotes,pondTalk} from './pond-voices.mjs?v=pond36';
+import {populate} from './crew.mjs?v=pond37';
+import {explore} from './explore.mjs?v=pond37';
+import {pondsPlay} from './play.mjs?v=pond37';
+import {pondSection} from './pond-section.mjs?v=pond37';
+import {pondWater} from './pond-water.mjs?v=pond37';
+import {fieldWork} from './pond-work.mjs?v=pond37';
+import {chemistryLens} from './pond-chemistry.mjs?v=pond37';
+import {fieldNotes,pondTalk} from './pond-voices.mjs?v=pond37';
 
 /*
  Conventional ponding system in 3D (shown when "Conventional ponds" is the pathway).
@@ -359,6 +360,7 @@ function mount(){
  labelsButton.onclick=()=>{const on=labelsButton.getAttribute('aria-pressed')!=='true';labelsButton.setAttribute('aria-pressed',on);labels.forEach(s=>s.visible=on)};
  view.querySelector('[data-act=mol]').after(labelsButton);
  visitor.on('mode',mode=>{caption.hidden=mode!=='orbit'});
+ const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
  const chat=view.querySelector('.play-talk');
  canvasEl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;canvasEl.setPointerCapture(e.pointerId)});
  canvasEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.006,dy*.005);drag={x:e.clientX,y:e.clientY}});
@@ -380,8 +382,10 @@ function mount(){
  function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(new T.Vector3(-10,16,9))}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.set(-10,16,9)}cam.updateProjectionMatrix();budget.refreshShadows()}
  let lastFit=new T.Vector3(1e9,0,0);
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden){budget.idle();last=now;return}
-  budget.tick(now);const dt=Math.min(.08,(now-last)/1000);last=now;time+=dt;wind.value=time;atmosphere.update(time);
+  budget.tick(now);const dt=Math.min(.08,(now-last)/1000);last=now;
   const w=canvasEl.clientWidth,h=canvasEl.clientHeight;if(canvasEl.width!==Math.floor(w*renderer.getPixelRatio())||canvasEl.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  if(section.active){section.render(dt,w,h);budget.end();return}
+  time+=dt;wind.value=time;atmosphere.update(time);
   ripple.offset.set(time*.01,-time*.03);rippleRiver.offset.set(time*.01,-time*.08);
   stormT=Math.max(0,Math.min(1,stormT+(storm?dt/18:-dt/10)));
   if(storm){const p=rainGeo.attributes.position;for(let i=0;i<RN;i++){let y=p.array[i*6+1]-dt*14;if(y<0)y+=12;p.array[i*6+1]=y;p.array[i*6+4]=y-.45}p.needsUpdate=true}
@@ -417,8 +421,8 @@ function mount(){
   groveDetail();renderer.render(scene,camera);budget.end();
  }
  requestAnimationFrame(frame);
- function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
+ function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display=''});
- if(new URLSearchParams(location.search).has('debug'))window.__ponds={renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))window.__ponds={renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }
