@@ -1,16 +1,18 @@
 import * as T from './three.module.min.js';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=pond37';
-import {TIERS,resolveTier} from './quality.mjs?v=shift26';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=pond38';
+import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=shift26';
 import {frameBudget} from './frame-budget.mjs?v=shift34';
 import {warmShaders} from './warmup.mjs?v=shift26';
-import {populate} from './crew.mjs?v=pond37';
-import {explore} from './explore.mjs?v=pond37';
-import {pondsPlay} from './play.mjs?v=pond37';
-import {pondSection} from './pond-section.mjs?v=pond37';
-import {pondWater} from './pond-water.mjs?v=pond37';
-import {fieldWork} from './pond-work.mjs?v=pond37';
-import {chemistryLens} from './pond-chemistry.mjs?v=pond37';
-import {fieldNotes,pondTalk} from './pond-voices.mjs?v=pond37';
+import {populate} from './crew.mjs?v=pond38';
+import {explore} from './explore.mjs?v=pond38';
+import {pondsPlay} from './play.mjs?v=pond38';
+import {finishPlant} from './pond-detail.mjs?v=pond38';
+import {pondSection} from './pond-section.mjs?v=pond38';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=pond38';
+import {pondWater} from './pond-water.mjs?v=pond38';
+import {fieldWork} from './pond-work.mjs?v=pond38';
+import {chemistryLens} from './pond-chemistry.mjs?v=pond38';
+import {fieldNotes,pondTalk} from './pond-voices.mjs?v=pond38';
 
 /*
  Conventional ponding system in 3D (shown when "Conventional ponds" is the pathway).
@@ -47,15 +49,15 @@ function mount(){
  const canvasEl=view.querySelector('canvas'),caption=view.querySelector('.reactor-caption'),alert=view.querySelector('.ponds-alert'),select=view.querySelector('select'),fps=view.querySelector('.fps-meter'),hdBadge=view.querySelector('.hd-badge');
  STAGES.forEach((s,i)=>select.add(new Option(s.name,i)));
  let renderer;
- try{renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:true,powerPreference:'high-performance'})}catch{view.remove();return}
+ try{renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove();return}
  panel.dataset.ponds3d='1';
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=tierName==='lite'?T.BasicShadowMap:T.PCFSoftShadowMap;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,2,.1,240);
  scene.fog=new T.FogExp2(0xb3c5bd,.011);
- const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8)});environment(renderer,scene,{intensity:.55});
+ const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8),horizon:0xd9ebe9,zenith:0x6ba1d0});environment(renderer,scene,{intensity:.55});
  const hemi=new T.HemisphereLight(0xe5f0fa,0x948762,1.02);scene.add(hemi);
- const sun=new T.DirectionalLight(0xfff1d6,2.2);sun.position.set(-10,16,9);sun.castShadow=true;const SS=hi?2048:1024;sun.shadow.mapSize.set(SS,SS);
+ const sun=new T.DirectionalLight(0xfff1d6,2.2);sun.position.set(-10,16,9);sun.castShadow=true;const SS=tier.shadowSize;sun.shadow.mapSize.set(SS,SS);
  const WIDE={left:-17,right:17,top:12,bottom:-12};Object.assign(sun.shadow.camera,WIDE,{near:1,far:60});sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
  let seed=31;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const mat=(color,r=.8,m=0,extra={})=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
@@ -71,8 +73,8 @@ function mount(){
  /* ---------- materials and textures ---------- */
  const TS=tier.texture;
  const grassTex=texture(grass(TS),{repeat:[70,70]});
- const groundMat=mat(0x7a9154,.95,0,{map:grassTex,bumpMap:grassTex,bumpScale:.02});
- const bankGrassTex=texture(grass(TS),{repeat:[18,1.2]}),bankGrass=mat(0x86a05a,.95,0,{map:bankGrassTex,bumpMap:bankGrassTex,bumpScale:.02});
+ const groundMat=new T.MeshLambertMaterial({color:0x9baf7e,map:grassTex});
+ const bankGrassTex=texture(grass(TS),{repeat:[18,1.2]}),bankGrass=new T.MeshLambertMaterial({color:0xa1b675,map:bankGrassTex});
  const gravelTex=texture(gravel(TS,'#9a8f7d'),{repeat:[40,.6]}),crestMat=mat(0xb9ad97,.95,0,{map:gravelTex,bumpMap:gravelTex,bumpScale:.03});
  const steel=mat(0x8f9a98,.4,.6),dark=mat(0x2f3534,.6,.4),yellow=mat(0xe2b03a,.5,.2),cementMat=mat(0xa49e89,.85,0,{map:texture(concrete(TS,{base:'#aaa38f',joints:4}),{repeat:[2,2]})});
  cementMat.bumpMap=cementMat.map;cementMat.bumpScale=.02;
@@ -138,7 +140,7 @@ function mount(){
  /* ---------- grass tufts and reeds (crossed planes, alpha-tested) ---------- */
  const bladeTex=new T.CanvasTexture(drawCanvas(128,(g,s)=>{for(let i=0;i<26;i++){const x=s*(.2+rnd()*.6),h=s*(.45+rnd()*.55),lean=(rnd()-.5)*s*.3;g.strokeStyle=`rgb(${70+rnd()*60|0},${110+rnd()*60|0},${40+rnd()*30|0})`;g.lineWidth=2+rnd()*2;g.beginPath();g.moveTo(x,s);g.quadraticCurveTo(x+lean*.3,s-h*.6,x+lean,s-h);g.stroke()}}));bladeTex.colorSpace=T.SRGBColorSpace;
  const tuftGeo=(()=>{const a=new T.PlaneGeometry(.5,.38);a.translate(0,.19,0);const b=a.clone().rotateY(Math.PI/2);const g=new T.BufferGeometry();const merge=[a,b];const pos=[],uv=[],nor=[],idx=[];let base=0;for(const q of merge){pos.push(...q.attributes.position.array);uv.push(...q.attributes.uv.array);nor.push(...q.attributes.normal.array);idx.push(...[...q.index.array].map(i=>i+base));base+=q.attributes.position.count}g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);return g})();
- const tuftMat=new T.MeshStandardMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,roughness:.9});
+ const tuftMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,roughness:.9});
  const tufts=[];const reeds=[];
 
  /* ---------- embanked ponds swept along a rounded outline ---------- */
@@ -226,7 +228,7 @@ function mount(){
  function signPost(spec,x,z,face=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;stat.add(g);add(new T.CylinderGeometry(.025,.025,1,8),steel,0,.5,0,g);const p=add(new T.PlaneGeometry(.6,.38),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,.95,.02,g);p.userData.info='ponds:'+spec.title.toLowerCase();p.castShadow=false;add(new T.BoxGeometry(.62,.4,.02),dark,0,.95,0,g)}
  signPost({title:'DANGER',lines:['Deep water','No swimming'],symbol:'!'},-3,4.45);signPost({title:'NOTICE',lines:['Effluent ponds','Authorised only'],band:'#1f6fb2',symbol:'i'},.1,4.45);signPost({title:'CAUTION',lines:['Biogas & H₂S','No naked flames'],band:'#e2b03a',symbol:'!'},-6.6,4.45);
  const buoyMat=new T.MeshStandardMaterial({map:texture(drawCanvas(64,(g,s)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4f1e6':'#e8541e';g.fillRect(i*s/8,0,s/8,s)}}),{repeat:[1,1]}),roughness:.5});
- for(const [x,z] of [[-4.2,3.0],[1.4,3.0],[6.4,3.0]]){cyl(x,CREST,z,.025,.7,steel);const b=add(new T.TorusGeometry(.16,.05,10,20),buoyMat,x,CREST+.5,z+.04);b.castShadow=true}
+ for(const [x,z] of [[-5.42,2.66],[2.53,2.66],[5.34,2.66]]){cyl(x,CREST,z,.025,.7,steel);const b=add(new T.TorusGeometry(.16,.05,10,20),buoyMat,x,CREST+.5,z+.04);b.castShadow=true}
 
  /* ---------- desludging yard: drying beds, excavator, tipper ---------- */
  const cakeTex=texture(drawCanvas(256,(g,s)=>{g.fillStyle='#4d3a26';g.fillRect(0,0,s,s);g.strokeStyle='rgba(25,18,10,.8)';g.lineWidth=2;for(let i=0;i<60;i++){g.beginPath();let x=rnd()*s,y=rnd()*s;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(rnd()-.5)*50;y+=(rnd()-.5)*50;g.lineTo(x,y)}g.stroke()}for(let i=0;i<800;i++){g.fillStyle='rgba(140,110,70,.3)';g.fillRect(rnd()*s,rnd()*s,2,2)}}),{repeat:[2,1]});
@@ -250,23 +252,15 @@ function mount(){
  for(let i=0;i<(hi?320:160);i++){const a=rnd()*6.28,r=6+rnd()*14;const x=-1+Math.cos(a)*r*1.3,z=Math.sin(a)*r*.7;if(x>9&&x<14)continue;tufts.push([x,0,z,.6+rnd()*.7])}
  const tuftMesh=new T.InstancedMesh(tuftGeo,tuftMat,tufts.length);tufts.forEach(([x,y,z,s],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.setScalar(s);o.updateMatrix();tuftMesh.setMatrixAt(i,o.matrix)});tuftMesh.receiveShadow=true;scene.add(tuftMesh);
  for(let i=0;i<90;i++){const sd=i%2?1:-1;reeds.push([11.4+sd*(1.65+rnd()*.4),0,-28+rnd()*56])}
- const reedMat=new T.MeshStandardMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,roughness:.9,color:0xb8c890});
+ const reedMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,roughness:.9,color:0xb8c890});
  const reedMesh=new T.InstancedMesh(tuftGeo,reedMat,reeds.length);reeds.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.set(.8,1.6+rnd()*.8,.8);o.updateMatrix();reedMesh.setMatrixAt(i,o.matrix)});scene.add(reedMesh);
- const palmGeo=oilPalm({fronds:hi?20:14,leaflets:hi?12:8,height:2.4,seed:9,bunches:0,boots:false,lod:2}),palms=[];
+ const palms=[];
  for(let i=0;i<(hi?110:80);i++){const a=rnd()*6.28,rr=16+rnd()*20;const x=Math.cos(a)*rr*1.1,z=Math.sin(a)*rr*.8;if(x>8&&x<15)continue;palms.push([x,z])}
  const nearPalms=[[-15.2,2.6],[-13.1,3.8],[-16.5,4.3],[15.1,-5],[14.6,-1.3],[15.4,2.8],[14.8,6.5]];for(let x=-14;x<=8;x+=2.6)nearPalms.push([x+(rnd()-.5)*.6,-9.4+(rnd()-.5)*.6]);
  const nearGeo=oilPalm({estate:hi,fronds:hi?31:24,leaflets:hi?31:16,height:2.7,seed:13,bunches:3,lod:0}),nearMesh=new T.InstancedMesh(nearGeo,palmMaterial(.022),nearPalms.length);
  nearPalms.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.95+rnd()*.25);o.updateMatrix();nearMesh.setMatrixAt(i,o.matrix)});nearMesh.castShadow=nearMesh.receiveShadow=true;nearMesh.userData.info='ponds:palm';scene.add(nearMesh);
- // A whole grove is one draw call. Keep the high-detail crown near the visitor.
- const estate=scene.children.find(o=>o!==nearMesh&&o.isInstancedMesh&&o.userData.info==='ponds:palm');
- const harvestGeo=estate?.geometry;
- const palmsMid=oilPalm({fronds:22,leaflets:15,lod:1,bunches:2,height:2.7});
- function groveDetail(){
-  const p=camera.position;
-  nearMesh.geometry=nearPalms.some(([x,z])=>(p.x-x)**2+(p.z-z)**2<95&&p.y<8)?nearGeo:palmsMid;
-  if(estate)estate.geometry=(p.x+14)**2+(p.z-8)**2<95&&p.y<8?harvestGeo:palmsMid
- }
- const palmMesh=new T.InstancedMesh(palmGeo,palmMaterial(.02),palms.length);palms.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.85+rnd()*.35);o.updateMatrix();palmMesh.setMatrixAt(i,o.matrix)});palmMesh.castShadow=false;palmMesh.userData.info='ponds:palm';scene.add(palmMesh);
+ const palmMatrices=palms.map(([x,z])=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.85+rnd()*.35);o.updateMatrix();return o.matrix.clone()});
+ outerGrove(scene,palmMatrices);
 
  /* ---------- moving things: aerators, egrets, people, flows, gas, rain, fish ---------- */
  const puffTex=new T.CanvasTexture(drawCanvas(64,(g,s)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}));
@@ -285,7 +279,7 @@ function mount(){
  function textTex(t,color){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.font='bold 38px Arial';g.textAlign='center';g.fillStyle='rgba(0,0,0,.45)';g.fillText(t,66,46);g.fillStyle=color;g.fillText(t,64,44);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
  const gasTex=textTex('CH₄','#ffe27a'),smellTex=textTex('H₂S','#c9f59a');
  const gas=Array.from({length:10},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:i%4===3?smellTex:gasTex,transparent:true,depthWrite:false,opacity:0}));s.renderOrder=2;s.userData={info:i%4===3?'ponds:h2s':'ponds:ch4',o:i/10,x:-4.2+(rnd()-.5)*3.6,z:(rnd()-.5)*3};scene.add(s);return s});
- const RN=1100,rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=(rnd()-.5)*32,y=rnd()*12,z=(rnd()-.5)*18;rp.set([x,y,z,x+.05,y-.45,z],i*6)}const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rp,3));
+ const RN=hi?870:480,rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=(rnd()-.5)*32,y=rnd()*12,z=(rnd()-.5)*18;rp.set([x,y,z,x+.05,y-.45,z],i*6)}const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rp,3));
  const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xcfe3ea,transparent:true,opacity:.45}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
  const spill=add(new T.PlaneGeometry(1.2,1.6),mat(0x5a4426,.3,0,{transparent:true,opacity:0}),9.2,.06,-.4,scene,false);spill.rotation.x=-Math.PI/2;
  const fish=[0,1,2].map(i=>{const f=add(new T.SphereGeometry(.1,10,8),mat(0x9fb3b8,.3,.4),11.4,-1,-4+i*4,scene,false);f.scale.set(2.2,.8,.8);f.userData.o=i*1.7;return f});
@@ -294,7 +288,7 @@ function mount(){
  /* ---------- embankment ground model: crest height, slopes and the water you cannot walk into ---------- */
  function sdPond(P,x,z){const r=.9,qx=Math.abs(x-P.cx)-(P.w/2-r),qz=Math.abs(z)-(P.d/2-r);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-r}
  function bankHeight(sd){if(sd>=1.35)return 0;if(sd>=.55)return CREST*(1.35-sd)/.8;if(sd>=0)return CREST;if(sd>=-.8)return CREST+(FLOOR-CREST)*(-sd/.8);return FLOOR}
- const groundAt=(x,z)=>Math.max(0,...ponds.map(P=>bankHeight(sdPond(P,x,z))));
+ function groundAt(x,z){let h=0;for(const p of ponds)h=Math.max(h,bankHeight(sdPond(p,x,z)));return h}
  const edge=(x,z)=>ponds.findIndex(P=>{const d=sdPond(P,x,z);return d>-.12&&d<.62});
  const blocked=(x,z)=>ponds.some(P=>sdPond(P,x,z)<-.14);
  /* ---------- the crew: every worker has a shift of real jobs around the ponds ---------- */
@@ -337,9 +331,19 @@ function mount(){
    add(new T.IcosahedronGeometry(.033,0),j%3?rust:dark,x+Math.cos(a)*r,.031,z+Math.sin(a)*r).scale.y=.78
   }
  }
- const water=pondWater({scene,ponds,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
+ const palmsMid=oilPalm({fronds:20,leaflets:13,lod:1,bunches:2,height:2.7});
+ const updateGrove=crownLOD(scene,nearMesh,palmsMid);
+ const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid);
+ const water=pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
  const works=fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water});
+ const lift=finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake});
  premiumSurfaces(scene,tier,renderer);mergeStatic(stat);
+ // Only fine close textures benefit from high anisotropic filtering.
+ scene.traverse(o=>{
+  const m=o.material;
+  if(!m?.map||o.isSprite)return;
+  if(o.isInstancedMesh||m===groundMat||m===bankGrass||m===crestMat||m===road)m.map.anisotropy=2
+ });
 
  /* ---------- camera, picking, controls ---------- */
  const goal=new T.Vector3(-1,.53,0),look=goal.clone();let yaw=.23,pitch=.69,dist=22.6,sy=yaw,sp2=pitch,sd=dist;
@@ -352,7 +356,10 @@ function mount(){
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
  let stormT=0;
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
-  const a=world.roles[i].actor;goal.copy(a.g.position);goal.y+=.69;dist=2.12;pitch=.14;yaw=a.heading+Math.PI+.35;caption.textContent=world.roles[i].person+' · '+world.roles[i].name;
+  const a=world.roles[i].actor;goal.copy(a.g.position);goal.y+=.735;dist=2.22;pitch=.18;
+  yaw=i===0&&a.g.position.z<2?.15:i===2?1.37:a.heading+Math.PI+.42;
+  a.radioHeading=yaw-Math.PI;
+  caption.textContent=world.roles[i].person+' · '+world.roles[i].name;
  },flows:works.flows,pondTalk,notes:fieldNotes,extraInfo,isPond:()=>true,isPolluted:()=>stormT>.7,groundAt,edge,blocked,palmSpots:nearPalms});
  world.setRiverHealth?.(()=>stormT<.7);
  const lens=chemistryLens({scene,view,ponds,works,tier,inspect,walking:visitor.isWalking});
@@ -375,7 +382,19 @@ function mount(){
   if(a==='in')dist=Math.max(3.5,dist*.85);if(a==='out')dist=Math.min(34,dist*1.18);if(a==='home')home()});
 
  /* ---------- loop ---------- */
- const budget=frameBudget(renderer,f=>{fps.textContent=f+' FPS'},{cap:tier.pixels});
+ let reduced=tierName==='lite',heavy=0,light=0;
+ const auto=savedChoice()==='auto';
+ const budget=frameBudget(renderer,(f,stats)=>{
+  fps.textContent=f+' FPS';
+  if(!auto||section.active)return;
+  // Lower scenery cost only for sustained renderer load. Keep controls and labels crisp.
+  const cost=Math.max(stats.cpuMs,stats.gpuMs??0);
+  heavy=f<58&&cost>11?heavy+1:0;light=f>=59&&cost<9?light+1:0;
+  if(heavy>=2&&!reduced){reduced=true;budget.flight(true,false)}
+  if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}
+ },{cap:tier.pixels});
+
+ if(auto&&reduced)budget.flight(true,false);
  warmShaders(renderer,scene,camera);
  let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(view);
  const m4=new T.Object3D();
@@ -388,7 +407,7 @@ function mount(){
   time+=dt;wind.value=time;atmosphere.update(time);
   ripple.offset.set(time*.01,-time*.03);rippleRiver.offset.set(time*.01,-time*.08);
   stormT=Math.max(0,Math.min(1,stormT+(storm?dt/18:-dt/10)));
-  if(storm){const p=rainGeo.attributes.position;for(let i=0;i<RN;i++){let y=p.array[i*6+1]-dt*14;if(y<0)y+=12;p.array[i*6+1]=y;p.array[i*6+4]=y-.45}p.needsUpdate=true}
+  if(storm){rainGeo.setDrawRange(0,reduced?RN:2*RN);const p=rainGeo.attributes.position;for(let i=0;i<RN;i++){let y=p.array[i*6+1]-dt*14;if(y<0)y+=12;p.array[i*6+1]=y;p.array[i*6+4]=y-.45}p.needsUpdate=true}
   sun.intensity=2.2*(1-.55*stormT);hemi.intensity=1.02*(1-.3*stormT);
   for(const p of ponds)p.surf.position.y=p.surf.userData.base+stormT*.12;
   crust.position.set(.055*Math.sin(time*.33),stormT*.12,.045*Math.cos(time*.22));crust.visible=!lens.C.root.visible;
@@ -404,12 +423,12 @@ function mount(){
   fish.forEach(f=>{const c=(time*.5+f.userData.o)%5;const healthy=stormT<.7;f.visible=healthy&&c<.7;if(f.visible){f.position.y=.05+Math.sin(c/.7*Math.PI)*.45;f.rotation.z=Math.cos(c/.7*Math.PI)*.9}});
   for(const fn of live)fn(dt,time);
   world.animate(time);const walking=visitor.frame(dt);play.update(dt);works.step(dt,time,visitor,play.sound);lens.step(dt,stormT);
-  upper.rotation.y=Math.sin(time*.35)*.5;arm.rotation.z=-.15+Math.sin(time*.6)*.22;fore.rotation.z=-.35+Math.sin(time*.6+1)*.35;bed.rotation.z=Math.max(0,Math.sin(time*.2))*.35;
+  lift(time);
   const k=1-Math.exp(-dt*6);sy+=(yaw-sy)*k;sp2+=(pitch-sp2)*k;sd+=(dist-sd)*k;look.lerp(goal,k);
   if(!walking){camera.position.set(look.x+sd*Math.cos(sp2)*Math.sin(sy),look.y+sd*Math.sin(sp2),look.z+sd*Math.cos(sp2)*Math.cos(sy));camera.lookAt(look)}else look.copy(visitor.position);
   // HD when close: shadows fitted tightly around what you are looking at.
-  const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceTo(lastFit)>1.5){fitShadow(true)}
-  if(close&&look.distanceTo(lastFit)>1.5)lastFit.copy(look);
+  const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
+  if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
   const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden;
   for(const s of labels){
    const distance=s.position.distanceTo(camera.position);
@@ -418,7 +437,7 @@ function mount(){
    const w=Math.min(s.userData.width,distance*.202);
    s.scale.set(w,w*.1875,1)
   }
-  groveDetail();renderer.render(scene,camera);budget.end();
+  camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);renderer.render(scene,camera);budget.end();
  }
  requestAnimationFrame(frame);
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}

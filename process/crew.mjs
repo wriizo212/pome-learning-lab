@@ -1,3 +1,4 @@
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=pond38';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial} from './life.mjs?v=pond36';
 
@@ -148,14 +149,14 @@ const LAYOUTS={
  // Conventional ponds (ponds3d.mjs): ground at y=0, embankment crests at y=.7.
  ponds:{
   y0:0,backdrop:false,
-  skip:[-9.9,2.1],heap:[2.5,-4.9],valve:[-8.3,.9,1.15],stile:null,barrow:[-2.6,-7.2],
+  skip:[-9.9,2.1],heap:[2.5,-4.9],valve:[-8.3,.80,1.15],stile:null,barrow:[-2.6,-7.2],
   bench:[4.0,4.0],dial:[-8.3,-1.6],
   roles:[
    {name:'Shift operator',kit:'operator',skin:0xb98767,helmet:0xf0ede0,start:[-9.2,1.35],toss:1,plan:[
     ['do','rake',10,[-8.9,-.2],'Skimming oil and fibre off the oil trap'],
     ['go',[[-9.9,1.7]],{tool:'rake',label:'Carrying skimmings to the skip'}],
     ['do','dump',3,[-9.9,2.1],'Tipping skimmings into the skip'],
-    ['go',[[-8.3,1.75]],{label:'Walking to the pond inlet valve'}],
+    ['go',[[-8.3,1.387]],{label:'Walking to the pond inlet valve'}],
     ['do','valve',6,[-8.3,1.15],'Adjusting the POME flow into the anaerobic pond'],
     ['go',[[-8.4,3.8],[-4.2,3.8],[-4.2,3.1,.39],[-4.2,2.55,.7]],{label:'Climbing the bank to check the anaerobic pond'}],
     ['do','clipboard',6,[-4.2,0],'Logging the pond level and the thickness of the scum crust'],
@@ -316,7 +317,7 @@ export function populate(scene, materials, arcade=false){
  function worker(spec,index){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
   const dark=kitDark;
-  const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[];
+  const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[];
   const vest=mat(KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
   oval(torso,vest,0,.18,0,.149,.218,.092);
   box(torso,navy,0,.262,-.093,.008,.104,.009);box(torso,stripe,-.075,.276,-.083,.052,.029,.01);
@@ -325,7 +326,32 @@ export function populate(scene, materials, arcade=false){
   box(pelvis,navy,0,-.01,0,.242,.09,.15);box(pelvis,dark,0,.03,0,.25,.025,.155);
   const head=pivot(torso,0,.36,0),face=mat(spec.skin),hat=mat(spec.helmet,.45);
   oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134);
-  box(head,visorMat,0,.103,-.086,.147,.029,.018);
+  if(pond){
+   // Wraparound lenses, chin, helmet brim and role-coloured inspection patch.
+   const lensMat=mat(0x51767a),silver=mat(0xd6ddd0);
+   oval(head,face,0,.048,-.016,.075,.071,.074);
+   box(head,kitDark,0,.108,-.096,.038,.007,.008);
+   for(const side of [-1,1]){
+    const glass=oval(head,lensMat,side*.041,.101,-.086,.044,.026,.011);glass.rotation.y=-side*.22;
+    box(head,kitDark,side*.042,.125,-.088,.076,.006,.009).rotation.y=-side*.22;
+    box(head,kitDark,side*.084,.107,-.034,.007,.009,.107).rotation.y=-side*.10;
+    box(head,silver,side*.042,.116,-.096,.026,.003,.004).rotation.y=-side*.22;
+    box(head,vest,side*.068,.172,-.086,.016,.014,.009).rotation.y=-side*.65;
+    box(torso,navy,side*.071,.095,-.079,.076,.044,.018);
+    box(torso,kitDark,side*.071,.113,-.092,.079,.012,.012);
+    box(torso,silver,side*.071,.112,-.1,.009,.006,.004)
+   }
+   box(head,paper,0,.197,-.1,.038,.032,.005);
+   box(head,vest,0,.196,-.104,.024,.018,.004);
+   box(head,hat,0,.15,-.129,.117,.013,.033);
+   box(torso,silver,.082,.268,-.103,.033,.004,.004);
+   box(torso,kitDark,.097,.306,-.085,.005,.054,.005);
+   box(torso,kitDark,0,.183,-.094,.008,.147,.006);
+   if(spec.kit==='angler'||spec.kit==='operator'){
+    box(head,kitDark,0,.054,-.092,.045,.007,.005);
+    if(spec.kit==='angler')oval(head,kitDark,0,.014,-.046,.054,.022,.034)
+   }
+  }else box(head,visorMat,0,.103,-.086,.147,.029,.018);
   // Face and PPE detail: nose, ears, brows, helmet ridge, neck, collar, ID badge.
   const noseMat=mat(new T.Color(spec.skin).multiplyScalar(.86).getHex());
   oval(head,noseMat,0,.07,-.09,.014,.022,.018);for(const sx of [-1,1]){oval(head,face,sx*.092,.085,.004,.016,.028,.02);box(head,dark,sx*.033,.124,-.087,.03,.006,.006)}
@@ -333,7 +359,13 @@ export function populate(scene, materials, arcade=false){
   for(const s of [-1,1]){
    const hip=pivot(pelvis,s*.069,0,0),knee=pivot(hip,0,-.196,0);
    oval(hip,navy,0,-.097,0,.069,.133,.066);oval(knee,navy,0,-.089,0,.052,.113,.053);
-   oval(knee,boots,0,-.171,-.025,.059,.053,.093);box(knee,dark,0,-.222,-.025,.1,.012,.17);oval(knee,stripe,0,-.04,0,.054,.01,.055);legs.push([hip,knee]);
+   if(pond){
+    const foot=pivot(knee,0,-.171,0);footwear.push(foot);
+    oval(foot,boots,0,0,-.025,.059,.053,.093);box(foot,dark,0,-.051,-.025,.109,.012,.17);
+    box(foot,boots,0,.024,-.027,.096,.036,.077);
+    for(let j=0;j<3;j++)box(foot,dark,0,.043-j*.003,-.029-j*.014,.066,.005,.006);
+    oval(knee,boots,0,-.12,0,.056,.052,.055)
+   }else{oval(knee,boots,0,-.171,-.025,.059,.053,.093);box(knee,dark,0,-.222,-.025,.1,.012,.17)}oval(knee,stripe,0,-.04,0,.054,.01,.055);legs.push([hip,knee]);
    const shoulder=pivot(torso,s*.143,.31,0),elbow=pivot(shoulder,s*.021,-.145,0);
    oval(shoulder,vest,s*.014,-.064,0,.064,.096,.061);oval(elbow,navy,0,-.054,0,.043,.077,.044);
    oval(shoulder,stripe,s*.014,-.03,0,.067,.012,.063);
@@ -363,11 +395,12 @@ export function populate(scene, materials, arcade=false){
    }
    if(spec.kit==='sampler'||spec.kit==='handler')oval(head,kitDark,0,.072,.103,.046,.067,.039)
   }
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
-  const eyes=new T.Group();head.add(eyes);for(const sx of [-.034,.034]){const e=new T.Mesh(round,eyeMat);e.position.set(sx,.1,-.097);e.scale.set(.012,.014,.004);eyes.add(e)}
-  const mouth=new T.Mesh(round,mouthMat);mouth.position.set(0,.043,-.088);mouth.scale.set(.022,.005,.006);head.add(mouth);let talking=false;
-  const blob=blobShadow(.26,.4);blob.position.y=-.005;g.add(blob);
+  if(pond){bindUniform(g,joints,skin);chest=null}
+  const eyes=new T.Group();head.add(eyes);for(const sx of [-.034,.034]){const e=new T.Mesh(round,eyeMat);e.position.set(sx,.1,pond?-.099:-.097);e.scale.set(pond?.009:.012,pond?.009:.014,.004);eyes.add(e)}
+  const mouth=new T.Mesh(round,mouthMat);mouth.position.set(0,.039,pond?-.091:-.088);mouth.scale.set(.022,.005,.006);head.add(mouth);let talking=false;
+  const blob=blobShadow(.26,.4);blob.position.y=pond?.008:-.005;g.add(blob);
   // Name and task tag floats above the helmet.
   const tagCanvas=document.createElement('canvas');tagCanvas.width=512;tagCanvas.height=128;
   const tagTex=new T.CanvasTexture(tagCanvas);tagTex.colorSpace=T.SRGBColorSpace;
@@ -381,8 +414,11 @@ export function populate(scene, materials, arcade=false){
    tagTex.needsUpdate=true}
 
   const props={},tools={};
+  const plant=pond?bootsOnGround({legs,boots:footwear,pelvis,torso}):null,grasp=pond?handContacts(arms,tools):null;
+  let poseTime=-1;
   function rest(){
-   pelvis.position.set(0,.48,0);pelvis.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
+   if(pond){for(const f of footwear)f.rotation.x=0;torso.position.y=.048}
+   pelvis.position.set(0,pond?.416:.48,0);pelvis.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
    for(const [h,k] of legs){h.rotation.set(0,0,0);k.rotation.set(0,0,0)}
    for(const [s,e] of arms){s.rotation.set(0,0,0);e.rotation.set(0,0,0)}
    for(const h of hands)h.rotation.set(0,0,0);
@@ -410,6 +446,11 @@ export function populate(scene, materials, arcade=false){
    const [L,R]=arms;
    body(time,walk,job,τ,extra,L,R);
    settle(time,walk);
+   if(pond){
+    const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
+    plant(extra.phase??time*9,walk,!!extra.run,extra.grade||0,dt,job);
+    grasp(job,τ,dt,extra.tool)
+   }
   }
   function body(time,walk,job,τ,extra,L,R){
    if(walk>0||job===''){
@@ -436,11 +477,15 @@ export function populate(scene, materials, arcade=false){
      torso.rotation.x=-(.22+.24*s);head.rotation.x=.18;legs[0][0].rotation.x=.32;legs[0][1].rotation.x=-.25;legs[1][0].rotation.x=-.18;
      L[0].rotation.x=.95+.45*s;R[0].rotation.x=.75+.45*s;L[1].rotation.x=.55-.35*s;R[1].rotation.x=.75-.35*s;inward(0,.28);inward(1,.18);
      t.g.rotation.set(0,0,0);t.g.position.set(.02,.2,-.12-.18*s);t.shaft.rotation.x=pond?.19+.09*s-.09*Math.sin(c*Math.PI*2):-(.62-.12*s)-.1*Math.sin(c*Math.PI*2);
-     if(pond)t.g.position.y=.39-.035*s;
+     if(pond){
+      t.g.position.set(.031,.277-.028*s,-.018-.065*s);
+      t.shaft.rotation.x=.16+.17*s-.107*Math.sin(c*Math.PI*2);
+      t.shaft.rotation.y=.055+.038*Math.sin(c*Math.PI*2)
+     }
      t.load.visible=c>.45;break}
     case 'dump':{const s=ease(Math.min(1,τ/.8)),shake=τ>.8&&τ<2.4?Math.sin(τ*26)*.07:0;const t=tools.rake;if(!t)break;show('rake');
      L[0].rotation.x=R[0].rotation.x=.9+.6*s;L[1].rotation.x=R[1].rotation.x=.4;inward(0,.25);inward(1,.2);torso.rotation.x=-.1;
-     t.g.rotation.set(0,0,0);t.g.position.set(.02,.24,-.12);t.shaft.rotation.x=-.75+.55*s+shake;t.load.visible=τ<1.4;break}
+     t.g.rotation.set(0,0,0);t.g.position.set(.02,.24,-.12);t.shaft.rotation.x=-.75+.55*s+shake;if(pond)t.shaft.rotation.y=0;t.load.visible=τ<1.4;break}
     case 'valve':{const turn=τ*2.2;show('');
      L[0].rotation.x=1.3+.12*Math.sin(turn);R[0].rotation.x=1.3-.12*Math.sin(turn);L[1].rotation.x=R[1].rotation.x=.45;
      L[0].rotation.z=.25+.1*Math.cos(turn);R[0].rotation.z=-.25+.1*Math.cos(turn);torso.rotation.x=-.08;torso.rotation.y=.05*Math.sin(turn);
@@ -456,7 +501,8 @@ export function populate(scene, materials, arcade=false){
     case 'dip':{const c=(τ%6)/6;const s=c<.3?ease(c/.3):c<.62?1:1-ease((c-.62)/.38);const t=tools.dipper;if(!t)break;show('dipper');
      torso.rotation.x=-(.12+.25*s);head.rotation.x=.1;legs[0][0].rotation.x=.25;legs[0][1].rotation.x=-.2;
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
-     t.shaft.rotation.x=(pond?.29-.34*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+     if(pond)t.g.position.set(.03,.25,-.055-.042*s);
+     t.shaft.rotation.x=(pond?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
     case 'test':{const c=(τ%9)/9;show('bottle');show('probe');torso.rotation.x=-.18;head.rotation.x=-.42;
      L[0].rotation.x=.65;L[1].rotation.x=.75;inward(0,.3);
      if(c<.45){const p=ease(c/.2)-ease((c-.3)/.15);R[0].rotation.x=.75+.35*p;R[1].rotation.x=.75;hands[1].rotation.z=-1.3*p;inward(1,.35)}
@@ -469,7 +515,7 @@ export function populate(scene, materials, arcade=false){
      L[0].rotation.x=.55;L[1].rotation.x=.95;inward(0,.1);break}
     case 'shovel':{const c=(τ%3.2)/3.2,t=tools.shovel;if(!t)break;show('shovel');
      const drive=c<.35?ease(c/.35):1,lift=c<.35?0:c<.65?ease((c-.35)/.3):1,toss=c<.65?0:c<.85?ease((c-.65)/.2):1-ease((c-.85)/.15);
-     const dir=spec.toss||1;
+     const dir=pond&&spec.kit==='handler'?-1:spec.toss||1;
      torso.rotation.x=-(.5*drive-.32*lift);torso.rotation.y=dir*.95*toss;pelvis.position.y=.48-.06*drive+.05*lift;
      legs[0][0].rotation.x=.45;legs[0][1].rotation.x=-.55*drive;legs[1][0].rotation.x=-.25;legs[1][1].rotation.x=-.3*drive;
      L[0].rotation.x=.7+.3*drive-.15*lift;R[0].rotation.x=.4+.5*lift;L[1].rotation.x=.4;R[1].rotation.x=.6;inward(0,.3);inward(1,.25);
@@ -504,8 +550,13 @@ export function populate(scene, materials, arcade=false){
    blendJoints.forEach((j,i)=>{const m=memory[i];m[0]+=(j.rotation.x-m[0])*k;m[1]+=(j.rotation.y-m[1])*k;m[2]+=(j.rotation.z-m[2])*k;j.rotation.set(m[0],m[1],m[2])});
    memY+=(pelvis.position.y-memY)*k;memX+=(pelvis.position.x-memX)*k;pelvis.position.y=memY;pelvis.position.x=memX;
    const b=Math.sin(time*1.9+index);if(chest)chest.scale.set(1+.012*b,1+.006*b,1+.018*b);
+   if(pond){
+    torso.position.y+=.0032*b;
+    if(!walk){head.rotation.x+=.016*Math.sin(time*1.7+index);torso.rotation.z+=.008*Math.sin(time*1.35+index)}
+   }
    const blink=(time+index*1.3)%3.9;eyes.scale.y=blink<.15?1-.93*Math.sin(blink/.15*Math.PI):1;
-   mouth.scale.y=pond&&talking&&actor.voiceLevel!=null?.004+.018*actor.voiceLevel:talking?.004+.014*Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index)):.005;
+   const speech=pond&&actor.voiceLevel!=null?actor.voiceLevel:Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
+   mouth.scale.y+=((talking?.004+.014*speech:.005)-mouth.scale.y)*k;
   }
   const actor={g,pose,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,talk(on){talking=on;this.talkingNow=on}};
   return actor;
@@ -553,6 +604,7 @@ export function populate(scene, materials, arcade=false){
  const tyre=new T.Mesh(new T.TorusGeometry(.11,.035,8,18),rubber);tyre.rotation.y=Math.PI/2;tyre.position.set(0,.14,-.33);tyre.castShadow=true;tray.add(tyre);
  const barrowLoad=oval(tray,cake,0,.4,0,.17,.08,.22);
  tray.traverse(o=>{if(o.isMesh)o.castShadow=false});const barrowBlob=blobShadow(.42,.32);barrowBlob.position.set(0,.006,0);barrow.add(barrowBlob);
+ const parked=new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
  let barrowPos=new T.Vector3(layout.barrow[0],Y0-.02,layout.barrow[1]),barrowHeading=0;
 
  /* ---------- instanced backdrop: fence, shed, pipe rack, palms, bench, dial ---------- */
@@ -576,8 +628,8 @@ export function populate(scene, materials, arcade=false){
  backPalms.castShadow=true;backPalms.receiveShadow=true;backPalms.userData.info='palm';scene.add(backPalms);
  }
  /* ---------- harvest block: palms with ripe bunches, collection pile ---------- */
- const harvest=layout.harvest,harvestState=[];
- if(harvest){const hp=new T.InstancedMesh(oilPalm({estate:pond,fronds:pond?33:24,leaflets:pond?31:15,height:2.6,seed:61,bunches:pond?4:2,lod:pond?0:1}),palmMaterial(.02),harvest.palms.length);hp.userData.info=pond?'ponds:palm':'palm';
+ let harvestPalms=null;const harvest=layout.harvest,harvestState=[];
+ if(harvest){const hp=new T.InstancedMesh(oilPalm({estate:pond,fronds:pond?33:24,leaflets:pond?31:15,height:2.6,seed:61,bunches:pond?4:2,lod:pond?0:1}),palmMaterial(.02),harvest.palms.length);harvestPalms=hp;hp.userData.info=pond?'ponds:palm':'palm';
   harvest.palms.forEach(([x,z],k)=>{po.position.set(x,harvest.y,z);po.rotation.set(0,k*2.1,0);po.scale.setScalar(1);po.updateMatrix();hp.setMatrixAt(k,po.matrix)});hp.castShadow=hp.receiveShadow=true;scene.add(hp);
   const red=mat(0xc4461f,.7),dk=mat(0x2a1512,.7);
   harvest.palms.forEach(([x,z],k)=>{const g=new T.Group();for(let j=0;j<16;j++){const a=j*2.4,r=.07+.03*(j%3);oval(g,j%3?red:dk,Math.cos(a)*r,(j%5)*.03-.05,Math.sin(a)*r,.036,.036,.036)}if(pond)mergeJoint(g);scene.add(g);harvestState.push({g,x,z,crown:harvest.y+2.25})});
@@ -617,7 +669,7 @@ export function populate(scene, materials, arcade=false){
 
  /* ---------- shift scheduler ---------- */
  let controlled=null,tagsOn=true,lastDial=-1,playerPos=null,valveSpin=0,lastAnim=null,riverClean=()=>true;const events=[],memo={};const tipW=new T.Vector3();
- function pointAt(step,d){let seg=step.segs[0];for(const s of step.segs)if(d>=s.from)seg=s;const f=seg.l?Math.min(1,(d-seg.from)/seg.l):1;return [seg.a[0]+(seg.b[0]-seg.a[0])*f,seg.a[1]+(seg.b[1]-seg.a[1])*f,seg.a[2]+(seg.b[2]-seg.a[2])*f]}
+ function pointAt(step,d){let seg=step.segs[0];for(const s of step.segs)if(d>=s.from)seg=s;const f=seg.l?Math.min(1,(d-seg.from)/seg.l):1;const p=[seg.a[0]+(seg.b[0]-seg.a[0])*f,seg.a[1]+(seg.b[1]-seg.a[1])*f,seg.a[2]+(seg.b[2]-seg.a[2])*f];return pond?roundRoute(step,d,p):p}
  function locate(r,t){
   const local=((t+r.offset)%r.total+r.total)%r.total;
   let step=r.steps[0];for(const s of r.steps)if(local>=s.start)step=s;
@@ -632,17 +684,22 @@ export function populate(scene, materials, arcade=false){
    // Awareness of the player: wait if they block the path, stop to talk, glance at them.
    let blocked=false,near=Infinity;
    if(playerPos){near=Math.hypot(playerPos.x-a.g.position.x,playerPos.z-a.g.position.z);
-    if(step.kind==='go'){const d=walkDistance(step,τ),ahead=pointAt(step,Math.min(step.len,d+.45));blocked=Math.hypot(playerPos.x-ahead[0],playerPos.z-ahead[1])<.5||near<.42}}
+    if(step.kind==='go'&&!a.route?.length){const d=walkDistance(step,τ),ahead=pointAt(step,Math.min(step.len,d+.45));blocked=Math.hypot(playerPos.x-ahead[0],playerPos.z-ahead[1])<.5||near<.42}}
    if(r.hold||blocked){
     r.offset-=gdt;({step,τ}=locate(r,t));
     if(blocked&&!r.blockedSaid){r.blockedSaid=true;events.push({type:'blocked',i:roles.indexOf(r)})}
-    const want=playerPos&&(r.hold||near<1.6)?faceTo([a.g.position.x,a.g.position.z],[playerPos.x,playerPos.z]):a.heading;
+    const want=a.radioHeading??(playerPos&&(r.hold||near<1.6)?faceTo([a.g.position.x,a.g.position.z],[playerPos.x,playerPos.z]):a.heading);
     a.heading+=wrapAngle(want-a.heading)*(1-Math.exp(-Math.max(0,dt)*5));a.g.rotation.y=a.heading;
     r.state.job=step.kind==='do'?step.job:'walk';r.state.label=r.hold==='talk'?'Talking with you':'Waiting for you to pass';r.state.τ=τ;r.state.step=step;
     a.tag.visible=tagsOn&&(!pond||!r.hold);a.setTag(r.state.label);
     a.pose(t+r.phase0,0,r.hold==='talk'&&a.talkingNow?'talk':'',t,{});continue;
    }
    if(!blocked)r.blockedSaid=false;
+   if(pond&&a.route?.length){
+    r.offset-=gdt;returnToShift(a,gdt,terrain);
+    r.state.job='return';r.state.label='Returning to duty';a.tag.visible=tagsOn;a.setTag(r.state.label);
+    a.pose(t+r.phase0,1,'',t,{phase:a.returnPhase});continue
+   }
    r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;
    a.tag.visible=tagsOn;a.setTag(step.label);
    if(step.kind==='go'){
@@ -650,7 +707,8 @@ export function populate(scene, materials, arcade=false){
     a.g.position.set(p[0],terrain?terrain(p[0],p[1]):Y0+p[2],p[1]);
     const want=Math.hypot(ahead[0]-p[0],ahead[1]-p[1])>.02?faceTo(p,ahead):faceTo(step.segs.at(-1).a,step.segs.at(-1).b);
     a.heading+=wrapAngle(want-a.heading)*k;a.g.rotation.y=a.heading;
-    a.pose(t+r.phase0,.25+.75*speed,'',τ,{...step.opts,phase:d/STRIDE*Math.PI*2,loaded:step.opts.tool==='rake'&&step===r.steps[1]});
+    const grade=terrain?T.MathUtils.clamp((terrain(ahead[0],ahead[1])-a.g.position.y)/.35,-.39,.39):0;
+    a.pose(t+r.phase0,pond?speed:.25+.75*speed,'',τ,{...step.opts,grade,phase:d/STRIDE*Math.PI*2,loaded:step.opts.tool==='rake'&&step===r.steps[1]});
    }else{
     a.g.position.set(step.at[0],terrain?terrain(step.at[0],step.at[1]):Y0+(step.at[2]||0),step.at[1]);
     const turn=wrapAngle(step.h1-a.heading);a.heading+=turn*(dt<0||dt>.5?1:1-Math.exp(-dt*4.5));a.g.rotation.y=a.heading;
@@ -680,33 +738,49 @@ export function populate(scene, materials, arcade=false){
     const loop=Math.floor(st.τ/12);if(c>.86&&c<.9&&memo.splash!==loop+'_'+st.step.start){memo.splash=loop+'_'+st.step.start;events.push({type:'splash',x:bx,z:bz})}
     if(riverClean()&&c>.5&&c<.68&&loop%2===0){const f=(c-.5)/.18;fish.visible=true;fish.position.set(bx+(tipW.x-bx)*f,.1+(tipW.y-.35-.1)*Math.sin(f*Math.PI*.5),bz+(tipW.z-bz)*f);fish.rotation.z=Math.sin(t*20)*.6;if(memo.catch!==loop+'_'+st.step.start){memo.catch=loop+'_'+st.step.start;events.push({type:'catch',x:bx,z:bz})}}}}
   // Valve wheel spins while the operator turns it.
-  const op=roles[0].state;wheel.rotation.z=(op.job==='valve'&&!roles[0].hold?-op.τ*2.2:0)-valveSpin;
+  const op=roles[0].state;
+  if(pond){
+   if(op.job==='valve'&&!roles[0].hold){
+    const stroke=1.12*(Math.floor(op.τ)+T.MathUtils.smoothstep(op.τ%1,0,.72));
+    if(memo.stroke!=null)valveSpin+=Math.max(0,stroke-memo.stroke);
+    memo.stroke=stroke
+   }else memo.stroke=null;
+   wheel.rotation.z=-valveSpin
+  }else wheel.rotation.z=(op.job==='valve'&&!roles[0].hold?-op.τ*2.2:0)-valveSpin;
   // Skip fills a little each time screenings are tipped.
   skipFill.scale.y=.06+.05*((t/40)%1);
   // Field meter cycles through readings while the sampler tests.
   const sm=roles[1].state;
   if(sm.job==='test'&&!roles[1].hold){const c=(sm.τ%9)/9;meter(pond?(c<.47?(riverClean()?'pH 8.1':'pH 7.4'):(riverClean()?'DO 3.4':'DO 0.8')):c<.45?'pH 7.4':c<.7?'DO 2.1':'COD 96')}else if(sm.job!=='clipboard')meter('--.-');
   // The flow dial needle trembles with the pumped flow.
-  const dv=.6+.04*Math.sin(t*1.3)+.015*Math.sin(t*7.1);if(Math.abs(dv-lastDial)>.004){lastDial=dv;drawDial(dv)}
+  const dv=.6+.04*Math.sin(t*1.3)+.015*Math.sin(t*7.1);if(Math.abs(dv-lastDial)>(pond?.015:.004)){lastDial=dv;drawDial(dv)}
   // Wheelbarrow travels in front of the sludge handler while pushed, otherwise stays parked.
   const sh=roles[3],ss=sh.state;
-  if(sh.actor!==controlled&&(ss.job==='walk'&&ss.step.opts.push||ss.job==='tip')){
-   const h=sh.actor.heading;barrowHeading=h;
-   barrowPos.set(sh.actor.g.position.x-Math.sin(h)*.62,.09,sh.actor.g.position.z-Math.cos(h)*.62);
+  if(pond&&sh.actor!==controlled&&!sh.hold&&ss.job==='shovel'){
+   const k=lastBarrow?1-Math.exp(-gdt*5):1;
+   barrowPos.lerp(parked,k);barrowHeading+=wrapAngle(-Math.PI/2-barrowHeading)*k;lastBarrow=true
+  }
+  if(sh.actor!==controlled&&(!pond||!sh.hold)&&(ss.job==='walk'&&ss.step.opts.push||ss.job==='tip')){
+   const h=sh.actor.heading;barrowHeading=h;lastBarrow=true;
+   barrowPos.set(sh.actor.g.position.x-Math.sin(h)*.62,pond?.006:.09,sh.actor.g.position.z-Math.cos(h)*.62);
   }
   barrow.position.copy(barrowPos);barrow.rotation.y=barrowHeading;
   const pushing=ss.job==='walk'&&!sh.hold;axle.rotation.x=ss.job==='tip'?-.9*(ease(ss.τ/1.2)-ease((ss.τ-2.4)/1)):pushing?-.14:0;
   if(pushing)tyre.rotation.x=-walkDistance(ss.step,ss.τ)/.11;
-  const fill=ss.job==='shovel'?Math.min(1,ss.τ/ss.step.dur):ss.job==='tip'?Math.max(0,1-ss.τ/1.8):(ss.step===sh.steps[1]?1:0);
+  const fill=ss.job==='shovel'?(pond?Math.min(1,(Math.floor(ss.τ/3.2)+T.MathUtils.smoothstep(ss.τ%3.2,2.41,2.81))/3):Math.min(1,ss.τ/ss.step.dur)):ss.job==='tip'?Math.max(0,1-ss.τ/1.8):(ss.step===sh.steps[1]?1:0);
   barrowLoad.visible=fill>.05;barrowLoad.scale.set(.17,.03+.09*fill,.22);barrowLoad.position.y=.36+.05*fill;
  }
  animate(0);
  return {
-  roles,animate,set terrain(fn){terrain=fn},
-  control(actor){if(controlled)controlled.tag.visible=tagsOn;controlled=actor},
+  roles,animate,harvestPalms,set terrain(fn){terrain=fn},
+  control(actor){
+   if(controlled)controlled.tag.visible=tagsOn;
+   if(pond&&actor!==controlled&&actor){actor.route??=[];rememberPath(actor.route,actor.g.position)}
+   controlled=actor
+  },
   activity(i){return roles[i]?.state},
-  setPlayer(p){playerPos=p},
-  hold(i,mode){const r=roles[i];if(r)r.hold=mode||null},
+  setPlayer(p){playerPos=p;if(pond&&controlled&&p)rememberPath(controlled.route,p)},
+  hold(i,mode){const r=roles[i];if(r){r.actor.radioHeading=null;r.hold=mode||null}},
   turnValve(dt){valveSpin+=dt*2.6},
   valvePosition:new T.Vector3(...layout.valve),
   takeEvents(){return events.splice(0)},

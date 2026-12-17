@@ -325,7 +325,9 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,TREES[e.i]?.passing||BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
   if(talking!==null){const a=world.roles[talking].actor;if(pond)a.voiceLevel=sound.amplitude();if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
   if(!walking){ring.visible=false;return}
-  staminaBar.style.width=Math.round(visitor.stamina*100)+'%';
+  // Scale a cached layer so sprinting never repaints the HUD gradient or forces layout.
+  if(pond)staminaBar.style.transform='scaleX('+visitor.stamina.toFixed(3)+')';
+  else staminaBar.style.width=Math.round(visitor.stamina*100)+'%';
   if((tick+=dt)<.1)return;tick=0;
   const t=talking===null?target():null,u=talking===null?useLabel():null,text=[t?.label,u].filter(Boolean).join('   ·   ');
   if(text!==lastPrompt){lastPrompt=text;prompt.textContent=text;prompt.hidden=!text}

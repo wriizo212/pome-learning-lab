@@ -34,3 +34,4 @@
 .depth-note button{float:right;margin-left:6px}
 .depth-note b{color:#d5ef92;font-size:16px}.ponds-view .depth-note p{font:14px/1.4 system-ui;color:#e6f2ea;margin:4px 0 0}
 @media(max-width:670px){.depth-ui button,.depth-ui select{padding:7px 8px;font-size:12px}.depth-ui .depth-note{padding:9px 12px}.ponds-view .depth-note p{font-size:12px}.depth-note b{font-size:14px}.depth-ui .depth-head{margin-top:9px}}
+.ponds-view .play-stamina i{transform-origin:left center;will-change:transform;transition:none}
