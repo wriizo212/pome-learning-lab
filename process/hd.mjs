@@ -7,7 +7,7 @@ import * as T from './three.module.min.js';
  looking at (much sharper shadows), and reveals fine hardware (bolts, flanges, name
  plates) plus micro-bubbles. Hysteresis stops it flickering at the threshold.
 */
-export function hdZoom({renderer,budget,chem,sun,flows,details,getTier,near=8,far=10.5,onChange}){
+export function hdZoom({renderer,budget,chem,sun,flows,details,getTier,near=8,far=10.5,refit=1.2,onChange}){
  let hd=false,lastFocus=new T.Vector3(1e9,0,0),shadowDir=sun.position.clone().normalize();
  const wide={left:sun.shadow.camera.left,right:sun.shadow.camera.right,top:sun.shadow.camera.top,bottom:sun.shadow.camera.bottom};
  if(!sun.target.parent)sun.parent?.add(sun.target);
@@ -28,8 +28,8 @@ export function hdZoom({renderer,budget,chem,sun,flows,details,getTier,near=8,fa
   update(distance,focus){
    if(!hd&&distance<near)set(true,focus);
    else if(hd&&distance>far)set(false,focus);
-   else if(hd&&focus.distanceTo(lastFocus)>1.2){fit(focus,4.2)}
-   if(hd&&focus.distanceTo(lastFocus)>1.2)lastFocus.copy(focus);
+   else if(hd&&focus.distanceToSquared(lastFocus)>refit*refit){fit(focus,4.2)}
+   if(hd&&focus.distanceToSquared(lastFocus)>refit*refit)lastFocus.copy(focus);
   },
   refresh(){set(hd,lastFocus)}
  };

@@ -1,6 +1,6 @@
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=pond38';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=mill39';
 import * as T from './three.module.min.js';
-import {blobShadow,oilPalm,palmMaterial} from './life.mjs?v=pond36';
+import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
 // Each worker has a person behind the role (used for name tags and conversations).
 const PEOPLE=['Azlan','Mei Ling','Ravi','Siti','Farid','Hafiz','Joko','Pak Ali'];
@@ -23,15 +23,15 @@ function walkSpeed(step,τ){return Math.max(0,Math.min(1,τ/RAMP,(step.dur-τ)/R
 const LAYOUTS={
  reactor:{
   lane:2.39,
-  skip:[-5.75,2.78],heap:[1.12,-2.82],valve:[-2.4,.86,.91],stile:[-3.08,.91],barrow:[4.75,-1.4],
+  skip:[-5.75,2.78],heap:[1.12,-2.82],valve:[-2.4,.9,1.39],stile:[-3.08,.91],barrow:[4.75,-1.4],
   bench:[5.75,1.74],dial:[3.43,1.88],
   roles:[
    {name:'Shift operator',kit:'operator',skin:0xb98767,helmet:0xf0ede0,start:[-4.6,2.2],toss:1,plan:[
     ['do','rake',10,[-4.6,1.0],'Raking screenings off the bar screen'],
     ['go',[[-5.5,2.38]],{tool:'rake',label:'Carrying screenings to the skip'}],
     ['do','dump',3,[-5.75,2.78],'Tipping screenings into the skip'],
-    ['go',[[-4.1,2.5],[-2.4,2.3],[-2.4,1.27]],{tool:'rake',label:'Walking to the UASB feed valve'}],
-    ['do','valve',6,[-2.4,.91],'Trimming the UASB feed flow at the valve'],
+    ['go',[[-4.1,2.5],[-2.4,2.3],[-2.4,1.63]],{tool:'rake',label:'Walking to the UASB feed valve'}],
+    ['do','valve',6,[-2.4,1.39],'Trimming the UASB feed flow at the valve'],
     ['go',[[-.7,2.12]],{label:'Moving to the sludge-bed sight glass'}],
     ['do','clipboard',6,[-1.2,.6],'Logging sludge-bed level and gas pressure'],
     ['go',[[-3.0,2.5],[-4.6,2.2]],{label:'Returning to the inlet screen'}]
@@ -236,9 +236,31 @@ function compile(role){
  return {steps,total:t};
 }
 
+function inspectionRound(spec){
+ switch(spec.kit){
+  case 'tech':return {at:4,tasks:[
+   ['go',[[-2.75,-2.28],[-2.85,-3.04]],{label:'Following the gas line to the scrubber'}],
+   ['do','tablet',5.8,[-2.45,-3.9],'Checking pressure loss across the H₂S scrubber'],
+   ['go',[[-2.75,-2.28],[-1.95,-2.2]],{label:'Returning to the biogas engine'}]
+  ]};
+  case 'sampler':return {at:6,tasks:[
+   ['go',[[6.01,2.33],[6.07,1.15],[6.07,.51]],{label:'Walking to the UF / RO gauge'}],
+   ['do','clipboard',5,[6.85,.15],'Recording the membrane pressure before reuse'],
+   ['go',[[6.07,1.15],[6.01,2.33],[5.75,2.36]],{label:'Returning the membrane log to the bench'}]
+  ]};
+  case 'operator':return {at:3,tasks:[
+   ['do','clipboard',4.8,[-7.05,1.95],'Checking the heat recovery unit and logging inlet temperature']
+  ]};
+  case 'guard':return {at:1,tasks:[
+   ['do','signal',4,[8.05,6.1],'Signalling a clear lane at the mill gate']
+  ]};
+ }
+}
+
 export function populate(scene, materials, arcade=false){
  const {steel,brass,cement,dark,base}=materials;
- const pond=arcade==='ponds';
+ const pond=arcade==='ponds',reactor=arcade===false,rig=reactor||pond;
+ let integrated=false,returnGround=()=>.11;
  let terrain=null;
  const layout=typeof arcade==='string'?LAYOUTS[arcade]:arcade?LAYOUTS.arcade:LAYOUTS.reactor,Y0=layout.y0??.11;
  const mat=(color,roughness=.78,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
@@ -261,14 +283,14 @@ export function populate(scene, materials, arcade=false){
  function pivot(p,x,y,z){const g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
  // Each rig joint's body parts merge into one vertex-coloured mesh: ~14 draw calls per worker.
  const skin=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.02});
- if(pond){skin.map=textile;textile.wrapS=textile.wrapT=T.RepeatWrapping}
+ if(rig){skin.map=textile;textile.wrapS=textile.wrapT=T.RepeatWrapping}
  function mergeJoint(joint){
   const parts=joint.children.filter(o=>o.isMesh);if(!parts.length)return null;
   const pos=[],nor=[],col=[],c=new T.Color();
   for(const m of parts){m.updateMatrix();const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix);c.copy(m.material.color);
    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b);g.dispose();joint.remove(m)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
-  if(pond){
+  if(rig){
    const uv=[];for(let j=0;j<pos.length;j+=3)uv.push((pos[j]+pos[j+2]*.47)*6,pos[j+1]*6);
    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   }
@@ -326,7 +348,7 @@ export function populate(scene, materials, arcade=false){
   box(pelvis,navy,0,-.01,0,.242,.09,.15);box(pelvis,dark,0,.03,0,.25,.025,.155);
   const head=pivot(torso,0,.36,0),face=mat(spec.skin),hat=mat(spec.helmet,.45);
   oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134);
-  if(pond){
+  if(rig){
    // Wraparound lenses, chin, helmet brim and role-coloured inspection patch.
    const lensMat=mat(0x51767a),silver=mat(0xd6ddd0);
    oval(head,face,0,.048,-.016,.075,.071,.074);
@@ -359,7 +381,7 @@ export function populate(scene, materials, arcade=false){
   for(const s of [-1,1]){
    const hip=pivot(pelvis,s*.069,0,0),knee=pivot(hip,0,-.196,0);
    oval(hip,navy,0,-.097,0,.069,.133,.066);oval(knee,navy,0,-.089,0,.052,.113,.053);
-   if(pond){
+   if(rig){
     const foot=pivot(knee,0,-.171,0);footwear.push(foot);
     oval(foot,boots,0,0,-.025,.059,.053,.093);box(foot,dark,0,-.051,-.025,.109,.012,.17);
     box(foot,boots,0,.024,-.027,.096,.036,.077);
@@ -371,7 +393,7 @@ export function populate(scene, materials, arcade=false){
    oval(shoulder,stripe,s*.014,-.03,0,.067,.012,.063);
    const hand=pivot(elbow,0,-.13,0);oval(hand,glove,0,0,0,.039,.045,.038);oval(hand,cuff,0,.036,0,.043,.02,.042);box(hand,glove,0,-.04,-.012,.032,.028,.022);arms.push([shoulder,elbow]);hands.push(hand);
   }
-  if(pond){
+  if(rig){
    // Clothing, straps and role-specific kit are baked into the existing joint meshes.
    for(const side of [-1,1]){
     box(torso,stripe,side*.092,.25,.075,.031,.146,.011).rotation.z=side*.19;
@@ -397,28 +419,33 @@ export function populate(scene, materials, arcade=false){
   }
   const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
-  if(pond){bindUniform(g,joints,skin);chest=null}
-  const eyes=new T.Group();head.add(eyes);for(const sx of [-.034,.034]){const e=new T.Mesh(round,eyeMat);e.position.set(sx,.1,pond?-.099:-.097);e.scale.set(pond?.009:.012,pond?.009:.014,.004);eyes.add(e)}
-  const mouth=new T.Mesh(round,mouthMat);mouth.position.set(0,.039,pond?-.091:-.088);mouth.scale.set(.022,.005,.006);head.add(mouth);let talking=false;
-  const blob=blobShadow(.26,.4);blob.position.y=pond?.008:-.005;g.add(blob);
+  if(rig){bindUniform(g,joints,skin);chest=null}
+  const eyes=new T.Group();head.add(eyes);for(const sx of [-.034,.034]){const e=new T.Mesh(round,eyeMat);e.position.set(sx,.1,rig?-.099:-.097);e.scale.set(rig?.009:.012,rig?.009:.014,.004);eyes.add(e)}
+  const mouth=new T.Mesh(round,mouthMat);mouth.position.set(0,.039,rig?-.091:-.088);mouth.scale.set(.022,.005,.006);head.add(mouth);let talking=false;
+  const blob=blobShadow(.26,.4);blob.position.y=rig?.008:-.005;g.add(blob);
   // Name and task tag floats above the helmet.
   const tagCanvas=document.createElement('canvas');tagCanvas.width=512;tagCanvas.height=128;
   const tagTex=new T.CanvasTexture(tagCanvas);tagTex.colorSpace=T.SRGBColorSpace;
+  if(reactor){tagTex.anisotropy=4}
   const tag=new T.Sprite(new T.SpriteMaterial({map:tagTex,depthWrite:false,transparent:true}));tag.position.set(0,1.32,0);tag.scale.set(.95,.238,1);tag.renderOrder=5;g.add(tag);
   let tagText='';
   function setTag(text){if(text===tagText)return;tagText=text;const c=tagCanvas.getContext('2d');c.clearRect(0,0,512,128);
    c.fillStyle='rgba(16,36,33,.86)';c.beginPath();c.roundRect(6,10,500,96,18);c.fill();
    c.fillStyle='#'+(KIT_VEST[spec.kit]??vests[index%vests.length]).toString(16).padStart(6,'0');c.fillRect(6,10,14,96);
-   c.fillStyle='#e8f6c4';c.font='bold 34px system-ui,Arial';c.fillText((spec.person?spec.person+' · ':'')+spec.name,34,50);
-   c.fillStyle='#cfe1d6';c.font='26px system-ui,Arial';let line=text;while(c.measureText(line).width>456&&line.length>4)line=line.slice(0,-2);if(line!==text)line=line.trimEnd()+'…';c.fillText(line,34,88);
+   c.fillStyle='#e8f6c4';c.font='bold 34px system-ui,Arial';c.fillText((spec.person?spec.person+' · ':'')+spec.name,34,50,456);
+   c.fillStyle='#cfe1d6';c.font='26px system-ui,Arial';if(reactor&&c.measureText(text).width>456){
+    c.font='22px system-ui,Arial';const words=text.split(' ');let line=words.shift();
+    while(words.length&&c.measureText(line+' '+words[0]).width<450)line+=' '+words.shift();
+    c.fillText(line,34,75,456);c.fillText(words.join(' '),34,100,456)
+   }else c.fillText(text,34,88,456);
    tagTex.needsUpdate=true}
 
   const props={},tools={};
-  const plant=pond?bootsOnGround({legs,boots:footwear,pelvis,torso}):null,grasp=pond?handContacts(arms,tools):null;
+  const plant=rig?bootsOnGround({legs,boots:footwear,pelvis,torso}):null,grasp=rig?handContacts(arms,tools):null;
   let poseTime=-1;
   function rest(){
-   if(pond){for(const f of footwear)f.rotation.x=0;torso.position.y=.048}
-   pelvis.position.set(0,pond?.416:.48,0);pelvis.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
+   if(rig){for(const f of footwear)f.rotation.x=0;torso.position.y=.048}
+   pelvis.position.set(0,rig?.416:.48,0);pelvis.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
    for(const [h,k] of legs){h.rotation.set(0,0,0);k.rotation.set(0,0,0)}
    for(const [s,e] of arms){s.rotation.set(0,0,0);e.rotation.set(0,0,0)}
    for(const h of hands)h.rotation.set(0,0,0);
@@ -430,7 +457,7 @@ export function populate(scene, materials, arcade=false){
    pelvis.position.y=.48-.02*amount*(1-Math.cos(2*phase))*.5;pelvis.rotation.y=.09*a;pelvis.rotation.z=.04*a;
    torso.rotation.y=-.15*a;torso.rotation.z=-.03*a;torso.rotation.x=-.05*amount;head.rotation.y=.1*a;head.rotation.z=.025*a;
    legs.forEach(([h,k],i)=>{const p=phase+(i?Math.PI:0),n=Math.sin(p)*amount;h.rotation.x=n*.5;k.rotation.x=-(.95*Math.max(0,Math.sin(p+1.25))+.06)*amount;
-    if(pond){
+    if(rig){
      // A flexed knee clears the ground during swing. Extend the boot on contact.
      const swing=Math.max(0,Math.cos(p)),bend=.09+.96*swing*swing;
      h.rotation.x=n*.48+.51*bend*amount;k.rotation.x=-bend*amount
@@ -446,9 +473,9 @@ export function populate(scene, materials, arcade=false){
    const [L,R]=arms;
    body(time,walk,job,τ,extra,L,R);
    settle(time,walk);
-   if(pond){
+   if(rig){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
-    plant(extra.phase??time*9,walk,!!extra.run,extra.grade||0,dt,job);
+    plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
     grasp(job,τ,dt,extra.tool)
    }
   }
@@ -476,8 +503,8 @@ export function populate(scene, materials, arcade=false){
     case 'rake':{const c=(τ%2.6)/2.6,s=c<.45?ease(c/.45):1-ease((c-.45)/.55);const t=tools.rake;if(!t)break;show('rake');
      torso.rotation.x=-(.22+.24*s);head.rotation.x=.18;legs[0][0].rotation.x=.32;legs[0][1].rotation.x=-.25;legs[1][0].rotation.x=-.18;
      L[0].rotation.x=.95+.45*s;R[0].rotation.x=.75+.45*s;L[1].rotation.x=.55-.35*s;R[1].rotation.x=.75-.35*s;inward(0,.28);inward(1,.18);
-     t.g.rotation.set(0,0,0);t.g.position.set(.02,.2,-.12-.18*s);t.shaft.rotation.x=pond?.19+.09*s-.09*Math.sin(c*Math.PI*2):-(.62-.12*s)-.1*Math.sin(c*Math.PI*2);
-     if(pond){
+     t.g.rotation.set(0,0,0);t.g.position.set(.02,.2,-.12-.18*s);t.shaft.rotation.x=rig?.19+.09*s-.09*Math.sin(c*Math.PI*2):-(.62-.12*s)-.1*Math.sin(c*Math.PI*2);
+     if(rig){
       t.g.position.set(.031,.277-.028*s,-.018-.065*s);
       t.shaft.rotation.x=.16+.17*s-.107*Math.sin(c*Math.PI*2);
       t.shaft.rotation.y=.055+.038*Math.sin(c*Math.PI*2)
@@ -485,7 +512,7 @@ export function populate(scene, materials, arcade=false){
      t.load.visible=c>.45;break}
     case 'dump':{const s=ease(Math.min(1,τ/.8)),shake=τ>.8&&τ<2.4?Math.sin(τ*26)*.07:0;const t=tools.rake;if(!t)break;show('rake');
      L[0].rotation.x=R[0].rotation.x=.9+.6*s;L[1].rotation.x=R[1].rotation.x=.4;inward(0,.25);inward(1,.2);torso.rotation.x=-.1;
-     t.g.rotation.set(0,0,0);t.g.position.set(.02,.24,-.12);t.shaft.rotation.x=-.75+.55*s+shake;if(pond)t.shaft.rotation.y=0;t.load.visible=τ<1.4;break}
+     t.g.rotation.set(0,0,0);t.g.position.set(.02,.24,-.12);t.shaft.rotation.x=-.75+.55*s+shake;if(rig)t.shaft.rotation.y=0;t.load.visible=τ<1.4;break}
     case 'valve':{const turn=τ*2.2;show('');
      L[0].rotation.x=1.3+.12*Math.sin(turn);R[0].rotation.x=1.3-.12*Math.sin(turn);L[1].rotation.x=R[1].rotation.x=.45;
      L[0].rotation.z=.25+.1*Math.cos(turn);R[0].rotation.z=-.25+.1*Math.cos(turn);torso.rotation.x=-.08;torso.rotation.y=.05*Math.sin(turn);
@@ -501,13 +528,13 @@ export function populate(scene, materials, arcade=false){
     case 'dip':{const c=(τ%6)/6;const s=c<.3?ease(c/.3):c<.62?1:1-ease((c-.62)/.38);const t=tools.dipper;if(!t)break;show('dipper');
      torso.rotation.x=-(.12+.25*s);head.rotation.x=.1;legs[0][0].rotation.x=.25;legs[0][1].rotation.x=-.2;
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
-     if(pond)t.g.position.set(.03,.25,-.055-.042*s);
-     t.shaft.rotation.x=(pond?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+     if(rig)t.g.position.set(.03,.25,-.055-.042*s);
+     t.shaft.rotation.x=(rig?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
     case 'test':{const c=(τ%9)/9;show('bottle');show('probe');torso.rotation.x=-.18;head.rotation.x=-.42;
      L[0].rotation.x=.65;L[1].rotation.x=.75;inward(0,.3);
      if(c<.45){const p=ease(c/.2)-ease((c-.3)/.15);R[0].rotation.x=.75+.35*p;R[1].rotation.x=.75;hands[1].rotation.z=-1.3*p;inward(1,.35)}
      else{R[0].rotation.x=.7;R[1].rotation.x=.95+.05*Math.sin(τ*6);inward(1,.45);head.rotation.y=.15*Math.sin(τ*.8)}
-     if(props.probe)props.probe.visible=c>=.45;break}
+     if(props.probe)props.probe.visible=c>=.45;if(reactor&&props.bottle)props.bottle.visible=c<.45;break}
     case 'kneel':{show('wrench');pelvis.position.y=.31;
      legs[0][0].rotation.x=1.38;legs[0][1].rotation.x=-1.42;legs[1][0].rotation.x=-.05;legs[1][1].rotation.x=-1.52;
      torso.rotation.x=-.28;head.rotation.x=-.22;
@@ -533,6 +560,11 @@ export function populate(scene, materials, arcade=false){
      for(const [h,k] of legs){h.rotation.x=.7*reach;k.rotation.x=-.8*reach}L[0].rotation.x=R[0].rotation.x=1.2*reach+.2;L[1].rotation.x=R[1].rotation.x=.25;inward(0,.25);inward(1,.25);head.rotation.x=-.2;
      if(τ>1.4)show('ffb');break}
     case 'load':{const s=ease(τ/1)-ease((τ-1.6)/.8);show(τ<1.3?'ffb':'');L[0].rotation.x=R[0].rotation.x=.8+1.1*s;L[1].rotation.x=R[1].rotation.x=.6-.4*s;inward(0,.25);inward(1,.25);torso.rotation.x=-.2+.2*s;break}
+    case 'signal':{
+     const wave=ease(τ/.68)*(1-ease((τ-3.22)/.78));
+     R[0].rotation.z=-wave*(1.96+.23*Math.sin(τ*4));
+     R[1].rotation.x=.52*wave;hands[1].rotation.z=wave*.35*Math.sin(τ*6);
+     torso.rotation.y=.28*wave;head.rotation.y=.4*Math.sin(τ*1.15);L[1].rotation.x=.35;break}
     case 'look':{L[0].rotation.x=2.3;L[1].rotation.x=2.1;inward(0,.55);head.rotation.y=.6*Math.sin(τ*.8);head.rotation.x=.08;R[1].rotation.x=.2;break}
     case 'fish':{const t=tools.rod;if(!t)break;show('rod');const c=(τ%12)/12,cast=c>.72&&c<.86?Math.sin((c-.72)/.14*Math.PI):0;
      pelvis.position.y=.29;legs.forEach(([h,k])=>{h.rotation.x=1.45;k.rotation.x=-1.5});torso.rotation.x=-.12+.15*cast;head.rotation.x=-.1;
@@ -550,12 +582,12 @@ export function populate(scene, materials, arcade=false){
    blendJoints.forEach((j,i)=>{const m=memory[i];m[0]+=(j.rotation.x-m[0])*k;m[1]+=(j.rotation.y-m[1])*k;m[2]+=(j.rotation.z-m[2])*k;j.rotation.set(m[0],m[1],m[2])});
    memY+=(pelvis.position.y-memY)*k;memX+=(pelvis.position.x-memX)*k;pelvis.position.y=memY;pelvis.position.x=memX;
    const b=Math.sin(time*1.9+index);if(chest)chest.scale.set(1+.012*b,1+.006*b,1+.018*b);
-   if(pond){
+   if(rig){
     torso.position.y+=.0032*b;
     if(!walk){head.rotation.x+=.016*Math.sin(time*1.7+index);torso.rotation.z+=.008*Math.sin(time*1.35+index)}
    }
    const blink=(time+index*1.3)%3.9;eyes.scale.y=blink<.15?1-.93*Math.sin(blink/.15*Math.PI):1;
-   const speech=pond&&actor.voiceLevel!=null?actor.voiceLevel:Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
+   const speech=rig&&actor.voiceLevel!=null?actor.voiceLevel:Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
    mouth.scale.y+=((talking?.004+.014*speech:.005)-mouth.scale.y)*k;
   }
   const actor={g,pose,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,talk(on){talking=on;this.talkingNow=on}};
@@ -573,9 +605,25 @@ export function populate(scene, materials, arcade=false){
   if(kit==='handler'){tools.shovel=shovelTool(torso);props.shovel=tools.shovel.g}
   if(kit==='officer'){tools.detector=detectorProp(hands[1]);props.detector=tools.detector.g;props.clipboard=clipboardProp(hands[0]);props.pen=penProp(hands[1])}
   if(kit==='guard'){props.clipboard=clipboardProp(hands[0]);props.pen=penProp(hands[1]);props.walkie=box(torso,dark,.09,.32,-.09,.03,.07,.02)}
-  if(kit==='harvester'){tools.pole=poleTool(torso);props.pole=tools.pole.g;props.ffb=ffbProp(torso)}
+  if(kit==='harvester'){tools.pole=poleTool(torso);props.pole=tools.pole.g;props.ffb=ffbProp(torso);if(reactor)mergeJoint(props.ffb)}
   if(kit==='angler'){tools.rod=rodTool(torso);props.rod=tools.rod.g}
-  const plan=compile(spec);actor.heading=plan.steps[0].h1??0;
+  const plan=compile(spec);
+  if(reactor){
+   // Each inspection starts and ends on the worker's ordinary route. Changing
+   // pathway mid-inspection never moves a worker to a different position.
+   const extra=inspectionRound(spec);
+   if(extra){
+    const tasks=[...spec.plan];tasks.splice(extra.at,0,...extra.tasks);
+    const expanded=compile({...spec,plan:tasks});
+    for(const [j,step] of expanded.steps.entries()){
+     if(j>=extra.at&&j<extra.at+extra.tasks.length)step.round=true;
+     else step.common=j<extra.at?j:j-extra.tasks.length
+    }
+    plan.steps.forEach((step,j)=>step.common=j);
+    plan.rounds=[{steps:plan.steps,total:plan.total},expanded]
+   }
+  }
+  actor.heading=plan.steps[0].h1??0;
   return {name:spec.name,person:spec.person,actor,spec,...plan,offset:i*3.7,phase0:i*3.7,hold:null,state:{job:'',label:'',τ:0}};
  });
  const player=roles[0].actor;
@@ -604,7 +652,10 @@ export function populate(scene, materials, arcade=false){
  const tyre=new T.Mesh(new T.TorusGeometry(.11,.035,8,18),rubber);tyre.rotation.y=Math.PI/2;tyre.position.set(0,.14,-.33);tyre.castShadow=true;tray.add(tyre);
  const barrowLoad=oval(tray,cake,0,.4,0,.17,.08,.22);
  tray.traverse(o=>{if(o.isMesh)o.castShadow=false});const barrowBlob=blobShadow(.42,.32);barrowBlob.position.set(0,.006,0);barrow.add(barrowBlob);
- const parked=new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
+ if(reactor){
+  for(const group of [tray,heap,skip,wheel,valve])mergeStatic(group,new Set([tyre,barrowLoad,skipFill]));
+ }
+ const parked=reactor?new T.Vector3(4.75,.09,-1.4):new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
  let barrowPos=new T.Vector3(layout.barrow[0],Y0-.02,layout.barrow[1]),barrowHeading=0;
 
  /* ---------- instanced backdrop: fence, shed, pipe rack, palms, bench, dial ---------- */
@@ -613,7 +664,7 @@ export function populate(scene, materials, arcade=false){
   const key=geo.uuid+m.uuid;if(!batches.has(key))batches.set(key,{geo,m,list:[]});
   const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);o.updateMatrix();batches.get(key).list.push(o.matrix);
  }
- const po=new T.Object3D();
+ const po=new T.Object3D(),backdropTrees=[];
  if(layout.backdrop!==false){
  for(let i=-10;i<=10;i++){repeat(cube,steel,i,-.03+.66,-4.6,.048,1.4,.048);if(i<10)for(const y of [.35,.9])repeat(cube,steel,i+.5,y,-4.6,1,.03,.035)}
  for(let i=0;i<6;i++){repeat(cube,brass,-5.7+i*2.2,.112,2.91,.9,.011,.055)}
@@ -625,16 +676,16 @@ export function populate(scene, materials, arcade=false){
  // Background oil palms (instanced, sway in the wind).
  const backPalms=new T.InstancedMesh(oilPalm({fronds:16,leaflets:9,height:2.9,seed:31,bunches:1,lod:1}),palmMaterial(.012),22);
  for(let i=0;i<22;i++){const x=-18+(i%11)*3.5,z=-11-Math.floor(i/11)*5-Math.sin(i*3)*1.3,h=2.8+.48*Math.sin(i*5.2);po.position.set(x,layout.harvest?.y??0,z);po.rotation.set(0,i*1.7,0);po.scale.setScalar(h/2.9);po.updateMatrix();backPalms.setMatrixAt(i,po.matrix)}
- backPalms.castShadow=true;backPalms.receiveShadow=true;backPalms.userData.info='palm';scene.add(backPalms);
+ backPalms.castShadow=true;backPalms.receiveShadow=true;backPalms.userData.info='palm';scene.add(backPalms);backdropTrees.push(backPalms);
  }
  /* ---------- harvest block: palms with ripe bunches, collection pile ---------- */
  let harvestPalms=null;const harvest=layout.harvest,harvestState=[];
  if(harvest){const hp=new T.InstancedMesh(oilPalm({estate:pond,fronds:pond?33:24,leaflets:pond?31:15,height:2.6,seed:61,bunches:pond?4:2,lod:pond?0:1}),palmMaterial(.02),harvest.palms.length);harvestPalms=hp;hp.userData.info=pond?'ponds:palm':'palm';
   harvest.palms.forEach(([x,z],k)=>{po.position.set(x,harvest.y,z);po.rotation.set(0,k*2.1,0);po.scale.setScalar(1);po.updateMatrix();hp.setMatrixAt(k,po.matrix)});hp.castShadow=hp.receiveShadow=true;scene.add(hp);
   const red=mat(0xc4461f,.7),dk=mat(0x2a1512,.7);
-  harvest.palms.forEach(([x,z],k)=>{const g=new T.Group();for(let j=0;j<16;j++){const a=j*2.4,r=.07+.03*(j%3);oval(g,j%3?red:dk,Math.cos(a)*r,(j%5)*.03-.05,Math.sin(a)*r,.036,.036,.036)}if(pond)mergeJoint(g);scene.add(g);harvestState.push({g,x,z,crown:harvest.y+2.25})});
+  harvest.palms.forEach(([x,z],k)=>{const g=new T.Group();for(let j=0;j<16;j++){const a=j*2.4,r=.07+.03*(j%3);oval(g,j%3?red:dk,Math.cos(a)*r,(j%5)*.03-.05,Math.sin(a)*r,.036,.036,.036)}if(rig)mergeJoint(g);scene.add(g);harvestState.push({g,x,z,crown:harvest.y+2.25})});
   const pile=new T.Group();pile.position.set(harvest.pile[0],harvest.y,harvest.pile[1]);scene.add(pile);pile.userData.info='ffb pile';
-  for(let j=0;j<10;j++){const b=new T.Group();for(let q=0;q<9;q++){const a=q*2.4;oval(b,q%3?red:dk,Math.cos(a)*.06,(q%3)*.03,Math.sin(a)*.06,.034,.034,.034)}b.position.set((j%4-1.5)*.17,.05+Math.floor(j/4)*.09,(Math.floor(j/2)%2-.5)*.16);if(pond)mergeJoint(b);pile.add(b)}
+  for(let j=0;j<10;j++){const b=new T.Group();for(let q=0;q<9;q++){const a=q*2.4;oval(b,q%3?red:dk,Math.cos(a)*.06,(q%3)*.03,Math.sin(a)*.06,.034,.034,.034)}b.position.set((j%4-1.5)*.17,.05+Math.floor(j/4)*.09,(Math.floor(j/2)%2-.5)*.16);if(rig)mergeJoint(b);pile.add(b)}
   harvest.pileGroup=pile;box(pile,mat(0x3a4a3a,.8),0,.01,0,.9,.02,.6);
   // Where each bunch hangs (on the path side of the crown) and where it lands when cut.
   const hr=roles[harvest.worker];harvestState.forEach(h=>{const k=hr.steps.findIndex(s=>s.job==='harvest'&&s.face&&Math.hypot(s.face[0]-h.x,s.face[1]-h.z)<.01);h.hs=k;
@@ -659,17 +710,19 @@ export function populate(scene, materials, arcade=false){
  const dialTex=new T.CanvasTexture(c);dialTex.colorSpace=T.SRGBColorSpace;
  function drawDial(v){ctx.fillStyle='#dedcc8';ctx.fillRect(0,0,256,256);ctx.strokeStyle='#33403d';ctx.lineWidth=4;
   for(let k=0;k<=20;k++){const a=2.5+k*.223;ctx.beginPath();ctx.moveTo(128+Math.cos(a)*78,128+Math.sin(a)*78);ctx.lineTo(128+Math.cos(a)*91,128+Math.sin(a)*91);ctx.stroke()}
-  const a=2.5+v*4.46;ctx.strokeStyle='#a7412e';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(128,128);ctx.lineTo(128+Math.cos(a)*70,128+Math.sin(a)*70);ctx.stroke();
+  if(!reactor){const a=2.5+v*4.46;ctx.strokeStyle='#a7412e';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(128,128);ctx.lineTo(128+Math.cos(a)*70,128+Math.sin(a)*70);ctx.stroke()}
   ctx.fillStyle='#33403d';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('FLOW m³/h',128,182);dialTex.needsUpdate=true}
  drawDial(.62);
  const [ix,iz]=layout.dial;
+ const dialArm=reactor?pivot(scene,ix,.92,iz+.051):null;
+ if(dialArm)box(dialArm,mat(0xb92a16),.038,0,0,.077,.008,.004);
  repeat(cube,steel,ix,.48,iz,.055,.82,.055);repeat(cube,dark,ix,.92,iz,.31,.33,.085);
  part(scene,new T.PlaneGeometry(.28,.28),new T.MeshStandardMaterial({map:dialTex}),ix,.92,iz+.047,1,1,1);
  for(const {geo,m,list} of batches.values()){const o=new T.InstancedMesh(geo,m,list.length);list.forEach((matrix,i)=>o.setMatrixAt(i,matrix));o.castShadow=o.receiveShadow=true;scene.add(o)}
 
  /* ---------- shift scheduler ---------- */
  let controlled=null,tagsOn=true,lastDial=-1,playerPos=null,valveSpin=0,lastAnim=null,riverClean=()=>true;const events=[],memo={};const tipW=new T.Vector3();
- function pointAt(step,d){let seg=step.segs[0];for(const s of step.segs)if(d>=s.from)seg=s;const f=seg.l?Math.min(1,(d-seg.from)/seg.l):1;const p=[seg.a[0]+(seg.b[0]-seg.a[0])*f,seg.a[1]+(seg.b[1]-seg.a[1])*f,seg.a[2]+(seg.b[2]-seg.a[2])*f];return pond?roundRoute(step,d,p):p}
+ function pointAt(step,d){let seg=step.segs[0];for(const s of step.segs)if(d>=s.from)seg=s;const f=seg.l?Math.min(1,(d-seg.from)/seg.l):1;const p=[seg.a[0]+(seg.b[0]-seg.a[0])*f,seg.a[1]+(seg.b[1]-seg.a[1])*f,seg.a[2]+(seg.b[2]-seg.a[2])*f];return rig?roundRoute(step,d,p):p}
  function locate(r,t){
   const local=((t+r.offset)%r.total+r.total)%r.total;
   let step=r.steps[0];for(const s of r.steps)if(local>=s.start)step=s;
@@ -679,7 +732,14 @@ export function populate(scene, materials, arcade=false){
   const gdt=lastAnim===null?0:Math.max(0,Math.min(.2,t-lastAnim));lastAnim=t;
   for(const r of roles){
    let {step,τ}=locate(r,t);const a=r.actor;
-   if(a===controlled){if(pond){r.offset-=gdt;r.state.job='player';r.state.label='On manual duty';a.tag.visible=false;continue}r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;a.tag.visible=false;continue}
+   if(r.rounds&&step.common!=null&&!r.hold&&a!==controlled&&!a.route?.length){
+    const next=r.rounds[Number(integrated)];
+    if(next.steps!==r.steps){
+     const target=next.steps.find(s=>s.common===step.common);
+     r.steps=next.steps;r.total=next.total;r.offset=target.start+τ-t;step=target
+    }
+   }
+   if(a===controlled){if(rig){r.offset-=gdt;r.state.job='player';r.state.label='On manual duty';a.tag.visible=false;continue}r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;a.tag.visible=false;continue}
    const dt=a.lastT===undefined?1:t-a.lastT;a.lastT=t;const k=dt<0||dt>.5?1:1-Math.exp(-dt*7);
    // Awareness of the player: wait if they block the path, stop to talk, glance at them.
    let blocked=false,near=Infinity;
@@ -691,24 +751,33 @@ export function populate(scene, materials, arcade=false){
     const want=a.radioHeading??(playerPos&&(r.hold||near<1.6)?faceTo([a.g.position.x,a.g.position.z],[playerPos.x,playerPos.z]):a.heading);
     a.heading+=wrapAngle(want-a.heading)*(1-Math.exp(-Math.max(0,dt)*5));a.g.rotation.y=a.heading;
     r.state.job=step.kind==='do'?step.job:'walk';r.state.label=r.hold==='talk'?'Talking with you':'Waiting for you to pass';r.state.τ=τ;r.state.step=step;
-    a.tag.visible=tagsOn&&(!pond||!r.hold);a.setTag(r.state.label);
+    a.tag.visible=tagsOn&&(!rig||!r.hold);a.setTag(r.state.label);
     a.pose(t+r.phase0,0,r.hold==='talk'&&a.talkingNow?'talk':'',t,{});continue;
    }
    if(!blocked)r.blockedSaid=false;
-   if(pond&&a.route?.length){
-    r.offset-=gdt;returnToShift(a,gdt,terrain);
+   if(rig&&a.route?.length){
+    r.offset-=gdt;returnToShift(a,gdt,terrain||returnGround);
     r.state.job='return';r.state.label='Returning to duty';a.tag.visible=tagsOn;a.setTag(r.state.label);
     a.pose(t+r.phase0,1,'',t,{phase:a.returnPhase});continue
    }
    r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;
-   a.tag.visible=tagsOn;a.setTag(step.label);
+   if(reactor){
+    const progress=τ/step.dur;
+    if(step.job==='test')r.state.label=progress<.45?'Preparing sample and reading pH':progress<.7?'Measuring dissolved oxygen':'Recording the COD result';
+    if(step.job==='shovel')r.state.label=progress<.31?'Breaking up the dry cake':'Loading the barrow · scoop '+Math.min(3,1+Math.floor(τ/3.2))+' / 3';
+    if(step.job==='kneel')r.state.label=progress<.5?'Checking the engine filter':'Tightening the cover with a wrench';
+    if(step.job==='harvest'&&τ>5.2)r.state.label='Watching the bunch land';
+    if(step.job==='tip'&&integrated)r.state.label='Unloading cake for EFB co-composting';
+    if(step.round&&!integrated)r.state.label='Finishing the inspection round'
+   }
+   a.tag.visible=tagsOn;a.setTag(r.state.label);
    if(step.kind==='go'){
     const d=walkDistance(step,τ),p=pointAt(step,d),ahead=pointAt(step,Math.min(step.len,d+.35)),speed=walkSpeed(step,τ);
     a.g.position.set(p[0],terrain?terrain(p[0],p[1]):Y0+p[2],p[1]);
     const want=Math.hypot(ahead[0]-p[0],ahead[1]-p[1])>.02?faceTo(p,ahead):faceTo(step.segs.at(-1).a,step.segs.at(-1).b);
     a.heading+=wrapAngle(want-a.heading)*k;a.g.rotation.y=a.heading;
-    const grade=terrain?T.MathUtils.clamp((terrain(ahead[0],ahead[1])-a.g.position.y)/.35,-.39,.39):0;
-    a.pose(t+r.phase0,pond?speed:.25+.75*speed,'',τ,{...step.opts,grade,phase:d/STRIDE*Math.PI*2,loaded:step.opts.tool==='rake'&&step===r.steps[1]});
+    const grade=T.MathUtils.clamp(((terrain?terrain(ahead[0],ahead[1]):Y0+ahead[2])-a.g.position.y)/.35,-.39,.39);
+    a.pose(t+r.phase0,rig?speed:.25+.75*speed,'',τ,{...step.opts,grade,phase:d/STRIDE*Math.PI*2,loaded:step.opts.tool==='rake'&&step===r.steps[1]});
    }else{
     a.g.position.set(step.at[0],terrain?terrain(step.at[0],step.at[1]):Y0+(step.at[2]||0),step.at[1]);
     const turn=wrapAngle(step.h1-a.heading);a.heading+=turn*(dt<0||dt>.5?1:1-Math.exp(-dt*4.5));a.g.rotation.y=a.heading;
@@ -721,7 +790,7 @@ export function populate(scene, materials, arcade=false){
    a.lookYaw+=(look*(step.kind==='do'?.55:.8)-a.lookYaw)*(1-Math.exp(-Math.max(0,dt)*4));a.head.rotation.y+=a.lookYaw;
   }
   // Harvest: bunches fall when cut, are gathered and carried to the pile.
-  if(harvest&&roles[harvest.worker].actor!==controlled){const r=roles[harvest.worker],si=r.steps.indexOf(r.state.step),τh=r.state.τ,loop=Math.floor((t+r.offset)/r.total);
+  if(harvest&&roles[harvest.worker].actor!==controlled&&roles[harvest.worker].state.job!=='return'){const r=roles[harvest.worker],si=r.steps.indexOf(r.state.step),τh=r.state.τ,loop=Math.floor((t+r.offset)/r.total);
    harvestState.forEach((h,p)=>{let x=h.cx,z=h.cz,y=h.crown,vis=true;const hs=h.hs;
     if(hs>=0){
      if(si===hs){if(τh>1.5&&memo['chop'+p]!==loop){memo['chop'+p]=loop;events.push({type:'chop',x:h.x,z:h.z})}
@@ -739,7 +808,7 @@ export function populate(scene, materials, arcade=false){
     if(riverClean()&&c>.5&&c<.68&&loop%2===0){const f=(c-.5)/.18;fish.visible=true;fish.position.set(bx+(tipW.x-bx)*f,.1+(tipW.y-.35-.1)*Math.sin(f*Math.PI*.5),bz+(tipW.z-bz)*f);fish.rotation.z=Math.sin(t*20)*.6;if(memo.catch!==loop+'_'+st.step.start){memo.catch=loop+'_'+st.step.start;events.push({type:'catch',x:bx,z:bz})}}}}
   // Valve wheel spins while the operator turns it.
   const op=roles[0].state;
-  if(pond){
+  if(rig){
    if(op.job==='valve'&&!roles[0].hold){
     const stroke=1.12*(Math.floor(op.τ)+T.MathUtils.smoothstep(op.τ%1,0,.72));
     if(memo.stroke!=null)valveSpin+=Math.max(0,stroke-memo.stroke);
@@ -748,38 +817,44 @@ export function populate(scene, materials, arcade=false){
    wheel.rotation.z=-valveSpin
   }else wheel.rotation.z=(op.job==='valve'&&!roles[0].hold?-op.τ*2.2:0)-valveSpin;
   // Skip fills a little each time screenings are tipped.
-  skipFill.scale.y=.06+.05*((t/40)%1);
+  if(reactor){
+   // A load stays in the bin until collection. Pausing a task can't double count it.
+   if(op.job==='dump'&&!roles[0].hold&&op.τ>1.05){
+    if(!memo.dump){memo.loads=((memo.loads||0)+1)%8;memo.dump=true}
+   }else if(op.job!=='dump'&&op.job!=='player'&&op.job!=='return')memo.dump=false;
+   skipFill.scale.y=.06+.013*(memo.loads||0)
+  }else skipFill.scale.y=.06+.05*((t/40)%1);
   // Field meter cycles through readings while the sampler tests.
   const sm=roles[1].state;
   if(sm.job==='test'&&!roles[1].hold){const c=(sm.τ%9)/9;meter(pond?(c<.47?(riverClean()?'pH 8.1':'pH 7.4'):(riverClean()?'DO 3.4':'DO 0.8')):c<.45?'pH 7.4':c<.7?'DO 2.1':'COD 96')}else if(sm.job!=='clipboard')meter('--.-');
   // The flow dial needle trembles with the pumped flow.
-  const dv=.6+.04*Math.sin(t*1.3)+.015*Math.sin(t*7.1);if(Math.abs(dv-lastDial)>(pond?.015:.004)){lastDial=dv;drawDial(dv)}
+  const dv=.6+.04*Math.sin(t*1.3)+.015*Math.sin(t*7.1);if(dialArm)dialArm.rotation.z=-2.5-dv*4.46;else if(Math.abs(dv-lastDial)>(rig?.015:.004)){lastDial=dv;drawDial(dv)}
   // Wheelbarrow travels in front of the sludge handler while pushed, otherwise stays parked.
   const sh=roles[3],ss=sh.state;
-  if(pond&&sh.actor!==controlled&&!sh.hold&&ss.job==='shovel'){
+  if(rig&&sh.actor!==controlled&&!sh.hold&&ss.job==='shovel'){
    const k=lastBarrow?1-Math.exp(-gdt*5):1;
-   barrowPos.lerp(parked,k);barrowHeading+=wrapAngle(-Math.PI/2-barrowHeading)*k;lastBarrow=true
+   barrowPos.lerp(parked,k);barrowHeading+=wrapAngle((reactor?0:-Math.PI/2)-barrowHeading)*k;lastBarrow=true
   }
-  if(sh.actor!==controlled&&(!pond||!sh.hold)&&(ss.job==='walk'&&ss.step.opts.push||ss.job==='tip')){
+  if(sh.actor!==controlled&&(!rig||!sh.hold)&&(ss.job==='walk'&&ss.step.opts.push||ss.job==='tip')){
    const h=sh.actor.heading;barrowHeading=h;lastBarrow=true;
    barrowPos.set(sh.actor.g.position.x-Math.sin(h)*.62,pond?.006:.09,sh.actor.g.position.z-Math.cos(h)*.62);
   }
   barrow.position.copy(barrowPos);barrow.rotation.y=barrowHeading;
   const pushing=ss.job==='walk'&&!sh.hold;axle.rotation.x=ss.job==='tip'?-.9*(ease(ss.τ/1.2)-ease((ss.τ-2.4)/1)):pushing?-.14:0;
   if(pushing)tyre.rotation.x=-walkDistance(ss.step,ss.τ)/.11;
-  const fill=ss.job==='shovel'?(pond?Math.min(1,(Math.floor(ss.τ/3.2)+T.MathUtils.smoothstep(ss.τ%3.2,2.41,2.81))/3):Math.min(1,ss.τ/ss.step.dur)):ss.job==='tip'?Math.max(0,1-ss.τ/1.8):(ss.step===sh.steps[1]?1:0);
+  const fill=ss.job==='shovel'?(rig?Math.min(1,(Math.floor(ss.τ/3.2)+T.MathUtils.smoothstep(ss.τ%3.2,2.41,2.81))/3):Math.min(1,ss.τ/ss.step.dur)):ss.job==='tip'?Math.max(0,1-ss.τ/1.8):(ss.step===sh.steps[1]?1:0);
   barrowLoad.visible=fill>.05;barrowLoad.scale.set(.17,.03+.09*fill,.22);barrowLoad.position.y=.36+.05*fill;
  }
  animate(0);
  return {
-  roles,animate,harvestPalms,set terrain(fn){terrain=fn},
+  roles,animate,harvestPalms,backdropTrees,set returnGround(fn){returnGround=fn},setIntegrated(on){integrated=on},set terrain(fn){terrain=fn},
   control(actor){
    if(controlled)controlled.tag.visible=tagsOn;
-   if(pond&&actor!==controlled&&actor){actor.route??=[];rememberPath(actor.route,actor.g.position)}
+   if(rig&&actor!==controlled&&actor){actor.route??=[];rememberPath(actor.route,actor.g.position)}
    controlled=actor
   },
   activity(i){return roles[i]?.state},
-  setPlayer(p){playerPos=p;if(pond&&controlled&&p)rememberPath(controlled.route,p)},
+  setPlayer(p){playerPos=p;if(rig&&controlled&&p)rememberPath(controlled.route,p)},
   hold(i,mode){const r=roles[i];if(r){r.actor.radioHeading=null;r.hold=mode||null}},
   turnValve(dt){valveSpin+=dt*2.6},
   valvePosition:new T.Vector3(...layout.valve),

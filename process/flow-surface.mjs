@@ -51,12 +51,19 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
    varying vec3 wp;varying vec2 motion;
    void main(){
     vec2 p=wp.xz;
+    // Match the draw-off strainer and inlet to the visible flow paths.
+    vec2 outlet=p-vec2(4.74,.7);
+    float radius=length(outlet);
+    vec2 tangent=vec2(-outlet.y,outlet.x)/max(.05,radius);
+    float swirl=gloss*(1.-smoothstep(.04,.71,radius));
+    p-=tangent*swirl*(.17+.045*cos(23.*radius-clock*3.));
     vec3 a=texture2D(noiseMap,p*.89+clock*vec2(-.041,.035)).rgb;
     vec3 b=texture2D(noiseMap,p.yx*vec2(1.76,-2.07)+clock*vec2(.024,.057)+a.rg*.046).rgb;
     float agitation=motion.x+motion.y;
     vec2 grad=(a.rg-.5+.62*(b.gr-.5))*(.49+agitation*.85+chop*.3);
     vec2 toSource=p-source.xy;
     grad+=toSource*(motion.y*1.25*cos(length(toSource)*38.-clock*7.));
+    grad+=swirl*(.17*tangent+.21*outlet*sin(45.*radius+clock*4.));
     vec3 n=normalize(vec3(grad.x,1.,grad.y));
     vec3 view=normalize(cameraPosition-wp);
     float facing=abs(dot(view,n));
@@ -67,8 +74,15 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
     float gleam=max(dot(refl,normalize(vec3(-.48,.77,.48))),0.);
     vec3 rgb=mix(tint*(.52+.72*a.b+.16*b.b),env,fresnel);
     rgb+=vec3(1.,.93,.73)*(pow(gleam,145.)*1.6+.21*pow(gleam,17.));
+    // Oil slicks drift up to the screen. Diffuser foam persists downstream.
+    float raw=step(.5,source.w);
+    float slick=raw*smoothstep(.54,.65,a.b*.7+b.b*.3)*(1.-motion.y);
+    rgb=mix(rgb,vec3(.58,.29,.053)+.1*cos(vec3(0.,2.,4.)+11.*b.b+3.*facing),.47*slick);
+    float cell=texture2D(noiseMap,p*4.4+a.rg*.16+vec2(-clock*.13,clock*.077)).b;
+    float froth=smoothstep(.48,.76,cell*.55+b.b*.45);
     float foam=smoothstep(.59,.83,b.b*.53+a.b*.47+agitation*.25);
     foam*=min(1.,agitation*1.45);
+    foam=max(foam,froth*min(1.,motion.x*.89+motion.y+.38*swirl));
     rgb=mix(rgb,vec3(.85,.92,.82),foam*.87);
     float cover=min(.96,alpha+.18*fresnel+.34*foam+.2*pow(gleam,32.));
     if(!gl_FrontFacing)cover*=.48;

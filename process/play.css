@@ -71,3 +71,6 @@
 @keyframes pome-fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.reactor-frame canvas{animation:none}}
 @media (max-width:720px){.learn-stages{display:none!important}.learn-level{bottom:66px}}
+.reactor-view .play-stamina i{transform-origin:left center;will-change:transform;transition:none}
+.reactor-view .chem-legend:not([open]){background:#132f2af2;backdrop-filter:none}
+.reactor-view .play-status,.reactor-view .play-prompt{contain:layout paint}

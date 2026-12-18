@@ -11,7 +11,13 @@ import {fauna} from './fauna.mjs?v=shift26';
 */
 export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=>{}}){
  const q=tier.scenery,texSize=tier.texture;let seed=2024;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- const mat=(color,r=.7,m=.05,extra={})=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
+ const finishes=new Map();
+ const mat=(color,r=.7,m=.05,extra)=>{
+  if(extra)return new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
+  const key=color+'-'+r+'-'+m;
+  if(!finishes.has(key))finishes.set(key,new T.MeshStandardMaterial({color,roughness:r,metalness:m}));
+  return finishes.get(key)
+ };
  const stat=new T.Group();scene.add(stat);
  function add(geo,m,x,y,z,parent=stat,shadow=true){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
  const box=(x,y,z,w,h,d,m,p)=>add(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,p);
@@ -30,7 +36,7 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  /* ---------- sky, ground, road ---------- */
  const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8)});scene.background=null;scene.fog=new T.FogExp2(0xb3c5bd,.0105);
  const grassMat=new T.MeshStandardMaterial({map:texture(grass(texSize),{repeat:[46,46]}),roughness:.95});
- const lawn=plane(150,150,grassMat,0,-.284,0);
+ const lawn=plane(150,150,grassMat,0,-.284,0);lawn.renderOrder=70;
  // Broad variations of soil moisture break up a repeating grass tile. Bake them
  // as vertex colours once instead of sampling another large texture each frame.
  lawn.geometry.dispose();lawn.geometry=new T.PlaneGeometry(150,150,66,66);
@@ -40,8 +46,8 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
   tones.push(s*.92,s,s*1.04)
  }
  lawn.geometry.setAttribute('color',new T.Float32BufferAttribute(tones,3));grassMat.vertexColors=true;
- const gravelMat=new T.MeshStandardMaterial({map:texture(gravel(texSize),{repeat:[9,6]}),roughness:.95});plane(16.5,11.2,gravelMat,0,-.278,.2);
- const road=new T.MeshStandardMaterial({map:texture(asphalt(texSize),{repeat:[38,1]}),roughness:.88});plane(150,2.5,road,0,-.272,6.45);
+ const gravelMat=new T.MeshStandardMaterial({map:texture(gravel(texSize),{repeat:[9,6]}),roughness:.95});plane(16.5,11.2,gravelMat,0,-.278,.2).renderOrder=60;
+ const road=new T.MeshStandardMaterial({map:texture(asphalt(texSize),{repeat:[38,1]}),roughness:.88});plane(150,2.5,road,0,-.272,6.45).renderOrder=55;
  const kerb=mat(0xc9c4b4,.8);box(0,-.29,5.17,150,.07,.1,kerb);box(0,-.29,7.73,150,.07,.1,kerb);
  // Drain channel along the platform front, with flowing water.
  box(0,-.29,3.55,12.4,.07,.32,cement);const drainWater=mat(0x6f9e94,.12,.1,{transparent:true,opacity:.85});const drain=plane(12.2,.2,drainWater,0,-.215,3.55,scene);
@@ -214,6 +220,16 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  for(const z of [-3.45,-4.05]){const w=ia(new T.CylinderGeometry(.34,.34,2.2,14,1,false,0,Math.PI),compost,7.7,-.29,z);w.rotation.z=Math.PI/2;
   for(let k=0;k<9;k++)ia(new T.IcosahedronGeometry(.07,0),efb,6.75+k*.24,.0+(k%2)*.03,z+(k%3-1)*.1)}
  ilabel('EFB CO-COMPOST',7.7,.75,-3.75,1.6,'#d9f58a');ilabel('SCREW PRESS',5.55,.6,-3.7,1.2,'#d9f58a');
+ // Shredded fibre and moisture-darkened pockets, baked once into one tile.
+ const fibre=document.createElement('canvas');fibre.width=fibre.height=256;
+ const ctx=fibre.getContext('2d');ctx.fillStyle='#755030';ctx.fillRect(0,0,256,256);
+ let seedF=374;const noise=()=>((seedF=Math.imul(1664525,seedF)+1013904223>>>0)/4294967296);
+ for(let i=0;i<4600;i++){
+  const u=noise()*256,v=noise()*256;
+  ctx.strokeStyle=i%4===0?'#cc9656':i%3?'#402817':'#936544';ctx.lineWidth=.5+noise()*1.8;
+  ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u+noise()*11-5,v+noise()*6);ctx.stroke()
+ }
+ compost.color.setHex(0xffffff);compost.map=texture(fibre,{repeat:[2,3]});compost.bumpMap=compost.map;compost.bumpScale=.021;
  const compostTex=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(240,240,235,.8)');gr.addColorStop(1,'rgba(240,240,235,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
  const compostPuffs=Array.from({length:6},(_,i)=>{const s2=new T.Sprite(new T.SpriteMaterial({map:compostTex,transparent:true,depthWrite:false,opacity:.35}));s2.userData.o=i/6;integ.add(s2);return s2});
  for(const [k,x,y,z,w,h,d] of [['heat recovery',-7.5,.3,2.35,1.8,1.3,1.4],['technical cpo',-5.0,.45,-1.25,.7,.8,.7],['biogas holder',-4.3,.1,-3.88,1.3,.9,1.2],['h₂s scrubber',-2.45,.6,-3.9,.5,1.8,.5],['biocng',3.8,.1,-3.95,1.9,.8,.8],['uf / ro',6.85,.05,.15,1.1,.7,.7],['screw press',5.55,.0,-3.7,.9,.5,.5],['efb co-compost',7.7,0,-3.75,2.4,.8,1.3]])integ.add(hitBox(k,x,y,z,w,h,d));
@@ -226,7 +242,7 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  const gauge=new T.Group();gauge.position.set(6.85,.42,.47);integ.add(gauge);add(new T.CylinderGeometry(.07,.07,.02,18),mat(0xf4f1e6,.4),0,0,0,gauge).rotation.x=Math.PI/2;const needle=add(new T.BoxGeometry(.008,.06,.008),mat(0xd8352a,.4),0,.02,.012,gauge);
  dynamic.push(t=>{if(!integ.visible)return;dome.scale.y=.72+.1*Math.sin(t*.12);dome.scale.x=dome.scale.z=1+.025*Math.sin(t*.12);
   const fill=(t*.08)%6;capMats.forEach((m,i)=>{m.emissiveIntensity=i<Math.floor(fill)?1.4:i===Math.floor(fill)?.4+.8*Math.abs(Math.sin(t*4)):0});
-  const tx=(t*.12)%2;turner.position.x=6.8+(tx<1?tx:2-tx)*1.8;turner.rotation.y=tx<1?0:Math.PI;drum.rotation.y=t*9;
+  const tx=(t*.12)%2;turner.position.x=6.8+.9*(1-Math.cos(tx*Math.PI));turner.rotation.y=Math.PI*T.MathUtils.smoothstep(tx,.91,1.09)*(1-T.MathUtils.smoothstep(tx,1.82,2));drum.rotation.y=t*9;
   needle.rotation.z=-.8+.15*Math.sin(t*1.3)+.05*Math.sin(t*7);});
  dynamic.push(t=>{if(!integ.visible)return;coolFan.rotation.y=t*6;fly.rotation.x=t*9;compostPuffs.forEach((p2,i)=>{const f=(p2.userData.o+t*.05)%1;p2.position.set(6.8+i*.36,-.1+f*1.1,-3.75+.3*Math.sin(i*2));const s3=.25+f*.7;p2.scale.set(s3,s3,1);p2.material.opacity=.35*(1-f)})});mergeStatic(integ);
  /* ---------- lookout tower: climb the stairs for a view over the whole plant ---------- */
@@ -254,7 +270,12 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  /* ---------- animals with jobs on the estate ---------- */
  const animals=fauna(scene,{cattle:{area:[14,26,-16,-6],count:Math.max(3,Math.round(5*q))},egrets:3,owls:[[-21,-9],[19,9],[22,-14]],y:-.29,emit});
  dynamic.push(t=>animals.update(t));
- mergeStatic(stat);
+ // Draw opaque ground behind foreground hardware, nearest surface first.
+ // Depth rejection saves shading the same pixel repeatedly under the platform.
+ for(const group of [cr,bh,sh,acFan,...fans,coolFan,bike,stat])mergeStatic(group);
+ const floorLayers=stat.children.filter(m=>m.renderOrder>0);
+ for(const layer of floorLayers)scene.add(layer);
+ for(const m of stat.children){m.updateMatrix();m.matrixAutoUpdate=false}
  function update(t){
   wind.value=t;atmosphere.update(t);
   for(const f of fans)f.rotation.z=-t*18;acFan.rotation.z=t*14;beacon.material.emissiveIntensity=(t%1.6)<.15?3:.2;
@@ -266,5 +287,5 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
   for(const f of flies){const k=t*.5+f.ph;f.g.position.set(f.cx+1.2*Math.sin(k*.7)+.3*Math.sin(k*3.1),-.05+.25*Math.abs(Math.sin(k*1.3)),f.cz+.5*Math.sin(k*.9));f.g.rotation.y=k;const flap=1.1*Math.sin(t*28+f.ph);f.l.rotation.y=flap;f.r.rotation.y=Math.PI-flap}
   for(const fn of dynamic)fn(t);
  }
- return {update,farPalms:palmSets[1],setIntegrated(on){integ.visible=on;holdLabel.visible=!on},palmSpots,tower:TW,cows:animals.cows,airMain,reusePipe:[[6.15,.34,.7],[7.25,.34,.7],[7.25,.34,1.75],[7.6,.34,1.75]]};
+ return {update,palms:palmSets,recovery:integ,farPalms:palmSets[1],setIntegrated(on){integ.visible=on;holdLabel.visible=!on},palmSpots,tower:TW,cows:animals.cows,airMain,reusePipe:[[6.15,.34,.7],[7.25,.34,.7],[7.25,.34,1.75],[7.6,.34,1.75]]};
 }

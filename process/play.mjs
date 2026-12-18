@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {createSound} from './sound.mjs?v=pond37';
-import {createLearning} from './learn.mjs?v=pond37';
+import {createLearning} from './learn.mjs?v=mill39';
 
 /*
  Interactive play layer shared by the Mill Arcade and the main UASB simulator: walk as a
@@ -301,7 +301,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   });return (pond?hits.find(h=>h.object.isSprite&&h.object.material.opacity>.14)??hits[0]:hits[0])?.object}
  function infoFor(o){if(o.userData.npc!==undefined){const i=o.userData.npc,r=world.roles[i];return [r.person+' · '+r.name,`${(pond?cfg.roleInfo[i]:ROLE_INFO[r.spec.kit])||cfg.roleInfo[i]||''} Right now: ${r.state.label.toLowerCase()}. Walk up and press E to talk.`]}return info[o.userData.info]}
  function handleClick(u,v){const o=hitAt(u,v);if(!o)return false;
-  if(pond&&o.userData.npc!==undefined&&talking===null&&visitor.isWalking()&&o.getWorldPosition(v2world).distanceTo(visitor.position)<2.2){openTalk(o.userData.npc);return true}
+  if((pond||cfg.key==='reactor')&&o.userData.npc!==undefined&&talking===null&&visitor.isWalking()&&o.getWorldPosition(v2world).distanceTo(visitor.position)<2.2){openTalk(o.userData.npc);return true}
   const d=infoFor(o);if(!d)return false;if(talking!==null){sound.hush();endTalk()}showCard(null,d,o.userData.npc!==undefined?'crew-'+o.userData.npc:o.userData.info);return true}
  let hoverT=0;
  canvas.addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement===canvas)return;const now=performance.now();if(now-hoverT<120)return;hoverT=now;const r=canvas.getBoundingClientRect();
@@ -323,10 +323,10 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   camera.getWorldDirection(fwd);sound.listen(camera.position.x,camera.position.z,-Math.atan2(fwd.x,-fwd.z),dt);
   spray=Math.max(0,spray-dt);dig=Math.max(0,dig-dt);if(valveTurning>0){valveTurning-=dt;world.turnValve(dt)}
   for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,TREES[e.i]?.passing||BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
-  if(talking!==null){const a=world.roles[talking].actor;if(pond)a.voiceLevel=sound.amplitude();if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
+  if(talking!==null){const a=world.roles[talking].actor;if(pond||cfg.key==='reactor')a.voiceLevel=sound.amplitude();if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
   if(!walking){ring.visible=false;return}
   // Scale a cached layer so sprinting never repaints the HUD gradient or forces layout.
-  if(pond)staminaBar.style.transform='scaleX('+visitor.stamina.toFixed(3)+')';
+  if(pond||cfg.key==='reactor')staminaBar.style.transform='scaleX('+visitor.stamina.toFixed(3)+')';
   else staminaBar.style.width=Math.round(visitor.stamina*100)+'%';
   if((tick+=dt)<.1)return;tick=0;
   const t=talking===null?target():null,u=talking===null?useLabel():null,text=[t?.label,u].filter(Boolean).join('   ·   ');
@@ -475,6 +475,7 @@ export function reactorPlay(env){
    if(x>TW.sx0&&x<TW.sx1&&z>TW.sz0&&z<TW.sz1){const h=TW.top-(TW.top+.29)*(z-TW.sz0)/(TW.sz1-TW.sz0)+.02;if(y>h-.75)return h}}return -.27};
  // Footprints of the integrated-recovery units, solid only while that pathway is shown.
  const INTEG_UNITS=[[-7.45,-6.65,1.7,2.2],[-8.5,-7.6,2.3,3.2],[-5.35,-4.65,-1.6,-.9],[-4.95,-3.65,-4.5,-3.3],[-2.7,-2.2,-4.15,-3.65],[2.8,4.95,-4.35,-3.6],[6.35,7.35,-.15,.45],[5.1,6.0,-3.9,-3.5],[6.55,8.85,-4.45,-3.05]];
+ world.returnGround=groundAt;
  return createPlay(env,{
   key:'reactor',
   trail:[

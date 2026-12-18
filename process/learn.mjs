@@ -38,9 +38,10 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
   book.hidden=false;if(document.pointerLockElement)document.exitPointerLock()}
  bookBtn.onclick=openBook;book.querySelector('.close').onclick=()=>{book.hidden=true};
  book.querySelector('.reset').onclick=()=>{if(!confirm('Reset your XP, badges, notebook and trail for this scene?'))return;S={xp:0,found:{},badges:{},step:0,correct:0,asked:{}};save();render();book.hidden=true;placeMarker()};
- let guided=key!=='ponds';
+ let guided=key!=='ponds'&&key!=='reactor';
+ if(!guided)trailBtn.setAttribute('aria-pressed','false');
  trailBtn.onclick=()=>{
-  if(key==='ponds'){
+  if(key==='ponds'||key==='reactor'){
    guided=!guided||S.step>=trail.length;
    trailBtn.setAttribute('aria-pressed',guided);
    if(!guided){quizEl.hidden=true;quizItem=null;sound.hush();say('Free exploration. Resume the trail at any time.');return}

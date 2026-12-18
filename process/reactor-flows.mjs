@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock} from './molecules.mjs?v=shift29';
+import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock} from './molecules.mjs?v=mill39';
 
 /*
  Molecular process layer for the UASB + aerobic cutaway (index.html simulator).
@@ -52,14 +52,14 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  /* ---- liquids: wavy surfaces and translucent bodies for the cutaway ---- */
  const diffuserRows=[-.28,.4,1.08];
  const surfaces=[
-  liquidSurface(scene,{x:-4.55,y:.915,z:.9,w:2.0,d:1.6,color:0x7b5a33,opacity:.9,spot:[-5.45,1.45,.45,1]}),
+  liquidSurface(scene,{x:-4.55,y:.915,z:.9,w:2.1,d:1.6,color:0x7b5a33,opacity:.9,spot:[-5.45,1.45,.45,1]}),
   liquidSurface(scene,{x,y:3.38,z:0,r:1.2,color:0x4c4a30,opacity:.78}),
   liquidSurface(scene,{x:1.8,y:.965,z:.5,w:2.55,d:2.2,color:0x7c8c5c,opacity:.85,calm:.6,rows:diffuserRows.map(r=>r)}),
-  liquidSurface(scene,{x:4.75,y:1.125,z:.7,r:.68,color:0x6fb6ab,opacity:.62,rough:.08})
+  liquidSurface(scene,{x:4.75,y:1.048,z:.7,r:.732,color:0x6fb6ab,opacity:.62,rough:.08})
  ];
  for(const s of surfaces)s.base=s.mat.opacity;
  const volumes=[
-  liquidVolume(scene,{x:-4.55,y:.61,z:.9,w:2.0,h:.58,d:1.6,color:0x6d4b28,opacity:.32}),
+  liquidVolume(scene,{x:-4.55,y:.61,z:.9,w:2.1,h:.58,d:1.6,color:0x6d4b28,opacity:.32}),
   liquidVolume(scene,{x,y:2.14,z:0,r:1.18,h:2.48,color:0x4a4a2e,opacity:.2}),
   liquidVolume(scene,{x:1.8,y:.64,z:.5,w:2.55,h:.64,d:2.2,color:0x6e7f50,opacity:.22}),
   liquidVolume(scene,{x:4.75,y:.65,z:.7,r:.68,h:.94,color:0x78c0b5,opacity:.14})
@@ -98,7 +98,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
   for(const [a,b,c] of S.pour){if(!visible())continue;const f=(a+t*.9)%1;C.put(b<.7?'h2o':'cod',-5.45+(c-.5)*.05,1.03-f*.14,1.45+(b-.5)*.05,.036*(1-f*.4),t*3+c*5)}
   for(const [a,b,c,d] of S.inO){if(!visible())continue;const f=(d+t*.025)%1;C.put('oil',-5.4+f*1.75,.9+.008*Math.sin(t*2+a*9),1.15+.5*b,.028+.022*c)}
   for(const [a,b,c,d] of S.steam){if(!visible())continue;const f=(d+t*.12)%1,s=(.05+.15*f)*(1-smooth(band(f,.72,1)));C.put('steam',-5.5+a*2+.15*f,.95+f*.95,.2+b*1.5,s,c*3)}
-  const op=world.activity(0),raking=op&&op.job==='rake'&&((op.τ%2.6)/2.6)>.45;
+  const op=world.activity(0),raking=op&&!world.roles?.[0]?.hold&&op.job==='rake'&&((op.τ%2.6)/2.6)>.45;
   for(const fb of fibres){
    if(fb.mode===0){fb.k+=dt/6;if(fb.k>=1){fb.mode=1;fb.k=0}}
    else if(fb.mode===1){if(raking&&Math.abs(fb.sx+4.6)<.75){fb.mode=2;fb.k=0}}

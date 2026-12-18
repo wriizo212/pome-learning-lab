@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {waterMaterial} from './flow-surface.mjs?v=shift29';
+import {waterMaterial} from './flow-surface.mjs?v=mill39';
 
 /*
  Shared chemistry kit: ball-and-stick molecules (CPK colours) and particles that the
@@ -85,7 +85,7 @@ export function kit(detail=1){
 export function chemistry(scene,capacity={},enlarge=1.3,{density=1,detail=1}={}){
  const {G,M}=kit(detail);const pools={};const o=new T.Object3D();const root=new T.Group();root.name='chemistry';scene.add(root);
  const defaults={ch4:160,co2:160,o2:220,h2o:320,nh4:40,no3:40,h2s:24,acetate:60,cod:160,oil:40,fibre:40,floc:60,granule:40,bubble:260,steam:60,spark:40};
- for(const [k,n] of Object.entries({...defaults,...capacity})){const m=new T.InstancedMesh(G[k],M[k],n);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.count=0;m.userData.capacity=n;root.add(m);pools[k]={mesh:m,used:0,n,seq:0}}
+ for(const [k,n] of Object.entries({...defaults,...capacity})){const m=new T.InstancedMesh(G[k],M[k],n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.count=0;m.userData.capacity=n;root.add(m);pools[k]={mesh:m,used:0,n,seq:0}}
  // Density thins every kind evenly (lighter tiers draw fewer copies).
  function keep(p){p.seq++;return density>=1||Math.floor(p.seq*density)!==Math.floor((p.seq-1)*density)}
  function put(kind,x,y,z,s=1,spin=0,tilt=0){const p=pools[kind];if(!p||p.used>=p.n||s<=.001||!keep(p))return;o.position.set(x,y,z);o.rotation.set(tilt+spin*.7,spin,spin*.4);o.scale.setScalar(s*enlarge);o.updateMatrix();p.mesh.setMatrixAt(p.used++,o.matrix)}

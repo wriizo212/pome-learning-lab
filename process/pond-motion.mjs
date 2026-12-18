@@ -19,13 +19,13 @@ export function roundRoute(step,d,point){
 // Ankle path in body space. In stance the boot travels backwards by the
 // distance the worker advances. The recovery arc clears the floor on swing.
 export function footCycle(phase,weight,run,uphill,out){
- const f=(phase/TAU%1+1)%1,stance=run?.32:.48,land=run?.171:.165;
+ const f=(phase/TAU%1+1)%1,stance=.48-.16*run,land=.165+.006*run;
  const swing=clamp((f-stance)/(1-stance),0,1);
  const reach=f<stance?1-2*f/stance:2*smooth(swing)-1;
  const rise=Math.sin(Math.PI*swing)**2;
  out.forward=weight*reach*land;
- out.up=weight*rise*(run?.118:.063)+out.forward*uphill;
- out.roll=weight*(.31*rise-(run?.23:.105)*Math.cos(f*TAU));
+ out.up=weight*rise*(.063+.055*run)+out.forward*uphill;
+ out.roll=weight*(.31*rise-(.105+.125*run)*Math.cos(f*TAU));
  return out
 }
 
@@ -142,6 +142,6 @@ export function returnToShift(a,dt,ground){
   if(move===len)path.pop();
   left-=move;walked+=move
  }
- p.y=ground(p.x,p.z);a.g.rotation.y=a.heading;
+ p.y+=(ground(p.x,p.z,p.y)-p.y)*(1-Math.exp(-dt*16));a.g.rotation.y=a.heading;
  a.returnPhase=(a.returnPhase||0)+walked*TAU/.72
 }

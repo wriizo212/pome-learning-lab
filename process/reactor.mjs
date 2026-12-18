@@ -1,18 +1,20 @@
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
-import {warmShaders,densityKnob} from './warmup.mjs?v=shift26';
-import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './quality.mjs?v=shift26';
+import {processDetail} from './reactor-detail.mjs?v=mill39';
+import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=mill39';
+import {warmShaders} from './warmup.mjs?v=shift26';
+import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
-import {reactorScenery} from './reactor-scenery.mjs?v=shift29';
-import {hdZoom,hardware} from './hd.mjs?v=shift26';
-import {reactorPlay} from './play.mjs?v=shift34';
+import {reactorScenery} from './reactor-scenery.mjs?v=mill39';
+import {hdZoom,hardware} from './hd.mjs?v=mill39';
+import {reactorPlay} from './play.mjs?v=mill39';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=shift26';
-import {explore} from './explore.mjs?v=shift26';
-import {reactorProcess} from './reactor-flows.mjs?v=shift32';
-import {legend} from './molecules.mjs?v=shift29';
+import {populate} from './crew.mjs?v=mill39';
+import {explore} from './explore.mjs?v=mill39';
+import {reactorProcess} from './reactor-flows.mjs?v=mill39';
+import {legend} from './molecules.mjs?v=mill39';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';
@@ -61,7 +63,7 @@ function build(){
  const pipeSegs=[];
  function pipe(a,b,r,mat){pipeSegs.push([a,b,r]);const start=v(...a),end=v(...b),dir=end.clone().sub(start);const m=mesh(new T.CylinderGeometry(r,r,dir.length(),12),mat,...start.lerp(end,.5).toArray());m.quaternion.setFromUnitVectors(v(0,1,0),dir.normalize());return m}
  function run(points,r,mat){points.slice(1).forEach((p,i)=>pipe(points[i],p,r,mat))}
- function tank(x,z,w,d,h,liquid){box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid)}
+ function tank(x,z,w,d,h,liquid){box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid)}
  function label(text,x,y,z,w){
   const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';ctx.fillText(text,256,64);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
@@ -71,7 +73,7 @@ function build(){
  const parcels=[];
  function stream(points,r,tint,n){const path=new T.CurvePath();points.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(v(...points[i]),v(...p))));n??=Math.max(4,Math.round(path.getLength()*1.6));for(let k=0;k<n;k++)parcels.push({path,r:r*1.32,tint:new T.Color(tint),k:k/n,speed:.5/Math.max(1,path.getLength())})}
  function route(points,mat,r,tint=0xacddd2){run(points,r,mat);stream(points,r,tint)}
- box(0,-.41,0,200,.24,200,base);box(0,-.12,0,12.4,.42,6.5,cement);box(0,.08,2.94,12,.03,.12,brass);
+ box(0,-.41,0,200,.24,200,base).renderOrder=85;box(0,-.12,0,12.4,.42,6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
  group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
  group=groups[1];const x=-1.4;
@@ -98,7 +100,7 @@ function build(){
  movers.add(rotor);movers.add(axle);dynamic.push(t=>{rotor.rotation.x=t*2;axle.rotation.x=t*2});
  route([[x,4.16,0],[x,4.16,-1.55],[-.46,4.16,-1.55],[-.46,.96,-1.55],[-.46,.96,-2.18]],brass,.077,0xffc94a);label('BIOGAS ENGINE',-.4,1.62,-2.18,1.9);
  group=groups[4];tank(3.2,-1.95,2,1.03,.58,sludge);label('DRYING BED',3.2,1.1,-1.95,1.6);run([[2.95,.5,-.5],[3.1,.5,-.98],[3.1,.7,-1.95]],.07,dark);
- group=groups[5];mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7),cyl(4.75,1.1,.7,.66,.04,water));cyl(4.75,.22,.7,.69,.16,water);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route([[3.16,.74,.5],[3.96,.74,.5],[3.96,1.18,.5],[4.49,1.18,.5]],teal,.095,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
+ group=groups[5];mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7));cyl(4.75,.22,.7,.69,.16,water);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route([[3.16,.74,.5],[3.96,.74,.5],[3.96,1.18,.5],[4.49,1.18,.5]],teal,.095,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
  group=groups[0];route([[-3.44,.57,.91],[-2.82,.57,.91],[x,.57,.91],[x,.57,.48]],teal,.085,0x9a6a38);
  group=groups[1];route([[x+1.17,3.35,0],[.2,3.35,0],[.2,1.18,0],[.78,1.18,0]],teal,.105,0x8f9a58);
  group=groups[0];
@@ -111,6 +113,8 @@ function build(){
  const world=populate(scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
  const flows=reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
  const scenery=reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ dynamic.push(processDetail(scene,scenery.recovery,world,{steel,brass,dark,teal}));
+
  environment(renderer,scene,{intensity:.45});
  // Premium finish: normal-mapped relief, sharper texture filtering, contact shadows under equipment.
  premiumSurfaces(scene,tier,renderer);
@@ -122,11 +126,13 @@ function build(){
   rings:[...[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})),{x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018}],
   flanges,
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,.45,.7],ry:Math.PI/2,w:.3}]});
+ const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees]);
+ for(const obj of scene.children)if(obj.material?.uniforms?.zen)obj.renderOrder=99;
  stream(scenery.airMain,.055,0xe9f6ff);stream(scenery.reusePipe,.06,0x9fe3d6);stream([[5.38,.34,.7],[6.15,.34,.7]],.07,0x9fe3d6,2);
  const parcelMesh=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshStandardMaterial({color:0xffffff,emissive:0x444444,roughness:.3}),parcels.length);
  parcels.forEach((p,i)=>parcelMesh.setColorAt(i,p.tint));parcelMesh.castShadow=false;parcelMesh.frustumCulled=false;scene.add(parcelMesh);
  const pm=new T.Object3D(),pv=new T.Vector3();dynamic.push(t=>{parcels.forEach((p,i)=>{p.path.getPoint((t*p.speed+p.k)%1,pv);pm.position.copy(pv);pm.scale.setScalar(p.r);pm.updateMatrix();parcelMesh.setMatrixAt(i,pm.matrix)});parcelMesh.instanceMatrix.needsUpdate=true});
- const molecules=view.querySelector('[data-command=molecules]');legend(view.querySelector('.reactor-frame'));
+ const molecules=view.querySelector('[data-command=molecules]');legend(view.querySelector('.reactor-frame'),{open:false});
  const descriptions=[
   'Inlet and bar screen · Hot raw POME (about 80 °C, COD typically around 50,000 mg/L) pours in from the mill. The bars catch fibre and shell, and the operator rakes them into the skip. Oil floats as droplets, while water, dissolved organics (COD) and ammonium flow on to the reactor.',
   'UASB reactor · Feed rises through a bed of microbial granules. Organic matter is broken down to acetate, and methanogens turn the acetate into CH₄ + CO₂ with a trace of H₂S. The bubbles lift some granules; the hoods separate the gas, and partly treated water overflows the top weir.',
@@ -140,7 +146,22 @@ function build(){
  let yaw=.18,pitch=.45,dist=14,cy=.18,cp=.45,cd=14,goal=v(0,1.25,0),focus=goal.clone(),cut=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,vis=false,last=0,t=0;
  const ray=new T.Raycaster();
  function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(0,1.25,0);dist=14;yaw=.18;pitch=.45}
- function inspect(i){if(i===''){home();return}visitor.setMode('orbit');select.value=String(i);caption.textContent=descriptions[i];goal.set(...targets[i]);dist=i===1?7.2:6;units[i].dispatchEvent(new Event('click'))}
+ // Each inspection frames the actual machinery without selecting another process stage.
+ const recoveryViews=[
+  ['Heat exchanger & cooling tower',[-7.58,.5,2.35],3.92,-.45,'Heat recovery · Follow the orange feed through the exchanger plates and the cooling circuit to the guarded fan.'],
+  ['Technical CPO',[-5,.52,-1.25],3.72,-.75,'Technical CPO · Recovered oil collects in the orange tank. Read its graduated level strip.'],
+  ['Gas holder & scrubber',[-3.36,.97,-3.9],5.92,-.44,'Biogas conditioning · The holder buffers production. The scrubber removes hydrogen sulphide before gas utilisation.'],
+  ['BioCNG cylinders',[3.89,.12,-3.95],3.81,.16,'BioCNG · The compressor sends upgraded gas to the cylinder rack. Green indicators show the filling sequence.'],
+  ['Membrane skid',[6.87,.18,.18],3.45,-.135,'Water polishing · Follow the membrane headers and pressure gauge. Reuse depends on the measured water quality.'],
+  ['Screw press & co-compost',[6.73,.12,-3.8],4.8,3.02,'Solids recovery · The screw press separates water from solids. The turner mixes cake with empty fruit bunches for composting.'],
+  ['Reuse tank',[8.45,.84,1.75],4.65,.56,'Reuse tank · The sight glass indicates stored polished water available for suitable mill uses.']
+ ];
+ function inspect(i){view.querySelector('.chem-legend').open=false;if(i===''){home();return}
+  if(i>=units.length){
+   const item=recoveryViews[i-units.length];if(!mode.integrated||!item)return;
+   visitor.setMode('orbit');select.value=String(i);goal.set(...item[1]);dist=item[2];yaw=item[3];pitch=[.76,.79,.92,1.04,.65,1.18,.44][i-units.length];caption.textContent=item[4];return
+  }
+  yaw=.18;pitch=.45;visitor.setMode('orbit');select.value=String(i);caption.textContent=descriptions[i];goal.set(...targets[i]);dist=i===1?7.2:6;units[i].dispatchEvent(new Event('click'))}
  select.onchange=()=>inspect(select.value===''?'':Number(select.value));
  function zoom(delta){dist=T.MathUtils.clamp(dist+delta,3.4,34)}
  function updateMotion(){motion.textContent=paused?'Resume flow':'Pause flow'}
@@ -161,30 +182,38 @@ function build(){
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;diagram.style.display=active||panel.dataset.ponds3d?'none':'';
-  if(mode.integrated!==integrated){mode.integrated=integrated;scenery.setIntegrated(integrated);budget.refreshShadows?.()}if(!select.value)caption.textContent=homeCaption()}
+  if(mode.integrated!==integrated){mode.integrated=integrated;
+   if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
+   else{
+    if(select.value!==''&&Number(select.value)>=units.length)home();
+    while(select.options.length>units.length+1)select.remove(select.options.length-1)
+   }
+   scenery.setIntegrated(integrated);world.setIntegrated(integrated);budget.refreshShadows?.()}if(!select.value)caption.textContent=homeCaption()}
  for(const o of [1,2])new MutationObserver(sync).observe(document.querySelector(`[data-option="${o}"]`),{attributes:true,attributeFilter:['class']});sync();
  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(!vis&&!view.getBoundingClientRect().height)visitor.stop()}).observe(canvas);
  let w=0,h=0;
- const meter=document.createElement('small');meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);
+ const meter=document.createElement('small');meter.style.cssText='display:inline-block;min-width:8ch;font-variant-numeric:tabular-nums';meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);
  const qualitySelect=view.querySelector('[data-quality]');qualitySelect.value=savedChoice();
  function applyTier(name){tierName=name;tier=TIERS[name];const shadowType=tier.cheapShadows?T.PCFShadowMap:T.PCFSoftShadowMap,recompile=renderer.shadowMap.enabled!==tier.shadows||renderer.shadowMap.type!==shadowType;renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=shadowType;sun.castShadow=tier.shadows;flows.chem.setDensity(tier.molecules);budget.setCap(tier.pixels);budget.refreshShadows();
-  if(recompile){scene.traverse(m=>{if(m.material)m.material.needsUpdate=true});if(knob)warmShaders(renderer,scene,camera)}qualitySelect.options[0].textContent=savedChoice()==='auto'?'Auto ('+tier.label+')':'Auto'}
- let knob=null;
- const budget=frameBudget(renderer,fps=>{meter.textContent=fps+' FPS'},{cap:tier.pixels,onStruggle(){if(knob&&knob.level>.6){knob.set(knob.level-.2);return true}const next=savedChoice()==='auto'&&lower(tierName);if(next){applyTier(next);return true}return false},onRecover(){if(knob&&knob.level<1){knob.set(knob.level+.2);return true}const up=canRaise(tierName);if(up){applyTier(up);return true}return false}});
+  if(recompile){scene.traverse(m=>{if(m.material)m.material.needsUpdate=true});if(ready)warmShaders(renderer,scene,camera)}qualitySelect.options[0].textContent=savedChoice()==='auto'?'Auto ('+tier.label+')':'Auto'}
+ let ready=false;
+ // Keep the selected tier, full particle paths and native pixel budget during play.
+ const budget=frameBudget(renderer,fps=>{const value=fps+' FPS';if(meter.textContent!==value)meter.textContent=value},{cap:tier.pixels});
  qualitySelect.onchange=()=>{saveChoice(qualitySelect.value);applyTier(resolveTier(qualitySelect.value));hd.refresh()};applyTier(tierName);
  const hdBadge=document.createElement('span');hdBadge.className='hd-badge';hdBadge.textContent='HD';hdBadge.hidden=true;view.querySelector('.reactor-frame').append(hdBadge);
- const hd=hdZoom({budget,chem:flows.chem,sun,flows,details,getTier:()=>tier,near:8.2,far:10.5,onChange:on=>{hdBadge.hidden=!on}});
- // Compile every shader now (hidden units too) so switching pathway or zooming in never stalls.
- warmShaders(renderer,scene,camera);knob=densityKnob(scene);
+ const hd=hdZoom({refit:2.5,budget,chem:flows.chem,sun,flows,details,getTier:()=>tier,near:8.2,far:10.5,onChange:on=>{hdBadge.hidden=!on}});
+ // Prepare HD geometry and hidden unit shaders ahead of the first walk.
+ flows.update(0);
+ preparePlant(renderer,scene,camera,flows,scenery.recovery,tier);ready=true;
  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.07,(now-last)/1000);last=now;if(!vis||view.hidden||document.hidden){budget.idle();return}
  const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;if(w!==width||h!==height){w=width;h=height;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;dynamic.forEach(fn=>fn(t));
- if(adventure.active){world.takeEvents();adventure.render(dt,w,h);budget.end();return}
+ if(adventure.active){visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;const dd=cd*Math.max(1,1.52/camera.aspect);
  const walking=visitor.frame(dt);play.update(dt);if(!walking){camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)}
- hd.update(walking?0:d,walking?camera.position:focus);renderer.render(scene,camera);budget.end()}
+ hd.update(walking?0:d,walking?visitor.position:focus);visibility.update(camera,renderer.shadowMap.needsUpdate);renderer.render(scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
- if(new URLSearchParams(location.search).has('debug'))window.__pome={renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

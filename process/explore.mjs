@@ -15,14 +15,27 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  // Live crew board: what every worker is doing right now.
  const board=document.createElement('ol');board.className='crew-board';board.setAttribute('aria-label','Crew on shift');controls.append(board);
  const rows=world.roles.map((r,i)=>{const li=document.createElement('li');li.dataset.crew=i;li.innerHTML='<i></i><b></b><span></span>';li.querySelector('b').textContent=(r.person?r.person+' · ':'')+r.name;board.append(li);return li});
- setInterval(()=>{if(document.hidden||!board.isConnected||!board.offsetParent)return;world.status().forEach((st,i)=>{const span=rows[i].querySelector('span');if(span.textContent!==st.label)span.textContent=st.label;rows[i].dataset.job=st.job})},400);
+ const cells=rows.map(row=>row.querySelector('span'));
+ let boardVisible=false;
+ const watchBoard=new IntersectionObserver(([entry])=>{boardVisible=entry.isIntersecting;if(boardVisible)refreshBoard()},{rootMargin:'160px'});
+ function refreshBoard(){
+  if(document.hidden||!boardVisible)return;
+  world.status().forEach((st,i)=>{
+   if(cells[i].textContent!==st.label)cells[i].textContent=st.label;
+   if(rows[i].dataset.job!==st.job)rows[i].dataset.job=st.job
+  })
+ }
+ watchBoard.observe(board);const boardTimer=setInterval(()=>{
+  if(!board.isConnected){clearInterval(boardTimer);watchBoard.disconnect();return}
+  refreshBoard()
+ },400);
  const tagButton=controls.querySelector('.tags');tagButton.onclick=()=>{const on=tagButton.getAttribute('aria-pressed')!=='true';tagButton.setAttribute('aria-pressed',String(on));world.tags(on)};
  const picker=controls.querySelector('select'),pad=controls.querySelector('.walkpad'),keys=new Set();
  let player=world.roles[0].actor,pos=player.g.position;
  const label=document.createElement('label');label.textContent='Play as ';const role=document.createElement('select');world.roles.forEach((r,i)=>role.add(new Option((r.person?r.person+' · ':'')+r.name,i)));label.append(role);picker.parentElement.after(label);
  const listeners={};const on=(name,fn)=>(listeners[name]||=[]).push(fn),emit=(name,...a)=>(listeners[name]||[]).forEach(fn=>fn(...a));
  role.onchange=()=>{emit('role-change',player);player.g.visible=true;player.g.position.y=ground(pos.x,pos.z,baseY);player=world.roles[Number(role.value)].actor;pos=player.g.position;baseY=pos.y;heading=bodyYaw=player.g.rotation.y;setMode(picker.value==='orbit'?'third':picker.value)};
- let sway=0,heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false;
+ let pace=0,sway=0,heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false;
  const vel=new T.Vector2(),baseFov=camera.fov,camPos=new T.Vector3(),camReady={v:false};
  let obstacles=arcade?[[-7.6,-5.8,-3.4,-1.8],[.75,1.05,-3.75,-3.45],[4.9,5.1,-3.4,-3.2],[-5.98,-5.9,-2.25,-.05],[-2.53,.7,-3.25,.02],[.53,4.73,-1.63,.96],[1.59,4.57,-4.21,-2.04],[-4.54,-.67,1.67,3.44],[4.95,5.45,-.42,1.02],
   [-7.62,-6.78,.05,2.1],[-7.65,-6.75,-1.95,-.7],[6.35,7.55,-1.05,-.05],[6.3,7.7,1.9,2.9],[4.62,5.08,-2.45,-2.15]]
@@ -37,7 +50,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  function setMode(mode){
   if(picker.value==='orbit'||mode!=='orbit')heading=bodyYaw=player.g.rotation.y;
   world.control(mode==='orbit'?null:player);world.setPlayer?.(mode==='orbit'?null:pos);picker.value=mode;pad.hidden=mode==='orbit';player.g.visible=mode!=='first';
-  baseY=ground(pos.x,pos.z,pos.y);jumpY=vy=landing=0;grounded=true;jumpQueued=false;keys.clear();forward=turn=vertical=0;vel.set(0,0);action=null;camReady.v=false;if(mode==='orbit'){camera.fov=baseFov;camera.updateProjectionMatrix();if(document.pointerLockElement===canvas)document.exitPointerLock()}
+  baseY=ground(pos.x,pos.z,pos.y);jumpY=vy=landing=0;grounded=true;jumpQueued=false;keys.clear();forward=turn=vertical=0;vel.set(0,0);action=null;pace=sway=0;camReady.v=false;if(mode==='orbit'){camera.fov=baseFov;camera.updateProjectionMatrix();if(document.pointerLockElement===canvas)document.exitPointerLock()}
   canvas.focus({preventScroll:true});emit('mode',mode);
  }
  picker.onchange=()=>setMode(picker.value);
@@ -51,7 +64,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  for(const b of pad.querySelectorAll('button')){const k=b.dataset.key;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);if(k==='jump')jumpQueued=true;else keys.add(k)};b.onlostpointercapture=()=>keys.delete(k);b.onpointerup=b.onpointercancel=()=>keys.delete(k)}
  function look(dx,dy){heading-=dx;tilt=T.MathUtils.clamp(tilt-dy,-1.08,1.08)}
  // Pointer lock: click the scene while walking to steer with the mouse.
- canvas.addEventListener('click',()=>{if(picker.value!=='orbit'&&document.pointerLockElement!==canvas&&canvas.requestPointerLock&&!matchMedia('(pointer:coarse)').matches){try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}});
+ canvas.addEventListener('click',()=>{if(picker.value!=='orbit'&&!frameEl.querySelector('.play-talk:not([hidden]),.learn-quiz:not([hidden]),.play-card:not([hidden])')&&document.pointerLockElement!==canvas&&canvas.requestPointerLock&&!matchMedia('(pointer:coarse)').matches){try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}});
  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&picker.value!=='orbit')look(e.movementX*.0024,e.movementY*.002)});
  document.addEventListener('pointerlockchange',()=>{frameEl.classList.toggle('locked',document.pointerLockElement===canvas)});
  const stop=gestures(controls.querySelector('.hand-start'),video,controls.querySelector('.tracking'),(cmd,x,y)=>{
@@ -84,18 +97,20 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   if(jumpQueued&&grounded&&!action){vy=3.7;grounded=false;emit('jump')}jumpQueued=false;
   if(!grounded){vy-=11.5*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;emit('land',-vy);grounded=true;landing=Math.min(1,-vy/5)}}
   landing=Math.max(0,landing-dt*4);
-  const run=speed>2.2;stridePhase+=moved/(run?1.15:.72)*Math.PI*2;
+  // Preserve the current foot phase when accelerating or releasing Shift.
+  pace+=(T.MathUtils.smoothstep(speed,1.52,3.05)-pace)*(1-Math.exp(-dt*15));
+  const run=pace>.5;stridePhase+=moved/(.72+.43*pace)*Math.PI*2;
   if(grounded&&moved>1e-4&&Math.floor(stridePhase/Math.PI)!==lastStep){lastStep=Math.floor(stridePhase/Math.PI);emit('step',{run,x:pos.x,z:pos.z})}
   walkTime+=dt;
   const carry=held&&!longTools.has(held)?held:null,tool=held&&longTools.has(held)?held:null;
   if(action){action.t+=dt;player.pose(walkTime,0,action.job,action.t,{carry});if(action.t>=action.dur){const done=action.done;action=null;done?.()}}
   else if(!grounded)player.pose(walkTime,0,'air',walkTime,{vy,carry});
-  else player.pose(walkTime,moved>1e-4?Math.min(1,speed/1.5):0,'',walkTime,{phase:stridePhase,run,landing,carry,tool});
+  else player.pose(walkTime,moved>1e-4?Math.min(1,speed/1.5):0,'',walkTime,{phase:stridePhase,run,pace,landing,carry,tool});
   // Ground height can change (platform to yard); step smoothly between levels.
   baseY+=(ground(pos.x,pos.z,baseY)-baseY)*(1-Math.exp(-dt*12));
   player.heading=bodyYaw;player.g.rotation.y=bodyYaw;pos.y=baseY+jumpY;world.setPlayer?.(pos);
   // Camera: head-bob in first person, smooth over-the-shoulder follow in third person.
-  const bob=grounded&&moved>1e-4?Math.sin(stridePhase*2)*(run?.03:.015):0;
+  const bob=grounded&&moved>1e-4?Math.sin(stridePhase*2)*(.015+.015*pace):0;
   sway+=(bob-sway)*(1-Math.exp(-dt*19));
   eye.copy(pos);eye.y+=.878+sway-landing*.048;direction.set(-Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt));
   if(picker.value==='third'){
@@ -104,7 +119,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
    want.addScaledVector(chase,reach);if(!camReady.v){camPos.copy(want);camReady.v=true}camPos.lerp(want,1-Math.exp(-dt*12));camera.position.copy(camPos);
    camera.lookAt(eye.x+direction.x*2+right.x*.32,eye.y+direction.y*2-.08,eye.z+direction.z*2+right.z*.32);
   }else{camera.position.copy(eye);camera.lookAt(eye.addScaledVector(direction,2))}
-  const fov=baseFov+(run?7:0)+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
+  const fov=baseFov+pace*7+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;
  }
  return {frame,look,setMode,on,isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
