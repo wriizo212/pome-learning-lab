@@ -1,17 +1,17 @@
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=mill39';
+import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=mill40';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
 import {reactorScenery} from './reactor-scenery.mjs?v=mill39';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=mill39';
+import {reactorPlay} from './play.mjs?v=mill40';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=mill39';
+import {populate} from './crew.mjs?v=mill40';
 import {explore} from './explore.mjs?v=mill39';
 import {reactorProcess} from './reactor-flows.mjs?v=mill39';
 import {legend} from './molecules.mjs?v=mill39';
@@ -25,8 +25,8 @@ const units=[...diagram.querySelectorAll('[data-stage]')];
 units.forEach((u,i)=>select.add(new Option(u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove()}
-if(renderer) build();
-function build(){
+if(renderer)await build();
+async function build(){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(37,1,.1,170);
  scene.background=new T.Color(0x203535);scene.fog=new T.FogExp2(0x203535,.028);
  renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -203,16 +203,35 @@ function build(){
  const hdBadge=document.createElement('span');hdBadge.className='hd-badge';hdBadge.textContent='HD';hdBadge.hidden=true;view.querySelector('.reactor-frame').append(hdBadge);
  const hd=hdZoom({refit:2.5,budget,chem:flows.chem,sun,flows,details,getTier:()=>tier,near:8.2,far:10.5,onChange:on=>{hdBadge.hidden=!on}});
  // Prepare HD geometry and hidden unit shaders ahead of the first walk.
- flows.update(0);
- preparePlant(renderer,scene,camera,flows,scenery.recovery,tier);ready=true;
- function frame(now){requestAnimationFrame(frame);const dt=Math.min(.07,(now-last)/1000);last=now;if(!vis||view.hidden||document.hidden){budget.idle();return}
- const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;if(w!==width||h!==height){w=width;h=height;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ function fitCanvas(){
+  const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;if(w!==width||h!==height){w=width;h=height;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  return true
+ }
+ function orbitCamera(){
+  const dd=cd*Math.max(1,1.52/camera.aspect);
+  camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)
+ }
+ view.setAttribute('aria-busy','true');view.inert=true;
+ try{
+  dynamic.forEach(fn=>fn(0));
+  const loading=preparePlant(renderer,scene,camera,flows,tier);
+  play.sound.prime();
+  await loading;
+  // Submit the actual overview and its shadow map before enabling movement.
+  if(view.isConnected&&!view.hidden&&fitCanvas()){
+   orbitCamera();visibility.update(camera,true);renderer.render(scene,camera);
+   await new Promise(resolve=>setTimeout(resolve,0))
+  }
+ }finally{view.removeAttribute('aria-busy');view.inert=false}
+ ready=true;last=performance.now();
+ function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;if(!vis||view.hidden||document.hidden){budget.idle();return}
+ if(!fitCanvas())return;
  budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;dynamic.forEach(fn=>fn(t));
  if(adventure.active){visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
- const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;const dd=cd*Math.max(1,1.52/camera.aspect);
- const walking=visitor.frame(dt);play.update(dt);if(!walking){camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)}
+ const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
+ const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();
  hd.update(walking?0:d,walking?visitor.position:focus);visibility.update(camera,renderer.shadowMap.needsUpdate);renderer.render(scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
  if(new URLSearchParams(location.search).has('debug'))window.__pome={renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};

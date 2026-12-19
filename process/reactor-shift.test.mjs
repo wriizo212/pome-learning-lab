@@ -11,6 +11,33 @@ globalThis.document={createElement:()=>({getContext:()=>ctx})};
 const scene=new T.Scene(),mat=new T.MeshStandardMaterial();
 const crew=populate(scene,{steel:mat,brass:mat,cement:mat,dark:mat,base:mat,leaf:mat});
 assert.equal(crew.roles.length,6);
+// Verify a single connected strip across each waist, including the running pose.
+for(const {actor} of crew.roles){
+ const body=actor.g.children.find(o=>o.isSkinnedMesh);
+ const {index,attributes:{position,skinIndex,skinWeight}}=body.geometry;
+ assert.ok(index&&index.count>position.count);
+ let seam=-1;
+ for(let v=0;v<position.count;v++){
+  assert.ok(Math.abs(skinWeight.getX(v)+skinWeight.getY(v)-1)<1e-5);
+  if(seam===-1&&skinIndex.getX(v)===0&&skinIndex.getY(v)===1&&skinWeight.getY(v)>.1)seam=v
+ }
+ assert.ok(seam>=24);
+ const edges=new Set();
+ for(let i=0;i<index.count;i+=3)for(let j=0;j<3;j++){
+  const a=index.getX(i+j),b=index.getX(i+(j+1)%3);
+  if(Math.abs(a-b)===24)edges.add(Math.min(a,b))
+ }
+ for(let v=seam-24;v<seam+72;v++)assert.ok(edges.has(v),'open jacket seam');
+ const p=new T.Vector3(),q=new T.Vector3();
+ for(let n=0;n<50;n++){
+  actor.pose(n/60,1,'',n/60,{phase:n*.34,pace:1,run:true});
+  actor.g.updateMatrixWorld(true);
+  for(let v=seam-24;v<seam+72;v+=3){
+   body.getVertexPosition(v,p);body.getVertexPosition(v+24,q);
+   assert.ok(p.distanceTo(q)<.062,'waist stretched open')
+  }
+ }
+}
 const seen=crew.roles.map(()=>new Set()),positions=crew.roles.map(r=>r.actor.g.position.clone());
 let t=0;
 for(let n=0;n<2400;n++){
@@ -40,4 +67,4 @@ const visibility=plantVisibility({chem:{pools:{},root:{visible:true}}},[mesh]);
 visibility.update(camera);assert.equal(mesh.count,1);assert.equal(mesh.instanceMatrix.array[14],-10);
 camera.rotation.y=Math.PI;visibility.update(camera);assert.equal(mesh.instanceMatrix.array[14],10);
 visibility.restore();assert.equal(mesh.count,2);assert.equal(mesh.instanceMatrix.array[14],-10);
-console.log('PASS: six shifts, recovery inspections, return to work and full camera reversal');
+console.log('PASS: continuous skinned waist, six shifts, recovery inspections, return to work and full camera reversal');

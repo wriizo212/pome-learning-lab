@@ -74,3 +74,13 @@
 .reactor-view .play-stamina i{transform-origin:left center;will-change:transform;transition:none}
 .reactor-view .chem-legend:not([open]){background:#132f2af2;backdrop-filter:none}
 .reactor-view .play-status,.reactor-view .play-prompt{contain:layout paint}
+/* Keep moving HUD elements on their own composited layers. */
+.reactor-view:not(.ponds-view) .play-prompt{
+  background:#102e29;color:#f1ffce;box-shadow:none;line-height:1.4;
+  border-radius:9px;transform:translate3d(-50%,0,0);will-change:transform
+}
+.reactor-view:not(.ponds-view) .play-stamina{border-radius:0;overflow:visible}
+.reactor-view:not(.ponds-view) .play-stamina i{background:#bcf482}
+.reactor-view:not(.ponds-view) .play-status{transform:translateZ(0)}
+.reactor-view:not(.ponds-view) .play-toast{will-change:opacity,transform}
+.reactor-view:not(.ponds-view) .hd-badge{box-shadow:none;border:1px solid #172d2488}

@@ -7,8 +7,8 @@ import {voiceURL} from './voice-index.mjs?v=pond37';
 */
 export function createSound(){
  let ctx=null,master=null,enabled=false,noiseBuf=null,scale=1,panAt=0,lx=0,lz=0,lyaw=0;const loops=[];
- function init(){
-  if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);
+ function init(standby=false){
+  if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC({latencyHint:'interactive'});if(standby)ctx.suspend().catch(()=>{});master=ctx.createGain();master.gain.value=standby?0:.7;master.connect(ctx.destination);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;b=(b+.02*w)/1.02;d[i]=w*.6+b*3}
   for(const l of loops)start(l);
  }
@@ -179,7 +179,10 @@ export function createSound(){
   at,engine,
   get enabled(){return enabled},
   get speaking(){return !!(playing||utter)},
-  enable(on=true){enabled=on;if(on){init();ctx?.resume()}else{hush();ctx?.suspend()}},
+  // Negotiate the output device during plant loading. Stay silent and suspended
+  // until an explicit play or sound gesture resumes the same context.
+  prime(){if(!ctx){try{init(true)}catch{ctx=null}}},
+  enable(on=true){enabled=on;if(on){init();if(master)master.gain.value=.7;ctx?.resume()}else{hush();ctx?.suspend()}},
   pause(value){if(enabled){if(value)ctx?.suspend();else ctx?.resume()}},
   fx,ambient,listen,say,hush,narrate,warm,amplitude,
   prepareLine(text){warm(voiceURL(text))}

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=pond37';
+import {createSound} from './sound.mjs?v=mill40';
 import {createLearning} from './learn.mjs?v=mill39';
 
 /*
@@ -326,7 +326,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   if(talking!==null){const a=world.roles[talking].actor;if(pond||cfg.key==='reactor')a.voiceLevel=sound.amplitude();if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
   if(!walking){ring.visible=false;return}
   // Scale a cached layer so sprinting never repaints the HUD gradient or forces layout.
-  if(pond||cfg.key==='reactor')staminaBar.style.transform='scaleX('+visitor.stamina.toFixed(3)+')';
+  if(pond||cfg.key==='reactor')staminaBar.style.transform='translateZ(0) scaleX('+visitor.stamina.toFixed(3)+')';
   else staminaBar.style.width=Math.round(visitor.stamina*100)+'%';
   if((tick+=dt)<.1)return;tick=0;
   const t=talking===null?target():null,u=talking===null?useLabel():null,text=[t?.label,u].filter(Boolean).join('   ·   ');

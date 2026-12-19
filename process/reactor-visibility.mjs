@@ -45,23 +45,30 @@ export function plantVisibility(flows,instances){
  return {update,restore}
 }
 
-// Allocate HD geometry before the first walk, then upload hidden label maps
-// incrementally without forcing the GPU to render a second copy of the scene.
-export function preparePlant(renderer,scene,camera,flows,recovery,tier){
+// Link the programs while the audio device and textures are prepared. Upload
+// each map once, including the close-up nameplates, before the first walk.
+export async function preparePlant(renderer,scene,camera,flows,tier){
  flows.chem.setDetail(2);
  flows.chem.setDetail(tier.detail);
  const hidden=[],pending=new Set();
- scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}});
- recovery.traverse(o=>{if(o.material?.map)pending.add(o.material.map)});
+ scene.traverse(o=>{
+  if(!o.visible){hidden.push(o);o.visible=true}
+  for(const texture of [o.material?.map,o.material?.normalMap,o.material?.emissiveMap]){
+   if(texture?.image&&!texture.isRenderTargetTexture)pending.add(texture)
+  }
+ });
+ let linked;
  try{
-  if(renderer.compileAsync)renderer.compileAsync(scene,camera).catch(e=>console.warn('Plant shaders',e));
+  if(renderer.compileAsync)linked=renderer.compileAsync(scene,camera).catch(e=>console.warn('Plant shaders',e));
   else renderer.compile(scene,camera)
  }finally{for(const o of hidden)o.visible=false}
- const maps=[...pending];
- function upload(){
-  if(!renderer.domElement.isConnected||recovery.visible||!maps.length)return;
-  renderer.initTexture(maps.pop());
-  if(maps.length)requestAnimationFrame(upload)
+ const yieldUI=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+ await yieldUI();
+ let limit=performance.now()+5;
+ for(const map of pending){
+  if(!renderer.domElement.isConnected||renderer.getContext().isContextLost())return;
+  renderer.initTexture(map);
+  if(performance.now()>limit){await yieldUI();limit=performance.now()+5}
  }
- requestAnimationFrame(upload)
+ await linked
 }

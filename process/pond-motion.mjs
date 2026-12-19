@@ -1,3 +1,4 @@
+import {workwear} from './workwear.mjs?v=mill40';
 import * as T from './three.module.min.js';
 const clamp=T.MathUtils.clamp, TAU=Math.PI*2;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -42,7 +43,7 @@ export function bootsOnGround({legs,boots,pelvis,torso}){
   const hipY=.414-.021*weight*Math.cos(phase*2)-.018*weight;
   const adjust=(hipY-pelvis.position.y)*amount;
   pelvis.position.y+=adjust;
-  torso.position.y-=adjust*.68;
+  // The torso inherits the pelvis. Counter-translating it here lifted the jacket off the belt.
   for(let i=0;i<2;i++){
    const [hip,knee]=legs[i],foot=feet[i],boot=boots[i];
    const height=hipY-.057-foot.up+(i?1:-1)*.069*Math.sin(pelvis.rotation.z);
@@ -90,21 +91,25 @@ export function handContacts(arms,tools){
 
 // One draw per articulated body. Existing joint objects drive the palette;
 // tools, tags and facial expressions remain independently animated.
-export function bindUniform(root,joints,material){
+export function bindUniform(root,joints,material,outfit){
  root.updateMatrixWorld(true);
- const positions=[],normals=[],colours=[],uv=[],indices=[],weights=[];
+ const positions=[],normals=[],colours=[],uv=[],indices=[],weights=[],faces=[];
  const inv=root.matrixWorld.clone().invert(),matrix=new T.Matrix4();
  for(const [i,joint] of joints.entries()){
   const part=joint.children.find(o=>o.isMesh&&o.material===material);
   if(!part)continue;
   matrix.multiplyMatrices(inv,part.matrixWorld);
   const geo=part.geometry.applyMatrix4(matrix),attrs=geo.attributes;
+  const offset=positions.length/3;
+  if(geo.index)for(const j of geo.index.array)faces.push(j+offset);
+  else for(let j=0;j<attrs.position.count;j++)faces.push(j+offset);
   positions.push(...attrs.position.array);normals.push(...attrs.normal.array);
   colours.push(...attrs.color.array);uv.push(...attrs.uv.array);
   for(let j=0;j<attrs.position.count;j++){indices.push(i,0,0,0);weights.push(1,0,0,0)}
   joint.remove(part);geo.dispose()
  }
- const geometry=new T.BufferGeometry();
+ if(outfit)workwear({positions,normals,colours,uv,indices,weights,faces},joints,outfit);
+ const geometry=new T.BufferGeometry();geometry.setIndex(faces);
  for(const [name,values,n] of [['position',positions,3],['normal',normals,3],['color',colours,3],['uv',uv,2],['skinWeight',weights,4]])
   geometry.setAttribute(name,new T.Float32BufferAttribute(values,n));
  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4));

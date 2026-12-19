@@ -1,4 +1,4 @@
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=mill39';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=mill40';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -286,10 +286,13 @@ export function populate(scene, materials, arcade=false){
  if(rig){skin.map=textile;textile.wrapS=textile.wrapT=T.RepeatWrapping}
  function mergeJoint(joint){
   const parts=joint.children.filter(o=>o.isMesh);if(!parts.length)return null;
-  const pos=[],nor=[],col=[],c=new T.Color();
-  for(const m of parts){m.updateMatrix();const g=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix);c.copy(m.material.color);
+  const pos=[],nor=[],col=[],faces=[],c=new T.Color();
+  for(const m of parts){m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix);c.copy(m.material.color);
+   const offset=pos.length/3;
+   if(g.index)for(const j of g.index.array)faces.push(offset+j);
+   else for(let j=0;j<g.attributes.position.count;j++)faces.push(offset+j);
    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b);g.dispose();joint.remove(m)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
+  const g=new T.BufferGeometry();g.setIndex(faces);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
   if(rig){
    const uv=[];for(let j=0;j<pos.length;j+=3)uv.push((pos[j]+pos[j+2]*.47)*6,pos[j+1]*6);
    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
@@ -341,11 +344,19 @@ export function populate(scene, materials, arcade=false){
   const dark=kitDark;
   const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[];
   const vest=mat(KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
-  oval(torso,vest,0,.18,0,.149,.218,.092);
+  if(!rig)oval(torso,vest,0,.18,0,.149,.218,.092);
   box(torso,navy,0,.262,-.093,.008,.104,.009);box(torso,stripe,-.075,.276,-.083,.052,.029,.01);
-  for(const y of [.13,.19])oval(torso,stripe,0,y,0,.15,.018,.095);
-  box(torso,dark,.08,.26,-.087,.047,.066,.025);box(torso,dark,-.09,.05,-.08,.03,.05,.02);
-  box(pelvis,navy,0,-.01,0,.242,.09,.15);box(pelvis,dark,0,.03,0,.25,.025,.155);
+  if(!rig)for(const y of [.13,.19])oval(torso,stripe,0,y,0,.15,.018,.095);
+  box(torso,dark,.08,.26,-.087,.047,.066,.025);if(!rig)box(torso,dark,-.09,.05,-.08,.03,.05,.02);
+  if(!rig){box(pelvis,navy,0,-.01,0,.242,.09,.15);box(pelvis,dark,0,.03,0,.25,.025,.155)}
+  else{
+   box(pelvis,stripe,0,.031,-.087,.043,.022,.007);
+   box(pelvis,dark,0,.031,-.092,.026,.012,.005);
+   for(const side of [-1,1]){
+    box(pelvis,navy,side*.075,.031,-.071,.015,.041,.011);
+    box(pelvis,navy,side*.076,.03,.07,.014,.043,.012)
+   }
+  }
   const head=pivot(torso,0,.36,0),face=mat(spec.skin),hat=mat(spec.helmet,.45);
   oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134);
   if(rig){
@@ -363,6 +374,8 @@ export function populate(scene, materials, arcade=false){
     box(torso,kitDark,side*.071,.113,-.092,.079,.012,.012);
     box(torso,silver,side*.071,.112,-.1,.009,.006,.004)
    }
+   oval(torso,navy,0,.33,0,.071,.022,.057);
+   box(torso,dark,0,.204,-.094,.009,.209,.007);
    box(head,paper,0,.197,-.1,.038,.032,.005);
    box(head,vest,0,.196,-.104,.024,.018,.004);
    box(head,hat,0,.15,-.129,.117,.013,.033);
@@ -380,25 +393,26 @@ export function populate(scene, materials, arcade=false){
   box(head,hat,0,.246,0,.022,.02,.19);oval(torso,face,0,.335,0,.045,.05,.045);oval(torso,navy,0,.305,0,.085,.026,.065);box(torso,paper,-.06,.215,-.094,.028,.036,.004);
   for(const s of [-1,1]){
    const hip=pivot(pelvis,s*.069,0,0),knee=pivot(hip,0,-.196,0);
-   oval(hip,navy,0,-.097,0,.069,.133,.066);oval(knee,navy,0,-.089,0,.052,.113,.053);
+   if(!rig){oval(hip,navy,0,-.097,0,.069,.133,.066);oval(knee,navy,0,-.089,0,.052,.113,.053)}
    if(rig){
     const foot=pivot(knee,0,-.171,0);footwear.push(foot);
-    oval(foot,boots,0,0,-.025,.059,.053,.093);box(foot,dark,0,-.051,-.025,.109,.012,.17);
-    box(foot,boots,0,.024,-.027,.096,.036,.077);
-    for(let j=0;j<3;j++)box(foot,dark,0,.043-j*.003,-.029-j*.014,.066,.005,.006);
-    oval(knee,boots,0,-.12,0,.056,.052,.055)
-   }else{oval(knee,boots,0,-.171,-.025,.059,.053,.093);box(knee,dark,0,-.222,-.025,.1,.012,.17)}oval(knee,stripe,0,-.04,0,.054,.01,.055);legs.push([hip,knee]);
+    for(let j=0;j<4;j++)box(foot,dark,0,.022-j*.005,-.069-j*.01,.065,.006,.008);
+    for(let j=0;j<5;j++)box(foot,dark,0,-.056,-.102+j*.035,j===0?.062:.076,.006,.012);
+    box(hip,navy,s*.057,-.093,0,.026,.071,.086);
+    box(hip,dark,s*.059,-.065,0,.027,.016,.09);
+    box(hip,stripe,s*.074,-.071,-.023,.003,.006,.022)
+   }else{oval(knee,boots,0,-.171,-.025,.059,.053,.093);box(knee,dark,0,-.222,-.025,.1,.012,.17);oval(knee,stripe,0,-.04,0,.054,.01,.055)}legs.push([hip,knee]);
    const shoulder=pivot(torso,s*.143,.31,0),elbow=pivot(shoulder,s*.021,-.145,0);
-   oval(shoulder,vest,s*.014,-.064,0,.064,.096,.061);oval(elbow,navy,0,-.054,0,.043,.077,.044);
-   oval(shoulder,stripe,s*.014,-.03,0,.067,.012,.063);
+   if(!rig){oval(shoulder,vest,s*.014,-.064,0,.064,.096,.061);oval(elbow,navy,0,-.054,0,.043,.077,.044);
+   oval(shoulder,stripe,s*.014,-.03,0,.067,.012,.063)}
    const hand=pivot(elbow,0,-.13,0);oval(hand,glove,0,0,0,.039,.045,.038);oval(hand,cuff,0,.036,0,.043,.02,.042);box(hand,glove,0,-.04,-.012,.032,.028,.022);arms.push([shoulder,elbow]);hands.push(hand);
   }
   if(rig){
    // Clothing, straps and role-specific kit are baked into the existing joint meshes.
    for(const side of [-1,1]){
     box(torso,stripe,side*.092,.25,.075,.031,.146,.011).rotation.z=side*.19;
-    box(pelvis,navy,side*.122,-.012,.006,.034,.085,.109);
-    box(pelvis,dark,side*.126,.013,.006,.036,.021,.112);
+    box(pelvis,navy,side*.123,.013,.006,.026,.049,.078);
+    box(pelvis,dark,side*.125,.031,.006,.031,.021,.081);
     box(head,hat,side*.045,.234,0,.013,.018,.139);
     box(head,kitDark,side*.087,.068,-.015,.009,.135,.013).rotation.x=.18;
     box(head,stripe,side*.107,.171,0,.007,.011,.106);
@@ -419,7 +433,7 @@ export function populate(scene, materials, arcade=false){
   }
   const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
-  if(rig){bindUniform(g,joints,skin);chest=null}
+  if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   const eyes=new T.Group();head.add(eyes);for(const sx of [-.034,.034]){const e=new T.Mesh(round,eyeMat);e.position.set(sx,.1,rig?-.099:-.097);e.scale.set(rig?.009:.012,rig?.009:.014,.004);eyes.add(e)}
   const mouth=new T.Mesh(round,mouthMat);mouth.position.set(0,.039,rig?-.091:-.088);mouth.scale.set(.022,.005,.006);head.add(mouth);let talking=false;
   const blob=blobShadow(.26,.4);blob.position.y=rig?.008:-.005;g.add(blob);
@@ -444,7 +458,7 @@ export function populate(scene, materials, arcade=false){
   const plant=rig?bootsOnGround({legs,boots:footwear,pelvis,torso}):null,grasp=rig?handContacts(arms,tools):null;
   let poseTime=-1;
   function rest(){
-   if(rig){for(const f of footwear)f.rotation.x=0;torso.position.y=.048}
+   if(rig){for(const f of footwear)f.rotation.x=0;torso.position.y=.035}
    pelvis.position.set(0,rig?.416:.48,0);pelvis.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
    for(const [h,k] of legs){h.rotation.set(0,0,0);k.rotation.set(0,0,0)}
    for(const [s,e] of arms){s.rotation.set(0,0,0);e.rotation.set(0,0,0)}
@@ -454,7 +468,7 @@ export function populate(scene, materials, arcade=false){
   // Gait driven by distance walked (phase), so boots plant instead of sliding.
   function stride(phase,amount){
    const a=Math.sin(phase)*amount;
-   pelvis.position.y=.48-.02*amount*(1-Math.cos(2*phase))*.5;pelvis.rotation.y=.09*a;pelvis.rotation.z=.04*a;
+   pelvis.position.y=(rig?.422:.48)-.02*amount*(1-Math.cos(2*phase))*.5;pelvis.rotation.y=.09*a;pelvis.rotation.z=.04*a;
    torso.rotation.y=-.15*a;torso.rotation.z=-.03*a;torso.rotation.x=-.05*amount;head.rotation.y=.1*a;head.rotation.z=.025*a;
    legs.forEach(([h,k],i)=>{const p=phase+(i?Math.PI:0),n=Math.sin(p)*amount;h.rotation.x=n*.5;k.rotation.x=-(.95*Math.max(0,Math.sin(p+1.25))+.06)*amount;
     if(rig){
@@ -543,7 +557,7 @@ export function populate(scene, materials, arcade=false){
     case 'shovel':{const c=(τ%3.2)/3.2,t=tools.shovel;if(!t)break;show('shovel');
      const drive=c<.35?ease(c/.35):1,lift=c<.35?0:c<.65?ease((c-.35)/.3):1,toss=c<.65?0:c<.85?ease((c-.65)/.2):1-ease((c-.85)/.15);
      const dir=pond&&spec.kit==='handler'?-1:spec.toss||1;
-     torso.rotation.x=-(.5*drive-.32*lift);torso.rotation.y=dir*.95*toss;pelvis.position.y=.48-.06*drive+.05*lift;
+     torso.rotation.x=-(.5*drive-.32*lift);torso.rotation.y=dir*.95*toss;pelvis.position.y=(rig?.414:.48)-.06*drive+.05*lift;
      legs[0][0].rotation.x=.45;legs[0][1].rotation.x=-.55*drive;legs[1][0].rotation.x=-.25;legs[1][1].rotation.x=-.3*drive;
      L[0].rotation.x=.7+.3*drive-.15*lift;R[0].rotation.x=.4+.5*lift;L[1].rotation.x=.4;R[1].rotation.x=.6;inward(0,.3);inward(1,.25);
      t.g.rotation.set(0,0,0);t.shaft.rotation.x=-.95*drive+.55*lift+.25*toss;t.shaft.rotation.z=dir*-.9*toss;
@@ -556,7 +570,7 @@ export function populate(scene, materials, arcade=false){
      torso.rotation.x=.1;head.rotation.x=.5;legs[0][0].rotation.x=.25;legs[1][0].rotation.x=-.2;
      L[0].rotation.x=2.35-(done?.6:0);R[0].rotation.x=2.1-(done?.6:0);L[1].rotation.x=R[1].rotation.x=.45+.12*saw;inward(0,.35);inward(1,.3);
      t.g.rotation.set(0,0,0);t.g.position.set(.03,.3,-.06);t.shaft.rotation.x=(done?.75:1.12)+.05*saw;break}
-    case 'gather':{const reach=ease(Math.min(1,τ/.8))-ease((τ-2.2)/.8);torso.rotation.x=-1.05*reach;pelvis.position.y=.48-.12*reach;
+    case 'gather':{const reach=ease(Math.min(1,τ/.8))-ease((τ-2.2)/.8);torso.rotation.x=-1.05*reach;pelvis.position.y=(rig?.416:.48)-.12*reach;
      for(const [h,k] of legs){h.rotation.x=.7*reach;k.rotation.x=-.8*reach}L[0].rotation.x=R[0].rotation.x=1.2*reach+.2;L[1].rotation.x=R[1].rotation.x=.25;inward(0,.25);inward(1,.25);head.rotation.x=-.2;
      if(τ>1.4)show('ffb');break}
     case 'load':{const s=ease(τ/1)-ease((τ-1.6)/.8);show(τ<1.3?'ffb':'');L[0].rotation.x=R[0].rotation.x=.8+1.1*s;L[1].rotation.x=R[1].rotation.x=.6-.4*s;inward(0,.25);inward(1,.25);torso.rotation.x=-.2+.2*s;break}
@@ -576,7 +590,7 @@ export function populate(scene, materials, arcade=false){
    }
   }
   // Blend from the previous pose so job changes and stops ease in, then add breath and blinks.
-  const blendJoints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands],memory=blendJoints.map(j=>[j.rotation.x,j.rotation.y,j.rotation.z]);let memY=.48,memX=0,lastTime=null;
+  const blendJoints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands],memory=blendJoints.map(j=>[j.rotation.x,j.rotation.y,j.rotation.z]);let memY=rig?.416:.48,memX=0,lastTime=null;
   function settle(time,walk){
    const dt=lastTime===null?1:time-lastTime;lastTime=time;const k=dt<0||dt>.5?1:1-Math.exp(-dt*(walk>0?16:9));
    blendJoints.forEach((j,i)=>{const m=memory[i];m[0]+=(j.rotation.x-m[0])*k;m[1]+=(j.rotation.y-m[1])*k;m[2]+=(j.rotation.z-m[2])*k;j.rotation.set(m[0],m[1],m[2])});
