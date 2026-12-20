@@ -1,7 +1,7 @@
 import {voiceURL} from './voice-index.mjs?v=shift41';
 import * as T from './three.module.min.js';
 import {cases,tests,initial,resolve,next,simulate,assets} from './shift-cases.mjs?v=shift41';
-import {tablet} from './shift-tablet.mjs?v=shift41';
+import {tablet} from './shift-tablet.mjs?v=lab42';
 
 const key='pome.field-shift.v1';
 function read(){
@@ -13,7 +13,7 @@ function read(){
 }
 export function fieldShift(env){
  const {scene,view,canvas,visitor,play,weather,world,adventure}=env;
- let s=read(),studio,version=0,elapsed=0,active=false,saved=true;
+ let facility=null,s=read(),studio,version=0,elapsed=0,active=false,saved=true;
  const u={page:0,metric:0,scale:0,msg:'',quiz:null,measuring:false,reset:false};
  const frame=canvas.closest('.reactor-frame');
  const panel=document.createElement('dialog'),launch=document.createElement('button'),watch=document.createElement('button');
@@ -64,6 +64,7 @@ export function fieldShift(env){
  }
  function show(page=0,msg=''){
   if(view.hidden||adventure.active)return;
+  facility?.finishTalk();
   if(document.pointerLockElement===canvas)document.exitPointerLock();
   view.querySelector('.tips3d button')?.click();
   u.page=page;u.quiz=null;u.reset=false;
@@ -76,6 +77,7 @@ export function fieldShift(env){
  }
  launch.onclick=()=>show();panel.oncancel=e=>{e.preventDefault();close()};
  function go(){
+  facility?.returnToPlant();
   close();if(!visitor.isWalking())visitor.selectRole(0);
   if(s.stage==='bench'&&!visitor.held){world.equip(visitor.player,'bottle');visitor.setHeld('bottle');shiftBottle=true}
   frame.scrollIntoView({block:'center'});canvas.focus({preventScroll:true});
@@ -118,11 +120,12 @@ export function fieldShift(env){
  canvas.addEventListener('keydown',e=>{
   if(e.repeat||adventure.active||panel.open||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.code==='KeyT'){e.preventDefault();show()}
-  if(e.code==='KeyG'&&incident()){e.preventDefault();interact()}
+  if(e.code==='KeyG'&&!e.defaultPrevented&&incident()){e.preventDefault();interact()}
  });
  const cursor=document.createElement('i');cursor.className='sh-cursor';
  visitor.setHandControl((cmd,x,y)=>{
   if(!panel.open){
+   if(!adventure.active&&cmd==='inspect'&&facility?.interact())return true;
    if(!adventure.active&&cmd==='inspect'&&isField()&&visitor.isWalking()&&near()){interact();return true}
    return false
   }
@@ -171,6 +174,7 @@ export function fieldShift(env){
   if(cmd==='start'){
    s.stage='sample';persist();climate(cases[s.index].sky);play.sound.fx.alarm();go();return
   }
+  if(cmd==='visit'){close();facility.visit();return}
   if(cmd==='field'){go();return}
   if(cmd==='radio'){close();frame.scrollIntoView({block:'center'});play.radio(i);return}
   if(cmd==='fly'){close();view.querySelector('.voy-launch').click();return}
@@ -225,7 +229,7 @@ export function fieldShift(env){
   persist();paint(msg)
  };
  function update(dt){
-  if(!active||!incident()){if(marker.visible)marker.visible=false;if(!watch.hidden)watch.hidden=true;return}
+  if(!active||!incident()||facility?.nearLab()){if(marker.visible)marker.visible=false;if(!watch.hidden)watch.hidden=true;return}
   const physical=isField()&&visitor.isWalking();
   marker.visible=physical;
   if(physical){
@@ -237,7 +241,20 @@ export function fieldShift(env){
   if(watch.textContent!==text)watch.textContent=text;
   if(watch.hidden)watch.hidden=false
  }
- return {update,get open(){return panel.open},sync(on){
+ return {update,setFacility(lab){facility=lab},
+  desk(){u.metric=0;show(s.stage==='detect'||s.stage==='respond'?5:1)},
+  get stage(){return s.stage},
+  get readings(){return s.lab},
+  get sample(){return s.stage==='bench'||s.stage==='lab'},
+  measure(index){
+   if(s.stage==='bench'){release();s.stage='lab'}
+   if(s.stage!=='lab')return null;
+   if(!s.lab.includes(index))s.lab.push(index);
+   if(s.lab.length===3)s.stage='detect';
+   persist();return cases[s.index].readings[index]
+  },
+  inspect(index){u.metric=index;show(1)},
+  get open(){return panel.open},sync(on){
   if(!on){if(panel.open)close();marker.visible=false;watch.hidden=true}
   if(on&&!active&&incident())climate(cases[s.index].sky);
   active=on

@@ -20,13 +20,16 @@ export function roundRoute(step,d,point){
 // Ankle path in body space. In stance the boot travels backwards by the
 // distance the worker advances. The recovery arc clears the floor on swing.
 export function footCycle(phase,weight,run,uphill,out){
- const f=(phase/TAU%1+1)%1,stance=.48-.16*run,land=.165+.006*run;
+ const f=(phase/TAU%1+1)%1,stance=.48-.16*run,land=(.72+.43*run)*stance*.5/.89;
  const swing=clamp((f-stance)/(1-stance),0,1);
  const reach=f<stance?1-2*f/stance:2*smooth(swing)-1;
  const rise=Math.sin(Math.PI*swing)**2;
  out.forward=weight*reach*land;
  out.up=weight*rise*(.063+.055*run)+out.forward*uphill;
- out.roll=weight*(.31*rise-(.105+.125*run)*Math.cos(f*TAU));
+ // Heel strike, flat stance, toe-off, then a relaxed ankle through swing.
+ const heel=.16*(1-smooth(f/.105))+.16*smooth((f-.91)/.09);
+ const toe=smooth((f-stance+.115)/.115)*(1-smooth(swing/.5));
+ out.roll=weight*(heel-(.22+.18*run)*toe-.18*rise);
  return out
 }
 
@@ -40,13 +43,19 @@ export function bootsOnGround({legs,boots,pelvis,torso}){
   if(!active&&amount<.001)return;
   const a=.196,b=.171;
   if(active)for(let i=0;i<2;i++)footCycle(phase+i*Math.PI,weight,run,slope,feet[i]);
-  const hipY=.414-.021*weight*Math.cos(phase*2)-.018*weight;
+  let hipY=.421-weight*(.024+.009*Math.cos(phase*2-.2));
+  for(const foot of feet){
+   if(foot.up===undefined)continue;
+   // Keep both leg targets inside the reach of the two-link chain.
+   hipY=Math.min(hipY,.058+foot.up+Math.sqrt(Math.max(0,(a+b-.001)**2-foot.forward**2)))
+  }
   const adjust=(hipY-pelvis.position.y)*amount;
   pelvis.position.y+=adjust;
   // The torso inherits the pelvis. Counter-translating it here lifted the jacket off the belt.
   for(let i=0;i<2;i++){
    const [hip,knee]=legs[i],foot=feet[i],boot=boots[i];
-   const height=hipY-.057-foot.up+(i?1:-1)*.069*Math.sin(pelvis.rotation.z);
+   const rollLift=Math.max(0,Math.sin(foot.roll)*(foot.roll>0?.045:-.12));
+   const height=hipY-.058-foot.up-rollLift+(i?1:-1)*.069*Math.sin(pelvis.rotation.z);
    const r=clamp(Math.hypot(foot.forward,height),.095,a+b-.00001);
    const bend=Math.acos(clamp((r*r-a*a-b*b)/(2*a*b),-1,1));
    const lift=Math.atan2(foot.forward,height)+Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
@@ -62,15 +71,20 @@ export function handContacts(arms,tools){
  const axisTmp=new T.Vector3(),axis=new T.Vector3(),pole=new T.Vector3(),elbow=new T.Vector3(),target=new T.Vector3();
  const q=new T.Quaternion(),local=new T.Vector3(),down=new T.Vector3(0,-1,0);
  let grip=0;
- return function align(job,t,dt,carry){
+ return function align(job,t,dt,carry,press){
   const kind=({rake:'rake',dump:'rake',dip:'dipper',shovel:'shovel',harvest:'pole',fish:'rod'})[job]||carry;
   const tool=tools[kind];
-  if(job!=='valve'&&(!tool?.shaft||!tool.g.visible)){grip=0;return}
-  grip+=(1-grip)*(1-Math.exp(-dt*14));
+  if(!press&&job!=='valve'&&(!tool?.shaft||!tool.g.visible)){grip=0;return}
+  grip=press?smooth(t/.46)*(1-smooth((t-1.05)/.61)):grip+(1-grip)*(1-Math.exp(-dt*14));
   for(let i=0;i<2;i++){
    const [shoulder,forearm]=arms[i],side=i?1:-1;
    const reach=kind==='pole'?.26:kind==='rod'?.15:.17;
-   if(job==='valve'){
+   if(press){
+    if(i===0)continue;
+    target.copy(press);shoulder.parent.worldToLocal(target);
+    target.z+=.019+.017*(1-Math.sin(smooth((t-.3)/.85)*Math.PI));
+    target.sub(shoulder.position)
+   }else if(job==='valve'){
     // Both hands follow the rim for the power stroke and slide back to regrip.
     const f=t%1,angle=.56-1.12*(smooth(f/.72)-smooth((f-.72)/.28));
     target.set(side*.13*Math.cos(angle),.36+side*.13*Math.sin(angle),-.196+.034*Math.sin(Math.max(0,f-.72)*Math.PI/.28)).sub(shoulder.position)

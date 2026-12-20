@@ -334,7 +334,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   const it=nearestItem();ring.visible=!!it;if(it){ring.position.set(it.mesh.position.x,it.mesh.position.y+.02,it.mesh.position.z);ring.scale.setScalar(1+.1*Math.sin(performance.now()/200))}
  }
  renderQuests();
- return {update,handleClick,showInfo:key=>showCard(key),sound,radio:i=>openTalk(i,true)};
+ return {update,handleClick,showInfo:key=>showCard(key),sound,setSound,radio:i=>openTalk(i,true)};
 }
 
 /* ======================= scene configs ======================= */

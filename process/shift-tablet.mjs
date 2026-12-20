@@ -35,7 +35,7 @@ export function tablet(s,u,env){
   if(u.page===0){
    const actions=[
     ['Collect a basin sample','Follow the gold marker to the walkway beside the aeration basin. Press G when you arrive.'],
-    ['Carry the sample to the bench','Walk to the gold marker by the field bench and press G to log bottle '+id+'.'],
+    ['Carry the sample to the bench','Walk to the field bench or visit the 3D lab. Press G to log bottle '+id+'.'],
     ['Analyse '+id,'Use each instrument and record three independent observations.'],
     ['Investigate the incident','Inspect both crew records and compare them with your measurements.'],
     ['Decide what to do','Choose a response supported by the readings and crew records.'],
@@ -45,14 +45,14 @@ export function tablet(s,u,env){
    const profile=`<small>Employee card · Level ${Math.min(7,n+1)}</small><h3>${rank}</h3><label>Call sign <input maxlength="24" placeholder="Your name" autocomplete="off" value="${esc(s.name)}"></label><progress value="${Math.min(6,n)}" max="6"></progress>${hint(n<6?'Next rank · '+ranks[n+1]:'Senior rank achieved')}`;
    const brief=`<div class="sh-poster"><small>FIELD SHIFT &nbsp; / &nbsp; CASE ${pad(s.index+1)} OF 08</small><h2>${c.title}</h2><span>${env.mode.integrated?'Resource recovery':'UASB + aerobic'} &nbsp; · &nbsp; ${['Daylight','Monsoon','Dusk'][['day','rain','dusk'].indexOf(c.sky)]}</span></div>`;
    return panel(brief+trail()+`<small>${step<0?'MIRA  /  DISPATCH':'OBJECTIVE  /  '+id}</small><h3>${step<0?'Your assignment':actions[step][0]}</h3><p>${step<0?c.brief:actions[step][1]}</p><div class="sh-row">${call}${step<5?b("voice0","▷ Mira’s briefing"):""}</div>`,profile+
-    '<small>Weather preview</small>'+pills(['Day','Rain','Dusk'],['day','rain','dusk'].indexOf(env.weather.mode),'sky')+hint('Preview changes lighting and rainfall. Recorded case readings stay fixed.')+b('back','Return to the plant ↗')+hint('Press T in the 3D view to reopen your tablet.'))
+    '<small>Weather preview</small>'+pills(['Day','Rain','Dusk'],['day','rain','dusk'].indexOf(env.weather.mode),'sky')+hint('Preview changes lighting and rainfall. Recorded case readings stay fixed.')+b('visit','Visit 3D lab ↗','primary')+b('back','Return to the plant ↗')+hint('Press T in the 3D view to reopen your tablet.'))
   }
   if(u.page===1){
    const i=u.metric,complete=s.lab.includes(i);
    return panel(title('Virtual laboratory · '+id,metrics[i][2])+model()+pills(metrics.map(x=>x[0]),i,'meter'),'<small>Aeration basin</small><h3>Sample notebook</h3>'+readings()+
     hint(['A second oxygen reading can help check the fixed sensor.','Compare acidity with the process log. pH has no units.','This reader uses a simulated, preprocessed vial. Reaction time is compressed.'][i])+
     (step<0?b('tab0','Start a shift to collect'):step<2?field:step>2?b('tab5','Compare evidence →','primary'):complete?b('meter'+[0,1,2].find(j=>!s.lab.includes(j)),'Next instrument →','primary'):b('measure',u.measuring?'Reading…':i===2?'Load vial & read':'Lower probe & read','primary',u.measuring))+
-    hint('Illustrative measurements only. No discharge limits are assumed.'))
+    b('visit','Visit 3D lab ↗')+hint('Illustrative measurements only. No discharge limits are assumed.'))
   }
   if(u.page===2){
    return title('Radio channel 04','Meet your crew')+(step>=0&&step<5?'<div class="sh-row">'+[c.log,c.meter].map((txt,j)=>b('dispatch'+j,'▷ '+txt.split(' • ')[0]+' · incident report')).join('')+'</div>':'')+hint('Call a colleague in the 3D plant. Use Sound on to hear the available voice lines.')+`<div class="sh-crew">${env.world.roles.map(({person,name,state},i)=>`<article><small>${pad(i+1)} &nbsp; ${name}</small><h3>${person}</h3><p>${esc(state.label||'On station')}</p>${b('radio'+i,env.visitor.isWalking()&&env.visitor.roleIndex()===i?'Your role':'Call '+person+' ↗','',env.visitor.isWalking()&&env.visitor.roleIndex()===i)}</article>`).join('')}</div>`

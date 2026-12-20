@@ -44,9 +44,10 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  // Round obstacles (palm trunks, posts) in a coarse spatial grid so thousands stay cheap.
  let grid=new Map();const CELL=3,cellKey=(x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
  function circleAt(x,z){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const list=grid.get((Math.floor(x/CELL)+i)+','+(Math.floor(z/CELL)+j));if(list)for(const [cx,cz,r] of list)if((x-cx)**2+(z-cz)**2<r*r)return true}return false}
- function solid(x,z){return !(Math.abs(x)<bounds.x&&z>bounds.z0&&z<bounds.z1)||obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)}
+ let wall=()=>false,fixture=()=>false,inRoom=()=>false,nearRoom=()=>false;
+ function solid(x,z){return wall(x,z)||!(Math.abs(x)<bounds.x&&z>bounds.z0&&z<bounds.z1)||obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)}
  function workerAt(x,z){return world.roles.some(r=>r.actor!==player&&Math.hypot(r.actor.g.position.x-x,r.actor.g.position.z-z)<.34)}
- function allowed(x,z){return !solid(x,z)&&!circleAt(x,z)&&!workerAt(x,z)&&!extraBlock(x,z)}
+ function allowed(x,z){return !solid(x,z)&&!fixture(x,z)&&!circleAt(x,z)&&!workerAt(x,z)&&!extraBlock(x,z)}
  function setMode(mode){
   if(picker.value==='orbit'||mode!=='orbit')heading=bodyYaw=player.g.rotation.y;
   world.control(mode==='orbit'?null:player);world.setPlayer?.(mode==='orbit'?null:pos);picker.value=mode;pad.hidden=mode==='orbit';player.g.visible=mode!=='first';
@@ -80,21 +81,52 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  });
  const eye=new T.Vector3(),direction=new T.Vector3(),chase=new T.Vector3(),want=new T.Vector3(),right=new T.Vector3();
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ function relocate(x,z,angle){
+  if(!player||action)return false;
+  pos.set(x,ground(x,z,.11),z);baseY=pos.y;heading=bodyYaw=angle;player.g.rotation.y=angle;
+  tilt=-.045;camReady.v=false;vel.set(0,0);pace=jumpY=vy=sway=0;grounded=true;keys.clear();return true
+ }
  const longTools=new Set(['rake','shovel','dipper']);
+ let subject=null,zoomIn=0,priorYaw=0,priorTilt=0;
+ function focusOn(target){
+  if(target&&!subject){priorYaw=heading;priorTilt=tilt}
+  if(!target&&subject){heading=priorYaw;tilt=priorTilt}
+  subject=target
+ }
  function frame(dt){
   if(picker.value==='orbit'){orbit(turn*dt,vertical*dt);if(forward)zoom(-forward*dt*1.5);return false}
   look(turn*dt,vertical*dt);
   let f=Number(keys.has('w'))-Number(keys.has('s'))+forward,s=Number(keys.has('d'))-Number(keys.has('a'));
+  if(subject){
+   const bearing=Math.atan2(pos.x-subject.x,pos.z-subject.z);
+   const k=1-Math.exp(-dt*9);
+   heading+=wrap(bearing-(picker.value==='first'?.12:.08)-heading)*k;
+   tilt+=(-.04-tilt)*k;
+   f=s=0
+  }
+  zoomIn+=((subject?1:0)-zoomIn)*(1-Math.exp(-dt*6));
   if(action){f=s=0}
   const len=Math.hypot(f,s),sprint=keys.has('shift')&&f>0&&stamina>.04&&grounded,top=(sprint?3.15:1.5)*(f<0&&!s?.7:1);
   const ix=len?(-Math.sin(heading)*f+Math.cos(heading)*s)/len:0,iz=len?(-Math.cos(heading)*f-Math.sin(heading)*s)/len:0;
   const k=1-Math.exp(-dt*(grounded?(len?9:12):1.5));vel.x+=(ix*top-vel.x)*k;vel.y+=(iz*top-vel.y)*k;
   const ox=pos.x,oz=pos.z,dx=vel.x*dt,dz=vel.y*dt;
   if(allowed(pos.x+dx,pos.z))pos.x+=dx;else vel.x*=.2;if(allowed(pos.x,pos.z+dz))pos.z+=dz;else vel.y*=.2;
+  // A short, interruptible approach aligns the worker with the selected bench.
+  const approach=action?.station,aligning=approach&&action.delay>0;
+  if(aligning){
+   action.delay=Math.max(0,action.delay-dt);
+   const k=1-T.MathUtils.smoothstep(action.delay/approach.time,0,1);
+   const x=T.MathUtils.lerp(approach.x,approach.destX,k),z=T.MathUtils.lerp(approach.z,approach.destZ,k);
+   if(allowed(x,z)){pos.x=x;pos.z=z}
+   heading+=wrap(Math.PI-heading)*(1-Math.exp(-dt*10));
+   tilt+=(-.18-tilt)*(1-Math.exp(-dt*7));
+  }
   const moved=Math.hypot(pos.x-ox,pos.z-oz),speed=moved/Math.max(dt,1e-4);
   stamina=Math.max(0,Math.min(1,stamina+(sprint&&speed>.5?-dt*.2:dt*(speed>.5?.1:.18))));
   // Body faces where you move in third person; in first person it follows the camera.
   if(picker.value==='first')bodyYaw=heading;else if(speed>.15)bodyYaw+=wrap(Math.atan2(-vel.x,-vel.y)-bodyYaw)*(1-Math.exp(-dt*11));
+  if(subject)bodyYaw+=wrap(heading-bodyYaw)*(1-Math.exp(-dt*8));
+  if(approach)bodyYaw+=wrap(Math.PI-bodyYaw)*(1-Math.exp(-dt*14));
   // Jumping.
   if(jumpQueued&&grounded&&!action){vy=3.7;grounded=false;emit('jump')}jumpQueued=false;
   if(!grounded){vy-=11.5*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;emit('land',-vy);grounded=true;landing=Math.min(1,-vy/5)}}
@@ -105,7 +137,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   if(grounded&&moved>1e-4&&Math.floor(stridePhase/Math.PI)!==lastStep){lastStep=Math.floor(stridePhase/Math.PI);emit('step',{run,x:pos.x,z:pos.z})}
   walkTime+=dt;
   const carry=held&&!longTools.has(held)?held:null,tool=held&&longTools.has(held)?held:null;
-  if(action){action.t+=dt;player.pose(walkTime,0,action.job,action.t,{carry});if(action.t>=action.dur){const done=action.done;action=null;done?.()}}
+  if(action&&!aligning){action.t+=dt;player.pose(walkTime,0,action.job,action.t,{carry,press:approach?.target});if(action.t>=action.dur){const done=action.done;action=null;done?.()}}
   else if(!grounded)player.pose(walkTime,0,'air',walkTime,{vy,carry});
   else player.pose(walkTime,moved>1e-4?Math.min(1,speed/1.5):0,'',walkTime,{phase:stridePhase,run,pace,landing,carry,tool});
   // Ground height can change (platform to yard); step smoothly between levels.
@@ -114,19 +146,24 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   // Camera: head-bob in first person, smooth over-the-shoulder follow in third person.
   const bob=grounded&&moved>1e-4?Math.sin(stridePhase*2)*(.015+.015*pace):0;
   sway+=(bob-sway)*(1-Math.exp(-dt*19));
-  eye.copy(pos);eye.y+=.878+sway-landing*.048;direction.set(-Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt));
+  eye.copy(pos);eye.y+=(inRoom(pos.x,pos.z)?.939:.878)+sway-landing*.048;direction.set(-Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt));
   if(picker.value==='third'){
    right.set(Math.cos(heading),0,-Math.sin(heading));want.copy(eye).addScaledVector(right,.32);want.y+=.21;
-   chase.copy(direction).multiplyScalar(-2.15);chase.y=.61+Math.max(0,-tilt)*.4;let reach=1;for(let g=.1;g<=1.01;g+=.1){if(solid(want.x+chase.x*g,want.z+chase.z*g)){reach=Math.max(.15,g-.1);break}}
-   want.addScaledVector(chase,reach);if(!camReady.v){camPos.copy(want);camReady.v=true}camPos.lerp(want,1-Math.exp(-dt*12));camera.position.copy(camPos);
+   chase.copy(direction).multiplyScalar(-2.15+zoomIn*1.13);chase.y=.61-zoomIn*.32+Math.max(0,-tilt)*.4;let reach=1;for(let g=.1;g<=1.01;g+=.1){if(solid(want.x+chase.x*g,want.z+chase.z*g)){reach=Math.max(.15,g-.1);break}}
+   want.addScaledVector(chase,reach);
+   if(nearRoom(pos.x,pos.z)){
+    want.y=Math.min(want.y,1.405);
+    if(wall(want.x,want.z))want.lerp(eye,.68)
+   }
+   if(!camReady.v){camPos.copy(want);camReady.v=true}camPos.lerp(want,1-Math.exp(-dt*12));if(wall(camPos.x,camPos.z))camPos.copy(want);camera.position.copy(camPos);
    camera.lookAt(eye.x+direction.x*2+right.x*.32,eye.y+direction.y*2-.08,eye.z+direction.z*2+right.z*.32);
   }else{camera.position.copy(eye);camera.lookAt(eye.addScaledVector(direction,2))}
-  const fov=baseFov+pace*7+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
+  const fov=baseFov-zoomIn*19+(nearRoom(pos.x,pos.z)?21:0)+pace*7+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;
  }
- return {frame,look,setMode,on,setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
+ return {frame,look,focusOn,setMode,on,relocate,setRoom(plan){wall=plan.wall;fixture=plan.fixture;inRoom=plan.inside;nearRoom=plan.near},setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
   get player(){return player},get position(){return pos},get heading(){return bodyYaw},get viewHeading(){return heading},get stamina(){return stamina},
-  act(job,dur,done){if(action)return false;action={job,dur,t:0,done};vel.set(0,0);return true},busy:()=>!!action,
+  act(job,dur,done,station=null){if(action)return false;action={job,dur,t:0,done,station,delay:station?.time||0};vel.set(0,0);return true},busy:()=>!!action,
   setHeld(name){held=name},
   // A scene can widen the walkable area, add obstacles and give the ground a height.
   configure(o){if(o.bounds)bounds=o.bounds;if(o.obstacles)obstacles=o.obstacles;if(o.ground)ground=o.ground;if(o.circles){grid=new Map();for(const c of o.circles){const k=cellKey(c[0],c[1]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(c)}}},get held(){return held},blockWith(fn){extraBlock=fn},controls,

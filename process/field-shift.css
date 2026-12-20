@@ -109,3 +109,21 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
 .sh-dialog .sh-stack button{text-align:left}
 
 .sh-dialog .sh-chart{background:#fff;padding:14px;border-radius:12px}.sh-dialog .sh-chart label{display:grid;grid-template-columns:48px 1fr 42px;gap:10px;align-items:center;margin-top:8px}.sh-dialog .sh-chart progress{margin:0}.sh-dialog .sh-chart p{margin-bottom:0}.sh-dialog .sh-note button{margin-top:10px}.sh-dialog main{scrollbar-gutter:stable}
+
+.reactor-view button.lab-visit{background:#ccecac;border:1px solid #a1d58f;color:#143831;font-weight:750}
+.lab-hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:15;display:flex;justify-content:center;align-items:center;gap:6px;max-width:92%;width:max-content;pointer-events:none}
+.lab-hud[hidden],.near-lab :is(.play-quests,.learn-level,.play-prompt,.chem-legend,.reactor-caption,.hd-badge,.play-status){display:none!important}
+.reactor-view .lab-hud button{border-radius:9px;background:#0c3435ef;color:#eefcec;border:1px solid #689a90;font:650 12px/1.45 system-ui;padding:8px 13px;pointer-events:auto;cursor:pointer}
+.reactor-view .lab-hud .lab-leave{color:#153936;background:#dcf6aa}
+@media(max-width:630px){.reactor-view .lab-hud button{font-size:11px;padding:6px 8px}.lab-hud{top:5px}}
+
+.reactor-view .lab-hud button.lab-ask{background:#17555d}
+.lab-chat{position:absolute;bottom:12px;right:14px;z-index:17;width:min(310px,47%);max-height:78%;overflow:auto;padding:15px 16px;border:1px solid #578884;border-radius:15px;background:#082726f5;color:#f8fff1;font:600 14px/1.36 system-ui}
+.lab-chat[hidden],.lab-hud [hidden]{display:none}
+.lab-chat b{font-size:14px;color:#d8fa8c}
+.lab-chat p{font:500 13px/1.4 system-ui;color:white;margin:10px 0}
+.lab-chat div{display:flex;flex-wrap:wrap;gap:5px}
+.reactor-view .lab-chat button{padding:6px 9px;border:1px solid #5a8681;border-radius:7px;background:#143d3a;font:600 12px/1.3 system-ui;color:white}
+.reactor-view .lab-chat button[aria-pressed=true]{color:#183326;background:#daf6ad}
+.reactor-view .lab-chat button.lab-close{float:right;font-size:18px;padding:0 6px}
+@media(max-width:680px){.lab-chat{width:94%;max-height:51%;padding:9px}.lab-chat p{font-size:12px}.lab-chat div{flex-wrap:nowrap;overflow:auto}.reactor-view .lab-chat div button{flex:none}}

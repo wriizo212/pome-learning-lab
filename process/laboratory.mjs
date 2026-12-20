@@ -1,0 +1,203 @@
+import {lines} from './lab-lines.mjs?v=lab42';
+import * as T from './three.module.min.js';
+import {labModel} from './lab-model.mjs?v=lab42';
+import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
+
+const ease=x=>T.MathUtils.smoothstep(x,0,1);
+export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,adventure}){
+ const {root,room,doors,spinner,probes,screens}=labModel(scene);
+ const operator=world.createAnalyst();room.add(operator.g);
+ operator.g.traverse(o=>o.layers.enable(2));
+ scene.children.forEach(o=>{if(o.isLight)o.layers.enable(2)});
+ const frame=canvas.closest('.reactor-frame'),btn=document.createElement('button');
+ btn.className='lab-visit';btn.textContent='Visit 3D lab';btn.title='Start at the water quality laboratory (L)';
+ view.querySelector('.play-bar').querySelector('.play-go').after(btn);
+ const hud=document.createElement('div');hud.className='lab-hud';hud.hidden=true;
+ hud.innerHTML='<button class="lab-hint"></button><button class="lab-leave">Return to plant</button>';
+ const [action,leave]=hud.children;frame.append(hud);
+ const ask=document.createElement('button'),chat=document.createElement('section');
+ ask.textContent='Ask Nadia';ask.className='lab-ask';ask.hidden=true;leave.before(ask);
+ chat.className='lab-chat';chat.hidden=true;
+ chat.innerHTML='<button class="lab-close" aria-label="End conversation">×</button><b>Nadia · Lab analyst</b><p aria-live="polite"></p><div></div>';
+ frame.append(chat);
+ let talking=false,analystTime=0,heading=Math.PI/2;
+ const transcript=chat.querySelector('p'),choices=chat.querySelector('div');
+ function finishTalk(){
+  if(!talking)return;
+  visitor.focusOn(null);talking=false;chat.hidden=true;play.sound.hush();operator.talk(false);operator.voiceLevel=0
+ }
+ function say(i){
+  if(!talking)return;
+  if(!play.sound.enabled)play.setSound(true);
+  play.sound.hush();operator.talk(false);
+  transcript.textContent=lines[i][1];
+  const url=new URL('./cast/nadia-'+i+'.mp3',import.meta.url);
+  play.sound.narrate(url,on=>operator.talk(talking&&on),()=>operator.talk(false));
+  for(const [j,choice] of [...choices.children].entries())choice.setAttribute('aria-pressed',String(i===j))
+ }
+ for(const [i,[q]] of lines.entries()){
+  const choice=document.createElement('button');choice.textContent=q;choice.onclick=()=>say(i);choices.append(choice)
+ }
+ function converse(){
+  if(visitor.busy()||!inside(position().x,position().z))return;
+  if(document.pointerLockElement===canvas)document.exitPointerLock();
+  if(talking){finishTalk();canvas.focus({preventScroll:true});return}
+  visitor.focusOn(operator.g.getWorldPosition(new T.Vector3()));
+  talking=true;chat.hidden=false;say(0)
+ }
+ ask.onclick=converse;
+ chat.querySelector('button').onclick=()=>{finishTalk();canvas.focus({preventScroll:true})};
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+ let anchor=null,opening=0,insideLast=false,current=null,notice='',until=0,clock=0,isolated=false;
+ let activated=false,nearby=false;
+ const position=()=>visitor.position;
+ const nearLab=()=>visitor.isWalking()&&Math.abs(position().x-X)<3.74&&position().z>Z-1.79&&position().z<Z+5.98;
+ const atBench=()=>stationAt(position().x,position().z);
+ function tell(text,dur=2.8){notice=text;until=clock+dur}
+ function resetGaze(){
+  if(isolated){camera.layers.set(0);isolated=false}
+ }
+ function release(){
+  if(anchor&&anchor.actor===visitor.player){
+   const {actor,pos,angle,path}=anchor;
+   actor.g.position.copy(pos);actor.g.rotation.y=angle;actor.heading=angle;
+   actor.route=path
+  }
+  finishTalk();anchor=null;current=null;notice='';resetGaze()
+ }
+ visitor.on('role-change',release);
+ visitor.on('mode',mode=>{
+  current=null;
+  if(mode==='orbit'){release();screens.forEach(f=>f('READY'))}
+  else visitor.player.g.traverse(o=>o.layers.enable(2))
+ });
+ function visit(){
+  if(adventure.active||visitor.busy()||view.hidden||shift.open)return;
+  if(!visitor.isWalking())visitor.setMode('third');
+  const actor=visitor.player;
+  if(!nearLab()&&!anchor)anchor={actor,pos:position().clone(),angle:visitor.heading,path:actor.route?.slice()||[]};
+  if(!nearLab())visitor.relocate(X,Z-1.48,Math.PI);
+  frame.scrollIntoView({block:'center'});canvas.focus({preventScroll:true});
+  view.querySelector('.tips3d button')?.click();
+  tell('Walk through the automatic doors  ·  W / ↑',2.3)
+ }
+ function returnToPlant(){
+  if(visitor.busy()||!visitor.isWalking())return;
+  finishTalk();
+  if(anchor){
+   const {pos,angle}=anchor;release();visitor.relocate(pos.x,pos.z,angle)
+  }else if(nearLab()){
+   // Preserve a continuous return path for a worker who walked in manually.
+   const route=visitor.player.route;
+   if(route)route.push({x:X,z:Z+1.1},{x:X,z:Z-.75});
+   visitor.relocate(X,4.99,0)
+  }
+  canvas.focus({preventScroll:true})
+ }
+ function read(i){
+  if(visitor.busy()||current)return;finishTalk();
+  const withSample=shift.sample;
+  const duration=i===2?3.35:2.65;
+  const sampleId=shift.stage;
+  const {x,z}=position(),destX=X+stations[i],destZ=Z+4.951;
+  const time=.36+Math.hypot(x-destX,z-destZ)*1.08;
+  const station={x,z,destX,destZ,time,target:new T.Vector3(destX-.115,Y+.73,Z+5.169)};
+  const reading=current={i,t:-time,duration,actor:visitor.player};
+  visitor.faceTowards(X+stations[i],Z+5.42);
+  screens[i]('SCAN');
+  play.sound.fx.click();
+  visitor.act('assay',duration,()=>{
+   if(current!==reading)return;
+   current=null;
+   const value=withSample&&sampleId===shift.stage?shift.measure(i):null;
+   const result=value??[3.4,7.1,210][i],text=String(result)+(i===1?'':' mg/L');
+   screens[i](String(result));
+   play.sound.fx.beep();
+   tell((value==null?'Practice · ':'Recorded · ')+names[i]+' '+text+(shift.stage==='detect'?' · T for case file':''),4);
+  },station);
+  canvas.focus({preventScroll:true})
+ }
+ function interact(){
+  if(!nearLab()||adventure.active||shift.open)return false;
+  if(visitor.busy())return true;
+  const p=position(),i=atBench();
+  if(i>=0)read(i);
+  else if(p.x<X-1.42&&p.z>Z+.83&&p.z<Z+4.12)converse();
+  else if(p.z<Z+.39){visitor.look(visitor.viewHeading-Math.PI,0);canvas.focus({preventScroll:true});tell('Move forward to the three numbered benches')}
+  else shift.desk();
+  return true
+ }
+ action.onclick=interact;leave.onclick=returnToPlant;btn.onclick=visit;
+ canvas.addEventListener('keydown',e=>{
+  if(shift.open||adventure.active||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+  if(talking&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].includes(e.code))finishTalk();
+  if(e.code==='KeyN'&&insideLast){e.preventDefault();converse();return}
+  if(e.code==='KeyT')finishTalk();
+  if(e.code==='KeyL'){e.preventDefault();if(nearLab())returnToPlant();else visit()}
+  if((e.code==='KeyG'||e.code==='KeyE')&&interact()){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ visitor.setRoom({wall,inside,near:(x,z)=>Math.abs(x-X)<3.72&&z>Z-1.82&&z<Z+5.97,fixture:(x,z)=>fixture(x,z)||(Math.abs(z-Z)<.15&&Math.abs(x-X)<1&&Math.abs(x-X)+.145>.965*ease(opening))});
+ function analyst(dt){
+  if(!talking)analystTime+=dt;
+  const t=analystTime;
+  // Nadia transfers a sample from the rotor to the register, records it and returns.
+  const time=t%25,out=time>=6&&time<11,back=time>=20,walk=out||back;
+  const f=out?(time-6)/5:back?(time-20)/5:0;
+  const k=.5-.5*Math.cos(f*Math.PI);
+  const z=1.48+1.94*(out?k:back?1-k:time<6?0:1);
+  const turn=ease(f*6)*ease((1-f)*6);
+  operator.g.position.set(-2.645+.266*Math.sin(f*Math.PI),0,z);
+  const yaw=talking?Math.atan2(operator.g.position.x+X-position().x,z+Z-position().z):Math.PI*.5+(out?1:-1)*turn*1.57;
+  const diff=yaw-heading;heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt*6));
+  operator.g.rotation.y=heading;
+  operator.voiceLevel=talking?play.sound.amplitude():0;
+  const run=walk?Math.sin(f*Math.PI):0;
+  const job=time<5?'assay':time>11.5&&time<19.4?'clipboard':'';
+  if(talking)operator.pose(clock,0,operator.talkingNow?'talk':'',clock);
+  else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:k*1.94*2*Math.PI/.72,carry:out?'bottle':null});
+  spinner.rotation.y=quiet.matches?0:Math.min(1,Math.max(0,time-5))*Math.max(0,Math.min(time-5,15))*12
+ }
+ world.equip(operator,'bottle');
+ function update(dt,walking){
+  const p=position(),near=walking&&nearLab(),within=near&&inside(p.x,p.z);
+  clock+=dt;
+  if(!walking&&anchor)release();
+  if(current&&(!visitor.busy()||!walking)){screens[current.i]('READY');current=null}
+  let gap=Infinity;
+  for(const {actor} of world.roles){
+   const q=actor.g.position;
+   if(Math.abs(q.x-X)<1.53)gap=Math.min(gap,Math.abs(q.z-Z))
+  }
+  const open=gap<1.37||(walking&&doorwayActive(p.x,p.z,camera.position.x,camera.position.z));
+  opening=T.MathUtils.clamp(opening+(open?dt*3.05:-dt*1.8),0,1);
+  const slide=ease(opening);
+  doors[0].position.x=-(.475+slide*.97);doors[1].position.x=.475+slide*.97;
+  room.visible=within||opening>0||inside(camera.position.x,camera.position.z);
+  if(room.visible){
+   analyst(dt);
+   for(let i=0;i<3;i++){
+    const {probe,rest}=probes[i],f=current?.i===i?(current.t+=dt)/current.duration:0;
+    probe.position.y=rest-(i===2?.087:.176)*ease(f*3.8)*ease((1-f)*4.4)
+   }
+  }
+  if(near!==nearby){hud.hidden=!near;nearby=near;view.classList.toggle('near-lab',near)}
+  if(within!==insideLast){ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
+  if(near){
+   const i=atBench(),fresh=shift.sample;
+   const label=current?'Reading '+names[current.i]+'…':i>=0?'G · '+names[i]+(fresh?'  /  Sample':'  /  Practice'):
+    !within?'Walk forward · Automatic doors':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
+    '01 DO    /    02 pH    /    03 COD   ·   G at bench';
+   const text=clock<until&&!current&&(i<0||notice.includes("· "+names[i]))?notice:label;
+   if(action.textContent!==text)action.textContent=text
+  }
+  // Only an opaque, closed room can occlude the entire exterior. Keep
+  // environment lighting and the full-resolution player and equipment.
+  const cameraInside=inside(camera.position.x,camera.position.z)&&camera.position.y<Y+2.34;
+  const enclosed=within&&opening===0&&cameraInside;
+  if(enclosed&&!isolated){camera.layers.set(2);isolated=true}
+  if(!enclosed)resetGaze()
+  if(activated!==within){activated=within;if(within)visitor.player.g.traverse(o=>o.layers.enable(2))}
+ }
+ const api={visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get open(){return opening},get isolated(){return isolated}};
+ shift.setFacility(api);return api
+}

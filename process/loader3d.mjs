@@ -6,7 +6,7 @@
  While a scene loads, the flat diagram stays visible with a small "Loading 3D…" note.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='shift41';
+const V='lab42';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
 const note=document.createElement('p');note.className='load3d';note.hidden=true;stage?.querySelector('svg:not(.ico)')?.before(note);
@@ -30,6 +30,10 @@ if(stage){
  if(location.hash==='#ponds'){
   opt(0)?.click();
   load('ponds').then(()=>document.querySelector('.ponds-view .reactor-frame')?.scrollIntoView({block:'center'}))
+ }
+ if(location.hash==='#lab'){
+  opt(1)?.click();
+  load('reactor').then(()=>document.querySelector('.lab-visit')?.click())
  }
  if(location.hash==='#shift'){
   opt(1)?.click();

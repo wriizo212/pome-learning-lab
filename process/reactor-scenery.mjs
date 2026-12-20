@@ -102,7 +102,7 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  const tuftGeo=new T.ConeGeometry(.035,.22,4,1,true);tuftGeo.translate(0,.11,0);
  const tuftMat=windify(new T.MeshStandardMaterial({color:0x6f8f45,roughness:.9,side:T.DoubleSide}),{strength:1.1,base:-.29});
  const tuftCount=Math.round(900*q),tufts=new T.InstancedMesh(tuftGeo,tuftMat,tuftCount);let placed=0;
- while(placed<tuftCount){const x=(rnd()-.5)*40,z=(rnd()-.5)*30;if((Math.abs(x)<8.3&&z>-5.4&&z<5.8)||(z>5.1&&z<7.8))continue;o.position.set(x,-.29,z);o.rotation.set((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4);o.scale.set(1,.6+rnd()*.9,1);o.updateMatrix();tufts.setMatrixAt(placed++,o.matrix)}
+ while(placed<tuftCount){const x=(rnd()-.5)*40,z=(rnd()-.5)*30;if((Math.abs(x)<8.3&&z>-5.4&&z<5.8)||(z>5.1&&z<7.8)||(x>3.72&&x<11.4&&z>7.7&&z<16))continue;o.position.set(x,-.29,z);o.rotation.set((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4);o.scale.set(1,.6+rnd()*.9,1);o.updateMatrix();tufts.setMatrixAt(placed++,o.matrix)}
  scene.add(tufts);
 
  /* ---------- fences, gate and street lights ---------- */
@@ -265,7 +265,7 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  /* ---------- harvest block extras: harvest path and frond stacks between the rows ---------- */
  const path=plane(1.1,13,new T.MeshStandardMaterial({map:texture(gravel(texSize,'#8a7a5e'),{repeat:[1,10]}),roughness:.95}),-16,-.276,-.8,scene);path.userData.info='harvest path';
  const frondGeo=new T.BoxGeometry(1,1,1),frondMat=mat(0x6b6a3a,.95);const stacks=new T.InstancedMesh(frondGeo,frondMat,Math.round(60*Math.max(.5,q)));
- for(let k=0;k<stacks.count;k++){const row=k%6,x=k<12?(row<3?-19.1:-12.9):-24+rnd()*48,z=k<12?-6+Math.floor(k/6)*2.6+(row%3)*3.2:-22+rnd()*44;if(k>=12&&(Math.abs(x)<12&&z>-6&&z<8||z>4&&z<9)){o.scale.set(0,0,0)}else{o.position.set(x,-.25,z);o.rotation.set(0,rnd()*.3+(k<12?0:Math.PI/2*(k%2)),0);o.scale.set(.45,.1,1.8+rnd()*1.2)}o.updateMatrix();stacks.setMatrixAt(k,o.matrix)}
+ for(let k=0;k<stacks.count;k++){const row=k%6,x=k<12?(row<3?-19.1:-12.9):-24+rnd()*48,z=k<12?-6+Math.floor(k/6)*2.6+(row%3)*3.2:-22+rnd()*44;if(k>=12&&((x>2&&x<13&&z>8.4&&z<17.5)||Math.abs(x)<12&&z>-6&&z<8||z>4&&z<9)){o.scale.set(0,0,0)}else{o.position.set(x,-.25,z);o.rotation.set(0,rnd()*.3+(k<12?0:Math.PI/2*(k%2)),0);o.scale.set(.45,.1,1.8+rnd()*1.2)}o.updateMatrix();stacks.setMatrixAt(k,o.matrix)}
  stacks.receiveShadow=true;stacks.userData.info='frond stack';scene.add(stacks);
  /* ---------- animals with jobs on the estate ---------- */
  const animals=fauna(scene,{cattle:{area:[14,26,-16,-6],count:Math.max(3,Math.round(5*q))},egrets:3,owls:[[-21,-9],[19,9],[22,-14]],y:-.29,emit});

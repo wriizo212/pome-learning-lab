@@ -1,5 +1,6 @@
-import {shiftWeather} from './shift-weather.mjs?v=shift41';
-import {fieldShift} from './field-shift.mjs?v=shift41';
+import {laboratory} from './laboratory.mjs?v=lab42';
+import {shiftWeather} from './shift-weather.mjs?v=lab42';
+import {fieldShift} from './field-shift.mjs?v=lab42';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
@@ -7,14 +8,14 @@ import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=mill40';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
-import {reactorScenery} from './reactor-scenery.mjs?v=shift41';
+import {reactorScenery} from './reactor-scenery.mjs?v=lab42';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=shift41';
+import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=shift41';
-import {explore} from './explore.mjs?v=shift41';
+import {populate} from './crew.mjs?v=lab42';
+import {explore} from './explore.mjs?v=lab42';
 import {reactorProcess} from './reactor-flows.mjs?v=shift41';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
@@ -202,6 +203,7 @@ async function build(){
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
+ const lab=laboratory({scene,world,view,canvas,camera,visitor,play,shift,adventure});
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
@@ -248,12 +250,12 @@ async function build(){
  function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;if(!vis||view.hidden||document.hidden||shift.open){budget.idle();return}
  if(!fitCanvas())return;
  budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;dynamic.forEach(fn=>fn(t));
- if(adventure.active){visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
+ if(adventure.active){lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
- const walking=visitor.frame(dt);play.update(dt);shift.update(dt);if(!walking)orbitCamera();
+ const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();lab.update(dt,walking);shift.update(dt);
  hd.update(walking?0:d,walking?visitor.position:focus);visibility.update(camera,renderer.shadowMap.needsUpdate);renderer.render(scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
- if(new URLSearchParams(location.search).has('debug'))window.__pome={shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

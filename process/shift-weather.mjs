@@ -24,6 +24,7 @@ export function shiftWeather(scene,sun,rim,scenery,flows){
  float h=mod(position.y-time*8.,12.);
  vec3 p=position+vec3(-h*.13,h-position.y,h*.05)+end*vec3(.041,-.31,-.014);
  fade=(.7-.44*end)*smoothstep(.15,.6,h);
+ if(abs(p.x-7.55)<3.84&&p.z>8.8&&p.z<15.85&&p.y<2.42)fade=0.;
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:`uniform float amount; varying float fade;
  void main(){gl_FragColor=vec4(.74,.88,.98,fade*amount);}`});

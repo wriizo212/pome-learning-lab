@@ -1,5 +1,5 @@
 import {fitHelmet} from './helmet.mjs?v=shift41';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=mill40';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab42';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -344,7 +344,7 @@ export function populate(scene, materials, arcade=false){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
   const dark=kitDark;
   const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[];
-  const vest=mat(KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
+  const vest=mat(spec.person==='Nadia'?0x36b7aa:KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
   if(!rig)oval(torso,vest,0,.18,0,.149,.218,.092);
   box(torso,navy,0,.262,-.093,.008,.104,.009);box(torso,stripe,-.075,.276,-.083,.052,.029,.01);
   if(!rig)for(const y of [.13,.19])oval(torso,stripe,0,y,0,.15,.018,.095);
@@ -363,13 +363,23 @@ export function populate(scene, materials, arcade=false){
   else{oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134)}
   if(rig){
    // Wraparound lenses, chin, helmet brim and role-coloured inspection patch.
-   const lensMat=mat(0x51767a),silver=mat(0xd6ddd0);
+   const lensMat=mat(0x2c484f),silver=mat(0xd6ddd0);
    box(head,kitDark,0,.108,-.096,.038,.007,.008);
    for(const side of [-1,1]){
-    const glass=oval(head,lensMat,side*.041,.101,-.086,.044,.026,.011);glass.rotation.y=-side*.22;
+    const glass=oval(head,lensMat,side*.041,.101,-.086,.043,.024,.011);glass.rotation.y=-side*.22;
     box(head,kitDark,side*.042,.125,-.088,.076,.006,.009).rotation.y=-side*.22;
     box(head,kitDark,side*.084,.107,-.034,.007,.009,.107).rotation.y=-side*.10;
     box(head,silver,side*.042,.116,-.096,.026,.003,.004).rotation.y=-side*.22;
+    // Hinge, temple padding and cheek straps on the safety frames.
+    oval(head,silver,side*.077,.117,-.079,.004,.004,.004);
+    box(head,kitDark,side*.079,.079,-.046,.009,.092,.009).rotation.x=-.68;
+    box(head,kitDark,side*.059,.022,-.017,.01,.073,.012).rotation.z=-side*.74;
+    box(head,kitDark,side*.025,-.006,-.023,.051,.012,.012);
+    box(torso,stripe,side*.092,.254,-.069,.023,.113,.009).rotation.y=side*.57;
+    box(torso,dark,side*.109,.218,-.063,.013,.04,.012).rotation.y=side*.57;
+    box(torso,navy,side*.038,.314,-.063,.065,.034,.025).rotation.z=side*.55;
+    box(torso,silver,side*.057,.319,-.078,.007,.007,.004);
+    for(let k=0;k<3;k++)box(torso,dark,side*(.051+k*.019),.106,-.093,.002,.031,.002);
     box(torso,navy,side*.071,.095,-.079,.076,.044,.018);
     box(torso,kitDark,side*.071,.113,-.092,.079,.012,.012);
     box(torso,silver,side*.071,.112,-.1,.009,.006,.004)
@@ -417,6 +427,15 @@ export function populate(scene, materials, arcade=false){
     oval(palm,glove,-side*.031,.004,-.021,.014,.03,.015);
     for(let k=0;k<4;k++)box(palm,glove,.001,-.043,(k-1.5)*.014,.047,.024,.012);
    }
+   // Radio grille, push-to-talk switch, stainless clips and hi-vis tape.
+   for(let k=0;k<4;k++)box(torso,navy,.081,.24+k*.006,-.103,.032,.003,.004);
+   box(torso,stripe,.093,.279,-.104,.006,.005,.003);
+   for(const side of [-1,1]){
+    box(torso,kitDark,side*.11,.273,.064,.019,.092,.016).rotation.z=-side*.25;
+    box(torso,paper,side*.11,.247,.076,.018,.013,.006);
+    box(torso,navy,side*.063,.075,.086,.108,.006,.008);
+    for(let j=0;j<4;j++)box(torso,stripe,side*.068,.275-.012*j,.088,.022,.005,.007);
+   }
    box(torso,kitDark,0,.038,.087,.079,.026,.023);
    box(torso,paper,0,.225,.091,.091,.042,.006);
    box(torso,kitDark,0,.227,.096,.074,.011,.004);
@@ -437,6 +456,14 @@ export function populate(scene, materials, arcade=false){
   const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
+  if(rig){
+   // Scale after binding so all facial pivots, glasses and the helmet follow.
+   const height=[1.055,1.018,1.075,1.036,1.084,1.062,1.032][index%7];
+   const width=[.875,.81,.84,.835,.9,.86,.82][index%7];
+   g.scale.set(width,height,.89);
+   head.scale.set(.84,.735,.84);head.position.y=.374;
+   for(const hand of hands)hand.scale.set(.93,.95,.84)
+  }
   const blob=blobShadow(.26,.4);blob.position.y=rig?.008:-.005;g.add(blob);
   // Name and task tag floats above the helmet.
   const tagCanvas=document.createElement('canvas');tagCanvas.width=512;tagCanvas.height=128;
@@ -491,7 +518,7 @@ export function populate(scene, materials, arcade=false){
    if(rig){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
     plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
-    grasp(job,τ,dt,extra.tool)
+    grasp(job,τ,dt,extra.tool,extra.press)
    }
   }
   function body(time,walk,job,τ,extra,L,R){
@@ -499,8 +526,25 @@ export function populate(scene, materials, arcade=false){
     const a=stride(extra.phase??time*9,walk);
     L[0].rotation.x=-a*.55;R[0].rotation.x=a*.55;L[1].rotation.x=.22+.25*Math.max(0,a);R[1].rotation.x=.22+.25*Math.max(0,-a);inward(0,.06);inward(1,.06);
     if(walk===0){L[1].rotation.x=R[1].rotation.x=.12;head.rotation.y=.35*Math.sin(time*.37)*Math.max(0,Math.sin(time*.13));pelvis.position.x=.012*Math.sin(time*.45);pelvis.rotation.z=.025*Math.sin(time*.45);torso.rotation.z=-.03*Math.sin(time*.45)}
-    if(extra.run&&walk>0){const r=Math.sin(extra.phase??0);stride(extra.phase??0,Math.min(1.35,walk*1.35));torso.rotation.x=-.22;head.rotation.x=.12;
-     L[0].rotation.x=-r*.95;R[0].rotation.x=r*.95;L[1].rotation.x=R[1].rotation.x=1.25;inward(0,.12);inward(1,.12)}
+    if(rig&&walk>0){
+     // Continuous shoulder and elbow blend through walk, jog and sprint.
+     const run=T.MathUtils.clamp(extra.pace??Number(!!extra.run),0,1);
+     const phase=extra.phase??time*9,drive=walk*Math.cos(phase-.15);
+     const swing=.42+run*.44,flex=.24+run*.95;
+     torso.rotation.x=-walk*(.052+.17*run);head.rotation.x=walk*(.033+.116*run);
+     pelvis.position.x+=walk*.012*Math.sin(phase);
+     pelvis.rotation.y=.088*drive;torso.rotation.y=-drive*(.17+.12*run);
+     for(let i=0;i<2;i++){
+      const arm=arms[i],push=(i?1:-1)*drive;
+      arm[0].rotation.x=swing*push-.35*run;
+      arm[1].rotation.x=flex+push*.18+.06*Math.sin(phase*2-.7);
+      hands[i].rotation.z=.09*push;hands[i].rotation.x=.055*Math.cos(phase*2);
+      inward(i,.054+.066*run)
+     }
+    }else if(extra.run&&walk>0){
+     const r=Math.sin(extra.phase??0);stride(extra.phase??0,Math.min(1.35,walk*1.35));torso.rotation.x=-.22;head.rotation.x=.12;
+     L[0].rotation.x=-r*.95;R[0].rotation.x=r*.95;L[1].rotation.x=R[1].rotation.x=1.25;inward(0,.12);inward(1,.12)
+    }
     if(extra.landing){pelvis.position.y-=.08*extra.landing;for(const [h,k] of legs){h.rotation.x+=.45*extra.landing;k.rotation.x-=.8*extra.landing}torso.rotation.x-=.15*extra.landing}
     if(extra.carry==='bottle'){show('bottle');R[0].rotation.x=.45;R[1].rotation.x=.75;inward(1,.1)}
     else if(extra.carry==='ffb'){show('ffb');L[0].rotation.x=R[0].rotation.x=.7;L[1].rotation.x=R[1].rotation.x=1.15;inward(0,.3);inward(1,.3)}
@@ -545,6 +589,15 @@ export function populate(scene, materials, arcade=false){
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
      if(rig)t.g.position.set(.03,.25,-.055-.042*s);
      t.shaft.rotation.x=(rig?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+    case 'assay':{
+     const reach=ease(τ/.95)-ease((τ-3.75)/.95),tap=Math.pow(Math.max(0,Math.sin(τ*6)),4);
+     torso.rotation.x=-.08-.18*reach;torso.rotation.y=.08*reach;
+     head.rotation.x=-.25-.14*reach;head.rotation.y=.14*Math.sin(τ*1.3);
+     R[0].rotation.x=.52+.57*reach;R[1].rotation.x=.62+.29*reach-.12*tap;
+     L[0].rotation.x=.24+.42*reach;L[1].rotation.x=.59+.31*reach;
+     inward(1,.19);inward(0,.12);hands[1].rotation.x=-.42-.22*tap;
+     break
+    }
     case 'test':{const c=(τ%9)/9;show('bottle');show('probe');torso.rotation.x=-.18;head.rotation.x=-.42;
      L[0].rotation.x=.65;L[1].rotation.x=.75;inward(0,.3);
      if(c<.45){const p=ease(c/.2)-ease((c-.3)/.15);R[0].rotation.x=.75+.35*p;R[1].rotation.x=.75;hands[1].rotation.z=-1.3*p;inward(1,.35)}
@@ -869,6 +922,11 @@ export function populate(scene, materials, arcade=false){
  }
  animate(0);
  return {
+  createAnalyst(){
+   const actor=worker({name:'Laboratory analyst',person:'Nadia',kit:'sampler',skin:0x9b6950,helmet:0xe9f3ec},6);
+   actor.props.clipboard=clipboardProp(actor.hands[0]);actor.props.pen=penProp(actor.hands[1]);actor.tag.visible=false;
+   return actor
+  },
   roles,animate,harvestPalms,backdropTrees,set returnGround(fn){returnGround=fn},setIntegrated(on){integrated=on},set terrain(fn){terrain=fn},
   control(actor){
    if(controlled)controlled.tag.visible=tagsOn;
