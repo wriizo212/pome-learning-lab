@@ -1,6 +1,6 @@
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab42';
+import {labModel} from './lab-model.mjs?v=lab42b';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);

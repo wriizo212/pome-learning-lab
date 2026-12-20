@@ -1,4 +1,4 @@
-import {laboratory} from './laboratory.mjs?v=lab42';
+import {laboratory} from './laboratory.mjs?v=lab42b';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
 import {fieldShift} from './field-shift.mjs?v=lab42';
 import {createAdventure} from './adventure.mjs?v=shift35';

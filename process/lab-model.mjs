@@ -297,7 +297,14 @@ export function labModel(scene){
   }
  }
  bake();
- // One layer holds the opaque enclosure, one its contents.
+ // Draw opaque surfaces early so the GPU skips hidden plant fragments.
+ // Keep normal transparent sorting for glass and contact shadows.
+ function priority(group,order){
+  group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=order})
+ }
+ priority(room,-4);floor.renderOrder=-5;
+ doors.forEach(d=>priority(d,-3));priority(shell,-2);
+ // Layer 2 is also visible to a camera in the enclosed room.
  root.updateMatrixWorld(true);
  root.traverse(o=>{if(o.isMesh){o.layers.enable(2);o.updateMatrix();o.matrixAutoUpdate=false}});
  return {root,room,doors,screens,probes,spinner}
