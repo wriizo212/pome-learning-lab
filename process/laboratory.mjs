@@ -1,12 +1,13 @@
+import {rotorStation} from './rotor.mjs?v=lab44';
 import {opticalBench} from './optical-bench.mjs?v=lab43';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab43';
+import {labModel} from './lab-model.mjs?v=lab44';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,adventure}){
- const {root,room,doors,spinner,probes,screens,water}=labModel(scene);
+ const {root,room,doors,spinner,probes,screens,water,rotor}=labModel(scene);
  const operator=world.createAnalyst();room.add(operator.g);
  operator.g.traverse(o=>o.layers.enable(2));
  scene.children.forEach(o=>{if(o.isLight)o.layers.enable(2)});
@@ -60,6 +61,15 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  ask.onclick=converse;
  chat.querySelector('button').onclick=()=>{finishTalk();canvas.focus({preventScroll:true})};
  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+ const machine=rotorStation({frame,canvas,sound:play.sound,rotor,spinner,operator,visitor,quiet});
+ const spinBtn=document.createElement('button');spinBtn.className='lab-spin';spinBtn.hidden=true;
+ spinBtn.textContent='C · Rotor';ask.before(spinBtn);
+ const byRotor=p=>p.x<X-1.38&&Math.abs(p.z-Z-1.48)<.63;
+ function balance(){
+  if(!insideLast||visitor.busy()||scope.active||machine.active||shift.open||adventure.active)return;
+  finishTalk();machine.open()
+ }
+ spinBtn.onclick=balance;
  let anchor=null,opening=0,insideLast=false,current=null,notice='',until=0,clock=0,isolated=false;
  let activated=false,nearby=false;
  const position=()=>visitor.position;
@@ -70,7 +80,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if(isolated){camera.layers.set(0);isolated=false}
  }
  function release(){
-  scope.close();
+  scope.close();machine.close();
   if(anchor&&anchor.actor===visitor.player){
    const {actor,pos,angle,path}=anchor;
    actor.g.position.copy(pos);actor.g.rotation.y=angle;actor.heading=angle;
@@ -132,9 +142,10 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  }
  function interact(){
   if(!nearLab()||adventure.active||shift.open)return false;
-  if(visitor.busy()||scope.active)return true;
+  if(visitor.busy()||scope.active||machine.active)return true;
   const p=position(),i=atBench();
   if(i>=0)read(i);
+  else if(byRotor(p))balance();
   else if(byScope(p))examine();
   else if(bySink(p)){
    finishTalk();
@@ -154,6 +165,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  canvas.addEventListener('keydown',e=>{
   if(shift.open||adventure.active||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(talking&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].includes(e.code))finishTalk();
+  if(e.code==='KeyC'&&insideLast){e.preventDefault();e.stopImmediatePropagation();balance();return}
   if(e.code==='KeyM'&&insideLast){e.preventDefault();e.stopImmediatePropagation();examine();return}
   if(e.code==='KeyN'&&insideLast){e.preventDefault();converse();return}
   if(e.code==='KeyT')finishTalk();
@@ -161,6 +173,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if((e.code==='KeyG'||e.code==='KeyE')&&interact()){e.preventDefault();e.stopImmediatePropagation()}
  },true);
  visitor.setRoom({wall,inside,near:(x,z)=>Math.abs(x-X)<3.72&&z>Z-1.82&&z<Z+5.97,fixture:(x,z)=>fixture(x,z)||(Math.abs(z-Z)<.15&&Math.abs(x-X)<1&&Math.abs(x-X)+.145>.965*ease(opening))});
+ const runSwitch=new T.Vector3(X-2.877,Y+.745,Z+1.35);
  function analyst(dt){
   if(!talking)analystTime+=dt;
   const t=analystTime;
@@ -178,17 +191,30 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   const run=walk?Math.sin(f*Math.PI):0;
   const job=time<5?'assay':time>11.5&&time<19.4?'clipboard':'';
   if(talking)operator.pose(clock,0,operator.talkingNow?'talk':'',clock,{carry:out?'bottle':null});
-  else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:k*1.94*2*Math.PI/.72,carry:out?'bottle':null});
-  if(!quiet.matches&&!talking)spinner.rotation.y+=dt*12*ease(time-5)*ease(20-time)
+  else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:k*1.94*2*Math.PI/.72,carry:out?'bottle':null,press:job==='assay'?runSwitch:null});
+  const pushed=ease((time-.4)/.32)*ease((1.12-time)/.38);
+  rotor.lamp.position.x=-2.877-.007*pushed;rotor.lamp.updateMatrix();
+  rotor.lamp.material.color.setHex(time<.7||time>20?0xffae41:0x53ffe0);
+  if(!quiet.matches&&!talking)spinner.rotation.y+=dt*12*ease(time-.88)*ease(20-time)
  }
  world.equip(operator,'bottle');
+ function inspectRotor(dt){
+  machine.update(dt);room.visible=true;
+  restrictRoom(machine.cam);
+ }
  // Bounding boxes around static benches are tighter than their long diagonal spheres.
  const sight=new T.Frustum(),pv=new T.Matrix4(),interior=[];
  room.updateWorldMatrix(true,true);
  for(const child of room.children){
-  if(!child.isMesh||child.geometry.attributes.position.count<900)continue;
+  if(!child.isMesh)continue;
   child.geometry.computeBoundingBox();
   interior.push([child,child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld)])
+ }
+ const port=new T.Box3(new T.Vector3(X-1,Y-.03,Z-.12),new T.Vector3(X+1,Y+2.04,Z+.12));
+ function restrictRoom(eye){
+  eye.updateMatrixWorld();
+  sight.setFromProjectionMatrix(pv.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));
+  for(const [mesh,box] of interior)mesh.visible=sight.intersectsBox(box)
  }
  function update(dt,walking){
   const p=position(),near=walking&&nearLab(),within=near&&inside(p.x,p.z);
@@ -207,9 +233,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   room.visible=within||opening>0||inside(camera.position.x,camera.position.z);
   if(rinseTime<3.6){rinseTime+=dt;water(rinseTime)}
   if(room.visible){
-   camera.updateMatrixWorld();
-   sight.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   for(const [mesh,box] of interior)mesh.visible=sight.intersectsBox(box);
+   restrictRoom(camera);
    analyst(dt);
    for(let i=0;i<3;i++){
     const {probe,rest}=probes[i],f=current?.i===i?(current.t+=dt)/current.duration:0;
@@ -217,11 +241,11 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    }
   }
   if(near!==nearby){hud.hidden=!near;nearby=near;view.classList.toggle('near-lab',near)}
-  if(within!==insideLast){optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
+  if(within!==insideLast){spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
   if(near){
    const i=atBench(),fresh=shift.sample;
    const label=current?'Reading '+names[current.i]+'…':i>=0?'G · '+names[i]+(fresh?'  /  Sample':'  /  Practice'):
-    !within?'Walk forward · Automatic doors':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
+    !within?'Walk forward · Automatic doors':byRotor(p)?'G · Balance rotor':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
     '01 DO    /    02 pH    /    03 COD   ·   G at bench';
    const text=clock<until&&!current&&(i<0||notice.includes("· "+names[i]))?notice:label;
    if(action.textContent!==text)action.textContent=text
@@ -229,11 +253,11 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   // Only an opaque, closed room can occlude the entire exterior. Keep
   // environment lighting and the full-resolution player and equipment.
   const cameraInside=inside(camera.position.x,camera.position.z)&&camera.position.y<Y+2.34;
-  const enclosed=within&&opening===0&&cameraInside;
+  const enclosed=within&&cameraInside&&(opening===0||!sight.intersectsBox(port));
   if(enclosed&&!isolated){camera.layers.set(2);isolated=true}
   if(!enclosed)resetGaze()
   if(activated!==within){activated=within;if(within)visitor.player.g.traverse(o=>o.layers.enable(2))}
  }
- const api={scope,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
+ const api={scope,machine,inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
  shift.setFacility(api);return api
 }

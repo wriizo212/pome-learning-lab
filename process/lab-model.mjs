@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
 import meterMesh from './instrument-mesh.mjs?v=lab42';
 import {stations,names,X,Y,Z,doorway} from './lab-plan.mjs?v=lab42';
@@ -34,10 +35,14 @@ function panel(parent,x,y,z,w,h,tex,angle=Math.PI){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,toneMapped:false}));
  m.position.set(x,y,z);m.rotation.y=angle;parent.add(m);return m
 }
-function finish(parent,materials){
+const precisionRing=new T.CylinderGeometry(.5,.5,1,56);
+function finish(parent,materials,partition=false){
  const bins={};
  function add(geo,c,x,y,z,w,h,d,m=0,rx=0,ry=0,rz=0){
-  const {ps,ns,cs,idx}=bins[m]??={ps:[],ns:[],cs:[],idx:[]};
+  // Separate heavy, widely spaced groups so a camera looking out through
+  // the entrance can reject the entire back counter, including its instruments.
+  const zone=!partition?0:z>5.08?1:x>2.4?2:x< -2.4?(z<2?3:4):0;
+  const {ps,ns,cs,idx}=bins[m+zone*4]??={ps:[],ns:[],cs:[],idx:[]};
   xform.position.set(x,y,z);xform.scale.set(w,h,d);xform.rotation.set(rx,ry,rz);xform.updateMatrix();
   normal.getNormalMatrix(xform.matrix);color.setHex(c);
   const start=ps.length/3,{position,normal:nrm}=geo.attributes;
@@ -50,12 +55,12 @@ function finish(parent,materials){
   for(const j of geo.index.array)idx.push(j+start)
  }
  const box=(...args)=>add(unitBox,...args);
- const cyl=(c,x,y,z,d,h,m,rx,rz)=>add(unitCyl,c,x,y,z,d,h,d,m,rx,0,rz);
+ const cyl=(c,x,y,z,d,h,m,rx,rz)=>add(d>=.35?precisionRing:unitCyl,c,x,y,z,d,h,d,m,rx,0,rz);
  function bake(){
   for(const [id,bin] of Object.entries(bins)){
    const {ps,ns,cs,idx}=bin,g=new T.BufferGeometry();g.setIndex(idx);
    for(const [key,data] of [['position',ps],['normal',ns],['color',cs]])g.setAttribute(key,new T.Float32BufferAttribute(data,3));
-   g.computeBoundingSphere();const mesh=new T.Mesh(g,materials[id]);mesh.updateMatrix();mesh.matrixAutoUpdate=false;parent.add(mesh)
+   g.computeBoundingSphere();const mesh=new T.Mesh(g,materials[id%4]);mesh.updateMatrix();mesh.matrixAutoUpdate=false;parent.add(mesh)
   }
  }
  return {box,cyl,add,bake}
@@ -135,7 +140,7 @@ export function labModel(scene){
   c.fillStyle='#eeaf32';c.fillRect(0,278,512,26)
  }));
  skin.bake();
- const {box,cyl,add,bake}=finish(room,mats);
+ const {box,cyl,add,bake}=finish(room,mats,true);
  const floor=panel(room,0,.008,2.95,7.1,5.89,floorMap(),Math.PI);
  floor.rotation.order='YXZ';floor.rotation.x=-Math.PI/2;floor.material.map.repeat.y=-1;floor.material.map.offset.y=1;
  // Shadow lines, resin splash guards and recessed luminaires.
@@ -316,11 +321,62 @@ export function labModel(scene){
   print(c,'MICROSCOPY   /   M',101,59,36)
  }),-Math.PI/2);
  box(white,-3.1,.71,1.48,.39,.222,.685);box(teal,-2.9,.747,1.48,.022,.101,.626);
- cyl(slate,-3.1,.841,1.48,.38,.059);cyl(0x97d6db,-3.1,.889,1.48,.372,.053,3);
- const spinner=new T.Group();room.add(spinner);spinner.position.set(-3.1,.883,1.48);
+ // Bench 06. The rotor and the clear lid are independent of the cast housing.
+ const axis=-3.1;
+ cyl(steel,axis,.832,1.48,.413,.042,1);
+ cyl(ink,axis,.848,1.48,.393,.027);
+ for(let i=0;i<4;i++){
+  const z=1.48+(i%2?.304:-.304);
+  cyl(steel,axis+(i>1?1:-1)*.156,.823,z,.018,.009,1)
+ }
+ box(steel,axis-.197,.866,1.48,.044,.051,.171,1);
+ box(teal,axis+.18,.861,1.48,.04,.027,.118);
+ for(let j=0;j<9;j++)box(slate,axis,.825,1.214+j*.011,.239,.016,.005);
+ panel(room,-2.88,.742,1.48,.6,.09,texture(512,88,c=>{
+  c.fillStyle='#0c4349';c.fillRect(0,0,512,88);print(c,'06',18,62,53,'#dafa8b');print(c,'ROTOR',115,61,44);print(c,'C',433,61,45)
+ }),Math.PI/2);
+ // The status lamp is depressed by the analyst's right index finger.
+ const lamp=new T.Mesh(new T.CylinderGeometry(.023,.023,.014,20),new T.MeshBasicMaterial({color:0x57e0c9}));
+ lamp.position.set(-2.877,.745,1.35);lamp.rotation.z=Math.PI/2;room.add(lamp);
+ box(steel,-2.9,.743,1.35,.027,.067,.067,1);
+ const spinner=new T.Group();room.add(spinner);spinner.position.set(axis,.883,1.48);
  const spin=finish(spinner,mats);
- for(let i=0;i<8;i++)spin.cyl(i%2?amber:cyan,.128*Math.cos(i*.7854),0,.128*Math.sin(i*.7854),.038,.025);
+ spin.cyl(slate,0,-.013,0,.361,.037);
+ for(let j=0;j<48;j++){
+  const a=j*Math.PI/24;
+  spin.box(j%6?steel:amber,.17*Math.cos(a),.007,.17*Math.sin(a),j%6?.008:.016,.002,.002,2,0,-a)
+ }
+ spin.cyl(steel,0,.005,0,.132,.025,1);spin.cyl(navy,0,.018,0,.092,.02);
+ spin.cyl(steel,0,.035,0,.051,.021,1);spin.cyl(ink,0,.047,0,.021,.005);
+ for(let i=0;i<8;i++){
+  const a=slotAngle(i),x=.129*Math.cos(a),z=.129*Math.sin(a);
+  spin.cyl(steel,x,.006,z,.082,.014,1);
+  spin.cyl(ink,x,.014,z,.069,.008);
+  spin.cyl(0x192a2e,x,.018,z,.052,.003);
+  const b=a+Math.PI/8;
+  spin.box(ink,Math.cos(b)*.122,.008,Math.sin(b)*.122,.089,.004,.008,0,0,-b)
+ }
  spin.bake();
+ function carrier(tone){
+  const g=new T.Group();spinner.add(g);
+  const b=finish(g,mats);
+  b.cyl(white,0,.022,0,.053,.025);b.cyl(tone,0,.038,0,.061,.014,2);
+  b.cyl(navy,0,.046,0,.039,.002);b.cyl(tone,0,.048,0,.028,.003,2);
+  b.bake();return g
+ }
+ const loads=[carrier(amber),carrier(0x57f6dc)];
+ function place(which,i){
+  const load=loads[which];load.visible=i>=0;
+  if(i>=0)load.position.set(.129*Math.cos(slotAngle(i)),0,.129*Math.sin(slotAngle(i)))
+ }
+ place(0,0);place(1,4);
+ const cover=new T.Group();room.add(cover);cover.position.set(axis-.193,.959,1.48);
+ const lid=finish(cover,mats);
+ lid.cyl(0xa6e2e7,.193,0,0,.39,.012,3);
+ const rim=new T.TorusGeometry(.193,.007,6,44);
+ lid.add(rim,steel,.193,0,0,1,1,1,1,Math.PI/2);rim.dispose();
+ lid.box(teal,.385,.002,0,.026,.031,.086);lid.bake();
+ const rotor={place,cover,loads,lamp};
  // Sample registration console and chain-of-custody labels.
  box(navy,-3.239,.969,3.44,.036,.401,.719);
  box(steel,-3.27,.765,3.44,.065,.33,.071,1);
@@ -350,5 +406,5 @@ export function labModel(scene){
  // Layer 2 is also visible to a camera in the enclosed room.
  root.updateMatrixWorld(true);
  root.traverse(o=>{if(o.isMesh){o.layers.enable(2);o.updateMatrix();o.matrixAutoUpdate=false}});
- return {root,room,doors,screens,probes,spinner,water}
+ return {root,room,doors,screens,probes,spinner,water,rotor}
 }

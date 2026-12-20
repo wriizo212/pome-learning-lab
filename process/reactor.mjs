@@ -1,6 +1,6 @@
-import {laboratory} from './laboratory.mjs?v=lab43';
+import {laboratory} from './laboratory.mjs?v=lab44';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab43';
+import {fieldShift} from './field-shift.mjs?v=lab44';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
@@ -212,7 +212,7 @@ async function build(){
     while(select.options.length>units.length+1)select.remove(select.options.length-1)
    }
    scenery.setIntegrated(integrated);world.setIntegrated(integrated);budget.refreshShadows?.()}if(!select.value)caption.textContent=homeCaption()}
- for(const o of [1,2])new MutationObserver(sync).observe(document.querySelector(`[data-option="${o}"]`),{attributes:true,attributeFilter:['class']});sync();
+ for(const o of [1,2])new MutationObserver(sync).observe(document.querySelector(`[data-option="${o}"]`),{attributes:true,attributeFilter:['class']});
  new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(!vis&&!view.getBoundingClientRect().height)visitor.stop()}).observe(canvas);
  let w=0,h=0;
  const meter=document.createElement('small');meter.style.cssText='display:inline-block;min-width:8ch;font-variant-numeric:tabular-nums';meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);
@@ -225,6 +225,8 @@ async function build(){
  qualitySelect.onchange=()=>{saveChoice(qualitySelect.value);applyTier(resolveTier(qualitySelect.value));hd.refresh()};applyTier(tierName);
  const hdBadge=document.createElement('span');hdBadge.className='hd-badge';hdBadge.textContent='HD';hdBadge.hidden=true;view.querySelector('.reactor-frame').append(hdBadge);
  const hd=hdZoom({refit:2.5,budget,chem:flows.chem,sun,flows,details,getTier:()=>tier,near:8.2,far:10.5,onChange:on=>{hdBadge.hidden=!on}});
+ // A cold #recovery entry requests shadow invalidation on the first sync.
+ sync();
  // Prepare HD geometry and hidden unit shaders ahead of the first walk.
  function fitCanvas(){
   const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;if(w!==width||h!==height){w=width;h=height;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -246,12 +248,27 @@ async function build(){
    await new Promise(resolve=>setTimeout(resolve,0))
   }
  }finally{view.removeAttribute('aria-busy');view.inert=false}
+ // A second render list shares the actual models, light sources, shadow maps
+ // and environment. Keep all transforms parented to the main scene. Reuse the
+ // complete scene for shadow refreshes or whenever the yard is visible.
+ const indoor=new T.Scene();
+ indoor.environment=scene.environment;indoor.environmentIntensity=scene.environmentIntensity;
+ indoor.environmentRotation.copy(scene.environmentRotation);
+ indoor.background=scene.background;indoor.fog=scene.fog;
+ const actors=new Set(world.roles.map(r=>r.actor.g));
+ indoor.children.push(...scene.children.filter(o=>o.isLight||o===lab.root||actors.has(o)));
+ const roomScene=()=>renderer.shadowMap.needsUpdate?scene:indoor;
  ready=true;last=performance.now();
  function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;
+ if(lab.machine.active&&(adventure.active||view.hidden||shift.open||!visitor.isWalking()))lab.machine.close();
  if(lab.scope.active&&(adventure.active||view.hidden||shift.open))lab.scope.close();
  if(!vis||lab.scope.active||view.hidden||document.hidden||shift.open){budget.idle();return}
  if(!fitCanvas())return;
- budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;const hiddenPlant=!adventure.active&&lab.isolated;
+ budget.tick(now);
+ if(lab.machine.active){
+  lab.inspectRotor(dt);renderer.render(roomScene(),lab.machine.cam);budget.end();return
+ }
+ if(adventure.active?!adventure.paused:!paused)t+=dt;const hiddenPlant=!adventure.active&&lab.isolated;
  for(const step of dynamic){
   if(step===flows.update)step(t,hiddenPlant);else step(t)
  }
@@ -263,7 +280,7 @@ async function build(){
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
- renderer.render(scene,camera);budget.end()}
+ renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
  if(new URLSearchParams(location.search).has('debug'))window.__pome={lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

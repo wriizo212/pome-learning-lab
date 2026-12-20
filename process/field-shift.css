@@ -169,3 +169,47 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
  .optic-panel .optic-row{flex-wrap:wrap}
  .optic-title{font-size:9px;letter-spacing:0;left:6px}
 }
+
+/* The live machine uses the existing WebGL viewport and a close inspection camera. */
+.rotor-stage{position:absolute;inset:0;z-index:38;display:grid;grid-template-columns:1fr min(37%,335px);color:white;font:500 13px/1.36 system-ui;container-type:inline-size}
+.rotor-stage[hidden],.rotor-stage [hidden],.using-rotor .lab-hud,.using-rotor .crosshair{display:none!important}
+.rotor-deck{position:relative;min-height:0;min-width:0;box-shadow:inset 0 0 58px #04171655}
+.rotor-deck b{position:absolute;top:12px;left:12px;letter-spacing:.08em;font:700 12px monospace;background:#0b3035ed;color:#dffff7;padding:7px 10px;border-radius:7px}
+.rotor-card{background:linear-gradient(150deg,#133d3d,#081e23);overflow:auto;min-height:0;padding:18px;overscroll-behavior:contain;scrollbar-width:thin}
+.rotor-card small{font:700 11px/1.25 ui-monospace,monospace;letter-spacing:.07em;color:#99dcc7}
+.rotor-card h3{color:white;font-size:21px;line-height:1.16;margin:8px 0 15px}
+.rotor-key{display:flex;gap:15px;font-size:12px}
+.rotor-key span:before{content:'';display:inline-block;background:#ffad43;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.rotor-key span+span:before{background:#5df1d7}
+.rotor-card p{color:#f1fff9;font-size:14px;line-height:1.4}
+.rotor-track{position:relative;background:#9db8aa;height:25px;margin-top:14px;overflow:hidden;border-radius:5px 24px 24px 5px;border:2px solid #dafff3;border-left:9px solid #df9b3a}
+.rotor-track i,.rotor-track div{position:absolute;inset:0}
+.rotor-track div{background:radial-gradient(ellipse,#674534 13%,transparent 22%) 0 0/11px 7px,radial-gradient(ellipse,#6d382a 10%,transparent 21%) 3px 2px/9px 11px,#c69766}
+.rotor-track i{left:80%;background:linear-gradient(90deg,#976337,#553d2c);transform-origin:right;transform:scaleX(0)}
+.rotor-track span{position:relative;padding-left:8px;color:#071d20;font:700 12px/20px system-ui;text-shadow:0 0 4px #fff}
+.reactor-view .rotor-stage button{font:650 13px/1.3 system-ui;background:#173b3e;border:1px solid #69a49b;color:#f5fbff;padding:8px;cursor:pointer;border-radius:8px}
+.reactor-view .rotor-stage .rotor-start{width:100%;background:#d8fb90;color:#12322d}
+.reactor-view .rotor-stage .rotor-start:disabled{background:#24464a;color:#bfd0cf;cursor:default}
+.rotor-proof{margin-top:12px}.rotor-proof button{width:100%;margin-top:6px}
+.rotor-feedback{color:#daf492;margin-top:9px}
+.reactor-view .rotor-deck .rotor-close{position:absolute;right:10px;top:10px;padding:3px 10px;font-size:19px;z-index:1}
+.reactor-view .rotor-deck .rotor-slot{position:absolute;transform:translate(-50%,-50%);padding:0;background:#092529dd;border:2px solid #e6fbec;color:#fff;width:clamp(29px,4.8cqw,41px);aspect-ratio:1;border-radius:50%;font-size:16px;box-shadow:0 3px 9px #0a191e88}
+.reactor-view .rotor-deck .rotor-slot:hover{border-color:#cbff85}
+.reactor-view .rotor-deck .rotor-slot:disabled{background:#ffb346;color:#162531;cursor:default}
+.reactor-view .rotor-deck .rotor-slot[aria-pressed=true]{background:#64fae1;color:#143c34}
+.rotor-stage[data-state=uneven] p{color:#ffd18d}
+@media(max-width:760px){
+ .reactor-frame.using-rotor{height:min(72dvh,600px);min-height:420px}
+ .rotor-stage{grid-template-columns:1fr;grid-template-rows:54% 46%}
+ .rotor-card{padding:10px 14px}
+ .rotor-card small{display:none}
+ .rotor-card h3{font-size:16px;margin:0 0 6px}
+ .rotor-card p{font-size:12px;margin:7px 0}
+ .rotor-track{margin-top:7px}
+ .rotor-deck b{top:6px;left:6px;font-size:10px}
+ .reactor-view .lab-hud button{padding:5px 6px}
+}
+
+.reactor-frame.using-rotor>canvas{width:100%;height:100%;position:absolute;inset:0}
+@media(min-width:761px){.reactor-frame.using-rotor{height:clamp(320px,47vh,510px)}}
+:fullscreen .reactor-frame.using-rotor{height:100%}
