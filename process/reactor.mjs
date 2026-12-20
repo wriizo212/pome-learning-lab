@@ -1,10 +1,10 @@
-import {laboratory} from './laboratory.mjs?v=lab42b';
+import {laboratory} from './laboratory.mjs?v=lab43';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab42';
+import {fieldShift} from './field-shift.mjs?v=lab43';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=mill40';
+import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=lab43';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -14,9 +14,9 @@ import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab42';
+import {populate} from './crew.mjs?v=lab43';
 import {explore} from './explore.mjs?v=lab42';
-import {reactorProcess} from './reactor-flows.mjs?v=shift41';
+import {reactorProcess} from './reactor-flows.mjs?v=lab43';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
@@ -247,15 +247,23 @@ async function build(){
   }
  }finally{view.removeAttribute('aria-busy');view.inert=false}
  ready=true;last=performance.now();
- function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;if(!vis||view.hidden||document.hidden||shift.open){budget.idle();return}
+ function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;
+ if(lab.scope.active&&(adventure.active||view.hidden||shift.open))lab.scope.close();
+ if(!vis||lab.scope.active||view.hidden||document.hidden||shift.open){budget.idle();return}
  if(!fitCanvas())return;
- budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;dynamic.forEach(fn=>fn(t));
+ budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;const hiddenPlant=!adventure.active&&lab.isolated;
+ for(const step of dynamic){
+  if(step===flows.update)step(t,hiddenPlant);else step(t)
+ }
  if(adventure.active){lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
  const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();lab.update(dt,walking);shift.update(dt);
- hd.update(walking?0:d,walking?visitor.position:focus);visibility.update(camera,renderer.shadowMap.needsUpdate);renderer.render(scene,camera);budget.end()}
+ if(hiddenPlant&&!lab.isolated)flows.update(t);
+ hd.update(walking?0:d,walking?visitor.position:focus);
+ if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
+ renderer.render(scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
  if(new URLSearchParams(location.search).has('debug'))window.__pome={lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

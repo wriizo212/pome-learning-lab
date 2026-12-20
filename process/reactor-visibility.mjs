@@ -1,3 +1,4 @@
+import {doorView} from './door-view.mjs?v=lab43';
 import * as T from './three.module.min.js';
 import {visibleMolecules} from './flight-world.mjs?v=shift35';
 
@@ -28,14 +29,16 @@ export function plantVisibility(flows,instances){
   }
   active=false
  }
- function update(camera,shadowPass=false){
+ const aperture=doorView(),throughDoor={intersectsSphere:b=>aperture.intersectsSphere(b)&&frustum.intersectsSphere(b)};
+ function update(camera,shadowPass=false,gap=-1){
+  const region=!shadowPass&&aperture.set(camera.position,gap)?throughDoor:frustum;
   active=true;camera.updateMatrixWorld();
   frustum.setFromProjectionMatrix(combined.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  if(flows.chem.root.visible)visibleMolecules(pools,frustum,ball);
+  if(flows.chem.root.visible)visibleMolecules(pools,region,ball);
   for(const {mesh,source,full,bounds,prior} of batches){
    let n=0,dirty=false;
    for(let i=0;i<full;i++){
-    if(!(shadowPass&&mesh.castShadow)&&!frustum.intersectsSphere(bounds[i]))continue;
+    if(!(shadowPass&&mesh.castShadow)&&!region.intersectsSphere(bounds[i]))continue;
     if(prior[n]!==i){mesh.instanceMatrix.array.set(source.subarray(i*16,i*16+16),16*n);prior[n]=i;dirty=true}
     n++
    }

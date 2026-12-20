@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import optics from './scope-mesh.mjs?v=lab43';
 import meterMesh from './instrument-mesh.mjs?v=lab42';
 import {stations,names,X,Y,Z,doorway} from './lab-plan.mjs?v=lab42';
 
@@ -10,8 +11,8 @@ const unitBox=new T.BoxGeometry(),unitCyl=new T.CylinderGeometry(.5,.5,1,16);
 const bulb=new T.SphereGeometry(.5,12,8),color=new T.Color(),xform=new T.Object3D();
 const normal=new T.Matrix3(),p=new T.Vector3(),n=new T.Vector3();
 function unpack(str){return new Int16Array(Uint8Array.from(atob(str),c=>c.charCodeAt(0)).buffer)}
-function instrument(){
- return Object.entries(meterMesh).map(([name,[verts,faces]])=>{
+function instrument(mesh=meterMesh){
+ return Object.entries(mesh).map(([name,[verts,faces]])=>{
   const raw=unpack(verts),pos=[],norm=[],geo=new T.BufferGeometry();
   for(let k=0;k<raw.length;k+=6){
    for(let j=0;j<3;j++){pos.push(raw[k+j]/1e5);norm.push(raw[k+j+3]/32000)}
@@ -263,6 +264,31 @@ export function labModel(scene){
  box(steel,3.157,.61,2.55,.52,.065,.793,1);
  box(ink,3.156,.644,2.55,.441,.012,.701);cyl(steel,3.401,.826,2.55,.032,.469,1);
  cyl(steel,3.293,1.055,2.55,.031,.244,1,0,Math.PI/2);cyl(steel,3.174,1.028,2.55,.037,.077,1);
+ // Running water and impact rings share the lamp material with the bench.
+ const flow=new T.Group();room.add(flow);flow.position.set(3.174,.654,2.55);flow.visible=false;
+ const stream=new T.Mesh(new T.CylinderGeometry(.011,.007,.343,10),new T.MeshBasicMaterial({color:0xa1ebff,transparent:true,opacity:.78}));
+ stream.position.y=.171;flow.add(stream);
+ const ripple=new T.RingGeometry(.91,1,32),rings=[];
+ for(let j=0;j<3;j++){
+  const ring=new T.Mesh(ripple,new T.MeshBasicMaterial({color:0xc3f4ef,transparent:true,depthWrite:false}));
+  flow.add(ring);ring.rotation.x=-Math.PI/2;rings.push(ring)
+ }
+ function water(t){
+  flow.visible=t>0&&t<3.6;
+  if(!flow.visible)return;
+  stream.visible=t<3.18;stream.scale.x=1+.13*Math.sin(31*t);stream.updateMatrix();
+  for(let j=0;j<3;j++){
+   const f=(t*1.65+j/3)%1,m=rings[j];
+   m.scale.setScalar(.012+.181*f);m.material.opacity=.71*(1-f)*Math.min(1,(3.6-t)*3);
+   m.updateMatrix()
+  }
+ }
+ cyl(steel,3.174,.652,2.55,.091,.003,1);
+ for(let i=-2;i<=2;i++)box(ink,3.174+.012*i,.654,2.55,.006,.001,.059);
+ panel(room,2.83,.53,2.55,.74,.136,texture(512,88,c=>{
+  c.fillStyle='#22434a';c.fillRect(0,0,512,88);print(c,'05',14,63,53,'#dafa8b');
+  print(c,'RINSE   /   G',120,60,43)
+ }),-Math.PI/2);
  for(const k of [-1,1])cyl(k===1?teal:amber,3.406,.682,2.55+.16*k,.073,.08);
  for(const z of [1.52,3.65]){
   const x=2.538;cyl(ink,x,.051,z,.33,.029);
@@ -270,8 +296,25 @@ export function labModel(scene){
   cyl(steel,x,.385,z,.353,.02,1);
   const hoop=new T.TorusGeometry(.148,.013,6,24);
   add(hoop,steel,x,.195,z,1,1,1,1,Math.PI/2);hoop.dispose();
-  for(let i=0;i<5;i++)vial(3.14,.6,z-.312+i*.148,.249,.117,i%2?teal:0x7c471f)
+  if(z<2)for(let i=0;i<5;i++)vial(3.14,.6,z-.312+i*.148,.249,.117,i%2?teal:0x7c471f)
  }
+ // Bench 04 faces the aisle. Blender export uses half size to fit signed coordinates.
+ const scopeColors={case:white,trim:navy,accent:teal,light:cyan,brass:amber,steel};
+ box(ink,3.123,.603,3.68,.52,.012,.884);
+ for(const [k,g] of instrument(optics)){
+  add(g,scopeColors[k],3.13,.609,3.65,2,2,2,k==='steel'||k==='brass'?1:k==='light'?2:0,0,Math.PI/2);
+  g.dispose()
+ }
+ for(let i=0;i<7;i++){
+  const z=3.955+i*.018;
+  box(0x85cad2,3.075,.647,z,.156,.067,.006,3);
+  box(i%2?amber:teal,3.075,.681,z,.053,.006,.007)
+ }
+ box(white,3.075,.623,4.01,.205,.035,.149);
+ panel(room,2.83,.53,3.65,.815,.136,texture(512,88,c=>{
+  c.fillStyle='#114441';c.fillRect(0,0,512,88);print(c,'04',14,63,53,'#dafa8b');
+  print(c,'MICROSCOPY   /   M',101,59,36)
+ }),-Math.PI/2);
  box(white,-3.1,.71,1.48,.39,.222,.685);box(teal,-2.9,.747,1.48,.022,.101,.626);
  cyl(slate,-3.1,.841,1.48,.38,.059);cyl(0x97d6db,-3.1,.889,1.48,.372,.053,3);
  const spinner=new T.Group();room.add(spinner);spinner.position.set(-3.1,.883,1.48);
@@ -307,5 +350,5 @@ export function labModel(scene){
  // Layer 2 is also visible to a camera in the enclosed room.
  root.updateMatrixWorld(true);
  root.traverse(o=>{if(o.isMesh){o.layers.enable(2);o.updateMatrix();o.matrixAutoUpdate=false}});
- return {root,room,doors,screens,probes,spinner}
+ return {root,room,doors,screens,probes,spinner,water}
 }

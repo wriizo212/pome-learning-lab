@@ -124,6 +124,7 @@ export function fieldShift(env){
  });
  const cursor=document.createElement('i');cursor.className='sh-cursor';
  visitor.setHandControl((cmd,x,y)=>{
+  if(facility?.scope?.active){facility.scope.hand(cmd,x,y);return true}
   if(!panel.open){
    if(!adventure.active&&cmd==='inspect'&&facility?.interact())return true;
    if(!adventure.active&&cmd==='inspect'&&isField()&&visitor.isWalking()&&near()){interact();return true}

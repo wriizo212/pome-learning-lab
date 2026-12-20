@@ -82,7 +82,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  const flocPos=Array.from({length:16},()=>[0,0,0]);
  let last=0,hd=false;const micro=seeds(150,4,97);
 
- function update(t){
+ function update(t,occluded=false){
   const dt=Math.max(0,Math.min(.1,t-last));last=t;const cut=isCut();liquidClock.value=t;
   for(const s of surfaces){s.update(t);s.mat.opacity=cut?s.base*.55:s.base}for(const m of volumes)m.visible=cut;
   rockers.forEach((r,j)=>{r.position.y=.84+.012*Math.max(0,Math.sin(t*14+j*1.57))});
@@ -111,6 +111,9 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
    C.put('fibre',px,py,pz,.032,fb.spin+(fb.mode===0?t:0),fb.mode===1?.2:0);
   }
 
+  // Screen fibres above have state. Everything below is derived from absolute
+  // simulation time. Rebuild those instance matrices only for a visible plant.
+  if(occluded){C.end();return}
   /* UASB: hydrolysis → acidogenesis → methanogenesis */
   for(let i=0;i<S.uOrg.length;i++){if(!visible())continue;
    const [s0,s1,s2,s3,s4,s5,s6,s7,s8]=S.uOrg[i],f=(s0+t/10)%1;

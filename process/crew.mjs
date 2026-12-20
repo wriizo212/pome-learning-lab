@@ -343,7 +343,7 @@ export function populate(scene, materials, arcade=false){
  function worker(spec,index){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
   const dark=kitDark;
-  const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[];
+  const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[],grips=[];
   const vest=mat(spec.person==='Nadia'?0x36b7aa:KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
   if(!rig)oval(torso,vest,0,.18,0,.149,.218,.092);
   box(torso,navy,0,.262,-.093,.008,.104,.009);box(torso,stripe,-.075,.276,-.083,.052,.029,.01);
@@ -412,7 +412,9 @@ export function populate(scene, materials, arcade=false){
    const shoulder=pivot(torso,s*.143,.31,0),elbow=pivot(shoulder,s*.021,-.145,0);
    if(!rig){oval(shoulder,vest,s*.014,-.064,0,.064,.096,.061);oval(elbow,navy,0,-.054,0,.043,.077,.044);
    oval(shoulder,stripe,s*.014,-.03,0,.067,.012,.063)}
-   const hand=pivot(elbow,0,-.13,0);oval(hand,glove,0,0,0,.039,.045,.038);oval(hand,cuff,0,.036,0,.043,.02,.042);box(hand,glove,0,-.04,-.012,.032,.028,.022);arms.push([shoulder,elbow]);hands.push(hand);
+   const hand=pivot(elbow,0,-.13,0);
+   if(!rig){oval(hand,glove,0,0,0,.039,.045,.038);oval(hand,cuff,0,.036,0,.043,.02,.042);box(hand,glove,0,-.04,-.012,.032,.028,.022)}
+   arms.push([shoulder,elbow]);hands.push(hand);
   }
   if(rig){
    // Clothing, straps and role-specific kit are baked into the existing joint meshes.
@@ -424,8 +426,26 @@ export function populate(scene, materials, arcade=false){
     if(side===1)oval(head,kitDark,0,.116,.068,.095,.056,.045);
     if(spec.kit==='tech')oval(head,hat,side*.107,.1,.006,.027,.05,.045);
     const palm=hands[side===1?1:0];
-    oval(palm,glove,-side*.031,.004,-.021,.014,.03,.015);
-    for(let k=0;k<4;k++)box(palm,glove,.001,-.043,(k-1.5)*.014,.047,.024,.012);
+    // Opposed thumb, independent index and a common curl for the other three fingers.
+    const liner=spec.person==='Nadia'?mat(0x61c6c0):glove;
+    oval(palm,liner,0,0,0,.027,.043,.037);
+    oval(palm,dark,0,.039,0,.037,.018,.04);
+    oval(palm,liner,0,.029,0,.035,.013,.038);
+    box(palm,dark,side*.024,.002,0,.005,.038,.042);
+    box(palm,stripe,side*.027,.008,0,.003,.006,.029);
+    const pointer=pivot(palm,0,-.024,-.024),fingers=pivot(palm,0,-.024,0),thumb=pivot(palm,-side*.013,.01,-.021);
+    grips.push({pointer,fingers,thumb,side});
+    oval(thumb,liner,-side*.012,-.014,-.011,.013,.024,.012).rotation.z=-side*.6;
+    oval(thumb,liner,-side*.024,-.031,-.013,.011,.016,.011);
+    for(let k=0;k<4;k++){
+     const joint=k?fingers:pointer,z=k?(k-2)*.016+.008:0,len=[.031,.034,.031,.024][k];
+     oval(joint,liner,0,-len*.42,z,.012,len*.68,.009);
+     oval(joint,liner,-side*.008,-len,z,.009,.014,.008).rotation.z=-side*.55
+    }
+    // Padded ear, protective lens rim and two-tone shoulder epaulette.
+    oval(head,noseMat,side*.096,.086,-.004,.012,.019,.013);
+    box(torso,navy,side*.109,.309,.01,.064,.016,.082).rotation.z=-side*.18;
+    box(torso,stripe,side*.113,.319,-.013,.045,.004,.01);
    }
    // Radio grille, push-to-talk switch, stainless clips and hi-vis tape.
    for(let k=0;k<4;k++)box(torso,navy,.081,.24+k*.006,-.103,.032,.003,.004);
@@ -453,7 +473,7 @@ export function populate(scene, materials, arcade=false){
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb])];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   if(rig){
@@ -518,7 +538,16 @@ export function populate(scene, materials, arcade=false){
    if(rig){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
     plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
-    grasp(job,τ,dt,extra.tool,extra.press)
+    grasp(job,τ,dt,extra.tool,extra.press);
+    for(const h of grips){
+     const right=h.side>0,hold=!!(extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
+     const point=right&&(job==='assay'||job==='tablet');
+     const flex=hold?1.21:point?1.05:job==='talk'?.19+.15*Math.sin(τ*3.4):.32+.26*walk;
+     const k=1-Math.exp(-dt*16),sign=-h.side;
+     h.fingers.rotation.z+=(sign*flex-h.fingers.rotation.z)*k;
+     h.pointer.rotation.z+=(sign*(point?.01:flex*.85)-h.pointer.rotation.z)*k;
+     h.thumb.rotation.y+=(sign*(hold?.69:.16)-h.thumb.rotation.y)*k
+    }
    }
   }
   function body(time,walk,job,τ,extra,L,R){
@@ -556,7 +585,8 @@ export function populate(scene, materials, arcade=false){
    switch(job){
     case 'air':{const up=Math.max(-1,Math.min(1,(extra.vy||0)/3.6));for(const [i,[h,k]] of legs.entries()){h.rotation.x=(i?.15:.7)*(1-.4*up);k.rotation.x=-(i?.5:1.2)*(1-.3*up)}
      L[0].rotation.x=R[0].rotation.x=.4+.6*up;L[0].rotation.z=.6;R[0].rotation.z=-.6;L[1].rotation.x=R[1].rotation.x=.6;torso.rotation.x=-.12;head.rotation.x=.1;if(extra.carry)show(extra.carry);break}
-    case 'talk':{const g1=Math.max(0,Math.sin(τ*1.7)),g2=Math.sin(τ*2.3);R[0].rotation.x=.3+.35*g1;R[1].rotation.x=.95+.25*g2;inward(1,.28);L[0].rotation.x=.12+.15*Math.max(0,Math.sin(τ*1.1+2));L[1].rotation.x=.4;
+    case 'talk':{if(extra.carry==='bottle')show('bottle');const emphasis=.32+.68*(actor.voiceLevel??.62),g1=emphasis*Math.max(0,Math.sin(τ*1.7)),g2=emphasis*Math.sin(τ*2.3);hands[1].rotation.y=.4+.36*g2;hands[1].rotation.z=.19+.23*g1;torso.rotation.y=-.09*g1;torso.rotation.x=-.038*emphasis;R[0].rotation.x=.3+.35*g1;R[1].rotation.x=.95+.25*g2;inward(1,.28);L[0].rotation.x=.12+.15*Math.max(0,Math.sin(τ*1.1+2));L[1].rotation.x=.4;
+     if(extra.carry==='bottle'){R[0].rotation.x=.43;R[1].rotation.x=.78;inward(1,.1)}
      head.rotation.x=.05*Math.sin(τ*3.1);head.rotation.y=.12*Math.sin(τ*.7);pelvis.rotation.z=.02*Math.sin(τ*.5);break}
     case 'spray':{show('extinguisher');const sw=Math.sin(τ*2.2);R[0].rotation.x=1.15;R[1].rotation.x=.25;R[0].rotation.z=-.1+.25*sw;L[0].rotation.x=.8;L[1].rotation.x=1.1;inward(0,.35);torso.rotation.y=.25*sw;legs[0][0].rotation.x=.3;legs[1][0].rotation.x=-.2;torso.rotation.x=-.1;break}
     case 'rake':{const c=(τ%2.6)/2.6,s=c<.45?ease(c/.45):1-ease((c-.45)/.55);const t=tools.rake;if(!t)break;show('rake');
@@ -576,14 +606,19 @@ export function populate(scene, materials, arcade=false){
      L[0].rotation.x=1.3+.12*Math.sin(turn);R[0].rotation.x=1.3-.12*Math.sin(turn);L[1].rotation.x=R[1].rotation.x=.45;
      L[0].rotation.z=.25+.1*Math.cos(turn);R[0].rotation.z=-.25+.1*Math.cos(turn);torso.rotation.x=-.08;torso.rotation.y=.05*Math.sin(turn);
      head.rotation.x=-.05;break}
-    case 'clipboard':{show('clipboard');show('pen');const look=Math.sin(τ*.9)>0;
+    case 'clipboard':{show('clipboard');show('pen');const look=ease((Math.sin(τ*1.36)-.21)*1.55),stroke=(τ*1.26)%1;
      L[0].rotation.x=.75;L[1].rotation.x=1.25;inward(0,.42);
-     R[0].rotation.x=.7+.03*Math.sin(τ*12);R[1].rotation.x=1.15+.06*Math.sin(τ*15);inward(1,.36);
-     head.rotation.x=look?.22:-.38;head.rotation.y=look?.08*Math.sin(τ):0;break}
-    case 'tablet':{show('tablet');const look=Math.sin(τ*.7+1)>.35;
+     const write=1-look,ink=write*Math.sin(τ*24);
+     R[0].rotation.x=.66+.04*ink;R[1].rotation.x=1.03+.19*look+.055*ink;
+     inward(1,.48+write*(.14-.23*ease(stroke)));
+     hands[1].rotation.z=.22+.14*ink;hands[1].rotation.x=-.73+.055*ink;
+     hands[0].rotation.x=-1.77;
+     torso.rotation.x=-.073*write;torso.rotation.y=.054*write;
+     head.rotation.x=-.39+.47*look;head.rotation.y=.08*Math.sin(τ)*look-.097*write;break}
+    case 'tablet':{show('tablet');const look=ease((Math.sin(τ*.7+1)-.14)*2.3);
      L[0].rotation.x=.82;L[1].rotation.x=1.05;inward(0,.35);
      R[0].rotation.x=.72;R[1].rotation.x=1.05+.12*Math.max(0,Math.sin(τ*8));inward(1,.4);
-     head.rotation.x=look?.18:-.36;if(tools.tablet)tools.tablet.s.material.emissiveIntensity=.6+.4*Math.max(0,Math.sin(τ*3));break}
+     head.rotation.x=-.36+.54*look;if(tools.tablet)tools.tablet.s.material.emissiveIntensity=.6+.4*Math.max(0,Math.sin(τ*3));break}
     case 'dip':{const c=(τ%6)/6;const s=c<.3?ease(c/.3):c<.62?1:1-ease((c-.62)/.38);const t=tools.dipper;if(!t)break;show('dipper');
      torso.rotation.x=-(.12+.25*s);head.rotation.x=.1;legs[0][0].rotation.x=.25;legs[0][1].rotation.x=-.2;
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
@@ -595,7 +630,7 @@ export function populate(scene, materials, arcade=false){
      head.rotation.x=-.25-.14*reach;head.rotation.y=.14*Math.sin(τ*1.3);
      R[0].rotation.x=.52+.57*reach;R[1].rotation.x=.62+.29*reach-.12*tap;
      L[0].rotation.x=.24+.42*reach;L[1].rotation.x=.59+.31*reach;
-     inward(1,.19);inward(0,.12);hands[1].rotation.x=-.42-.22*tap;
+     inward(1,.19);inward(0,.12);hands[1].rotation.x=-.26-.12*tap;
      break
     }
     case 'test':{const c=(τ%9)/9;show('bottle');show('probe');torso.rotation.x=-.18;head.rotation.x=-.42;
@@ -649,10 +684,10 @@ export function populate(scene, materials, arcade=false){
    const dt=lastTime===null?1:time-lastTime;lastTime=time;const k=dt<0||dt>.5?1:1-Math.exp(-dt*(walk>0?16:9));
    blendJoints.forEach((j,i)=>{const m=memory[i];m[0]+=(j.rotation.x-m[0])*k;m[1]+=(j.rotation.y-m[1])*k;m[2]+=(j.rotation.z-m[2])*k;j.rotation.set(m[0],m[1],m[2])});
    memY+=(pelvis.position.y-memY)*k;memX+=(pelvis.position.x-memX)*k;pelvis.position.y=memY;pelvis.position.x=memX;
-   const b=Math.sin(time*1.9+index);if(chest)chest.scale.set(1+.012*b,1+.006*b,1+.018*b);
+   const b=.83*Math.sin(time*(1.48+.08*index)+index)+.17*Math.sin(time*3.12+index);if(chest)chest.scale.set(1+.012*b,1+.006*b,1+.018*b);
    if(rig){
     torso.position.y+=.0032*b;
-    if(!walk){head.rotation.x+=.016*Math.sin(time*1.7+index);torso.rotation.z+=.008*Math.sin(time*1.35+index)}
+    if(!walk){torso.rotation.x+=.012*b;head.rotation.x+=.016*Math.sin(time*1.7+index);torso.rotation.z+=.008*Math.sin(time*1.35+index)}
    }
    const blink=(time+index*1.3)%(3.26+index*.21);eyes.scale.y=blink<.15?1-.93*Math.sin(blink/.15*Math.PI):1;
    const speech=rig&&actor.voiceLevel!=null?actor.voiceLevel:Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
@@ -660,6 +695,12 @@ export function populate(scene, materials, arcade=false){
    if(rig){
     // Gaze leads a nod. Subtle head stabilisation damps shoulder roll on a run.
     head.rotation.z-=.38*torso.rotation.z;
+    // Keep a carried sample upright while the forearm moves.
+    if(props.bottle?.visible){
+     const arm=arms[1];
+     props.bottle.rotation.x=-(torso.rotation.x+arm[0].rotation.x+arm[1].rotation.x+hands[1].rotation.x);
+     props.bottle.rotation.z=-arm[0].rotation.z
+    }
     if(talking){head.rotation.x+=.058*Math.sin(time*6.5)*speech;head.rotation.y+=.035*Math.sin(time*3.1)}
     eyes.position.x=.0023*Math.tanh(4*Math.sin(time*1.45+index*2.1));
     mouth.scale.x=1-.06*(mouth.scale.y-1)

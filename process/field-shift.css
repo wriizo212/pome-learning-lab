@@ -127,3 +127,45 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
 .reactor-view .lab-chat button[aria-pressed=true]{color:#183326;background:#daf6ad}
 .reactor-view .lab-chat button.lab-close{float:right;font-size:18px;padding:0 6px}
 @media(max-width:680px){.lab-chat{width:94%;max-height:51%;padding:9px}.lab-chat p{font-size:12px}.lab-chat div{flex-wrap:nowrap;overflow:auto}.reactor-view .lab-chat div button{flex:none}}
+
+/* The eyepiece takes over the reactor viewport, including fullscreen. */
+.optics{position:absolute;inset:0;z-index:39;background:#071f21;color:#e6f5ed;display:grid;grid-template-columns:1fr min(42%,355px);font:500 13px/1.35 system-ui;container-type:inline-size}
+.optics[hidden],.optic-quiz[hidden]{display:none}
+.optic-view{position:relative;display:grid;place-items:center;min-height:0;min-width:0;background:radial-gradient(ellipse at 50% 50%,#205053,#04191d 82%);container-type:size}
+.optics .optic-view canvas{display:block;position:static;aspect-ratio:1;width:min(86cqw,82cqh)!important;height:min(86cqw,82cqh)!important;max-width:100%;border-radius:50%;box-shadow:0 0 0 6px #0b191b,0 0 0 7px #648e8e,0 0 0 12px #102e31,0 0 0 13px #3d686d,0 20px 44px #0008;cursor:grab;touch-action:none}
+.optics .optic-view canvas:active{cursor:grabbing}
+.optic-title,.optic-state,.optic-zoom,.optic-panel small{font:bold 11px/1.3 ui-monospace,monospace;letter-spacing:.09em;color:#acdbd0}
+.optic-title,.optic-state,.optic-zoom{position:absolute;left:17px;top:13px}
+.optic-state,.optic-zoom{bottom:12px;top:auto;color:#dcf99a}
+.optic-state{left:auto;right:17px}
+.optic-panel{position:relative;overflow:auto;min-height:0;overscroll-behavior:contain;background:linear-gradient(120deg,#11373b,#0b2629);padding:18px 20px;border-left:1px solid #345557;scrollbar-width:thin}
+.optic-panel h3{font:700 21px/1.16 system-ui;letter-spacing:-.03em;margin:7px 0;color:white}
+.optic-panel p{font:500 13px/1.35 system-ui;color:#c1dad7;margin:8px 0 13px}
+.optic-panel label{display:block;margin:11px 0 5px;color:#d8e5db;font-weight:650}
+.optic-panel output{float:right;color:#d6f894;font:700 14px monospace}
+.optic-panel input{display:block;cursor:pointer;accent-color:#cefa76;width:100%;margin:4px 0 9px;height:23px}
+.optic-row{display:flex;gap:6px}
+.reactor-view .optic-panel button{background:#133b3e;border:1px solid #4d7373;border-radius:8px;color:#e4f2ee;padding:8px 5px;flex:1;font:650 13px/1.3 system-ui;cursor:pointer}
+.reactor-view .optic-panel button[aria-pressed=true]{color:#d1ffee;border-color:#60d8bc;background:#1e5752}
+.reactor-view .optics .optic-close{position:absolute;right:9px;top:6px;padding:3px 9px;font-size:19px;background:#113535;border:1px solid #72b8a6;color:white;border-radius:9px;z-index:3}
+.reactor-view .optic-panel .optic-save{width:100%;background:#d9f69a;color:#0b302f;padding:10px}
+.reactor-view .optic-panel .optic-save:disabled{opacity:.48;cursor:default}
+.optic-panel .optic-note{color:#dbfc9f;margin-bottom:0}
+.optic-quiz{padding-top:9px}.optic-quiz strong{display:block;margin-bottom:6px;color:white}
+.reactor-view .lab-hud .scope-go{border-color:#83d4be;color:#ceffdf}
+@container(max-width:650px){
+ .optic-panel{padding:8px}.optic-panel h3{font-size:16px}.optic-panel small{display:none}.optic-panel p{font-size:12px}
+ .reactor-view .optic-panel button{font-size:11px;padding:7px 3px}
+ .optic-state,.optic-zoom,.optic-title{font-size:10px}
+}
+@media(max-width:850px){.lab-hud{width:96%;max-width:96%;flex-wrap:wrap}.reactor-view .lab-hud button{padding:5px 7px}.lab-hint{max-width:95%}}
+
+.optic-pair{display:flex;justify-content:space-around;text-align:center;margin-bottom:7px;font:600 11px monospace}
+.optics .optic-pair canvas{position:static;display:block;width:clamp(44px,9cqw,76px)!important;height:auto!important;border-radius:50%;border:1px solid #85a49b;margin:4px auto}
+.optics .sh-cursor{position:absolute;pointer-events:none;z-index:2}
+@media(max-width:600px){
+ .reactor-frame:has(.optics:not([hidden])){height:min(68dvh,510px);min-height:350px}
+ .optics{grid-template-columns:1fr min(47%,210px)}
+ .optic-panel .optic-row{flex-wrap:wrap}
+ .optic-title{font-size:9px;letter-spacing:0;left:6px}
+}

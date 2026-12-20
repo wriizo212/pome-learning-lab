@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {X,Z,wall,fixture,stationAt,stations,inside,doorwayActive} from './lab-plan.mjs';
+import scope from './scope-mesh.mjs';
 import data from './instrument-mesh.mjs';
 import {lines} from './lab-lines.mjs';
 import {statSync} from 'node:fs';
@@ -9,7 +10,7 @@ lines.forEach(([,line],i)=>{
  assert.ok(line.length>40);
  assert.ok(statSync(new URL('./cast/nadia-'+i+'.mp3',import.meta.url)).size>20000)
 });
-for(const [packed,indices] of Object.values(data)){
+for(const [packed,indices] of [...Object.values(data),...Object.values(scope)]){
  const points=Buffer.from(packed,'base64'),triangles=Buffer.from(indices,'base64');
  assert.equal(points.length%12,0);assert.equal(triangles.length%6,0);
  for(let j=0;j<triangles.length;j+=2)assert.ok(triangles.readUInt16LE(j)<points.length/12)
