@@ -1,3 +1,5 @@
+import {shiftWeather} from './shift-weather.mjs?v=shift41';
+import {fieldShift} from './field-shift.mjs?v=shift41';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
@@ -5,16 +7,16 @@ import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=mill40';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
-import {reactorScenery} from './reactor-scenery.mjs?v=mill39';
+import {reactorScenery} from './reactor-scenery.mjs?v=shift41';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=mill40';
+import {reactorPlay} from './play.mjs?v=shift41';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=mill40';
-import {explore} from './explore.mjs?v=mill39';
-import {reactorProcess} from './reactor-flows.mjs?v=mill39';
-import {legend} from './molecules.mjs?v=mill39';
+import {populate} from './crew.mjs?v=shift41';
+import {explore} from './explore.mjs?v=shift41';
+import {reactorProcess} from './reactor-flows.mjs?v=shift41';
+import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';
@@ -109,10 +111,19 @@ async function build(){
  group=groups[4];for(let j=0;j<3;j++)box(3.2,.24+j*.087,-1.95,1.9,.075,.96,[base,cement,sludge][j]);
  pipe([2.32,.17,-1.64],[4.18,.17,-1.64],.051,teal);
  batchStations(groups,pickables,solids,movers);
+ // The merged station shells never change local transforms. Rotors remain live.
+ scene.matrixAutoUpdate=false;
+ for(const group of groups){
+  group.updateMatrix();group.matrixAutoUpdate=false;
+  for(const mesh of group.children)if(!movers.has(mesh)&&mesh.isMesh){
+   mesh.updateMatrix();mesh.matrixAutoUpdate=false
+  }
+ }
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
  const world=populate(scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
  const flows=reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
  const scenery=reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ const weather=shiftWeather(scene,sun,rim,scenery,flows);dynamic.push(weather.update);
  dynamic.push(processDetail(scene,scenery.recovery,world,{steel,brass,dark,teal}));
 
  environment(renderer,scene,{intensity:.45});
@@ -131,7 +142,16 @@ async function build(){
  stream(scenery.airMain,.055,0xe9f6ff);stream(scenery.reusePipe,.06,0x9fe3d6);stream([[5.38,.34,.7],[6.15,.34,.7]],.07,0x9fe3d6,2);
  const parcelMesh=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshStandardMaterial({color:0xffffff,emissive:0x444444,roughness:.3}),parcels.length);
  parcels.forEach((p,i)=>parcelMesh.setColorAt(i,p.tint));parcelMesh.castShadow=false;parcelMesh.frustumCulled=false;scene.add(parcelMesh);
- const pm=new T.Object3D(),pv=new T.Vector3();dynamic.push(t=>{parcels.forEach((p,i)=>{p.path.getPoint((t*p.speed+p.k)%1,pv);pm.position.copy(pv);pm.scale.setScalar(p.r);pm.updateMatrix();parcelMesh.setMatrixAt(i,pm.matrix)});parcelMesh.instanceMatrix.needsUpdate=true});
+ const pv=new T.Vector3(),matrices=parcelMesh.instanceMatrix;
+ matrices.setUsage(T.DynamicDrawUsage);
+ parcels.forEach((p,i)=>{const k=i*16;matrices.array[k]=matrices.array[k+5]=matrices.array[k+10]=p.r});
+ dynamic.push(t=>{
+  for(let i=0;i<parcels.length;i++){
+   const p=parcels[i];p.path.getPoint((t*p.speed+p.k)%1,pv);
+   pv.toArray(matrices.array,i*16+12)
+  }
+  matrices.needsUpdate=true
+ });
  const molecules=view.querySelector('[data-command=molecules]');legend(view.querySelector('.reactor-frame'),{open:false});
  const descriptions=[
   'Inlet and bar screen · Hot raw POME (about 80 °C, COD typically around 50,000 mg/L) pours in from the mill. The bars catch fibre and shell, and the operator rakes them into the skip. Oil floats as droplets, while water, dissolved organics (COD) and ammonium flow on to the reactor.',
@@ -181,7 +201,8 @@ async function build(){
  canvas.onwheel=e=>{e.preventDefault();zoom(Math.sign(e.deltaY)*.6)};
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
- function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;diagram.style.display=active||panel.dataset.ponds3d?'none':'';
+ const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
+ function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
    else{
@@ -224,15 +245,15 @@ async function build(){
   }
  }finally{view.removeAttribute('aria-busy');view.inert=false}
  ready=true;last=performance.now();
- function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;if(!vis||view.hidden||document.hidden){budget.idle();return}
+ function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;if(!vis||view.hidden||document.hidden||shift.open){budget.idle();return}
  if(!fitCanvas())return;
  budget.tick(now);if(adventure.active?!adventure.paused:!paused)t+=dt;dynamic.forEach(fn=>fn(t));
  if(adventure.active){visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
- const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();
+ const walking=visitor.frame(dt);play.update(dt);shift.update(dt);if(!walking)orbitCamera();
  hd.update(walking?0:d,walking?visitor.position:focus);visibility.update(camera,renderer.shadowMap.needsUpdate);renderer.render(scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
- if(new URLSearchParams(location.search).has('debug'))window.__pome={renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

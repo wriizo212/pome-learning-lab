@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {waterMaterial} from './flow-surface.mjs?v=mill39';
+import {waterMaterial} from './flow-surface.mjs?v=shift41';
 
 /*
  Shared chemistry kit: ball-and-stick molecules (CPK colours) and particles that the
@@ -83,15 +83,38 @@ export function kit(detail=1){
 
 // Pools hold instanced copies; the scene fills them every frame.
 export function chemistry(scene,capacity={},enlarge=1.3,{density=1,detail=1}={}){
- const {G,M}=kit(detail);const pools={};const o=new T.Object3D();const root=new T.Group();root.name='chemistry';scene.add(root);
+ const {G,M}=kit(detail);const pools={};const root=new T.Group();root.name='chemistry';scene.add(root);
  const defaults={ch4:160,co2:160,o2:220,h2o:320,nh4:40,no3:40,h2s:24,acetate:60,cod:160,oil:40,fibre:40,floc:60,granule:40,bubble:260,steam:60,spark:40};
  for(const [k,n] of Object.entries({...defaults,...capacity})){const m=new T.InstancedMesh(G[k],M[k],n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.count=0;m.userData.capacity=n;root.add(m);pools[k]={mesh:m,used:0,n,seq:0}}
  // Density thins every kind evenly (lighter tiers draw fewer copies).
  function keep(p){p.seq++;return density>=1||Math.floor(p.seq*density)!==Math.floor((p.seq-1)*density)}
- function put(kind,x,y,z,s=1,spin=0,tilt=0){const p=pools[kind];if(!p||p.used>=p.n||s<=.001||!keep(p))return;o.position.set(x,y,z);o.rotation.set(tilt+spin*.7,spin,spin*.4);o.scale.setScalar(s*enlarge);o.updateMatrix();p.mesh.setMatrixAt(p.used++,o.matrix)}
- function stretch(kind,x,y,z,sx,sy,sz,ry=0){const p=pools[kind];if(!p||p.used>=p.n||!keep(p))return;o.position.set(x,y,z);o.rotation.set(0,ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();p.mesh.setMatrixAt(p.used++,o.matrix)}
- function begin(){for(const p of Object.values(pools)){p.used=0;p.seq=0}}
- function end(){for(const p of Object.values(pools)){p.mesh.count=p.used;p.mesh.instanceMatrix.needsUpdate=true}}
+ // Write the XYZ rotation directly to the instance palette. In particular,
+ // bubbles and straight parcels need no Euler -> quaternion -> matrix work.
+ const slots=Object.values(pools);
+ function write(p,x,y,z,sx,sy,sz,rx,ry,rz){
+  const out=p.mesh.instanceMatrix.array,k=16*p.used++;
+  const a=rx?Math.cos(rx):1,b=rx?Math.sin(rx):0,c=ry?Math.cos(ry):1,d=ry?Math.sin(ry):0,e=rz?Math.cos(rz):1,f=rz?Math.sin(rz):0;
+  out[k]=c*e*sx;out[k+1]=(a*f+b*e*d)*sx;out[k+2]=(b*f-a*e*d)*sx;
+  out[k+4]=-c*f*sy;out[k+5]=(a*e-b*f*d)*sy;out[k+6]=(b*e+a*f*d)*sy;
+  out[k+8]=d*sz;out[k+9]=-b*c*sz;out[k+10]=a*c*sz;
+  out[k+12]=x;out[k+13]=y;out[k+14]=z
+ }
+ function put(kind,x,y,z,s=1,spin=0,tilt=0){
+  const p=pools[kind];if(!p||p.used>=p.n||s<=.001||!keep(p))return;
+  s*=enlarge;write(p,x,y,z,s,s,s,tilt+spin*.7,spin,spin*.4)
+ }
+ function stretch(kind,x,y,z,sx,sy,sz,ry=0){
+  const p=pools[kind];if(!p||p.used>=p.n||!keep(p))return;
+  write(p,x,y,z,sx,sy,sz,0,ry,0)
+ }
+ function begin(){for(const p of slots){p.used=0;p.seq=0}}
+ function end(){
+  for(const {mesh,used} of slots){
+   mesh.count=used;if(!used)continue;
+   const attr=mesh.instanceMatrix;
+   attr.clearUpdateRanges();attr.addUpdateRange(0,used*16);attr.needsUpdate=true
+  }
+ }
  // Swap every pool to another detail level (used by zoom-in HD) without reallocating instances.
  function setDetail(d){const next=kit(d);for(const [k,p] of Object.entries(pools))if(next.G[k])p.mesh.geometry=next.G[k]}
  return {put,stretch,begin,end,root,pools,show(v){root.visible=v},setDensity(d){density=d},setDetail};

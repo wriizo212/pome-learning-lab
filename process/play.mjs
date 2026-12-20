@@ -258,11 +258,11 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  let spray=0,dig=0,valveTurning=0;
  function readLog(){faceZone(cfg.logZone);showCard(null,cfg.log({isPond,isPolluted,t:performance.now()/1000}));complete('power')}
  function turnValve(){faceZone('valve');if(!visitor.act('valve',3,()=>{flows.trim?.();say(pond?'Inlet adjusted. Watch the flow into the first pond.':'Feed trimmed: the reactor gets a steadier, gentler load.')}))return;valveTurning=3;sound.fx.squeak();setTimeout(()=>sound.fx.squeak(),1200)}
- function testSample(){faceZone(cfg.benchZone);world.equip(visitor.player,'probe');if(!visitor.act('test',4.5,()=>{const src=sample;showCard(null,cfg.samples[src]({isPolluted,isPond}));sound.fx.beep(0);if(src===cfg.sampleQuest)complete('sample');sample=null;heldEl.textContent='Holding: Sample bottle (empty)'}))return;sound.fx.click()}
+ function testSample(){faceZone(cfg.benchZone);world.equip(visitor.player,'probe');if(!visitor.act('test',4.5,()=>{const src=sample;showCard(null,cfg.samples[src]({isPolluted,isPond}));sound.fx.beep(0);canvas.dispatchEvent(new CustomEvent('sample-tested',{detail:src}));if(src===cfg.sampleQuest)complete('sample');sample=null;heldEl.textContent='Holding: Sample bottle (empty)'}))return;sound.fx.click()}
  function use(){if(!held||visitor.busy())return;const k=held.kind;
   if(k==='bottle'){if(sample){sample=null;heldEl.textContent='Holding: Sample bottle (empty)';sound.fx.splash();say('Sample poured away.');return}
    const z=Object.keys(cfg.samples).find(inZone);if(!z){say(cfg.sampleHint);return}
-   faceZone(z);world.equip(visitor.player,'dipper');visitor.act('dip',4,()=>{sample=z;heldEl.textContent='Holding: Sample bottle ('+cfg.sampleNames[z]+')';say('Bottle filled. Take it to the field bench and press E to test it.')});setTimeout(()=>sound.fx.splash(),1300);return}
+   faceZone(z);world.equip(visitor.player,'dipper');visitor.act('dip',4,()=>{sample=z;canvas.dispatchEvent(new CustomEvent("sample-filled",{detail:z}));heldEl.textContent='Holding: Sample bottle ('+cfg.sampleNames[z]+')';say('Bottle filled. Take it to the field bench and press E to test it.')});setTimeout(()=>sound.fx.splash(),1300);return}
   if(k==='rake'){if(!inZone(cfg.rakeZone)){say(pond?'Stand at the yellow rail beside the oil trap.':'Stand at the screen to rake it.');return}faceZone(cfg.rakeZone);visitor.act('rake',5.2,()=>{const n=flows.clearScreen?.()||0;say(pond?'Oil trap skimmed. Watch fresh oil drift in.':n?`Screen cleared: ${n} pieces of fibre lifted out.`:'The screen is already clean.');complete('screen')});[0,1300,2600,3900].forEach(t=>setTimeout(()=>sound.fx.scrape(),t+700));return}
   if(k==='shovel'){if(!inZone(cfg.shovelZone)){say('Stand at the edge of the drying area to turn the cake.');return}faceZone(cfg.shovelZone);visitor.act('shovel',6.4,()=>{flows.turnBed?.(visitor.position.x);say('Cake turned: the wet underside now faces the sun.');complete('cake')});dig=6.4;[0,3200].forEach(t=>setTimeout(()=>sound.fx.shovel(),t+500));return}
   if(k==='detector'){visitor.act('detector',3.5,gasReading);[0,500,1000,1500,2000,2500].forEach(t=>setTimeout(()=>sound.fx.beep(.2),t));return}
@@ -334,7 +334,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   const it=nearestItem();ring.visible=!!it;if(it){ring.position.set(it.mesh.position.x,it.mesh.position.y+.02,it.mesh.position.z);ring.scale.setScalar(1+.1*Math.sin(performance.now()/200))}
  }
  renderQuests();
- return {update,handleClick,showInfo:key=>showCard(key),sound};
+ return {update,handleClick,showInfo:key=>showCard(key),sound,radio:i=>openTalk(i,true)};
 }
 
 /* ======================= scene configs ======================= */

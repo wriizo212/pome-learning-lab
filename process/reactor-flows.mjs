@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock} from './molecules.mjs?v=mill39';
+import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock} from './molecules.mjs?v=shift41';
 
 /*
  Molecular process layer for the UASB + aerobic cutaway (index.html simulator).
@@ -151,7 +151,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
   }
 
   /* AERATION: diffused air, floc respiration and nitrification */
-  for(let i=0;i<S.bub.length;i++){if(!visible())continue;
+  for(let i=0;i<S.bub.length;i++){if(!visible()||(airFault&&i%4!==0))continue;
    const [s0,s1,s2]=S.bub[i],row=Math.floor(i/21),col=Math.floor((i%21)/3),dx=.85+col*.31,dz=diffuserRows[row];
    const f=(s0+t/1.8)%1,px=dx+(s1-.5)*.07+.025*Math.sin(t*6+s2*9),pz=dz+(s2-.5)*.07+.02*Math.cos(t*5+s1*9),py=.56+f*.38;
    const pop=1-smooth(band(f,.9,1));
@@ -162,7 +162,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
    flocPos[j][0]=.75+s2*2.15+.05*Math.sin(t*.7+s3*9);flocPos[j][1]=.63+.24*Math.sin(th);flocPos[j][2]=.5+.88*Math.cos(th);
    if(visible())C.put('floc',...flocPos[j],.05+.025*s3,t*.4+s2*9);
   }
-  for(const [s0,s1,s2,s3,s4] of S.dO2){if(!visible())continue;
+  for(const [s0,s1,s2,s3,s4] of S.dO2){if(!visible()||(airFault&&s0>.3))continue;
    const f=(s0+t/6)%1,row=diffuserRows[Math.floor(s1*3)],sx=.85+Math.floor(s2*7)*.31;
    const k=smooth(f),tx=.6+s3*2.4,tz=-.5+s4*2;
    C.put('o2',sx+(tx-sx)*k,.66+.18*Math.sin(f*3.14)+.05*s3,row+(tz-row)*k,.024*(1-smooth(band(f,.8,1))),t*2+s3*9);
@@ -223,5 +223,6 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  }
  // The player can rake the screen: everything stuck on it lifts off.
  function clearScreen(){let n=0;for(const fb of fibres)if(fb.mode===1){fb.mode=2;fb.k=0;n++}return n}
- return {update,chem,setHD(on){hd=on},clearScreen};
+ let airFault=false;
+ return {update,chem,setAirFault(on){airFault=on},setHD(on){hd=on},clearScreen};
 }

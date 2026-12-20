@@ -22,7 +22,7 @@ function slopes(){
 }
 export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
  const uniforms={
-  clock:time,noiseMap:{value:slopes()},tint:{value:new T.Color(color)},alpha:{value:opacity},
+  weather:{value:new T.Vector3()},clock:time,noiseMap:{value:slopes()},tint:{value:new T.Color(color)},alpha:{value:opacity},
   source:{value:new T.Vector4(...spot)},rows:{value:new T.Vector3(rows[0]??99,rows[1]??99,rows[2]??99)},
   chop:{value:calm},gloss:{value:rough<.1?1:0}
  };
@@ -46,7 +46,7 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
    }`,
   fragmentShader:`
    uniform sampler2D noiseMap;
-   uniform float clock,alpha,chop,gloss;
+   uniform vec3 weather;uniform float clock,alpha,chop,gloss;
    uniform vec4 source;uniform vec3 tint;
    varying vec3 wp;varying vec2 motion;
    void main(){
@@ -59,11 +59,23 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
     p-=tangent*swirl*(.17+.045*cos(23.*radius-clock*3.));
     vec3 a=texture2D(noiseMap,p*.89+clock*vec2(-.041,.035)).rgb;
     vec3 b=texture2D(noiseMap,p.yx*vec2(1.76,-2.07)+clock*vec2(.024,.057)+a.rg*.046).rgb;
-    float agitation=motion.x+motion.y;
+    float agitation=motion.x*(1.-.82*weather.z)+motion.y;
+    // Rain contact rings. Random phase and centre per world-space cell.
+    float rain=weather.x;
+    float impactRing=0.;
+    if(rain>.001){
+     vec2 uv=wp.xz*4.6;vec2 tile=floor(uv);
+     vec3 seed=texture2D(noiseMap,(tile+.5)/128.).rgb;
+     float phase=fract(clock*1.6+seed.b*8.);
+     vec2 ripple=fract(uv)-.5+(seed.rg-.5)*.32;
+     float wave=(length(ripple)-.35*phase)*42.;
+     impactRing=rain*(1.-phase)*cos(wave)*exp(-abs(wave)*.33);
+    }
     vec2 grad=(a.rg-.5+.62*(b.gr-.5))*(.49+agitation*.85+chop*.3);
     vec2 toSource=p-source.xy;
     grad+=toSource*(motion.y*1.25*cos(length(toSource)*38.-clock*7.));
     grad+=swirl*(.17*tangent+.21*outlet*sin(45.*radius+clock*4.));
+    grad+=vec2(impactRing,-impactRing)*.53;
     vec3 n=normalize(vec3(grad.x,1.,grad.y));
     vec3 view=normalize(cameraPosition-wp);
     float facing=abs(dot(view,n));
@@ -82,8 +94,10 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
     float froth=smoothstep(.48,.76,cell*.55+b.b*.45);
     float foam=smoothstep(.59,.83,b.b*.53+a.b*.47+agitation*.25);
     foam*=min(1.,agitation*1.45);
-    foam=max(foam,froth*min(1.,motion.x*.89+motion.y+.38*swirl));
+    foam=max(foam,froth*min(1.,motion.x*(1.-.82*weather.z)*.89+motion.y+.38*swirl));
     rgb=mix(rgb,vec3(.85,.92,.82),foam*.87);
+    rgb=mix(rgb,vec3(.35,.15,.052),.23*weather.z*(1.-raw));
+    rgb=(rgb+vec3(.32)*max(impactRing,0.))*(1.-.27*rain-.53*weather.y);
     float cover=min(.96,alpha+.18*fresnel+.34*foam+.2*pow(gleam,32.));
     if(!gl_FrontFacing)cover*=.48;
     gl_FragColor=vec4(rgb,cover);

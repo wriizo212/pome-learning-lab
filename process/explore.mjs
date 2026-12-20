@@ -67,7 +67,9 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  canvas.addEventListener('click',()=>{if(picker.value!=='orbit'&&!frameEl.querySelector('.play-talk:not([hidden]),.learn-quiz:not([hidden]),.play-card:not([hidden])')&&document.pointerLockElement!==canvas&&canvas.requestPointerLock&&!matchMedia('(pointer:coarse)').matches){try{canvas.requestPointerLock()?.catch?.(()=>{})}catch{}}});
  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&picker.value!=='orbit')look(e.movementX*.0024,e.movementY*.002)});
  document.addEventListener('pointerlockchange',()=>{frameEl.classList.toggle('locked',document.pointerLockElement===canvas)});
+ let handControl=null;
  const stop=gestures(controls.querySelector('.hand-start'),video,controls.querySelector('.tracking'),(cmd,x,y)=>{
+  if(handControl?.(cmd,x,y)){forward=turn=vertical=0;marker.hidden=true;return}
   if(cmd==='aim'){marker.hidden=false;marker.style.left=(x*100)+'%';marker.style.top=(y*100)+'%';return}if(cmd==='hideAim'){marker.hidden=true;return}
   forward=turn=vertical=0;if(cmd==='clear')return;
   if(cmd==='role'){role.selectedIndex=(role.selectedIndex+1)%role.options.length;role.onchange();return}
@@ -122,7 +124,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   const fov=baseFov+pace*7+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;
  }
- return {frame,look,setMode,on,isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
+ return {frame,look,setMode,on,setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
   get player(){return player},get position(){return pos},get heading(){return bodyYaw},get viewHeading(){return heading},get stamina(){return stamina},
   act(job,dur,done){if(action)return false;action={job,dur,t:0,done};vel.set(0,0);return true},busy:()=>!!action,
   setHeld(name){held=name},

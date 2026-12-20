@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {Scene,MeshBasicMaterial} from './three.module.min.js';
+import {Scene,MeshBasicMaterial,Object3D} from './three.module.min.js';
 import {reactorProcess} from './reactor-flows.mjs';
 
 // Only the drying bed texture uses the DOM. Exercise the real instance matrices.
@@ -11,6 +11,18 @@ const m=new MeshBasicMaterial();
 const flow=reactorProcess(new Scene(),{
  x:-1.4,steel:m,brass:m,dark:m,teal:m,cement:m,world:{activity:noop},isCut:()=>true
 });
+// Compare every matrix component with the original Three.js transform.
+flow.chem.setDensity(1);flow.chem.begin();
+const reference=new Object3D();
+for(let i=0;i<20;i++){
+ const spin=i*.13,tilt=1-i*.07;
+ flow.chem.put('o2',i,.5,2,.1,spin,tilt);
+ reference.position.set(i,.5,2);reference.rotation.set(tilt+spin*.7,spin,spin*.4);
+ const raw=flow.chem.pools.o2.mesh.instanceMatrix.array;
+ reference.scale.setScalar(Math.hypot(...raw.subarray(i*16,i*16+3)));reference.updateMatrix();
+ reference.matrix.elements.forEach((a,j)=>assert.ok(Math.abs(a-raw[16*i+j])<1e-6,'instance transform'))
+}
+flow.chem.end();
 function outlet(t){
  flow.update(t);
  const points=[];
