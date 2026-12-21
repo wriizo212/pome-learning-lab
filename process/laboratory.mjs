@@ -1,9 +1,9 @@
-import {receptionStation} from './handover.mjs?v=lab47';
+import {receptionStation} from './handover.mjs?v=lab48';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {opticalBench} from './optical-bench.mjs?v=lab43';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab47';
+import {labModel} from './lab-model.mjs?v=lab48';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
@@ -32,6 +32,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  }
  optical.onclick=examine;
  let rinseTime=4;
+ const byLight=p=>p.x<X-1.38&&Math.abs(p.z-Z-2.46)<.42;
  const byColumn=p=>p.x>X+1.45&&Math.abs(p.z-Z-1.48)<.55;
  const bySink=p=>p.x>X+1.45&&Math.abs(p.z-Z-2.55)<.51;
  const byScope=p=>p.x>X+1.45&&p.z>Z+3.12&&p.z<Z+3.97;
@@ -71,9 +72,11 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  const columnBtn=document.createElement('button');columnBtn.hidden=true;columnBtn.textContent='J · Settling';
  columnBtn.className='lab-column';ask.before(columnBtn);
  columnBtn.onclick=()=>verify(true);
+ const lightBtn=document.createElement('button');lightBtn.hidden=true;lightBtn.textContent='K · Light';
+ lightBtn.className='lab-light';ask.before(lightBtn);lightBtn.onclick=()=>verify('light');
  function verify(column=false){
   if(!insideLast||visitor.busy()||scope.active||machine.active||intake.active||shift.open||adventure.active)return;
-  finishTalk();intake.open(clock,column===true)
+  finishTalk();intake.open(clock,column==='light'?'light':column===true)
  }
  intakeBtn.onclick=verify;
  const spinBtn=document.createElement('button');spinBtn.className='lab-spin';spinBtn.hidden=true;
@@ -159,6 +162,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if(visitor.busy()||scope.active||machine.active||intake.active)return true;
   const p=position(),i=atBench();
   if(i>=0)read(i);
+  else if(byLight(p))verify('light');
   else if(atDesk(p))verify();
   else if(byRotor(p))balance();
   else if(byScope(p))examine();
@@ -181,6 +185,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  canvas.addEventListener('keydown',e=>{
   if(shift.open||adventure.active||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(talking&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].includes(e.code))finishTalk();
+  if(e.code==='KeyK'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify('light');return}
   if(e.code==='KeyJ'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify(true);return}
   if(e.code==='KeyH'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify();return}
   if(e.code==='KeyC'&&insideLast){e.preventDefault();e.stopImmediatePropagation();balance();return}
@@ -259,11 +264,11 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    }
   }
   if(near!==nearby){hud.hidden=!near;nearby=near;view.classList.toggle('near-lab',near)}
-  if(within!==insideLast){columnBtn.hidden=intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
+  if(within!==insideLast){lightBtn.hidden=columnBtn.hidden=intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
   if(near){
    const i=atBench(),fresh=shift.sample;
    const label=current?'Reading '+names[current.i]+'…':i>=0?'G · '+names[i]+(fresh?'  /  Sample':'  /  Practice'):
-    !within?'Walk forward · Automatic doors':atDesk(p)?'G · Check ticket':byRotor(p)?'G · Balance rotor':byColumn(p)?'J · Read settling column':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
+    !within?'Walk forward · Automatic doors':byLight(p)?'K · Light bench':atDesk(p)?'G · Check ticket':byRotor(p)?'G · Balance rotor':byColumn(p)?'J · Read settling column':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
     '01 DO    /    02 pH    /    03 COD   ·   G at bench';
    const text=clock<until&&!current&&(i<0||notice.includes("· "+names[i]))?notice:label;
    if(action.textContent!==text)action.textContent=text
@@ -276,6 +281,15 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if(!enclosed)resetGaze()
   if(activated!==within){activated=within;if(within)visitor.player.g.traverse(o=>o.layers.enable(2))}
  }
- const api={scope,machine,intake,refreshLog(){reception.showLog(shift.log())},inspectTicket(dt){room.visible=true;intake.update(dt);restrictRoom(intake.cam)},inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
+ // The station camera is fixed until resize, a mode switch or re-entry.
+ // Recheck the static room only then. Dynamic hands and trays remain live.
+ let lastView=-1;
+ function inspectTicket(dt){
+  room.visible=true;intake.update(dt);
+  if(lastView!==intake.revision){
+   restrictRoom(intake.cam);lastView=intake.revision
+  }
+ }
+ const api={scope,machine,intake,refreshLog(){reception.showLog(shift.log())},inspectTicket,inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
  shift.setFacility(api);return api
 }

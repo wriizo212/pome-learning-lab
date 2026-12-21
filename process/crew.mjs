@@ -1,5 +1,5 @@
-import {fitHelmet,fitGlove} from './helmet.mjs?v=lab47';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab47';
+import {fitHelmet,fitGlove} from './helmet.mjs?v=lab48';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab48';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -445,15 +445,15 @@ export function populate(scene, materials, arcade=false){
     fitGlove(palm,'welt',side,welt);
     oval(palm,dark,0,.043,0,.034,.016,.039);
     for(let j=0;j<4;j++)fitGlove(palm,'knuckle',side,pad,.017,-.015,-.024+.016*j);
-    const pointer=pivot(palm,0,-.024,-.024),fingers=pivot(palm,0,-.024,0);
+    const bases=[];
     const thumb=pivot(palm,-side*.018,.005,-.024),tips=[];
     fitGlove(thumb,'thumb',side,liner);thumb.rotation.z=-side*.39;
     for(let j=0;j<4;j++){
-     const joint=j?fingers:pointer,z=j?-.024+.016*j:0,len=[.023,.026,.023,.018][j];
-     fitGlove(joint,'base'+j,side,liner,0,0,z);
-     const tip=pivot(joint,0,-len,z);tips.push(tip);fitGlove(tip,'tip'+j,side,liner)
+     const joint=pivot(palm,0,-.024,-.024+.016*j),len=[.023,.026,.023,.018][j];bases.push(joint);
+     fitGlove(joint,'base'+j,side,liner);
+     const tip=pivot(joint,0,-len,0);tips.push(tip);fitGlove(tip,'tip'+j,side,liner)
     }
-    grips.push({pointer,fingers,thumb,side,tips});
+    grips.push({bases,thumb,side,tips});
     // Padded ear, protective lens rim and two-tone shoulder epaulette.
     oval(head,noseMat,side*.094,.086,-.004,.005,.016,.01);
     box(torso,navy,side*.109,.309,.01,.064,.016,.082).rotation.z=-side*.18;
@@ -524,7 +524,7 @@ export function populate(scene, materials, arcade=false){
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows]:[]),...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb,...g.tips])];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows]:[]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips])];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   if(rig){
@@ -595,12 +595,19 @@ export function populate(scene, materials, arcade=false){
      const point=right&&(job==='assay'||job==='tablet'||job==='guide');
      const flex=hold?1.21:point?1.05:job==='talk'?.19+.15*Math.sin(τ*3.4):.32+.26*walk;
      const k=1-Math.exp(-dt*16),sign=-h.side;
-     h.fingers.rotation.z+=(sign*flex-h.fingers.rotation.z)*k;
-     h.pointer.rotation.z+=(sign*(point?.01:flex*.85)-h.pointer.rotation.z)*k;
+     // Each finger closes on its own arc. The little finger closes first
+     // around a handle, with a slight spread while the hand relaxes.
+     const wrap=right&&extra.handle!==undefined?extra.handle:null;
      h.thumb.rotation.y+=(sign*(hold?.69:point?.37:.16)-h.thumb.rotation.y)*k;
      const bend=hold?.87:point?.95:.15+.18*walk;
      for(let j=0;j<4;j++){
-      const tip=h.tips[j],angle=point&&j===0?.035:bend*(.84+.065*j);
+      const base=h.bases[j],tip=h.tips[j];
+      const curl=wrap===null?flex:T.MathUtils.lerp(.22,.96,wrap);
+      const knuckle=point&&j===0?.01:curl*(.84+j*.089);
+      const angle=point&&j===0?.035:(wrap===null?bend:.12+.99*wrap)*(.84+.065*j);
+      const speed=1-Math.exp(-dt*(14+j*2));
+      base.rotation.z+=(sign*knuckle-base.rotation.z)*speed;
+      base.rotation.x+=((1.5-j)*.058*(1-Math.min(1,curl))-base.rotation.x)*speed;
       tip.rotation.z+=(sign*angle-tip.rotation.z)*(1-Math.exp(-dt*(18-j*1.4)))
      }
     }
@@ -689,6 +696,17 @@ export function populate(scene, materials, arcade=false){
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
      if(rig)t.g.position.set(.03,.25,-.055-.042*s);
      t.shaft.rotation.x=(rig?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+    case 'slide':{
+     const k=extra.grip,travel=extra.travel;
+     torso.rotation.x=-.038-.09*k;torso.rotation.y=-.11*k+travel*.14;
+     torso.rotation.z=-.045*travel;pelvis.rotation.y=.045*travel;
+     head.rotation.x=-.055-.38*extra.look+.025*Math.sin(time*2.4);
+     head.rotation.y=-.28*extra.look+.085*travel;
+     R[0].rotation.x=.24;R[1].rotation.x=.98;inward(1,.18);
+     L[0].rotation.x=.32+.04*travel;L[1].rotation.x=1.08-.1*travel;inward(0,.23);
+     hands[1].rotation.x=-.8;hands[0].rotation.z=.29;
+     break
+    }
     case 'guide':
     case 'receive':{
      const k=extra.grip??0;

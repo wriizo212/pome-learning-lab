@@ -333,3 +333,32 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
  .settle-panel.dual .ho-choices button:last-child:nth-child(3){grid-column:1/-1}
  .handover[data-phase=gap] .settle-panel.dual .ho-choices button:last-child:nth-child(3){grid-column:auto}
 }
+
+.reactor-view .lab-hud button.lab-light{background:#a9eaf3;color:#133238}
+.reactor-view .lab-hud button{padding-inline:9px}
+.handover[data-phase=report] .ho-choices button:last-child{grid-column:auto}
+.light-panel{contain:layout paint;isolation:isolate;padding:15px 16px}
+.light-panel h3{font-size:20px;margin:6px 0 11px}
+.lb-readings{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.lb-readings>div{border-radius:6px;padding:7px;background:#09262a;border:1px solid #447175;display:grid}
+.lb-readings span{font:700 12px monospace;color:#b7d9d7}
+.lb-readings strong{font:700 24px monospace;color:#748e91}
+.lb-readings .logged{border-color:#8aded2}
+.lb-readings .logged strong{color:#daf99a}
+.light-panel .ho-status{white-space:pre-line;color:#a0e2d8}
+.reactor-view .ho-counter button.lb-vial{position:absolute;transform:translate(-50%,-50%);padding:0;touch-action:manipulation;background:transparent;border:1px dashed #c6fff880;border-radius:6px}
+.reactor-view .ho-counter button.lb-vial:hover{background:#f3ffae33;border-color:#d9fc86}
+.handover:is([data-phase=load],[data-phase=percent]) .light-panel .ho-choices{grid-template-columns:repeat(3,1fr)}
+.reactor-view .light-panel .ho-choices button{font-size:13px;text-align:center}
+.reactor-view .light-panel .ho-choices button:disabled{opacity:.48;cursor:default}
+@media(max-width:760px){
+ .light-panel{padding:9px 12px}
+ .light-panel .ho-name{margin-top:4px}
+ .light-panel .ho-choices{gap:4px}
+ .reactor-view .light-panel .ho-choices button{padding:6px;font-size:12px}
+ .light-panel .ho-status{margin-top:5px;font-size:11px}
+ .lb-readings>div{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:5px}
+ .lb-readings strong{font-size:17px}.lb-readings span{font-size:11px}
+ .light-panel>small{display:none}
+ .reactor-view .lab-hud button{padding-inline:6px}
+}

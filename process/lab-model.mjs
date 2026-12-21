@@ -1,4 +1,6 @@
-import {receptionModel} from './reception-model.mjs?v=lab47';
+import lightMesh from './light-mesh.mjs?v=lab48';
+import {housing} from './light-model.mjs?v=lab48';
+import {receptionModel} from './reception-model.mjs?v=lab48';
 import * as T from './three.module.min.js';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
@@ -396,7 +398,20 @@ export function labModel(scene){
  lid.add(rim,steel,.193,0,0,1,1,1,1,Math.PI/2);rim.dispose();
  lid.box(teal,.385,.002,0,.026,.031,.086);lid.bake();
  const rotor={place,cover,loads,lamp};
- const reception=receptionModel(room,mats,finish,texture,panel,print);
+ const parts=instrument(lightMesh);
+ const reception=receptionModel(room,mats,finish,texture,panel,print,parts);
+ const dock=new T.Group();room.add(dock);reception.dock=dock;
+ const equipment=finish(dock,mats);
+ housing(parts,equipment.add,-3.069,.599,2.46,Math.PI/2);
+ for(let i=0;i<3;i++){
+  equipment.box(0xa4e6df,-3.069,.798,2.46+(i-1)*.105,.062,.1,.062,3);
+  equipment.box([teal,amber,navy][i],-3.069,.784,2.46+(i-1)*.105,.057,.069,.057)
+ }
+ equipment.bake();
+ panel(dock,-2.83,.53,2.46,.82,.132,texture(660,96,c=>{
+  c.fillStyle='#11373b';c.fillRect(0,0,660,96);
+  print(c,'09   /   LIGHT    •    K',30,64,43,'#9eeaf2',700,'monospace')
+ }),Math.PI/2);
  // Sample registration console and chain-of-custody labels.
  box(navy,-3.239,.969,3.44,.036,.401,.719);
  box(steel,-3.27,.765,3.44,.065,.33,.071,1);
@@ -422,7 +437,7 @@ export function labModel(scene){
   logTex.needsUpdate=true
  };
  reception.showLog([]);
- for(let i=0;i<6;i++)vial(-3.017,.59,2.135+i*.149,.179,.095,0xaa542b);
+ for(let i=0;i<6;i++)vial(-3.017,.59,4.07+i*.135,.179,.095,0xaa542b);
  for(const s of [-1,1]){
   box(slate,s*3.06,1.12,.423,.862,2.218,.536);
   for(let k=0;k<2;k++){

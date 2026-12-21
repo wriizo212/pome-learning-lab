@@ -1,11 +1,11 @@
-import {tankView} from './tank-view.mjs?v=lab47';
-import {laboratory} from './laboratory.mjs?v=lab47';
+import {tankView} from './tank-view.mjs?v=lab48';
+import {laboratory} from './laboratory.mjs?v=lab48';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab47';
+import {fieldShift} from './field-shift.mjs?v=lab48';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab47';
+import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab48';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -15,9 +15,9 @@ import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab47';
+import {populate} from './crew.mjs?v=lab48';
 import {explore} from './explore.mjs?v=lab42';
-import {reactorProcess} from './reactor-flows.mjs?v=lab47';
+import {reactorProcess} from './reactor-flows.mjs?v=lab48';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
@@ -260,6 +260,13 @@ async function build(){
  const actors=new Set(world.roles.map(r=>r.actor.g));
  indoor.children.push(...scene.children.filter(o=>o.isLight||o===lab.root||actors.has(o)));
  doorwayDrawList(scene,camera,lab);
+ // Close-up cameras look at a solid interior wall. Keep the actual lab,
+ // lighting and environment, skipping the outdoor workers' skeletons.
+ const counter=new T.Scene();
+ counter.environment=indoor.environment;counter.environmentIntensity=indoor.environmentIntensity;
+ counter.environmentRotation.copy(indoor.environmentRotation);
+ counter.background=indoor.background;counter.fog=indoor.fog;
+ counter.children.push(...indoor.children.filter(o=>o.isLight||o===lab.root));
  const roomScene=()=>renderer.shadowMap.needsUpdate?scene:indoor;
  ready=true;last=performance.now();
  function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;
@@ -274,7 +281,7 @@ async function build(){
   const vp=lab.intake.viewport;
   if(vp.z>0&&vp.w>0){
    renderer.setViewport(vp);renderer.setScissor(vp);renderer.setScissorTest(true);
-   try{renderer.render(roomScene(),lab.intake.cam)}
+   try{renderer.render(renderer.shadowMap.needsUpdate?scene:counter,lab.intake.cam)}
    finally{renderer.setScissorTest(false);renderer.setViewport(0,0,w,h)}
   }
   budget.end();return

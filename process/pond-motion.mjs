@@ -1,4 +1,4 @@
-import {workwear} from './workwear.mjs?v=lab47';
+import {workwear} from './workwear.mjs?v=lab48';
 import * as T from './three.module.min.js';
 const clamp=T.MathUtils.clamp, TAU=Math.PI*2;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};

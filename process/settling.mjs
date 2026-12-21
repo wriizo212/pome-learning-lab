@@ -1,9 +1,9 @@
-import {scenarios,lines,volume,verdict,pairCase} from './settling-state.mjs?v=lab47';
-import {level,axis,pairAxes} from './settling-model.mjs?v=lab47';
+import {scenarios,lines,volume,verdict,pairCase} from './settling-state.mjs?v=lab48';
+import {level,axis,pairAxes} from './settling-model.mjs?v=lab48';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
-export function settlingLesson({ui,operator,reception,play,quiet,exit,back,speak,hush}){
+export function settlingLesson({light,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const panel=document.createElement('div');
  panel.className='ho-card settle-panel';panel.hidden=true;
  panel.innerHTML=`<small>08   /   SETTLING LAB</small><h3>Read the layers</h3>
@@ -22,7 +22,9 @@ export function settlingLesson({ui,operator,reception,play,quiet,exit,back,speak
  const hit=document.createElement('div');hit.className='sd-glass';hit.hidden=true;
  hit.title='Drag on the cylinder to set the gold marker';ui.querySelector('.ho-counter').append(hit);
  const projected=new T.Vector3();
+ let dragRect=null;
  function resize(cam){
+  dragRect=null;
   const pixel=(x,ml)=>{
    projected.set(X-2.12+.075,Y+level(ml),Z+2.75-x).project(cam);
    return [(1+projected.x)*deck.clientWidth/2,(1-projected.y)*deck.clientHeight/2]
@@ -35,10 +37,12 @@ export function settlingLesson({ui,operator,reception,play,quiet,exit,back,speak
   Object.assign(hit.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(base-top)+'px'})
  }
  function place(y){
-  const r=hit.getBoundingClientRect();if(!r.height||mode!=='read')return;
-  marker.value=Math.round(Math.max(0,Math.min(1,(r.bottom-y)/r.height))*20)*50;marker.oninput()
+  const r=dragRect??=hit.getBoundingClientRect();if(!r.height||mode!=='read')return;
+  const next=Math.round(Math.max(0,Math.min(1,(r.bottom-y)/r.height))*20)*50;
+  if(next!==mark){marker.value=next;marker.oninput()}
  }
- hit.onpointerdown=e=>{e.preventDefault();marker.focus({preventScroll:true});hit.setPointerCapture(e.pointerId);place(e.clientY)};
+ hit.onpointerdown=e=>{e.preventDefault();marker.focus({preventScroll:true});hit.setPointerCapture(e.pointerId);dragRect=null;place(e.clientY)};
+ hit.onlostpointercapture=()=>{dragRect=null};
  hit.onpointermove=e=>{if(hit.hasPointerCapture(e.pointerId))place(e.clientY)};
  const deck=ui.querySelector('.ho-counter');
  const badges=pairAxes.map((x,n)=>{
@@ -88,7 +92,7 @@ export function settlingLesson({ui,operator,reception,play,quiet,exit,back,speak
   if(tenth!==tick){
    timer.value=time;timeText.data=(tenth/10).toFixed(1)+' / 30 min';tick=tenth
   }
-  if(mark!==lastMark){marker.value=mark;readText.data=mark+' mL';lastMark=mark}
+  if(mark!==lastMark){if(+marker.value!==mark)marker.value=mark;readText.data=mark+' mL';lastMark=mark}
   if(pair){
    const a=volume(pair.left,time),b=volume(pair.right,time);
    reception.column.update(a,time,time===30?a:null);
@@ -130,7 +134,7 @@ export function settlingLesson({ui,operator,reception,play,quiet,exit,back,speak
   if((mode==='watch'||mode==='race')&&playing){playing=false;menu.firstChild.textContent='Resume'}
   seek(+timer.value)
  };
- marker.oninput=()=>{if(mark===+marker.value)return;mark=+marker.value;message.textContent='';draw()};
+ marker.oninput=()=>{if(mark===+marker.value)return;mark=+marker.value;if(message.textContent)message.textContent='';draw()};
  function check(){
   const result=verdict(sample,time,mark);
   if(result!=='ok'){
@@ -196,14 +200,14 @@ export function settlingLesson({ui,operator,reception,play,quiet,exit,back,speak
    '<path d="'+path(pair.left)+'" stroke="#86ebdc" fill="none" stroke-width="2.5"/>'+
    '<path d="'+path(pair.right)+'" stroke="#ffd277" fill="none" stroke-width="2.5" stroke-dasharray="5 2"/></svg>'+
    '<div><b>'+pair.left.name+' · '+pair.left.end+' mL</b><span>0 → 30 min</span><b>'+pair.right.name+' · '+pair.right.end+' mL</b></div>';
-  button('Compare next pair',compare);button('Single sample',sampleStart);button('Back to lab',exit)
+  button('09 · Test both with light',()=>light(pair.left,pair.right)).className='sd-light';button('Compare next pair',compare);button('Single sample',sampleStart);button('Back to lab',exit)
  }
- function open(){
+ function open(dual=false){
   panel.hidden=false;title.textContent='08  /  SETTLING COLUMN';ui.setAttribute('aria-label','Settling simulation');
-  reception.settling(true);sampleStart()
+  reception.settling(true);if(dual)compare();else sampleStart()
  }
  function close(){
-  hush();setPair(false);hit.hidden=true;panel.hidden=true;mode='';response=0;gazeML=1000;playing=false;operator.gazeX=operator.gazeY=null;
+  dragRect=null;hush();setPair(false);hit.hidden=true;panel.hidden=true;mode='';response=0;gazeML=1000;playing=false;operator.gazeX=operator.gazeY=null;
   title.textContent=original;ui.setAttribute('aria-label','Sample handover');reception.settling(false)
  }
  function update(dt,clock){
