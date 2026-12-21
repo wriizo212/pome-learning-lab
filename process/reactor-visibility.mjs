@@ -108,3 +108,37 @@ export async function preparePlant(renderer,scene,camera,flows,tier){
  }
  await linked
 }
+
+// WebGLRenderer invokes the scene hook after world matrices update, before it
+// builds the render list. Only reject bounded objects outside the entire door
+// cone. Leave instancing to plantVisibility and all shadow passes untouched.
+export function doorwayDrawList(scene,eye,lab){
+ const cone=doorView(),bound=new T.Sphere(),yard=[],hidden=[];
+ let shadow=false;
+ scene.traverse(o=>{
+  if(!o.isMesh||o.children.length||o.isInstancedMesh||o.isBatchedMesh||!o.frustumCulled||
+    o.material?.isShaderMaterial||o.material?.displacementMap||o.morphTargetInfluences)return;
+  const owner=o.isSkinnedMesh?o:o.geometry;
+  if(!owner.boundingSphere)owner.computeBoundingSphere();
+  if(owner.boundingSphere)yard.push({o,owner})
+ });
+ function restore(){
+  for(let i=0;i<hidden.length;i++)hidden[i].visible=true;
+  hidden.length=0
+ }
+ scene.onBeforeRender=(renderer,world,camera)=>{
+  if(camera!==eye||lab.isolated||!lab.open||!cone.set(eye.position,lab.aperture))return;
+  shadow=renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate;
+  for(let i=0;i<yard.length;i++){
+   const {o,owner}=yard[i];
+   if(!o.visible||shadow&&o.castShadow||!owner.boundingSphere)continue;
+   bound.copy(owner.boundingSphere).applyMatrix4(o.matrixWorld);
+   // Margin covers small vertex offsets on animated materials.
+   bound.radius+=.055;
+   if(cone.intersectsSphere(bound))continue;
+   o.visible=false;hidden.push(o)
+  }
+ };
+ scene.onAfterRender=restore;
+ return restore
+}

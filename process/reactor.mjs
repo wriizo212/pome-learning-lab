@@ -1,11 +1,11 @@
-import {tankView} from './tank-view.mjs?v=lab45';
-import {laboratory} from './laboratory.mjs?v=lab45';
+import {tankView} from './tank-view.mjs?v=lab46';
+import {laboratory} from './laboratory.mjs?v=lab46';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab45';
+import {fieldShift} from './field-shift.mjs?v=lab46';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=lab45';
+import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab46';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -15,9 +15,9 @@ import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab45';
+import {populate} from './crew.mjs?v=lab46';
 import {explore} from './explore.mjs?v=lab42';
-import {reactorProcess} from './reactor-flows.mjs?v=lab43';
+import {reactorProcess} from './reactor-flows.mjs?v=lab46';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
@@ -259,6 +259,7 @@ async function build(){
  indoor.background=scene.background;indoor.fog=scene.fog;
  const actors=new Set(world.roles.map(r=>r.actor.g));
  indoor.children.push(...scene.children.filter(o=>o.isLight||o===lab.root||actors.has(o)));
+ doorwayDrawList(scene,camera,lab);
  const roomScene=()=>renderer.shadowMap.needsUpdate?scene:indoor;
  ready=true;last=performance.now();
  function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;

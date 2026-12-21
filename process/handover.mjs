@@ -1,5 +1,6 @@
+import {settlingLesson} from './settling.mjs?v=lab46';
 import * as T from './three.module.min.js';
-import {challenge,voice} from './handover-state.mjs?v=lab45';
+import {challenge,voice} from './handover-state.mjs?v=lab46';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 
 const ease=t=>T.MathUtils.smoothstep(t,0,1);
@@ -9,7 +10,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  ui.setAttribute('role','dialog');ui.setAttribute('aria-label','Sample handover');
  ui.innerHTML=`<div class="ho-counter">
   <b>07 &nbsp; / &nbsp; SAMPLE RECEPTION</b><button class="ho-close" aria-label="Close sample reception">×</button>
-  <div class="ho-slots"></div></div>
+  <div class="ho-slots"></div><button class="sd-go">08 &nbsp; Settling lab →</button></div>
   <div class="ho-card"><small></small><h3>Sample handover</h3>
    <div class="ho-ticket"><span>FIELD TICKET</span><strong></strong><em>Aeration basin</em></div>
    <div class="ho-name"><b>Nadia · Analyst</b><button class="ho-voice">Listen</button></div>
@@ -17,6 +18,13 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   </div>`;
  frame.append(ui);
  const find=s=>ui.querySelector(s),stage=find('.ho-counter'),card=find('.ho-card'),menu=find('.ho-choices'),slotBar=find('.ho-slots');
+ const lesson=settlingLesson({ui,operator,reception,play,quiet,exit:close,back:start,speak,hush});
+ const settleButton=find('.sd-go');
+ function settling(){
+  phase='settle';slotBar.hidden=true;card.hidden=true;settleButton.hidden=true;
+  lesson.open();resize();find('.ho-close').focus({preventScroll:true})
+ }
+ settleButton.onclick=settling;
  const palm=new T.Quaternion(),hold=new T.Quaternion().setFromEuler(new T.Euler(.15,-Math.PI/2,.14,'YXZ'));
  const cam=new T.PerspectiveCamera(37,1,.025,9);cam.layers.set(2);
  const hand=new T.Vector3(),point=new T.Vector3(),cursor=document.createElement('i');cursor.className='sh-cursor';
@@ -26,11 +34,12 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  function resize(){
   if(ui.hidden)return;
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-  const span=Math.max(.82,1.08*h/w);
+  const span=lesson.active?Math.max(.64,.87*h/w):Math.max(.82,1.08*h/w);
   cam.fov=2*Math.atan(span/2.37)*180/Math.PI;
   cam.setViewOffset(w,h,0,0,ui.clientWidth,ui.clientHeight);
   cam.position.set(X-.94,Y+.902,Z+2.75);
   cam.lookAt(X-2.12,Y+.794,Z+2.75);cam.updateMatrixWorld();
+  if(lesson.active)lesson.resize(cam);
   for(let i=0;i<3;i++){
    point.set(X-2.1,Y+.7,Z+2.75-(i-1)*.253).project(cam);
    buttons[i].style.left=(point.x+1)*ui.clientWidth*.5+'px';
@@ -42,16 +51,20 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   ++audioToken;play.sound.hush();operator.talk(false);operator.voiceLevel=0
  }
  function say(i){
-  hush();line=i;find('p').textContent=voice[i];
+  line=i;find('p').textContent=voice[i];speak('handover',i)
+ }
+ function speak(name,i){
+  hush();
   if(!play.sound.enabled)return;
   const token=audioToken;
-  play.sound.narrate(new URL('./cast/handover-'+i+'.mp3',import.meta.url),on=>{
+  play.sound.narrate(new URL('./cast/'+name+'-'+i+'.mp3',import.meta.url),on=>{
    if(token===audioToken)operator.talk(on)
   },()=>{if(token===audioToken)operator.talk(false)})
  }
  find('.ho-voice').onclick=()=>{if(!play.sound.enabled)play.setSound(true);say(line)};
  function show(phaseName){
-  phase=phaseName;ui.dataset.phase=phase;menu.replaceChildren();notify('');
+  if(menu.contains(document.activeElement)||slotBar.contains(document.activeElement))find('.ho-close').focus({preventScroll:true});
+  phase=phaseName;ui.dataset.phase=phase;settleButton.hidden=phase==='scan';menu.replaceChildren();notify('');
   slotBar.hidden=phase!=='match';
   find('small').textContent=(task.training?'PRACTICE':'FIELD SHIFT')+'   /   '+({match:'01   ID CHECK',scan:'02   SCANNING',record:'03   RECORD',done:'COMPLETE'})[phase];
   find('strong').textContent=task.id;
@@ -59,6 +72,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   card.scrollTop=0
  }
  function start(){
+  if(lesson.active){lesson.close();resize();find('.ho-close').focus({preventScroll:true})}card.hidden=settleButton.hidden=false;
   task=challenge(shift.ticket(),round++);reception.reset(task.labels);selected=-1;
   buttons.forEach((b,i)=>{
    b.classList.remove('miss');b.dataset.code=task.labels[i];b.setAttribute('aria-label','Select bottle '+(i+1)+' '+task.labels[i])
@@ -90,17 +104,17 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
    };menu.append(b)
   })
  }
- function open(t){
+ function open(t,column=false){
   if(!ui.hidden)return;
   if(document.pointerLockElement===canvas)document.exitPointerLock();
   saved.copy(operator.g.position);heading=operator.g.rotation.y;clock=t;
   visitor.player.g.visible=false;operator.g.visible=true;operator.tag.visible=false;
   frame.classList.add('using-handover');ui.hidden=false;desk.visible=true;
-  start();resize();find('.ho-close').focus({preventScroll:true})
+  if(column)settling();else start();resize();find('.ho-close').focus({preventScroll:true})
  }
  function close(){
   if(ui.hidden)return;
-  hush();ui.hidden=true;desk.visible=false;cursor.remove();frame.classList.remove('using-handover');
+  if(lesson.active)lesson.close();else hush();ui.hidden=true;desk.visible=false;cursor.remove();frame.classList.remove('using-handover');
   operator.g.position.copy(saved);operator.g.rotation.y=heading;
   visitor.player.g.visible=visitor.mode()!=='first';canvas.focus({preventScroll:true})
  }
@@ -110,12 +124,14 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   if(e.repeat)return;
   if(e.code==='KeyH'||e.code==='Escape'){e.preventDefault();close()}
   if(/^[123]$/.test(e.key)){
-   if(phase==='match')choose(Number(e.key)-1);
+   if(lesson.active)lesson.pick(Number(e.key)-1);
+   else if(phase==='match')choose(Number(e.key)-1);
    else if(phase==='record')menu.children[Number(e.key)-1]?.click()
   }
  };
  function update(dt){
-  clock+=dt;const scanning=phase==='scan';
+  clock+=dt;if(lesson.active){lesson.update(dt,clock);return}
+  const scanning=phase==='scan';
   if(scanning)seconds+=dt;
   const t=seconds;
   const align=scanning?ease(t/.58)*ease((3.34-t)/.59):0;
@@ -154,8 +170,9 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   const r=ui.getBoundingClientRect(),px=r.left+x*r.width,py=r.top+y*r.height;
   cursor.style.left=px+'px';cursor.style.top=py+'px';ui.append(cursor);
   if(cmd==='inspect'){
-   const b=document.elementFromPoint(px,py)?.closest('button');if(b&&ui.contains(b))b.click()
+   const el=document.elementFromPoint(px,py),b=el?.closest('button');
+   if(b&&ui.contains(b))b.click();else if(lesson.active)lesson.inspect(el,py)
   }
  }
- return {open,close,cam,update,hand:handInput,get active(){return !ui.hidden},get phase(){return phase}}
+ return {open,close,cam,update,hand:handInput,get active(){return !ui.hidden},get phase(){return lesson.active?lesson.mode:phase}}
 }

@@ -1,3 +1,4 @@
+import {columnModel} from './settling-model.mjs?v=lab46';
 import * as T from './three.module.min.js';
 
 // Local +Z faces the visitor. The trolley only moves into the aisle for handover.
@@ -17,7 +18,7 @@ export function receptionModel(room,mats,finish,texture,panel,print){
  box(steel,0,.165,0,.92,.025,.249,1);
  box(ink,0,.598,-.149,1,.032,.017);
  box(0x87f1bc,0,.597,-.138,.89,.004,.005,2);
- const slots=[],labels=[];
+ const slots=[],labels=[],plates=[];
  for(let i=0;i<3;i++){
   const x=(i-1)*.253;
   box(ink,x,.592,.005,.232,.006,.27);
@@ -45,10 +46,10 @@ export function receptionModel(room,mats,finish,texture,panel,print){
   v.bake();
   const map=texture(384,224,()=>{});labels.push(map);
   panel(bottle,0,.073,.057,.114,.071,map,0);
-  panel(desk,x,.535,.191,.164,.073,texture(320,128,c=>{
+  plates.push(panel(desk,x,.535,.191,.164,.073,texture(320,128,c=>{
    c.fillStyle='#0b343b';c.fillRect(0,0,320,128);
    print(c,'SLOT    0'+(i+1),34,82,48,'#c8e5dc',700,'monospace')
-  }),0)
+  }),0))
  }
  t.bake();
  const beam=new T.Mesh(new T.BoxGeometry(.132,.004,.003),new T.MeshBasicMaterial({color:0xff4420,toneMapped:false}));
@@ -66,5 +67,11 @@ export function receptionModel(room,mats,finish,texture,panel,print){
    map.needsUpdate=true
   }
  }
- return {desk,slots,beam,reset}
+ const column=columnModel(desk,finish,mats,panel,texture,print);
+ function settling(on){
+  column.stand.visible=on;
+  for(let i=0;i<3;i++)slots[i].visible=plates[i].visible=!on;
+  beam.visible=false
+ }
+ return {desk,slots,beam,reset,column,settling}
 }

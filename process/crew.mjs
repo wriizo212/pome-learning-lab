@@ -1,5 +1,5 @@
-import {fitHelmet} from './helmet.mjs?v=lab45';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab45';
+import {fitHelmet} from './helmet.mjs?v=lab46';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab46';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -396,7 +396,7 @@ export function populate(scene, materials, arcade=false){
   }else box(head,visorMat,0,.103,-.086,.147,.029,.018);
   // Face and PPE detail: nose, ears, brows, helmet ridge, neck, collar, ID badge.
   const noseMat=mat(new T.Color(spec.skin).multiplyScalar(.86).getHex());
-  if(!rig)oval(head,noseMat,0,.07,-.09,.014,.022,.018);for(const sx of [-1,1]){oval(head,face,sx*.092,.085,.004,.016,.028,.02);box(head,dark,sx*.033,.124,-.087,.03,.006,.006)}
+  if(!rig)oval(head,noseMat,0,.07,-.09,.014,.022,.018);for(const sx of [-1,1]){oval(head,face,sx*(rig?.088:.092),.085,.004,rig?.009:.016,.023,.015);box(head,dark,sx*.033,.124,-.087,.03,.006,.006)}
   if(!rig)box(head,hat,0,.246,0,.022,.02,.19);oval(torso,face,0,.353,0,.052,.068,.048);oval(torso,navy,0,.305,0,.085,.026,.065);box(torso,paper,-.06,.215,-.094,.028,.036,.004);
   for(const s of [-1,1]){
    const hip=pivot(pelvis,s*.069,0,0),knee=pivot(hip,0,-.196,0);
@@ -443,7 +443,7 @@ export function populate(scene, materials, arcade=false){
      oval(joint,liner,-side*.008,-len,z,.009,.014,.008).rotation.z=-side*.55
     }
     // Padded ear, protective lens rim and two-tone shoulder epaulette.
-    oval(head,noseMat,side*.096,.086,-.004,.012,.019,.013);
+    oval(head,noseMat,side*.094,.086,-.004,.005,.016,.01);
     box(torso,navy,side*.109,.309,.01,.064,.016,.082).rotation.z=-side*.18;
     box(torso,stripe,side*.113,.319,-.013,.045,.004,.01);
    }
@@ -467,6 +467,7 @@ export function populate(scene, materials, arcade=false){
   }
   // Blink about the eye line, not the neck. Facial pivots share the uniform draw.
   const eyes=pivot(head,0,.1,rig?-.1:-.097),mouth=pivot(head,0,.039,rig?-.095:-.088);
+  const brows=rig?pivot(head,0,.12,-.095):null;
   const jaw=rig?pivot(head,0,.036,-.093):null;
   if(rig){
    const lip=mat(new T.Color(spec.skin).multiplyScalar(.65).getHex());
@@ -475,7 +476,7 @@ export function populate(scene, materials, arcade=false){
    for(const s of [-1,1]){
     oval(head,lip,.009*s,.044,-.095,.014,.0037,.004).rotation.z=-s*.18;
     oval(head,tint,.008*s,.061,-.105,.0038,.002,.003);
-    oval(head,kitDark,.04*s,.123,-.091,.03,.004,.003).rotation.z=-s*.1
+    oval(brows,kitDark,.039*s,0,-.002,.026,.003,.003).rotation.z=-s*.14
    }
    // Vary jaw width and cheek depth without changing the helmet fit.
    const faceMesh=head.children.find(o=>o.material===face&&o.geometry.attributes.position.count>700);
@@ -496,7 +497,7 @@ export function populate(scene, materials, arcade=false){
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw]:[]),...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb])];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows]:[]),...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb])];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   if(rig){
@@ -563,8 +564,8 @@ export function populate(scene, materials, arcade=false){
     plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
     grasp(job,τ,dt,extra.tool,extra.press,extra.grip);
     for(const h of grips){
-     const right=h.side>0,hold=!!((extra.grip>.52&&right)||extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
-     const point=right&&(job==='assay'||job==='tablet');
+     const right=h.side>0,hold=!!((extra.grip>.52&&right&&job!=='guide')||extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
+     const point=right&&(job==='assay'||job==='tablet'||job==='guide');
      const flex=hold?1.21:point?1.05:job==='talk'?.19+.15*Math.sin(τ*3.4):.32+.26*walk;
      const k=1-Math.exp(-dt*16),sign=-h.side;
      h.fingers.rotation.z+=(sign*flex-h.fingers.rotation.z)*k;
@@ -584,13 +585,22 @@ export function populate(scene, materials, arcade=false){
      const phase=extra.phase??time*9,drive=walk*Math.cos(phase-.15);
      const swing=.42+run*.44,flex=.24+run*.95;
      torso.rotation.x=-walk*(.052+.17*run);head.rotation.x=walk*(.033+.116*run);
-     pelvis.position.x+=walk*.012*Math.sin(phase);
+     // Load the supporting foot first. The head counter-rolls as weight changes sides.
+     const load=walk*Math.sin(phase+.18*run);
+     pelvis.position.x-=load*(.013-.006*run);
+     pelvis.rotation.z=-load*.043;
+     torso.rotation.z=load*(.06+.026*run);
+     head.rotation.z=-load*.018;
+     head.rotation.y=drive*(.067+.095*run);
+     head.rotation.x+=walk*.018*Math.sin(2*phase-.38);
      pelvis.rotation.y=.088*drive;torso.rotation.y=-drive*(.17+.12*run);
      for(let i=0;i<2;i++){
       const arm=arms[i],push=(i?1:-1)*drive;
       arm[0].rotation.x=swing*push-.35*run;
       arm[1].rotation.x=flex+push*.18+.06*Math.sin(phase*2-.7);
-      hands[i].rotation.z=.09*push;hands[i].rotation.x=.055*Math.cos(phase*2);
+      const follow=(i?1:-1)*walk*Math.cos(phase-.52);
+      hands[i].rotation.z=.09*follow;hands[i].rotation.x=.055*Math.cos(phase*2-.38)+.09*follow;
+      arm[0].rotation.y=.075*follow;
       inward(i,.054+.066*run)
      }
     }else if(extra.run&&walk>0){
@@ -647,10 +657,11 @@ export function populate(scene, materials, arcade=false){
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
      if(rig)t.g.position.set(.03,.25,-.055-.042*s);
      t.shaft.rotation.x=(rig?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+    case 'guide':
     case 'receive':{
      const k=extra.grip??0;
      torso.rotation.x=-.025-.095*k;torso.rotation.y=-.075*k;
-     head.rotation.x=-.44*k+.032*Math.sin(time*2.5);
+     head.rotation.x=(extra.tilt??-.44)*k+.032*Math.sin(time*2.5);
      head.rotation.y=-.18*k+.04*Math.sin(time*1.5);
      R[0].rotation.x=.27;R[1].rotation.x=.81;inward(1,.18);
      L[0].rotation.x=.32+.14*k;L[1].rotation.x=.95+.2*k;inward(0,.32);
@@ -722,7 +733,10 @@ export function populate(scene, materials, arcade=false){
     torso.position.y+=.0032*b;
     if(!walk){torso.rotation.x+=.012*b;head.rotation.x+=.016*Math.sin(time*1.7+index);torso.rotation.z+=.008*Math.sin(time*1.35+index)}
    }
-   const blink=(time+index*1.3)%(3.26+index*.21);eyes.scale.y=blink<.15?1-.93*Math.sin(blink/.15*Math.PI):1;
+   const cycle=3.18+index*.135,phase=time+index*1.3,blink=phase%cycle;
+   // A short lid closure followed by a slower reopening, with an occasional second blink.
+   const lid=blink>.24&&Math.floor(phase/cycle)%4===1?blink-.29:blink;
+   eyes.scale.y=lid<0||lid>.2?1:1-.96*Math.sin(Math.PI*.5*(lid<.064?lid/.064:(.2-lid)/.136));
    const speech=rig&&actor.voiceLevel!=null?actor.voiceLevel:Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
    mouth.scale.y+=((talking?1+3*speech:1)-mouth.scale.y)*k;
    if(rig){
@@ -735,7 +749,11 @@ export function populate(scene, materials, arcade=false){
      props.bottle.rotation.z=-arm[0].rotation.z
     }
     if(talking){head.rotation.x+=.058*Math.sin(time*6.5)*speech;head.rotation.y+=.035*Math.sin(time*3.1)}
-    eyes.position.x=.0023*Math.tanh(4*Math.sin(time*1.45+index*2.1));
+    const glance=.0023*Math.tanh(4*Math.sin(time*1.45+index*2.1));
+    eyes.position.x+=((actor.gazeX??glance)-eyes.position.x)*Math.min(1,k*2);
+    eyes.position.y+=(.1+(actor.gazeY??0)-eyes.position.y)*Math.min(1,k*2);
+    brows.position.y+=(.12+(talking?.004*speech:0)+.0008*b-brows.position.y)*k;
+    brows.rotation.z=talking?.035*Math.sin(time*3.1+index)*speech:0;
     mouth.scale.x=1-.085*(mouth.scale.y-1);
     jaw.position.y=.036-.005*(mouth.scale.y-1);mouth.position.y=.039-.0013*(mouth.scale.y-1);
     head.rotation.x-=.008*(mouth.scale.y-1)

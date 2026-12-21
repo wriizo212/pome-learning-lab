@@ -59,6 +59,33 @@ profile("Mandible, cheeks, orbits and nasal bridge","skin",[
  (74,84,86,-6),(82,85,87,-5),(91,86,89,-3),(100,86,89,-2),
  (109,86,89,-1),(119,87,91,0),(128,87,92,0),(143,85,91,1),
  (162,78,82,3),(185,42,48,0)],48,face)
+# Tapered outer helix and inner fold, separate from the jaw contour.
+def fold(side,name,cx,cy,cz,w,h,tube,arc=1.0,offset=0):
+    verts=[];faces=[];n=26
+    for i in range(n+1):
+        a=tau*(offset+arc*i/n)
+        r=tube*(.78+.22*cos(a))
+        for k in range(6):
+            b=tau*k/6
+            x=side*(cx+sin(b)*r+2*cos(a))
+            y=cy+(h+cos(b)*r)*cos(a)
+            z=cz+(w+cos(b)*r)*sin(a)+.18*(y-cy)
+            verts.append((x,-z,y))
+            if i:
+                q=(i-1)*6+k;v=(i-1)*6+(k+1)%6
+                face=(q,v,v+6,q+6)
+                faces.append(face if side<0 else face[::-1])
+    m=bpy.data.meshes.new(name);m.from_pydata(verts,[],faces);m.update()
+    for f in m.polygons:f.use_smooth=True
+    obj=bpy.data.objects.new(name,m);bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(mats["skin"])
+for side in [-1,1]:
+    fold(side,"Helix",96,85,1,13,25,4)
+    fold(side,"Antihelix",97,86,2,6,13,2.9,.68,-.17)
+    insert("Ratchet anchor","seal",side*96,136,40,9,12,21,0,.22,2)
+    insert("Temple reflector","trim",side*98,169,16,4,9,32,0,.09,1)
+    for j in range(3):
+        insert("Vent lip","trim",side*(94-j*.9),187,11*j-13,3,2,7,0,0,.75)
 def rim(p,j,a):
     v=max(0,cos(a))
     p[2]-=36*v*v
@@ -79,7 +106,7 @@ insert("Brow lamp mount","seal",0,178,-100,40,26,10,0,-.17,4)
 insert("Brow lamp","trim",0,178,-105,31,16,4,0,-.17,2)
 insert("LED","badge",0,178,-107,17,11,3)
 bpy.context.scene.render.engine='CYCLES'
-bpy.ops.wm.save_as_mainfile(filepath=str(root.parent/'POME-Crew-45.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root.parent/'POME-Crew-46.blend'),compress=True)
 data={}
 for obj in bpy.context.scene.objects:
     key=obj.data.materials[0].name

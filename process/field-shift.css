@@ -259,3 +259,33 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
  .lab-hud{flex-wrap:wrap;width:97%;max-width:97%}
  .reactor-view .lab-hud button{padding:5px 7px}
 }
+
+/* Shared sample counter, with a second instrument for volume readings. */
+.reactor-view .ho-counter .sd-go{position:absolute;bottom:10px;right:10px;padding:7px 10px;font-size:12px;background:#133438ed;color:#dfffb7;border:1px solid #aed7b955}
+.reactor-view .lab-hud .lab-column{background:#ffda87;color:#173333}
+.lab-hud{flex-wrap:wrap;max-width:97%}
+.sd-header,.sd-track{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sd-header{padding:8px 10px;border-radius:6px;background:#c2eddc;color:#0c3736}
+.sd-header strong{font-size:15px}
+.sd-header span{font:600 11px monospace}
+.settle-panel .sd-track{flex-wrap:wrap;font-size:12px;color:#c4ecdf;margin:6px 0}
+.sd-track output{font:700 13px monospace;color:#b6f9d9}
+.settle-panel .sd-track input{width:100%;min-height:20px;accent-color:#9ae7bb;margin:0;cursor:pointer}
+.settle-panel .sd-mark input{accent-color:#ffcb64}
+.sd-mark output{color:#ffcf70}
+.settle-panel .ho-choices button:first-child{background:#def79e;color:#123932}
+.settle-panel .ho-choices button.miss{background:#643927;color:#ffe2c2}
+.handover[data-phase=quiz] .ho-choices button:first-child:not(.miss){background:#155551;color:white}
+@media(max-height:850px),(max-width:1100px){
+ .settle-panel{padding:12px 14px}.settle-panel h3{margin:4px 0 8px;font-size:19px}
+ .settle-panel .ho-name{margin-top:8px}.settle-panel p{margin:4px 0;font-size:13px}
+}
+@media(max-width:760px){
+ .reactor-view .ho-counter .sd-go{bottom:3px;padding:4px 8px;font-size:11px}
+ .settle-panel .sd-header{padding:4px 8px}.settle-panel>small{display:none}
+ .settle-panel .sd-track{margin:4px 0;gap:0}
+ .settle-panel .ho-choices button{padding:5px 8px}
+}
+
+.sd-glass{position:absolute;touch-action:none;cursor:ns-resize;border-radius:7px}
+.sd-glass:hover{outline:1px dashed #ffe49f99}

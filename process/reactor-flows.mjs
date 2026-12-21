@@ -88,6 +88,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
   rockers.forEach((r,j)=>{r.position.y=.84+.012*Math.max(0,Math.sin(t*14+j*1.57))});
   slot=0;C.begin();
 
+  if(!occluded){
   /* INLET: raw POME (~80 °C) from the mill */
   for(const row of S.inW){if(!visible())continue;const [,,,d,e,k]=row;
    const f=(d+t*.07)%1;
@@ -98,12 +99,13 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
   for(const [a,b,c] of S.pour){if(!visible())continue;const f=(a+t*.9)%1;C.put(b<.7?'h2o':'cod',-5.45+(c-.5)*.05,1.03-f*.14,1.45+(b-.5)*.05,.036*(1-f*.4),t*3+c*5)}
   for(const [a,b,c,d] of S.inO){if(!visible())continue;const f=(d+t*.025)%1;C.put('oil',-5.4+f*1.75,.9+.008*Math.sin(t*2+a*9),1.15+.5*b,.028+.022*c)}
   for(const [a,b,c,d] of S.steam){if(!visible())continue;const f=(d+t*.12)%1,s=(.05+.15*f)*(1-smooth(band(f,.72,1)));C.put('steam',-5.5+a*2+.15*f,.95+f*.95,.2+b*1.5,s,c*3)}
+  }
   const op=world.activity(0),raking=op&&!world.roles?.[0]?.hold&&op.job==='rake'&&((op.τ%2.6)/2.6)>.45;
   for(const fb of fibres){
    if(fb.mode===0){fb.k+=dt/6;if(fb.k>=1){fb.mode=1;fb.k=0}}
    else if(fb.mode===1){if(raking&&Math.abs(fb.sx+4.6)<.75){fb.mode=2;fb.k=0}}
    else{fb.k+=dt/1.3;if(fb.k>=1){fb.mode=0;fb.k=-Math.random()*5}}
-   if(!visible()||fb.k<0&&fb.mode===0)continue;
+   if(occluded||!visible()||fb.k<0&&fb.mode===0)continue;
    let px,py,pz;
    if(fb.mode===0){const f=smooth(fb.k);px=-5.45+(fb.sx+5.45)*f;py=.86+(fb.sy-.86)*f;pz=1.45+(1.14-1.45)*f}
    else if(fb.mode===1){px=fb.sx;py=fb.sy;pz=1.14}

@@ -1,4 +1,4 @@
-import {receptionModel} from './reception-model.mjs?v=lab45';
+import {receptionModel} from './reception-model.mjs?v=lab46';
 import * as T from './three.module.min.js';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
@@ -267,6 +267,25 @@ export function labModel(scene){
    for(let k=0;k<22;k++)vial(s*3.29,1.204+j*.193,1.025+.176*k,.141,.072,[teal,amber,navy][(k+j)%3])
   }
  }
+ // Display the four practice columns on the bench beside the sink. These
+ // share the room batches. Only the selected instrument animates in close-up.
+ box(navy,3.12,.619,1.48,.385,.041,.941);
+ box(teal,3.12,.642,1.48,.373,.009,.929);
+ box(steel,3.278,.88,1.48,.028,.49,.923,1);
+ for(const [j,ml] of [300,550,200,450].entries()){
+  const z=1.18+j*.2,h=.34*ml/1000;
+  cyl(ink,3.085,.662,z,.175,.031);
+  cyl(0x60d7db,3.085,.858,z,.146,.359,3);
+  cyl(0x84411c,3.085,.68+h/2,z,.13,h);
+  cyl(0xe0a84d,3.085,.85+h/2,z,.125,.34-h,3);
+  cyl(white,3.085,1.041,z,.151,.011);
+  box(white,3.085,.85,z+.084,.026,.36,.023);
+  for(let k=0;k<11;k++)box(ink,3.069,.68+k*.034,z+.084,.006,.003,k%2?.019:.031)
+ }
+ panel(room,2.83,.53,1.48,.94,.136,texture(720,96,c=>{
+  c.fillStyle='#153a40';c.fillRect(0,0,720,96);
+  print(c,'08   /   SETTLING    •    J',33,64,43,'#ffdb89',700,'monospace')
+ }),-Math.PI/2);
  box(steel,3.157,.61,2.55,.52,.065,.793,1);
  box(ink,3.156,.644,2.55,.441,.012,.701);cyl(steel,3.401,.826,2.55,.032,.469,1);
  cyl(steel,3.293,1.055,2.55,.031,.244,1,0,Math.PI/2);cyl(steel,3.174,1.028,2.55,.037,.077,1);
@@ -302,7 +321,6 @@ export function labModel(scene){
   cyl(steel,x,.385,z,.353,.02,1);
   const hoop=new T.TorusGeometry(.148,.013,6,24);
   add(hoop,steel,x,.195,z,1,1,1,1,Math.PI/2);hoop.dispose();
-  if(z<2)for(let i=0;i<5;i++)vial(3.14,.6,z-.312+i*.148,.249,.117,i%2?teal:0x7c471f)
  }
  // Bench 04 faces the aisle. Blender export uses half size to fit signed coordinates.
  const scopeColors={case:white,trim:navy,accent:teal,light:cyan,brass:amber,steel};

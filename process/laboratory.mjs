@@ -1,9 +1,9 @@
-import {receptionStation} from './handover.mjs?v=lab45';
+import {receptionStation} from './handover.mjs?v=lab46';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {opticalBench} from './optical-bench.mjs?v=lab43';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab45';
+import {labModel} from './lab-model.mjs?v=lab46';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
@@ -32,6 +32,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  }
  optical.onclick=examine;
  let rinseTime=4;
+ const byColumn=p=>p.x>X+1.45&&Math.abs(p.z-Z-1.48)<.55;
  const bySink=p=>p.x>X+1.45&&Math.abs(p.z-Z-2.55)<.51;
  const byScope=p=>p.x>X+1.45&&p.z>Z+3.12&&p.z<Z+3.97;
  let talking=false,analystTime=0,heading=Math.PI/2;
@@ -67,9 +68,12 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  const intakeBtn=document.createElement('button');intakeBtn.hidden=true;intakeBtn.textContent='H · Handover';
  intakeBtn.className='lab-intake';ask.before(intakeBtn);
  const atDesk=p=>p.x<X-1.38&&Math.abs(p.z-Z-3.42)<.52;
- function verify(){
+ const columnBtn=document.createElement('button');columnBtn.hidden=true;columnBtn.textContent='J · Settling';
+ columnBtn.className='lab-column';ask.before(columnBtn);
+ columnBtn.onclick=()=>verify(true);
+ function verify(column=false){
   if(!insideLast||visitor.busy()||scope.active||machine.active||intake.active||shift.open||adventure.active)return;
-  finishTalk();intake.open(clock)
+  finishTalk();intake.open(clock,column===true)
  }
  intakeBtn.onclick=verify;
  const spinBtn=document.createElement('button');spinBtn.className='lab-spin';spinBtn.hidden=true;
@@ -158,6 +162,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   else if(atDesk(p))verify();
   else if(byRotor(p))balance();
   else if(byScope(p))examine();
+  else if(byColumn(p))verify(true);
   else if(bySink(p)){
    finishTalk();
    if(rinseTime<3.18){rinseTime=3.18;play.sound.fx.click()}
@@ -176,6 +181,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  canvas.addEventListener('keydown',e=>{
   if(shift.open||adventure.active||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(talking&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].includes(e.code))finishTalk();
+  if(e.code==='KeyJ'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify(true);return}
   if(e.code==='KeyH'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify();return}
   if(e.code==='KeyC'&&insideLast){e.preventDefault();e.stopImmediatePropagation();balance();return}
   if(e.code==='KeyM'&&insideLast){e.preventDefault();e.stopImmediatePropagation();examine();return}
@@ -253,11 +259,11 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    }
   }
   if(near!==nearby){hud.hidden=!near;nearby=near;view.classList.toggle('near-lab',near)}
-  if(within!==insideLast){intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
+  if(within!==insideLast){columnBtn.hidden=intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
   if(near){
    const i=atBench(),fresh=shift.sample;
    const label=current?'Reading '+names[current.i]+'…':i>=0?'G · '+names[i]+(fresh?'  /  Sample':'  /  Practice'):
-    !within?'Walk forward · Automatic doors':atDesk(p)?'G · Check ticket':byRotor(p)?'G · Balance rotor':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
+    !within?'Walk forward · Automatic doors':atDesk(p)?'G · Check ticket':byRotor(p)?'G · Balance rotor':byColumn(p)?'J · Read settling column':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
     '01 DO    /    02 pH    /    03 COD   ·   G at bench';
    const text=clock<until&&!current&&(i<0||notice.includes("· "+names[i]))?notice:label;
    if(action.textContent!==text)action.textContent=text
