@@ -112,7 +112,16 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
 
 .reactor-view button.lab-visit{background:#ccecac;border:1px solid #a1d58f;color:#143831;font-weight:750}
 .lab-hud{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:15;display:flex;justify-content:center;align-items:center;gap:6px;max-width:92%;width:max-content;pointer-events:none}
-.lab-hud[hidden],.near-lab :is(.play-quests,.learn-level,.play-prompt,.chem-legend,.reactor-caption,.hd-badge,.play-status){display:none!important}
+.lab-hud[hidden],.near-lab :is(.play-quests,.learn-level,.play-prompt,.chem-legend,.reactor-caption,.hd-badge){display:none!important}
+/* Keep the walking meter mounted through both sides of the entrance. */
+.reactor-frame:is(.using-rotor,.using-handover,:has(.optics:not([hidden]))) :is(.play-status,.play-cross,.play-actions){display:none!important}
+.reactor-view:not(.ponds-view) .reactor-frame:has(.play-status:not([hidden])) .reactor-caption{display:none!important}
+.near-lab .play-status{pointer-events:none}
+@media(max-width:640px){
+ .near-lab .play-status{min-width:108px;padding:5px 8px;left:8px;bottom:8px;font-size:11px}
+}
+:fullscreen .reactor-frame.using-handover{height:100%;min-height:0}
+:fullscreen .reactor-frame.using-handover>canvas{width:100%;height:100%}
 .reactor-view .lab-hud button{border-radius:9px;background:#0c3435ef;color:#eefcec;border:1px solid #689a90;font:650 12px/1.45 system-ui;padding:8px 13px;pointer-events:auto;cursor:pointer}
 .reactor-view .lab-hud .lab-leave{color:#153936;background:#dcf6aa}
 @media(max-width:630px){.reactor-view .lab-hud button{font-size:11px;padding:6px 8px}.lab-hud{top:5px}}
