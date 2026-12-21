@@ -1,8 +1,9 @@
-import {lightLesson} from './light-lesson.mjs?v=lab48';
-import {scenarios} from './settling-state.mjs?v=lab48';
-import {settlingLesson} from './settling.mjs?v=lab48';
+import {recordsLesson} from './records-lesson.mjs?v=lab49';
+import {lightLesson} from './light-lesson.mjs?v=lab49';
+import {scenarios} from './settling-state.mjs?v=lab49';
+import {settlingLesson} from './settling.mjs?v=lab49';
 import * as T from './three.module.min.js';
-import {challenge,voice} from './handover-state.mjs?v=lab48';
+import {challenge,voice} from './handover-state.mjs?v=lab49';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 
 const ease=t=>T.MathUtils.smoothstep(t,0,1);
@@ -11,7 +12,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  const ui=document.createElement('section');ui.className='handover';ui.hidden=true;
  ui.setAttribute('role','dialog');ui.setAttribute('aria-label','Sample handover');
  ui.innerHTML=`<div class="ho-counter">
-  <b>07 &nbsp; / &nbsp; SAMPLE RECEPTION</b><button class="ho-close" aria-label="Close sample reception">×</button>
+  <b>07 &nbsp; / &nbsp; SAMPLE RECEPTION</b><button class="ho-close" aria-label="Close laboratory activity">×</button>
   <div class="ho-slots"></div><button class="sd-go">08 &nbsp; Settling lab →</button></div>
   <div class="ho-card"><small></small><h3>Sample handover</h3>
    <div class="ho-ticket"><span>FIELD TICKET</span><strong></strong><em>Aeration basin</em></div>
@@ -20,7 +21,11 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   </div>`;
  frame.append(ui);
  const find=s=>ui.querySelector(s),stage=find('.ho-counter'),card=find('.ho-card'),menu=find('.ho-choices'),slotBar=find('.ho-slots');
- const light=lightLesson({ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ const light=lightLesson({reports,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ const records=recordsLesson({ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ function reports(task){
+  light.close();phase='reports';records.open(task);resize();find('.ho-close').focus({preventScroll:true})
+ }
  const lesson=settlingLesson({light:illuminate,ui,operator,reception,play,quiet,exit:close,back:start,speak,hush});
  const settleButton=find('.sd-go');
  function illuminate(left=scenarios[0],right=scenarios[1]){
@@ -29,7 +34,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   light.open(left,right);resize();find('.ho-close').focus({preventScroll:true})
  }
  function settling(pair=false){
-  if(light.active)light.close();
+  if(records.active)records.close();else if(light.active)light.close();
   phase='settle';slotBar.hidden=true;card.hidden=true;settleButton.hidden=true;
   lesson.open(pair===true);resize();find('.ho-close').focus({preventScroll:true})
  }
@@ -44,7 +49,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  function resize(){
   if(ui.hidden)return;
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-  const span=light.active?Math.max(.66,.96*h/w):lesson.active?Math.max(.64,.94*h/w):Math.max(.82,1.08*h/w);
+  const span=records.active||light.active?Math.max(.66,.96*h/w):lesson.active?Math.max(.64,.94*h/w):Math.max(.82,1.08*h/w);
   cam.fov=2*Math.atan(span/2.37)*180/Math.PI;
   // Project only into the uncovered 3D stage. Keep the native pixel ratio.
   cam.setViewOffset(w,h,0,0,w,h);
@@ -53,6 +58,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   cam.lookAt(X-2.12,Y+.794,Z+2.75);cam.updateMatrixWorld();
   if(lesson.active)lesson.resize(cam);
   if(light.active)light.resize(cam);
+  if(records.active)records.resize(cam);
   for(let i=0;i<3;i++){
    point.set(X-2.1,Y+.7,Z+2.75-(i-1)*.253).project(cam);
    buttons[i].style.left=(point.x+1)*w*.5+'px';
@@ -127,7 +133,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  }
  function close(){
   if(ui.hidden)return;
-  if(light.active)light.close();else if(lesson.active)lesson.close();else hush();ui.hidden=true;desk.visible=false;reception.dock.visible=true;cursor.remove();frame.classList.remove('using-handover');
+  if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();ui.hidden=true;desk.visible=false;reception.dock.visible=true;cursor.remove();frame.classList.remove('using-handover');
   operator.g.position.copy(saved);operator.g.rotation.y=heading;
   visitor.player.g.visible=visitor.mode()!=='first';canvas.focus({preventScroll:true})
  }
@@ -137,14 +143,15 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   if(e.repeat)return;
   if(e.code==='KeyH'||e.code==='Escape'){e.preventDefault();close()}
   if(/^[123]$/.test(e.key)){
-   if(light.active)light.pick(Number(e.key)-1);
+   if(records.active)records.pick(Number(e.key)-1);
+   else if(light.active)light.pick(Number(e.key)-1);
    else if(lesson.active)lesson.pick(Number(e.key)-1);
    else if(phase==='match')choose(Number(e.key)-1);
    else if(phase==='record')menu.children[Number(e.key)-1]?.click()
   }
  };
  function update(dt){
-  clock+=dt;if(light.active){light.update(dt,clock);return}if(lesson.active){lesson.update(dt,clock);return}
+  clock+=dt;if(records.active){records.update(dt,clock);return}if(light.active){light.update(dt,clock);return}if(lesson.active){lesson.update(dt,clock);return}
   const scanning=phase==='scan';
   if(scanning)seconds+=dt;
   const t=seconds;
@@ -188,5 +195,5 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
    if(b&&ui.contains(b))b.click();else if(lesson.active)lesson.inspect(el,py)
   }
  }
- return {open,close,cam,viewport,get revision(){return revision},update,hand:handInput,get active(){return !ui.hidden},get phase(){return light.active?light.phase:lesson.active?lesson.mode:phase}}
+ return {open,close,cam,viewport,get revision(){return revision},update,hand:handInput,get active(){return !ui.hidden},get phase(){return records.active?records.phase:light.active?light.phase:lesson.active?lesson.mode:phase}}
 }

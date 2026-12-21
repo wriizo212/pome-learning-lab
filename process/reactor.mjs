@@ -1,11 +1,11 @@
-import {tankView} from './tank-view.mjs?v=lab48';
-import {laboratory} from './laboratory.mjs?v=lab48';
+import {tankView} from './tank-view.mjs?v=lab49';
+import {laboratory} from './laboratory.mjs?v=lab49';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab48';
+import {fieldShift} from './field-shift.mjs?v=lab49';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab48';
+import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab49';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -15,9 +15,9 @@ import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab48';
+import {populate} from './crew.mjs?v=lab49';
 import {explore} from './explore.mjs?v=lab42';
-import {reactorProcess} from './reactor-flows.mjs?v=lab48';
+import {reactorProcess} from './reactor-flows.mjs?v=lab49';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
@@ -263,6 +263,7 @@ async function build(){
  // Close-up cameras look at a solid interior wall. Keep the actual lab,
  // lighting and environment, skipping the outdoor workers' skeletons.
  const counter=new T.Scene();
+ counter.matrixWorldAutoUpdate=false;
  counter.environment=indoor.environment;counter.environmentIntensity=indoor.environmentIntensity;
  counter.environmentRotation.copy(indoor.environmentRotation);
  counter.background=indoor.background;counter.fog=indoor.fog;

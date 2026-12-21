@@ -1,8 +1,8 @@
-import {shiftTicket,saveHandover,displayReading} from './handover-state.mjs?v=lab48';
+import {shiftTicket,saveHandover,displayReading} from './handover-state.mjs?v=lab49';
 import {voiceURL} from './voice-index.mjs?v=shift41';
 import * as T from './three.module.min.js';
 import {cases,tests,initial,resolve,next,simulate,assets} from './shift-cases.mjs?v=shift41';
-import {tablet} from './shift-tablet.mjs?v=lab48';
+import {tablet} from './shift-tablet.mjs?v=lab49';
 
 const key='pome.field-shift.v1';
 function read(){

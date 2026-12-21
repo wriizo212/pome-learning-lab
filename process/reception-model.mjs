@@ -1,9 +1,10 @@
-import {opticalMeter} from './light-model.mjs?v=lab48';
-import {columnModel} from './settling-model.mjs?v=lab48';
+import {reportPrinter} from './records-model.mjs?v=lab49';
+import {opticalMeter} from './light-model.mjs?v=lab49';
+import {columnModel} from './settling-model.mjs?v=lab49';
 import * as T from './three.module.min.js';
 
 // Local +Z faces the visitor. The trolley only moves into the aisle for handover.
-export function receptionModel(room,mats,finish,texture,panel,print,parts){
+export function receptionModel(room,mats,finish,texture,panel,print,parts,records){
  const desk=new T.Group();room.add(desk);desk.rotation.y=Math.PI/2;
  desk.position.set(-2.12,0,2.75);desk.visible=false;
  const steel=0x8ba1aa,ink=0x112430,teal=0x076768,pale=0xe6eee9;
@@ -76,5 +77,6 @@ export function receptionModel(room,mats,finish,texture,panel,print,parts){
   beam.visible=false
  }
  const meter=opticalMeter(desk,mats,finish,texture,panel,print,parts);
- return {desk,slots,beam,reset,column,twin,settling,meter}
+ const printer=reportPrinter(desk,mats,finish,texture,panel,print,records);
+ return {desk,slots,beam,reset,column,twin,settling,meter,printer}
 }

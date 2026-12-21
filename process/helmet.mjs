@@ -1,6 +1,6 @@
-import glove from './glove-mesh.mjs?v=lab48';
+import glove from './glove-mesh.mjs?v=lab49';
 import * as T from './three.module.min.js';
-import parts from './helmet-mesh.mjs?v=lab48';
+import parts from './helmet-mesh.mjs?v=lab49';
 
 const geometry=new Map();
 function decode(raw){

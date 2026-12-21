@@ -1,5 +1,5 @@
-import {scenarios,lines,volume,verdict,pairCase} from './settling-state.mjs?v=lab48';
-import {level,axis,pairAxes} from './settling-model.mjs?v=lab48';
+import {scenarios,lines,volume,verdict,pairCase} from './settling-state.mjs?v=lab49';
+import {level,axis,pairAxes} from './settling-model.mjs?v=lab49';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 import * as T from './three.module.min.js';
 

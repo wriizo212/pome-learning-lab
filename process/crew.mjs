@@ -1,5 +1,5 @@
-import {fitHelmet,fitGlove} from './helmet.mjs?v=lab48';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab48';
+import {fitHelmet,fitGlove} from './helmet.mjs?v=lab49';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab49';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -285,7 +285,7 @@ export function populate(scene, materials, arcade=false){
  // Each rig joint's body parts merge into one vertex-coloured mesh: ~14 draw calls per worker.
  const skin=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.02});
  if(rig){skin.map=textile;textile.wrapS=textile.wrapT=T.RepeatWrapping}
- function mergeJoint(joint){
+ function mergeJoint(joint,woven=true){
   const parts=joint.children.filter(o=>o.isMesh);if(!parts.length)return null;
   const pos=[],nor=[],col=[],faces=[],c=new T.Color();
   for(const m of parts){m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix);c.copy(m.material.color);
@@ -306,7 +306,11 @@ export function populate(scene, materials, arcade=false){
    g.dispose();joint.remove(m)}
   const g=new T.BufferGeometry();g.setIndex(faces);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
   if(rig){
-   const uv=[];for(let j=0;j<pos.length;j+=3)uv.push((pos[j]+pos[j+2]*.47)*6,pos[j+1]*6);
+   // Keep the fabric weave off the face, visor and gloves while sharing one draw.
+   const uv=new Float32Array(pos.length/3*2);
+   if(woven){
+    for(let j=0,k=0;j<pos.length;j+=3){uv[k++]=(pos[j]+pos[j+2]*.47)*6;uv[k++]=pos[j+1]*6}
+   }else uv.fill(2.5/128);
    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   }
   const out=new T.Mesh(g,skin);out.castShadow=false;out.receiveShadow=true;joint.add(out);return out;
@@ -443,7 +447,14 @@ export function populate(scene, materials, arcade=false){
     fitGlove(palm,'palm',side,liner);
     fitGlove(palm,'thenar',side,liner,-.013,.001,-.018);
     fitGlove(palm,'welt',side,welt);
-    oval(palm,dark,0,.043,0,.034,.016,.039);
+    if(lab){
+     // Sleeve trim belongs to the forearm, even when the wrist bends down.
+     const forearm=arms[side===1?1:0][1];
+     oval(forearm,welt,0,-.122,0,.033,.028,.035);
+     oval(forearm,pad,0,-.107,0,.037,.007,.037);
+     oval(forearm,dark,0,-.099,0,.039,.008,.04);
+     oval(palm,liner,0,.012,0,.028,.027,.029)
+    }else oval(palm,dark,0,.043,0,.034,.016,.039);
     for(let j=0;j<4;j++)fitGlove(palm,'knuckle',side,pad,.017,-.015,-.024+.016*j);
     const bases=[];
     const thumb=pivot(palm,-side*.018,.005,-.024),tips=[];
@@ -461,6 +472,14 @@ export function populate(scene, materials, arcade=false){
    }
    // A stitched breast pocket, pen clips and a photo badge sit on the jacket.
    if(spec.person==='Nadia'){
+    for(const side of [-1,1]){
+     box(torso,kitDark,side*.044,.299,-.079,.016,.09,.007).rotation.z=-side*.56;
+     box(torso,stripe,side*.045,.302,-.083,.004,.079,.003).rotation.z=-side*.56;
+     box(torso,kitDark,side*.076,.242,-.094,.056,.008,.006);
+     for(let j=0;j<5;j++)box(torso,paper,side*(.056+.01*j),.242,-.098,.005,.0015,.001);
+     box(head,kitDark,.07*side,.09,-.088,.004,.014,.006).rotation.z=-side*.55
+    }
+    box(torso,steel,0,.253,-.1,.011,.021,.006);
     box(torso,navy,-.067,.194,-.091,.063,.058,.006);
     box(torso,paper,-.067,.197,-.095,.055,.046,.003);
     box(torso,kitDark,-.068,.212,-.099,.051,.007,.003);
@@ -492,6 +511,7 @@ export function populate(scene, materials, arcade=false){
   // Blink about the eye line, not the neck. Facial pivots share the uniform draw.
   const eyes=pivot(head,0,.1,rig?-.1:-.097),mouth=pivot(head,0,.039,rig?-.095:-.088);
   const brows=rig?pivot(head,0,.12,-.095):null;
+  const pupils=rig?pivot(eyes,0,0,0):eyes;
   const jaw=rig?pivot(head,0,.036,-.093):null;
   if(rig){
    const lip=mat(new T.Color(spec.skin).multiplyScalar(.65).getHex());
@@ -519,13 +539,17 @@ export function populate(scene, materials, arcade=false){
     oval(eyes,mat(0xc7d4c8),x,0,.002,.014,.006,.003);
     oval(eyes,kitDark,x,.005,.001,.014,.0015,.002).rotation.z=-Math.sign(x)*.1
    }
-   oval(eyes,eyeMat,x,0,0,rig?.0054:.012,rig?.006:.014,.004);
-   if(rig)oval(eyes,paper,x-.002,.003,-.003,.002,.002,.001)
+   oval(pupils,eyeMat,x,0,0,rig?.0054:.012,rig?.006:.014,.004);
+   if(rig)oval(pupils,paper,x-.002,.003,-.003,.002,.002,.001)
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows]:[]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips])];
-  let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows,pupils]:[]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips])];
+  let chest=null;
+  for(const j of joints){
+   const m=mergeJoint(j,j===pelvis||j===torso||arms.some(pair=>pair.includes(j))||legs.some(pair=>pair.includes(j)));
+   if(j===torso)chest=m
+  }
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   if(rig){
    // Scale after binding so all facial pivots, glasses and the helmet follow.
@@ -562,7 +586,7 @@ export function populate(scene, materials, arcade=false){
    for(const [h,k] of legs){h.rotation.set(0,0,0);k.rotation.set(0,0,0)}
    for(const [s,e] of arms){s.rotation.set(0,0,0);e.rotation.set(0,0,0)}
    for(const h of hands)h.rotation.set(0,0,0);
-   for(const p of Object.values(props))p.visible=false;
+   for(const key in props)props[key].visible=false;
   }
   // Gait driven by distance walked (phase), so boots plant instead of sliding.
   function stride(phase,amount){
@@ -580,6 +604,7 @@ export function populate(scene, materials, arcade=false){
   const inward=(i,amt)=>{arms[i][0].rotation.z=i?-amt:amt};
   function show(name){if(props[name])props[name].visible=true}
 
+  let handDt=-1;const proximal=new Float64Array(4),distal=new Float64Array(4);
   // Pose library. τ is seconds into the current job.
   function pose(time,walk,job='',τ=time,extra={}){
    rest();
@@ -590,9 +615,17 @@ export function populate(scene, materials, arcade=false){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
     plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
     grasp(job,τ,dt,extra.tool,extra.press,extra.grip);
+    // Both hands share a time step. Cache the damping factors across frames
+    // with matching intervals without quantising the animation clock.
+    if(dt!==handDt){
+     handDt=dt;
+     for(let j=0;j<4;j++){
+      proximal[j]=1-Math.exp(-dt*(14+j*2));distal[j]=1-Math.exp(-dt*(18-j*1.4))
+     }
+    }
     for(const h of grips){
      const right=h.side>0,hold=!!((extra.grip>.52&&right&&job!=='guide')||extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
-     const point=right&&(job==='assay'||job==='tablet'||job==='guide');
+     const point=right&&(job==='print'&&extra.grip>.18||job==='assay'||job==='tablet'||job==='guide');
      const flex=hold?1.21:point?1.05:job==='talk'?.19+.15*Math.sin(τ*3.4):.32+.26*walk;
      const k=1-Math.exp(-dt*16),sign=-h.side;
      // Each finger closes on its own arc. The little finger closes first
@@ -605,10 +638,10 @@ export function populate(scene, materials, arcade=false){
       const curl=wrap===null?flex:T.MathUtils.lerp(.22,.96,wrap);
       const knuckle=point&&j===0?.01:curl*(.84+j*.089);
       const angle=point&&j===0?.035:(wrap===null?bend:.12+.99*wrap)*(.84+.065*j);
-      const speed=1-Math.exp(-dt*(14+j*2));
+      const speed=proximal[j];
       base.rotation.z+=(sign*knuckle-base.rotation.z)*speed;
       base.rotation.x+=((1.5-j)*.058*(1-Math.min(1,curl))-base.rotation.x)*speed;
-      tip.rotation.z+=(sign*angle-tip.rotation.z)*(1-Math.exp(-dt*(18-j*1.4)))
+      tip.rotation.z+=(sign*angle-tip.rotation.z)*distal[j]
      }
     }
    }
@@ -696,6 +729,17 @@ export function populate(scene, materials, arcade=false){
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
      if(rig)t.g.position.set(.03,.25,-.055-.042*s);
      t.shaft.rotation.x=(rig?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+    case 'print':{
+     const reach=extra.grip,follow=extra.aim;
+     torso.rotation.x=-.025-.095*reach;torso.rotation.y=-.29*follow;
+     pelvis.rotation.y=-.105*follow;torso.rotation.z=.04*reach;
+     head.rotation.x=-.04-.38*extra.look+.37*extra.lift+.017*Math.sin(time*2.1);
+     head.rotation.y=-.91*follow;
+     R[0].rotation.x=.36;R[1].rotation.x=1.03;inward(1,.18);
+     L[0].rotation.x=.38+.08*reach;L[1].rotation.x=1.18-.11*reach;inward(0,.25);
+     hands[1].rotation.x=-.62;hands[0].rotation.z=.26;
+     break
+    }
     case 'slide':{
      const k=extra.grip,travel=extra.travel;
      torso.rotation.x=-.038-.09*k;torso.rotation.y=-.11*k+travel*.14;
@@ -800,8 +844,8 @@ export function populate(scene, materials, arcade=false){
     }
     if(talking){head.rotation.x+=.058*Math.sin(time*6.5)*speech;head.rotation.y+=.035*Math.sin(time*3.1)}
     const glance=.0023*Math.tanh(4*Math.sin(time*1.45+index*2.1));
-    eyes.position.x+=((actor.gazeX??glance)-eyes.position.x)*Math.min(1,k*2);
-    eyes.position.y+=(.1+(actor.gazeY??0)-eyes.position.y)*Math.min(1,k*2);
+    pupils.position.x+=(T.MathUtils.clamp(actor.gazeX??glance,-.005,.005)-pupils.position.x)*Math.min(1,k*2);
+    pupils.position.y+=(T.MathUtils.clamp(actor.gazeY??0,-.003,.003)-pupils.position.y)*Math.min(1,k*2);
     brows.position.y+=(.12+(talking?.004*speech:0)+.0008*b-brows.position.y)*k;
     brows.rotation.z=talking?.035*Math.sin(time*3.1+index)*speech:0;
     mouth.scale.x=1-.085*(mouth.scale.y-1);

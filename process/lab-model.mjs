@@ -1,6 +1,7 @@
-import lightMesh from './light-mesh.mjs?v=lab48';
-import {housing} from './light-model.mjs?v=lab48';
-import {receptionModel} from './reception-model.mjs?v=lab48';
+import recordsMesh from './records-mesh.mjs?v=lab49';
+import lightMesh from './light-mesh.mjs?v=lab49';
+import {housing} from './light-model.mjs?v=lab49';
+import {receptionModel} from './reception-model.mjs?v=lab49';
 import * as T from './three.module.min.js';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
@@ -399,7 +400,7 @@ export function labModel(scene){
  lid.box(teal,.385,.002,0,.026,.031,.086);lid.bake();
  const rotor={place,cover,loads,lamp};
  const parts=instrument(lightMesh);
- const reception=receptionModel(room,mats,finish,texture,panel,print,parts);
+ const reception=receptionModel(room,mats,finish,texture,panel,print,parts,instrument(recordsMesh));
  const dock=new T.Group();room.add(dock);reception.dock=dock;
  const equipment=finish(dock,mats);
  housing(parts,equipment.add,-3.069,.599,2.46,Math.PI/2);

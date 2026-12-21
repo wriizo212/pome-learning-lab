@@ -1,9 +1,9 @@
-import {receptionStation} from './handover.mjs?v=lab48';
+import {receptionStation} from './handover.mjs?v=lab49';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {opticalBench} from './optical-bench.mjs?v=lab43';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab48';
+import {labModel} from './lab-model.mjs?v=lab49';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
@@ -287,7 +287,13 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  function inspectTicket(dt){
   room.visible=true;intake.update(dt);
   if(lastView!==intake.revision){
+   root.updateMatrixWorld(true);
    restrictRoom(intake.cam);lastView=intake.revision
+  }else{
+   // The fixed close-up uses a static room and lights. Only the analyst
+   // and the visible parts of the trolley can change world transforms.
+   operator.g.updateMatrixWorld(true);
+   for(const child of reception.desk.children)if(child.visible)child.updateMatrixWorld(true)
   }
  }
  const api={scope,machine,intake,refreshLog(){reception.showLog(shift.log())},inspectTicket,inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};

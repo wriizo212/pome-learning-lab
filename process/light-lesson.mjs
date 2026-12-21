@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
-import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab48';
-import {lightCase,reference,nextReading,railPose,narration} from './light-state.mjs?v=lab48';
+import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab49';
+import {lightCase,reference,nextReading,railPose,narration} from './light-state.mjs?v=lab49';
 
-export function lightLesson({ui,operator,reception,play,quiet,exit,back,speak,hush}){
+export function lightLesson({reports,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const {meter}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel';
  panel.innerHTML=`<small>09 / LIGHT BENCH</small><h3>Compare transmitted light</h3>
@@ -102,7 +102,9 @@ export function lightLesson({ui,operator,reception,play,quiet,exit,back,speak,hu
   const wrong=button('Yes, the clearest has less COD',()=>{wrong.classList.add('miss');respond(false);say(9)});
   button('No, check COD separately',()=>{
    stage('complete','Light check complete');respond(true);say(7);
+   play.sound.warm(new URL('./cast/records-0.mp3',import.meta.url));
    msg.textContent=task.samples.map(s=>s.name+' · '+s.end+' mL settled · '+s.percent+'% light').join(' \n');
+   button('10 · Check the COD reports',()=>reports(task)).className='lb-reports';
    button('Compare a new pair',back);button('Repeat light check',reset);button('Back to lab',exit)
   })
  }

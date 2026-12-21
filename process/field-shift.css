@@ -362,3 +362,27 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
  .light-panel>small{display:none}
  .reactor-view .lab-hud button{padding-inline:6px}
 }
+
+/* Twin COD practice reports */
+.handover[data-phase=complete] .light-panel .ho-choices{grid-template-columns:1fr 1fr}
+.reactor-view .light-panel .ho-choices .lb-reports,.reactor-view .handover[data-phase=cod-complete] .ho-choices button:first-child{background:#dcfc97;color:#143736;font-weight:800;grid-column:1/-1}
+.handover[data-phase=complete] .light-panel .ho-choices button:last-child{grid-column:1/-1}
+.reactor-view .ho-counter button.rp-key{padding:0;position:absolute;transform:translate(-50%,-90%);background:#96e5ed;color:#0f3037;border:2px solid #ecffff;box-shadow:0 3px 0 #1a8888;height:32px;font:800 16px monospace;touch-action:manipulation}
+.reactor-view .ho-counter button.rp-key[data-slot="1"]{background:#ffd390;box-shadow:0 3px 0 #a76826}
+.reactor-view .ho-counter button.rp-key:hover{background:white}
+.rp-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rp-data>div{border-top:3px solid #96e5ed;background:#09262a;border-radius:6px;padding:8px;display:grid;gap:3px}
+.rp-data>div+div{border-color:#ffd390}
+.rp-data span{font:700 11px monospace;color:#bededa;letter-spacing:.08em}
+.rp-data strong{font:700 clamp(14px,1.3vw,18px) monospace;color:#e3fca4}
+.rp-data em{font:500 11px/1.3 system-ui;color:#c6e2db}
+.handover:is([data-phase=predict-cod],[data-phase=choose-print],[data-phase=read-cod],[data-phase=cod-complete]) .records-panel .ho-choices{grid-template-columns:1fr 1fr}
+.handover[data-phase=predict-cod] .records-panel .ho-choices button:last-child{grid-column:1/-1}
+@media(max-width:760px){
+ .rp-data>div{padding:4px 6px;gap:1px}
+ .records-panel h3{margin-bottom:5px;font-size:17px}
+ .records-panel .ho-name{margin-top:3px}
+ .records-panel p{margin:4px 0;font-size:12px}
+ .rp-data em{font-size:10px}
+ .handover[data-phase=cod-gap] .records-panel .ho-choices{grid-template-columns:repeat(3,1fr)}
+}
