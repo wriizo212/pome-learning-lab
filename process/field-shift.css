@@ -213,3 +213,49 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
 .reactor-frame.using-rotor>canvas{width:100%;height:100%;position:absolute;inset:0}
 @media(min-width:761px){.reactor-frame.using-rotor{height:clamp(320px,47vh,510px)}}
 :fullscreen .reactor-frame.using-rotor{height:100%}
+
+.handover{position:absolute;inset:0;display:grid;grid-template-columns:1fr min(37%,340px);color:#edfff7;font:500 14px/1.4 system-ui;z-index:38}
+.handover[hidden],.handover [hidden],.using-handover .lab-hud,.using-handover .crosshair{display:none!important}
+.ho-counter{position:relative;min-height:0;min-width:0;box-shadow:inset 0 0 58px #051d246b}
+.ho-counter>b{position:absolute;top:12px;left:12px;background:#092f32f2;padding:7px 10px;color:#e0fff2;border-radius:6px;font:700 12px monospace}
+.ho-card{background:linear-gradient(150deg,#133f42,#081e24);padding:20px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ho-card small,.ho-ticket span{font:700 11px/1.35 ui-monospace,monospace;letter-spacing:.11em;color:#8ee0c9}
+.ho-card h3{font:700 22px/1.1 system-ui;color:white;margin:6px 0 14px;letter-spacing:-.02em}
+.ho-ticket{display:grid;grid-template-columns:auto 1fr;align-items:end;background:#ecf5de;color:#103238;padding:10px 12px;border-radius:7px;border-left:6px solid #c7f485}
+.ho-ticket span{grid-column:1/-1;color:#42605a}
+.ho-ticket strong{font:800 25px/1.2 monospace;color:#123e3e}
+.ho-ticket em{font:650 14px/1.4 system-ui;text-align:right}
+.ho-name{display:flex;align-items:center;justify-content:space-between;color:#dbfc9b;margin-top:14px}
+.ho-card p{color:white;margin:7px 0 12px;font:500 14px/1.38 system-ui}
+.ho-status{color:#c9ebbd;font-size:13px;margin-top:9px}
+.reactor-view .handover button{background:#133d42;border:1px solid #6dada7;color:white;font:650 13px/1.24 system-ui;padding:8px;border-radius:8px;cursor:pointer}
+.reactor-view .ho-counter .ho-close{position:absolute;right:10px;top:10px;padding:4px 9px;font-size:19px;z-index:5}
+.reactor-view .ho-card .ho-voice{padding:4px 9px;font-size:12px}
+.ho-choices{display:grid;gap:5px}
+.reactor-view .ho-choices button{text-align:left;padding:7px 12px}
+.reactor-view .ho-choices button:hover,.handover[data-phase=done] .ho-choices button:first-child{background:#d9f792;color:#183932}
+.reactor-view .ho-choices button.miss{border-color:#ffbf79;color:#ffdb9a}
+.reactor-view .ho-slots .ho-pick{position:absolute;transform:translate(-50%,-50%);width:18%;height:34%;border:1px solid transparent;border-radius:15px;display:flex;flex-direction:column;justify-content:flex-end;background:transparent;color:transparent;align-items:center;padding:0;touch-action:manipulation}
+.reactor-view .ho-slots .ho-pick:after{content:'Select';display:block;position:absolute;top:94%;padding:6px 10px;border-radius:8px;background:#dbf993;color:#183132;box-shadow:0 3px 10px #16302c44;font-size:12px}
+.reactor-view .ho-slots .ho-pick:hover{border-color:#c9f47e;background:#dcff8c16}
+.reactor-view .ho-slots .ho-pick.miss:after{content:'Retry';background:#f7bf80}
+.reactor-view .lab-hud button.lab-intake{color:#163c3e;background:#a9eada}
+@media(max-width:875px){.lab-hud{flex-wrap:wrap;max-width:97%}.reactor-view .lab-hud button{font-size:11px;padding:5px 7px}}
+@media(max-width:760px){
+ .reactor-frame.using-handover{height:min(75dvh,640px);min-height:425px}
+ .reactor-frame.using-handover>canvas{position:absolute;inset:0;width:100%;height:100%}
+ .handover{grid-template-columns:1fr;grid-template-rows:54% 46%}
+ .ho-card{padding:10px 14px}.ho-card h3{display:none}.ho-name{margin-top:7px}
+ .ho-card p{font-size:12px;margin:4px 0}.ho-ticket{padding:5px 9px;margin-top:5px}.ho-ticket span{display:none}
+ .ho-counter>b{font-size:10px;top:6px;left:6px}
+ .reactor-view .ho-slots .ho-pick:after{font-size:11px;padding:6px}
+}
+
+@media(max-width:760px){
+ .reactor-view .ho-slots .ho-pick:after{content:attr(data-code);font:800 13px/1.2 monospace;letter-spacing:0;padding:6px 7px}
+ .reactor-view .ho-slots .ho-pick.miss:after{content:attr(data-code)}
+}
+@media(min-width:761px) and (max-width:1250px){
+ .lab-hud{flex-wrap:wrap;width:97%;max-width:97%}
+ .reactor-view .lab-hud button{padding:5px 7px}
+}

@@ -40,14 +40,25 @@ def insert(name,key,x,y,z,sx,sy,sz,angle=0,tilt=0,radius=1.8):
     m=o.modifiers.new("Rolled edge",'BEVEL');m.width=radius;m.segments=2
     bpy.ops.object.modifier_apply(modifier=m.name)
     for f in o.data.polygons:f.use_smooth=True
+# Sculpt the planes of the face about the rig's blink line (100 mm).
+# The nose has a narrow bridge, a broader tip and two alar wings.
 def face(p,j,a):
-    u=min(a,tau-a)
-    p[2]-=max(0,1-u/.46)**2*[0,0,1,1,4,13,17,9,5,3,0,0,0][j]
-    if j in [6,7,8,9]:p[2]-=3*sin(a*2)**2*max(0,cos(a))
-profile("Jaw, cheekbones and bridge","skin",[
- (-12,25,30,-27),(-6,44,48,-26),(6,57,61,-21),(22,68,72,-15),
- (39,74,79,-12),(56,80,84,-9),(67,84,89,-6),(80,87,91,-3),
- (99,87,90,0),(119,87,92,1),(139,87,92,1),(162,78,82,3),(185,42,48,0)],32,face)
+    x,y,z=p
+    if cos(a)<.14:return
+    def bump(cx,cy,rx,ry):
+        return math.exp(-((abs(x)-cx)/rx)**2-((y-cy)/ry)**2)
+    p[2]+=5.7*bump(34,101,21,13)-4*bump(34,120,31,9)
+    p[2]-=7*bump(48,77,23,14)+3*bump(21,43,25,12)
+    p[2]-=10*bump(0,94,10,25)+15*bump(0,68,12,11)+6*bump(12,64,7,6)
+    p[2]-=3*bump(0,14,22,11)+2*bump(7,51,4,9)
+    p[2]+=2*bump(23,41,5,7)
+profile("Mandible, cheeks, orbits and nasal bridge","skin",[
+ (-10,27,34,-29),(-4,43,51,-27),(3,51,62,-21),(12,58,67,-18),
+ (23,67,72,-15),(32,72,75,-14),(39,74,77,-12),(46,76,79,-11),
+ (54,79,81,-10),(60,81,82,-9),(64,82,84,-8),(69,83,85,-7),
+ (74,84,86,-6),(82,85,87,-5),(91,86,89,-3),(100,86,89,-2),
+ (109,86,89,-1),(119,87,91,0),(128,87,92,0),(143,85,91,1),
+ (162,78,82,3),(185,42,48,0)],48,face)
 def rim(p,j,a):
     v=max(0,cos(a))
     p[2]-=36*v*v
@@ -68,7 +79,7 @@ insert("Brow lamp mount","seal",0,178,-100,40,26,10,0,-.17,4)
 insert("Brow lamp","trim",0,178,-105,31,16,4,0,-.17,2)
 insert("LED","badge",0,178,-107,17,11,3)
 bpy.context.scene.render.engine='CYCLES'
-bpy.ops.wm.save_as_mainfile(filepath=str(root.parent/'POME-Crew.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root.parent/'POME-Crew-45.blend'),compress=True)
 data={}
 for obj in bpy.context.scene.objects:
     key=obj.data.materials[0].name

@@ -1,12 +1,35 @@
 import {doorView} from './door-view.mjs?v=lab43';
 import * as T from './three.module.min.js';
-import {visibleMolecules} from './flight-world.mjs?v=shift35';
+
 
 // Match the draw list to the final camera (including walking head bob).
 // No distance threshold, detail changes or thinning. All reactions keep evolving.
-export function plantVisibility(flows,instances){
+export function plantVisibility(flows,instances,sun,tanks,cut){
  const frustum=new T.Frustum(),combined=new T.Matrix4(),ball=new T.Sphere();
  const pools=Object.values(flows.chem.pools);
+ const radii=new WeakMap();
+ // Plant molecules are rigid uniform-scale instances. Use a conservative
+ // origin-centred bound per geometry, including every atom and bond.
+ function compact(mesh,region){
+  const g=mesh.geometry,attr=mesh.instanceMatrix,a=attr.array;
+  let r=radii.get(g);
+  if(r===undefined){
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   r=g.boundingSphere.center.length()+g.boundingSphere.radius+.001;
+   radii.set(g,r)
+  }
+  let n=0;
+  for(let j=0;j<mesh.count;j++){
+   const k=j*16;
+   ball.center.fromArray(a,k+12);
+   ball.radius=r*Math.sqrt(a[k]*a[k]+a[k+1]*a[k+1]+a[k+2]*a[k+2]);
+   if(!region.intersectsSphere(ball)||tanks?.hidden(ball))continue;
+   if(j!==n)a.copyWithin(n*16,k,k+16);
+   n++
+  }
+  if(n>0&&n<mesh.count){attr.clearUpdateRanges();attr.addUpdateRange(0,n*16)}
+  mesh.count=n
+ }
  const batches=instances.filter(Boolean).map(mesh=>{
   const source=mesh.instanceMatrix.array.slice(),full=mesh.count;
   if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere();
@@ -31,14 +54,24 @@ export function plantVisibility(flows,instances){
  }
  const aperture=doorView(),throughDoor={intersectsSphere:b=>aperture.intersectsSphere(b)&&frustum.intersectsSphere(b)};
  function update(camera,shadowPass=false,gap=-1){
-  const region=!shadowPass&&aperture.set(camera.position,gap)?throughDoor:frustum;
+  // On a shadow refit, submit the union of the light and camera volumes.
+  // Never discard a caster outside the main camera if it can affect the map.
+  let lit=null;
+  if(shadowPass&&sun?.castShadow){
+   sun.updateWorldMatrix(true,false);sun.target.updateWorldMatrix(true,false);
+   sun.shadow.updateMatrices(sun);lit=sun.shadow.getFrustum()
+  }
+  const region=aperture.set(camera.position,gap)?throughDoor:frustum;
   active=true;camera.updateMatrixWorld();
   frustum.setFromProjectionMatrix(combined.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  if(flows.chem.root.visible)visibleMolecules(pools,region,ball);
+  if(flows.chem.root.visible){
+   tanks?.set(camera.position,cut?.());
+   for(const pool of pools)compact(pool.mesh,region)
+  }
   for(const {mesh,source,full,bounds,prior} of batches){
    let n=0,dirty=false;
    for(let i=0;i<full;i++){
-    if(!(shadowPass&&mesh.castShadow)&&!region.intersectsSphere(bounds[i]))continue;
+    if(!region.intersectsSphere(bounds[i])&&!(shadowPass&&mesh.castShadow&&(!lit||lit.intersectsSphere(bounds[i]))))continue;
     if(prior[n]!==i){mesh.instanceMatrix.array.set(source.subarray(i*16,i*16+16),16*n);prior[n]=i;dirty=true}
     n++
    }

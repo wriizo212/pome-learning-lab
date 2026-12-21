@@ -15,8 +15,18 @@ export function workwear(out,joints,{vest,navy,dark,stripe,boots,legs,footwear,a
    const a=rows[Math.max(0,j-1)],b=rows[Math.min(rows.length-1,j+1)];
    for(let i=0;i<n;i++){
     const angle=i*2*Math.PI/n,s=Math.sin(angle),v=Math.cos(angle);
-    const x=cx+w*s,depth=z+d*v;
-    positions.push(x,y0+y,depth);colours.push(c.r,c.g,c.b);
+    // Fold lines wrap around trouser knees, flexed sleeves and the tucked
+    // waist. Bake them once into the skinned clothing, with a darker valley.
+    const knee=y<0&&cx!==0&&c===trouser;
+    const elbow=c===trouser&&y>0&&cx!==0;
+    const waist=c===cloth&&y<.119;
+    const amp=knee?.0026:elbow?.002:waist?.0015:0;
+    const wave=amp?Math.sin(157*y+2.4*s+1.25*v+cx*39):0;
+    const fold=amp*wave;
+    const x=cx+(w+fold)*s,depth=z+(d+fold)*v;
+    const seam=c===trouser&&Math.abs(v)<.04?.8:1;
+    const shade=seam*(1-.12*Math.max(0,-wave));
+    positions.push(x,y0+y,depth);colours.push(c.r*shade,c.g*shade,c.b*shade);
     uv.push((x+depth*.47)*6,y*6);
     const nx=s/w,nz=v/d,ny=-(nx*s*(b[1]-a[1])+nz*((b[5]||0)-(a[5]||0)+v*(b[2]-a[2])))/(b[0]-a[0]);
     const len=Math.hypot(nx,ny,nz);
@@ -56,7 +66,8 @@ export function workwear(out,joints,{vest,navy,dark,stripe,boots,legs,footwear,a
    leg(-.293,.052,.051,trouser,1),leg(-.264,.055,.056,trouser,1),
    leg(-.252,.056,.056,tape,1),leg(-.238,.057,.057,tape,1),
    leg(-.236,.056,.056,trouser,1),leg(-.215,.052,.054,trouser,.87,-.003),
-   leg(-.196,.055,.063,trouser,.5,-.006),leg(-.175,.056,.06,trouser,.125,-.002),
+   leg(-.205,.054,.06,trouser,.71,-.005),
+   leg(-.196,.055,.063,trouser,.5,-.006),leg(-.187,.054,.061,trouser,.31,-.004),leg(-.175,.056,.06,trouser,.125,-.002),
    leg(-.135,.061,.063,trouser,0),leg(-.079,.067,.072,trouser,0),
    [-.041,.068,.073,trouser,.87,0,pelvis,thigh],[-.012,.063,.064,trouser,.48,0,pelvis,thigh],
    [.014,.052,.047,trouser,.15,0,pelvis,thigh]
@@ -66,7 +77,7 @@ export function workwear(out,joints,{vest,navy,dark,stripe,boots,legs,footwear,a
   const sleeve=(y,w,c,k)=>[y,w,w,c,k,0,arm,elbow];
   profile(arm.position.x+side*.009,[
    sleeve(.035,.031,belt,1),sleeve(.061,.04,trouser,1),
-   sleeve(.113,.047,trouser,1),sleeve(.157,.046,trouser,.66),
+   sleeve(.113,.047,trouser,1),sleeve(.145,.045,trouser,.84),sleeve(.157,.046,trouser,.66),sleeve(.169,.048,trouser,.39),
    sleeve(.181,.048,trouser,.19),sleeve(.194,.052,trouser,0),
    sleeve(.197,.054,cloth,0),sleeve(.229,.056,cloth,0),
    sleeve(.231,.057,tape,0),sleeve(.246,.057,tape,0),sleeve(.248,.056,cloth,0),

@@ -1,7 +1,8 @@
+import {shiftTicket,saveHandover,displayReading} from './handover-state.mjs?v=lab45';
 import {voiceURL} from './voice-index.mjs?v=shift41';
 import * as T from './three.module.min.js';
 import {cases,tests,initial,resolve,next,simulate,assets} from './shift-cases.mjs?v=shift41';
-import {tablet} from './shift-tablet.mjs?v=lab42';
+import {tablet} from './shift-tablet.mjs?v=lab45';
 
 const key='pome.field-shift.v1';
 function read(){
@@ -46,6 +47,7 @@ export function fieldShift(env){
   speech.play().catch(err=>{if(err.name!=='AbortError'){stopVoice();const o=panel.querySelector('output');if(o)o.textContent='Audio unavailable. The transcript is shown on your tablet.'}})
  }
  function persist(){
+  facility?.refreshLog();
   try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
  }
  function paint(msg=''){
@@ -124,6 +126,7 @@ export function fieldShift(env){
  });
  const cursor=document.createElement('i');cursor.className='sh-cursor';
  visitor.setHandControl((cmd,x,y)=>{
+  if(facility?.intake?.active){facility.intake.hand(cmd,x,y);return true}
   if(facility?.machine?.active){facility.machine.hand(cmd,x,y);return true}
   if(facility?.scope?.active){facility.scope.hand(cmd,x,y);return true}
   if(!panel.open){
@@ -146,6 +149,7 @@ export function fieldShift(env){
   const rows=[['Learner','Activity','Result','Notes']];
   tests.forEach(([q],i)=>rows.push([s.name,q,s.pre[i]===undefined?'':+s.pre[i],s.post[i]===undefined?'':'Exit '+Number(s.post[i])]));
   for(const h of s.history)rows.push([s.name,cases[h.id].title,h.errors+(h.errors===1?' retry':' retries'),h.date]);
+  for(const r of s.signoffs||[])rows.push([s.name,'Sample handover',r.id,displayReading(r.metric,r.value)]);
   for(const p of s.plans)rows.push([s.name,'Design',simulate(p).cod+' mg/L',p.map(i=>assets[i][0]).join(' -> ')]);
   const text=rows.map(row=>row.map(v=>'"'+String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'}));a.download='POME-shift.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -243,9 +247,12 @@ export function fieldShift(env){
   if(watch.textContent!==text)watch.textContent=text;
   if(watch.hidden)watch.hidden=false
  }
- return {update,setFacility(lab){facility=lab},
+ return {update,setFacility(lab){facility=lab;lab.refreshLog()},
+  log(){return (s.signoffs||[]).slice(-4).reverse().map(r=>r.id+'   '+displayReading(r.metric,r.value)+'   OK')},
   desk(){u.metric=0;show(s.stage==='detect'||s.stage==='respond'?5:1)},
   get stage(){return s.stage},
+  ticket(){return shiftTicket(s,cases)},
+  sign(task){if(!saveHandover(s,cases,task))return false;persist();return saved},
   get readings(){return s.lab},
   get sample(){return s.stage==='bench'||s.stage==='lab'},
   measure(index){

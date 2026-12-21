@@ -1,13 +1,14 @@
+import {receptionStation} from './handover.mjs?v=lab45';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {opticalBench} from './optical-bench.mjs?v=lab43';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab44';
+import {labModel} from './lab-model.mjs?v=lab45';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,adventure}){
- const {root,room,doors,spinner,probes,screens,water,rotor}=labModel(scene);
+ const {root,room,doors,spinner,probes,screens,water,rotor,reception}=labModel(scene);
  const operator=world.createAnalyst();room.add(operator.g);
  operator.g.traverse(o=>o.layers.enable(2));
  scene.children.forEach(o=>{if(o.isLight)o.layers.enable(2)});
@@ -62,6 +63,15 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  chat.querySelector('button').onclick=()=>{finishTalk();canvas.focus({preventScroll:true})};
  const quiet=matchMedia('(prefers-reduced-motion: reduce)');
  const machine=rotorStation({frame,canvas,sound:play.sound,rotor,spinner,operator,visitor,quiet});
+ const intake=receptionStation({frame,canvas,operator,visitor,shift,play,reception,quiet});
+ const intakeBtn=document.createElement('button');intakeBtn.hidden=true;intakeBtn.textContent='H · Handover';
+ intakeBtn.className='lab-intake';ask.before(intakeBtn);
+ const atDesk=p=>p.x<X-1.38&&Math.abs(p.z-Z-3.42)<.52;
+ function verify(){
+  if(!insideLast||visitor.busy()||scope.active||machine.active||intake.active||shift.open||adventure.active)return;
+  finishTalk();intake.open(clock)
+ }
+ intakeBtn.onclick=verify;
  const spinBtn=document.createElement('button');spinBtn.className='lab-spin';spinBtn.hidden=true;
  spinBtn.textContent='C · Rotor';ask.before(spinBtn);
  const byRotor=p=>p.x<X-1.38&&Math.abs(p.z-Z-1.48)<.63;
@@ -80,7 +90,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if(isolated){camera.layers.set(0);isolated=false}
  }
  function release(){
-  scope.close();machine.close();
+  scope.close();machine.close();intake.close();
   if(anchor&&anchor.actor===visitor.player){
    const {actor,pos,angle,path}=anchor;
    actor.g.position.copy(pos);actor.g.rotation.y=angle;actor.heading=angle;
@@ -142,9 +152,10 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  }
  function interact(){
   if(!nearLab()||adventure.active||shift.open)return false;
-  if(visitor.busy()||scope.active||machine.active)return true;
+  if(visitor.busy()||scope.active||machine.active||intake.active)return true;
   const p=position(),i=atBench();
   if(i>=0)read(i);
+  else if(atDesk(p))verify();
   else if(byRotor(p))balance();
   else if(byScope(p))examine();
   else if(bySink(p)){
@@ -165,6 +176,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  canvas.addEventListener('keydown',e=>{
   if(shift.open||adventure.active||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(talking&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].includes(e.code))finishTalk();
+  if(e.code==='KeyH'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify();return}
   if(e.code==='KeyC'&&insideLast){e.preventDefault();e.stopImmediatePropagation();balance();return}
   if(e.code==='KeyM'&&insideLast){e.preventDefault();e.stopImmediatePropagation();examine();return}
   if(e.code==='KeyN'&&insideLast){e.preventDefault();converse();return}
@@ -241,11 +253,11 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    }
   }
   if(near!==nearby){hud.hidden=!near;nearby=near;view.classList.toggle('near-lab',near)}
-  if(within!==insideLast){spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
+  if(within!==insideLast){intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
   if(near){
    const i=atBench(),fresh=shift.sample;
    const label=current?'Reading '+names[current.i]+'…':i>=0?'G · '+names[i]+(fresh?'  /  Sample':'  /  Practice'):
-    !within?'Walk forward · Automatic doors':byRotor(p)?'G · Balance rotor':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
+    !within?'Walk forward · Automatic doors':atDesk(p)?'G · Check ticket':byRotor(p)?'G · Balance rotor':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
     '01 DO    /    02 pH    /    03 COD   ·   G at bench';
    const text=clock<until&&!current&&(i<0||notice.includes("· "+names[i]))?notice:label;
    if(action.textContent!==text)action.textContent=text
@@ -258,6 +270,6 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if(!enclosed)resetGaze()
   if(activated!==within){activated=within;if(within)visitor.player.g.traverse(o=>o.layers.enable(2))}
  }
- const api={scope,machine,inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
+ const api={scope,machine,intake,refreshLog(){reception.showLog(shift.log())},inspectTicket(dt){room.visible=true;intake.update(dt);restrictRoom(intake.cam)},inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
  shift.setFacility(api);return api
 }

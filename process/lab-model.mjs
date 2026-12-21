@@ -1,3 +1,4 @@
+import {receptionModel} from './reception-model.mjs?v=lab45';
 import * as T from './three.module.min.js';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
@@ -377,15 +378,32 @@ export function labModel(scene){
  lid.add(rim,steel,.193,0,0,1,1,1,1,Math.PI/2);rim.dispose();
  lid.box(teal,.385,.002,0,.026,.031,.086);lid.bake();
  const rotor={place,cover,loads,lamp};
+ const reception=receptionModel(room,mats,finish,texture,panel,print);
  // Sample registration console and chain-of-custody labels.
  box(navy,-3.239,.969,3.44,.036,.401,.719);
  box(steel,-3.27,.765,3.44,.065,.33,.071,1);
  box(ink,-2.98,.612,3.44,.163,.02,.385);
  for(let i=0;i<4;i++)box(slate,-2.925-i*.036,.629,3.44,.018,.009,.347);
- panel(room,-3.216,.974,3.44,.67,.352,texture(640,330,c=>{
-  c.fillStyle='#102630';c.fillRect(0,0,640,330);print(c,'SAMPLE  /  REGISTER',26,52,33,'#abefce');
-  for(let i=0;i<4;i++){c.fillStyle='#244349';c.fillRect(25,76+i*59,578,49);print(c,'AB–0'+(i+1)+'     CHECKED     0'+(7+i)+':00',36,112+i*59,27,'#efefe3',600,'monospace')}
+ const logTex=texture(640,330,()=>{});
+ panel(room,-3.216,.974,3.44,.67,.352,logTex,Math.PI/2);
+ panel(room,-2.831,.524,3.44,.754,.127,texture(512,88,c=>{
+  c.fillStyle='#114441';c.fillRect(0,0,512,88);print(c,'07',14,63,53,'#dafa8b');
+  print(c,'HANDOVER   /   H',98,60,39)
  }),Math.PI/2);
+ reception.showLog=rows=>{
+  const c=logTex.image.getContext('2d');
+  c.fillStyle='#102630';c.fillRect(0,0,640,330);print(c,'SAMPLE  /  REGISTER',26,52,33,'#abefce');
+  if(!rows.length){
+   print(c,'Waiting for samples',28,157,36,'#e7f1e4');
+   print(c,'Press H to check a ticket',28,223,28,'#dcfa97')
+  }
+  rows.forEach((line,i)=>{
+   c.fillStyle='#244349';c.fillRect(25,76+i*59,578,49);
+   print(c,line,36,112+i*59,25,'#efefe3',600,'monospace')
+  });
+  logTex.needsUpdate=true
+ };
+ reception.showLog([]);
  for(let i=0;i<6;i++)vial(-3.017,.59,2.135+i*.149,.179,.095,0xaa542b);
  for(const s of [-1,1]){
   box(slate,s*3.06,1.12,.423,.862,2.218,.536);
@@ -406,5 +424,5 @@ export function labModel(scene){
  // Layer 2 is also visible to a camera in the enclosed room.
  root.updateMatrixWorld(true);
  root.traverse(o=>{if(o.isMesh){o.layers.enable(2);o.updateMatrix();o.matrixAutoUpdate=false}});
- return {root,room,doors,screens,probes,spinner,water,rotor}
+ return {root,room,doors,screens,probes,spinner,water,rotor,reception}
 }

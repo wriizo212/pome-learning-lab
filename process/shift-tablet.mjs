@@ -50,6 +50,7 @@ export function tablet(s,u,env){
   if(u.page===1){
    const i=u.metric,complete=s.lab.includes(i);
    return panel(title('Virtual laboratory · '+id,metrics[i][2])+model()+pills(metrics.map(x=>x[0]),i,'meter'),'<small>Aeration basin</small><h3>Sample notebook</h3>'+readings()+
+    ((s.signoffs||[]).some(r=>r.id===id)?hint('Verified with Nadia · '+s.signoffs.filter(r=>r.id===id).map(r=>metrics[r.metric][0]).join(', ')):s.lab.length?hint('Press H in the 3D lab to verify the latest reading with Nadia.'):'')+
     hint(['A second oxygen reading can help check the fixed sensor.','Compare acidity with the process log. pH has no units.','This reader uses a simulated, preprocessed vial. Reaction time is compressed.'][i])+
     (step<0?b('tab0','Start a shift to collect'):step<2?field:step>2?b('tab5','Compare evidence →','primary'):complete?b('meter'+[0,1,2].find(j=>!s.lab.includes(j)),'Next instrument →','primary'):b('measure',u.measuring?'Reading…':i===2?'Load vial & read':'Lower probe & read','primary',u.measuring))+
     b('visit','Visit 3D lab ↗')+hint('Illustrative measurements only. No discharge limits are assumed.'))

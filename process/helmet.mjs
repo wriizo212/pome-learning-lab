@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import parts from './helmet-mesh.mjs?v=shift41';
+import parts from './helmet-mesh.mjs?v=lab45';
 
 const geometry=new Map();
 function decode(raw){

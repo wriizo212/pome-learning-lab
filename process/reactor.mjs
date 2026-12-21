@@ -1,10 +1,11 @@
-import {laboratory} from './laboratory.mjs?v=lab44';
+import {tankView} from './tank-view.mjs?v=lab45';
+import {laboratory} from './laboratory.mjs?v=lab45';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab44';
+import {fieldShift} from './field-shift.mjs?v=lab45';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=lab43';
+import {plantVisibility,preparePlant} from './reactor-visibility.mjs?v=lab45';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -14,7 +15,7 @@ import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab43';
+import {populate} from './crew.mjs?v=lab45';
 import {explore} from './explore.mjs?v=lab42';
 import {reactorProcess} from './reactor-flows.mjs?v=lab43';
 import {legend} from './molecules.mjs?v=shift41';
@@ -66,7 +67,8 @@ async function build(){
  const pipeSegs=[];
  function pipe(a,b,r,mat){pipeSegs.push([a,b,r]);const start=v(...a),end=v(...b),dir=end.clone().sub(start);const m=mesh(new T.CylinderGeometry(r,r,dir.length(),12),mat,...start.lerp(end,.5).toArray());m.quaternion.setFromUnitVectors(v(0,1,0),dir.normalize());return m}
  function run(points,r,mat){points.slice(1).forEach((p,i)=>pipe(points[i],p,r,mat))}
- function tank(x,z,w,d,h,liquid){box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid)}
+ const occluders=tankView();
+ function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid)}
  function label(text,x,y,z,w){
   const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';ctx.fillText(text,256,64);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
@@ -138,7 +140,7 @@ async function build(){
   rings:[...[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})),{x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018}],
   flanges,
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,.45,.7],ry:Math.PI/2,w:.3}]});
- const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees]);
+ const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
  for(const obj of scene.children)if(obj.material?.uniforms?.zen)obj.renderOrder=99;
  stream(scenery.airMain,.055,0xe9f6ff);stream(scenery.reusePipe,.06,0x9fe3d6);stream([[5.38,.34,.7],[6.15,.34,.7]],.07,0x9fe3d6,2);
  const parcelMesh=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshStandardMaterial({color:0xffffff,emissive:0x444444,roughness:.3}),parcels.length);
@@ -260,11 +262,13 @@ async function build(){
  const roomScene=()=>renderer.shadowMap.needsUpdate?scene:indoor;
  ready=true;last=performance.now();
  function frame(now){requestAnimationFrame(frame);const dt=Math.max(0,Math.min(.07,(now-last)/1000));last=now;
+ if(lab.intake.active&&(adventure.active||view.hidden||shift.open||!visitor.isWalking()))lab.intake.close();
  if(lab.machine.active&&(adventure.active||view.hidden||shift.open||!visitor.isWalking()))lab.machine.close();
  if(lab.scope.active&&(adventure.active||view.hidden||shift.open))lab.scope.close();
  if(!vis||lab.scope.active||view.hidden||document.hidden||shift.open){budget.idle();return}
  if(!fitCanvas())return;
  budget.tick(now);
+ if(lab.intake.active){lab.inspectTicket(dt);renderer.render(roomScene(),lab.intake.cam);budget.end();return}
  if(lab.machine.active){
   lab.inspectRotor(dt);renderer.render(roomScene(),lab.machine.cam);budget.end();return
  }

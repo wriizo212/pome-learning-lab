@@ -1,5 +1,5 @@
-import {fitHelmet} from './helmet.mjs?v=shift41';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab42';
+import {fitHelmet} from './helmet.mjs?v=lab45';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab45';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -363,7 +363,7 @@ export function populate(scene, materials, arcade=false){
   else{oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134)}
   if(rig){
    // Wraparound lenses, chin, helmet brim and role-coloured inspection patch.
-   const lensMat=mat(0x2c484f),silver=mat(0xd6ddd0);
+   const lensMat=mat(0x45616a),silver=mat(0xd6ddd0);
    box(head,kitDark,0,.108,-.096,.038,.007,.008);
    for(const side of [-1,1]){
     const glass=oval(head,lensMat,side*.041,.101,-.086,.043,.024,.011);glass.rotation.y=-side*.22;
@@ -466,14 +466,37 @@ export function populate(scene, materials, arcade=false){
    if(spec.kit==='sampler'||spec.kit==='handler')oval(head,kitDark,0,.072,.103,.046,.067,.039)
   }
   // Blink about the eye line, not the neck. Facial pivots share the uniform draw.
-  const eyes=pivot(head,0,.1,rig?-.099:-.097),mouth=pivot(head,0,.039,rig?-.096:-.088);
+  const eyes=pivot(head,0,.1,rig?-.1:-.097),mouth=pivot(head,0,.039,rig?-.095:-.088);
+  const jaw=rig?pivot(head,0,.036,-.093):null;
+  if(rig){
+   const lip=mat(new T.Color(spec.skin).multiplyScalar(.65).getHex());
+   const tint=mat(new T.Color(spec.skin).multiplyScalar(.5).getHex());
+   oval(jaw,lip,0,0,-.002,.021,.0045,.005);
+   for(const s of [-1,1]){
+    oval(head,lip,.009*s,.044,-.095,.014,.0037,.004).rotation.z=-s*.18;
+    oval(head,tint,.008*s,.061,-.105,.0038,.002,.003);
+    oval(head,kitDark,.04*s,.123,-.091,.03,.004,.003).rotation.z=-s*.1
+   }
+   // Vary jaw width and cheek depth without changing the helmet fit.
+   const faceMesh=head.children.find(o=>o.material===face&&o.geometry.attributes.position.count>700);
+   if(faceMesh){
+    const geo=faceMesh.geometry.clone(),a=geo.attributes.position;
+    const width=[.045,-.05,.023,-.012,.052,.014,-.037][index%7];
+    for(let i=0;i<a.count;i++){
+     const weight=1-T.MathUtils.smoothstep(a.getY(i),.01,.105);
+     a.setX(i,a.getX(i)*(1+width*weight))
+    }
+    geo.computeVertexNormals();faceMesh.geometry=geo
+   }
+  }
   for(const x of [-.034,.034]){
-   oval(eyes,eyeMat,x,0,0,rig?.009:.012,rig?.009:.014,.004);
+   if(rig)oval(eyes,mat(0xadbdaf),x,0,.002,.014,.007,.003);
+   oval(eyes,eyeMat,x,0,0,rig?.006:.012,rig?.007:.014,.004);
    if(rig)oval(eyes,paper,x-.002,.003,-.003,.002,.002,.001)
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb])];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw]:[]),...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb])];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   if(rig){
@@ -538,9 +561,9 @@ export function populate(scene, materials, arcade=false){
    if(rig){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
     plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
-    grasp(job,τ,dt,extra.tool,extra.press);
+    grasp(job,τ,dt,extra.tool,extra.press,extra.grip);
     for(const h of grips){
-     const right=h.side>0,hold=!!(extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
+     const right=h.side>0,hold=!!((extra.grip>.52&&right)||extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
      const point=right&&(job==='assay'||job==='tablet');
      const flex=hold?1.21:point?1.05:job==='talk'?.19+.15*Math.sin(τ*3.4):.32+.26*walk;
      const k=1-Math.exp(-dt*16),sign=-h.side;
@@ -624,6 +647,16 @@ export function populate(scene, materials, arcade=false){
      R[0].rotation.x=.75+.35*s;R[1].rotation.x=.3;L[0].rotation.x=.6+.3*s;L[1].rotation.x=.5;inward(0,.3);inward(1,.05);
      if(rig)t.g.position.set(.03,.25,-.055-.042*s);
      t.shaft.rotation.x=(rig?.105-.267*s:-.25-.75*s)+(c>.3&&c<.62?.04*Math.sin(τ*9):0);t.fill.visible=c>.45;break}
+    case 'receive':{
+     const k=extra.grip??0;
+     torso.rotation.x=-.025-.095*k;torso.rotation.y=-.075*k;
+     head.rotation.x=-.44*k+.032*Math.sin(time*2.5);
+     head.rotation.y=-.18*k+.04*Math.sin(time*1.5);
+     R[0].rotation.x=.27;R[1].rotation.x=.81;inward(1,.18);
+     L[0].rotation.x=.32+.14*k;L[1].rotation.x=.95+.2*k;inward(0,.32);
+     hands[1].rotation.x=-.9;hands[0].rotation.z=.36;
+     break
+    }
     case 'assay':{
      const reach=ease(τ/.95)-ease((τ-3.75)/.95),tap=Math.pow(Math.max(0,Math.sin(τ*6)),4);
      torso.rotation.x=-.08-.18*reach;torso.rotation.y=.08*reach;
@@ -703,7 +736,9 @@ export function populate(scene, materials, arcade=false){
     }
     if(talking){head.rotation.x+=.058*Math.sin(time*6.5)*speech;head.rotation.y+=.035*Math.sin(time*3.1)}
     eyes.position.x=.0023*Math.tanh(4*Math.sin(time*1.45+index*2.1));
-    mouth.scale.x=1-.06*(mouth.scale.y-1)
+    mouth.scale.x=1-.085*(mouth.scale.y-1);
+    jaw.position.y=.036-.005*(mouth.scale.y-1);mouth.position.y=.039-.0013*(mouth.scale.y-1);
+    head.rotation.x-=.008*(mouth.scale.y-1)
    }
   }
   const actor={g,pose,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,talk(on){talking=on;this.talkingNow=on}};

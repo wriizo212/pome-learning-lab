@@ -1,4 +1,4 @@
-import {workwear} from './workwear.mjs?v=mill40';
+import {workwear} from './workwear.mjs?v=lab45';
 import * as T from './three.module.min.js';
 const clamp=T.MathUtils.clamp, TAU=Math.PI*2;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -71,18 +71,18 @@ export function handContacts(arms,tools){
  const axisTmp=new T.Vector3(),axis=new T.Vector3(),pole=new T.Vector3(),elbow=new T.Vector3(),target=new T.Vector3();
  const q=new T.Quaternion(),local=new T.Vector3(),down=new T.Vector3(0,-1,0);
  let grip=0;
- return function align(job,t,dt,carry,press){
+ return function align(job,t,dt,carry,press,lift){
   const kind=({rake:'rake',dump:'rake',dip:'dipper',shovel:'shovel',harvest:'pole',fish:'rod'})[job]||carry;
   const tool=tools[kind];
   if(!press&&job!=='valve'&&(!tool?.shaft||!tool.g.visible)){grip=0;return}
-  grip=press?smooth(t/.46)*(1-smooth((t-1.05)/.61)):grip+(1-grip)*(1-Math.exp(-dt*14));
+  grip=lift??(press?smooth(t/.46)*(1-smooth((t-1.05)/.61)):grip+(1-grip)*(1-Math.exp(-dt*14)));
   for(let i=0;i<2;i++){
    const [shoulder,forearm]=arms[i],side=i?1:-1;
    const reach=kind==='pole'?.26:kind==='rod'?.15:.17;
    if(press){
     if(i===0)continue;
     target.copy(press);shoulder.parent.worldToLocal(target);
-    target.z+=.019+.017*(1-Math.sin(smooth((t-.3)/.85)*Math.PI));
+    if(lift==null)target.z+=.019+.017*(1-Math.sin(smooth((t-.3)/.85)*Math.PI));
     target.sub(shoulder.position)
    }else if(job==='valve'){
     // Both hands follow the rim for the power stroke and slide back to regrip.
