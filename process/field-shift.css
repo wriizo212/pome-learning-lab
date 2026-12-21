@@ -298,3 +298,38 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
 
 .sd-glass{position:absolute;touch-action:none;cursor:ns-resize;border-radius:7px}
 .sd-glass:hover{outline:1px dashed #ffe49f99}
+
+.settle-panel{contain:layout paint;isolation:isolate}
+.settle-panel .sd-track output{display:block;width:116px;text-align:right;contain:layout paint;white-space:nowrap;line-height:18px}
+.reactor-view .ho-counter .sd-sample{position:absolute;transform:translate(-50%,-20%);min-width:74px;padding:6px 9px;background:#11353c;border:1px solid #73dbcf;color:#affcef;font:700 12px/1.15 system-ui;border-radius:7px}
+.reactor-view .ho-counter .sd-sample:last-child{border-color:#ffd277;color:#ffe4af}
+.reactor-view .ho-counter .sd-sample:disabled{opacity:1;cursor:default}
+.reactor-view .ho-counter .sd-sample.chosen{box-shadow:0 0 0 3px #ddf997}
+.reactor-view .ho-choices .sd-compare{background:#196663;color:#e0fff5;border-color:#74c7b8}
+.sd-chart{font:650 11px monospace;margin:6px 0 10px}
+.reactor-view .settle-panel .sd-chart svg.sd-plot{display:block;width:100%;height:55px!important;min-height:0!important;max-width:none;margin:0;background:none}
+.handover[data-phase=report] .settle-panel{padding:12px 14px}
+.handover[data-phase=report] .settle-panel .ho-name{margin-top:7px}
+.handover[data-phase=report] .settle-panel p{margin:5px 0;font-size:13px}
+.handover[data-phase=report] .ho-choices{grid-template-columns:1fr 1fr}
+.handover[data-phase=report] .ho-choices button{font-size:12px;text-align:center;padding:6px}
+.handover[data-phase=report] .ho-choices button:last-child{grid-column:1/-1}
+.handover[data-phase=report] .ho-status{margin:5px 0}
+@media(max-width:760px){
+ .handover[data-phase=gap] .settle-panel.dual .ho-choices{grid-template-columns:repeat(3,1fr)}
+ .handover[data-phase=report] .settle-panel{padding:6px 12px}
+ .handover[data-phase=report] .settle-panel p{font-size:12px}
+ .handover[data-phase=report] .sd-chart{margin:0 0 4px}
+}
+.sd-chart>div{display:flex;justify-content:space-between;align-items:center;color:#c1dad4}
+.sd-chart b{color:#86ebdc}.sd-chart b:last-child{color:#ffd277}
+.handover[data-phase=gap] .ho-choices{grid-template-columns:repeat(3,1fr)}
+.reactor-view .handover[data-phase=gap] .ho-choices button{padding:9px 3px;text-align:center}
+.handover[data-phase=gap] .ho-choices button:not(.miss){background:#1d5355;color:#fff}
+@media(max-width:760px){
+ .reactor-view .ho-counter .sd-sample{font-size:11px;min-width:62px;padding:5px 6px}
+ .settle-panel.dual .ho-choices{grid-template-columns:1fr 1fr}
+ .settle-panel.dual .ho-choices button{font-size:12px;text-align:center}
+ .settle-panel.dual .ho-choices button:last-child:nth-child(3){grid-column:1/-1}
+ .handover[data-phase=gap] .settle-panel.dual .ho-choices button:last-child:nth-child(3){grid-column:auto}
+}

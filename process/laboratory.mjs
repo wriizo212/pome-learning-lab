@@ -1,9 +1,9 @@
-import {receptionStation} from './handover.mjs?v=lab46';
+import {receptionStation} from './handover.mjs?v=lab47';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {opticalBench} from './optical-bench.mjs?v=lab43';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab46';
+import {labModel} from './lab-model.mjs?v=lab47';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);

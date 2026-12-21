@@ -1,4 +1,4 @@
-import {columnModel} from './settling-model.mjs?v=lab46';
+import {columnModel} from './settling-model.mjs?v=lab47';
 import * as T from './three.module.min.js';
 
 // Local +Z faces the visitor. The trolley only moves into the aisle for handover.
@@ -68,10 +68,11 @@ export function receptionModel(room,mats,finish,texture,panel,print){
   }
  }
  const column=columnModel(desk,finish,mats,panel,texture,print);
+ const twin=columnModel(desk,finish,mats,panel,texture,print);
  function settling(on){
-  column.stand.visible=on;
+  column.stand.visible=on;column.stand.position.x=0;twin.stand.visible=false;
   for(let i=0;i<3;i++)slots[i].visible=plates[i].visible=!on;
   beam.visible=false
  }
- return {desk,slots,beam,reset,column,settling}
+ return {desk,slots,beam,reset,column,twin,settling}
 }

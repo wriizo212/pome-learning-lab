@@ -1,5 +1,5 @@
-import {fitHelmet} from './helmet.mjs?v=lab46';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab46';
+import {fitHelmet,fitGlove} from './helmet.mjs?v=lab47';
+import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab47';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -292,7 +292,18 @@ export function populate(scene, materials, arcade=false){
    const offset=pos.length/3;
    if(g.index)for(const j of g.index.array)faces.push(offset+j);
    else for(let j=0;j<g.attributes.position.count;j++)faces.push(offset+j);
-   pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)col.push(c.r,c.g,c.b);g.dispose();joint.remove(m)}
+   pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);const vertex=g.attributes.position;
+   for(let i=0;i<vertex.count;i++){
+    if(!m.userData.face){col.push(c.r,c.g,c.b);continue}
+    // Bake soft occlusion under the visor and jaw, plus warm cheeks. Keep
+    // the original skin tone as the base for every individual crew member.
+    const x=Math.abs(vertex.getX(i)),y=vertex.getY(i),z=vertex.getZ(i);
+    const front=1-T.MathUtils.smoothstep(z,-.075,-.028);
+    const cheek=front*Math.exp(-(((x-.046)/.027)**2+((y-.067)/.018)**2));
+    const occlusion=1-.17*T.MathUtils.smoothstep(y,.079,.126)-.14*(1-T.MathUtils.smoothstep(y,.003,.029));
+    col.push(c.r*(occlusion+.14*cheek),c.g*(occlusion-.045*cheek),c.b*(occlusion-.04*cheek))
+   }
+   g.dispose();joint.remove(m)}
   const g=new T.BufferGeometry();g.setIndex(faces);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
   if(rig){
    const uv=[];for(let j=0;j<pos.length;j+=3)uv.push((pos[j]+pos[j+2]*.47)*6,pos[j+1]*6);
@@ -344,7 +355,7 @@ export function populate(scene, materials, arcade=false){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
   const dark=kitDark;
   const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[],grips=[];
-  const vest=mat(spec.person==='Nadia'?0x36b7aa:KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
+  const vest=mat(spec.person==='Nadia'?0x21998f:KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
   if(!rig)oval(torso,vest,0,.18,0,.149,.218,.092);
   box(torso,navy,0,.262,-.093,.008,.104,.009);box(torso,stripe,-.075,.276,-.083,.052,.029,.01);
   if(!rig)for(const y of [.13,.19])oval(torso,stripe,0,y,0,.15,.018,.095);
@@ -363,7 +374,7 @@ export function populate(scene, materials, arcade=false){
   else{oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134)}
   if(rig){
    // Wraparound lenses, chin, helmet brim and role-coloured inspection patch.
-   const lensMat=mat(0x45616a),silver=mat(0xd6ddd0);
+   const lensMat=mat(0x59727a),silver=mat(0xd6ddd0);
    box(head,kitDark,0,.108,-.096,.038,.007,.008);
    for(const side of [-1,1]){
     const glass=oval(head,lensMat,side*.041,.101,-.086,.043,.024,.011);glass.rotation.y=-side*.22;
@@ -426,26 +437,39 @@ export function populate(scene, materials, arcade=false){
     if(side===1)oval(head,kitDark,0,.116,.068,.095,.056,.045);
     if(spec.kit==='tech')oval(head,hat,side*.107,.1,.006,.027,.05,.045);
     const palm=hands[side===1?1:0];
-    // Opposed thumb, independent index and a common curl for the other three fingers.
-    const liner=spec.person==='Nadia'?mat(0x61c6c0):glove;
-    oval(palm,liner,0,0,0,.027,.043,.037);
-    oval(palm,dark,0,.039,0,.037,.018,.04);
-    oval(palm,liner,0,.029,0,.035,.013,.038);
-    box(palm,dark,side*.024,.002,0,.005,.038,.042);
-    box(palm,stripe,side*.027,.008,0,.003,.006,.029);
-    const pointer=pivot(palm,0,-.024,-.024),fingers=pivot(palm,0,-.024,0),thumb=pivot(palm,-side*.013,.01,-.021);
-    grips.push({pointer,fingers,thumb,side});
-    oval(thumb,liner,-side*.012,-.014,-.011,.013,.024,.012).rotation.z=-side*.6;
-    oval(thumb,liner,-side*.024,-.031,-.013,.011,.016,.011);
-    for(let k=0;k<4;k++){
-     const joint=k?fingers:pointer,z=k?(k-2)*.016+.008:0,len=[.031,.034,.031,.024][k];
-     oval(joint,liner,0,-len*.42,z,.012,len*.68,.009);
-     oval(joint,liner,-side*.008,-len,z,.009,.014,.008).rotation.z=-side*.55
+    // Fitted palm and articulated distal fingers, merged into the uniform.
+    const lab=spec.person==='Nadia',liner=lab?mat(0x57bdb6):glove;
+    const welt=lab?mat(0x247674):dark,pad=lab?mat(0x96e2d6):cuff;
+    fitGlove(palm,'palm',side,liner);
+    fitGlove(palm,'thenar',side,liner,-.013,.001,-.018);
+    fitGlove(palm,'welt',side,welt);
+    oval(palm,dark,0,.043,0,.034,.016,.039);
+    for(let j=0;j<4;j++)fitGlove(palm,'knuckle',side,pad,.017,-.015,-.024+.016*j);
+    const pointer=pivot(palm,0,-.024,-.024),fingers=pivot(palm,0,-.024,0);
+    const thumb=pivot(palm,-side*.018,.005,-.024),tips=[];
+    fitGlove(thumb,'thumb',side,liner);thumb.rotation.z=-side*.39;
+    for(let j=0;j<4;j++){
+     const joint=j?fingers:pointer,z=j?-.024+.016*j:0,len=[.023,.026,.023,.018][j];
+     fitGlove(joint,'base'+j,side,liner,0,0,z);
+     const tip=pivot(joint,0,-len,z);tips.push(tip);fitGlove(tip,'tip'+j,side,liner)
     }
+    grips.push({pointer,fingers,thumb,side,tips});
     // Padded ear, protective lens rim and two-tone shoulder epaulette.
     oval(head,noseMat,side*.094,.086,-.004,.005,.016,.01);
     box(torso,navy,side*.109,.309,.01,.064,.016,.082).rotation.z=-side*.18;
     box(torso,stripe,side*.113,.319,-.013,.045,.004,.01);
+   }
+   // A stitched breast pocket, pen clips and a photo badge sit on the jacket.
+   if(spec.person==='Nadia'){
+    box(torso,navy,-.067,.194,-.091,.063,.058,.006);
+    box(torso,paper,-.067,.197,-.095,.055,.046,.003);
+    box(torso,kitDark,-.068,.212,-.099,.051,.007,.003);
+    box(torso,vest,-.081,.194,-.099,.014,.019,.003);
+    for(let i=0;i<3;i++)box(torso,navy,-.055,.20-i*.007,-.099,.019,.002,.002);
+    for(let i=0;i<2;i++){
+     box(torso,i?stripe:navy,-.049-i*.013,.235,-.093,.008,.042,.008);
+     box(torso,paper,-.049-i*.013,.239,-.099,.003,.021,.004)
+    }
    }
    // Radio grille, push-to-talk switch, stainless clips and hi-vis tape.
    for(let k=0;k<4;k++)box(torso,navy,.081,.24+k*.006,-.103,.032,.003,.004);
@@ -487,17 +511,20 @@ export function populate(scene, materials, arcade=false){
      const weight=1-T.MathUtils.smoothstep(a.getY(i),.01,.105);
      a.setX(i,a.getX(i)*(1+width*weight))
     }
-    geo.computeVertexNormals();faceMesh.geometry=geo
+    geo.computeVertexNormals();faceMesh.geometry=geo;faceMesh.userData.face=true
    }
   }
   for(const x of [-.034,.034]){
-   if(rig)oval(eyes,mat(0xadbdaf),x,0,.002,.014,.007,.003);
-   oval(eyes,eyeMat,x,0,0,rig?.006:.012,rig?.007:.014,.004);
+   if(rig){
+    oval(eyes,mat(0xc7d4c8),x,0,.002,.014,.006,.003);
+    oval(eyes,kitDark,x,.005,.001,.014,.0015,.002).rotation.z=-Math.sign(x)*.1
+   }
+   oval(eyes,eyeMat,x,0,0,rig?.0054:.012,rig?.006:.014,.004);
    if(rig)oval(eyes,paper,x-.002,.003,-.003,.002,.002,.001)
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows]:[]),...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb])];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows]:[]),...grips.flatMap(g=>[g.pointer,g.fingers,g.thumb,...g.tips])];
   let chest=null;for(const j of joints){const m=mergeJoint(j);if(j===torso)chest=m}
   if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
   if(rig){
@@ -570,7 +597,12 @@ export function populate(scene, materials, arcade=false){
      const k=1-Math.exp(-dt*16),sign=-h.side;
      h.fingers.rotation.z+=(sign*flex-h.fingers.rotation.z)*k;
      h.pointer.rotation.z+=(sign*(point?.01:flex*.85)-h.pointer.rotation.z)*k;
-     h.thumb.rotation.y+=(sign*(hold?.69:.16)-h.thumb.rotation.y)*k
+     h.thumb.rotation.y+=(sign*(hold?.69:point?.37:.16)-h.thumb.rotation.y)*k;
+     const bend=hold?.87:point?.95:.15+.18*walk;
+     for(let j=0;j<4;j++){
+      const tip=h.tips[j],angle=point&&j===0?.035:bend*(.84+.065*j);
+      tip.rotation.z+=(sign*angle-tip.rotation.z)*(1-Math.exp(-dt*(18-j*1.4)))
+     }
     }
    }
   }

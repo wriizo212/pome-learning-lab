@@ -1,11 +1,11 @@
-import {tankView} from './tank-view.mjs?v=lab46';
-import {laboratory} from './laboratory.mjs?v=lab46';
+import {tankView} from './tank-view.mjs?v=lab47';
+import {laboratory} from './laboratory.mjs?v=lab47';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab46';
+import {fieldShift} from './field-shift.mjs?v=lab47';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab46';
+import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab47';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
@@ -15,9 +15,9 @@ import {reactorPlay} from './play.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab46';
+import {populate} from './crew.mjs?v=lab47';
 import {explore} from './explore.mjs?v=lab42';
-import {reactorProcess} from './reactor-flows.mjs?v=lab46';
+import {reactorProcess} from './reactor-flows.mjs?v=lab47';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
@@ -269,7 +269,16 @@ async function build(){
  if(!vis||lab.scope.active||view.hidden||document.hidden||shift.open){budget.idle();return}
  if(!fitCanvas())return;
  budget.tick(now);
- if(lab.intake.active){lab.inspectTicket(dt);renderer.render(roomScene(),lab.intake.cam);budget.end();return}
+ if(lab.intake.active){
+  lab.inspectTicket(dt);
+  const vp=lab.intake.viewport;
+  if(vp.z>0&&vp.w>0){
+   renderer.setViewport(vp);renderer.setScissor(vp);renderer.setScissorTest(true);
+   try{renderer.render(roomScene(),lab.intake.cam)}
+   finally{renderer.setScissorTest(false);renderer.setViewport(0,0,w,h)}
+  }
+  budget.end();return
+ }
  if(lab.machine.active){
   lab.inspectRotor(dt);renderer.render(roomScene(),lab.machine.cam);budget.end();return
  }

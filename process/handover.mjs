@@ -1,6 +1,6 @@
-import {settlingLesson} from './settling.mjs?v=lab46';
+import {settlingLesson} from './settling.mjs?v=lab47';
 import * as T from './three.module.min.js';
-import {challenge,voice} from './handover-state.mjs?v=lab46';
+import {challenge,voice} from './handover-state.mjs?v=lab47';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 
 const ease=t=>T.MathUtils.smoothstep(t,0,1);
@@ -27,6 +27,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  settleButton.onclick=settling;
  const palm=new T.Quaternion(),hold=new T.Quaternion().setFromEuler(new T.Euler(.15,-Math.PI/2,.14,'YXZ'));
  const cam=new T.PerspectiveCamera(37,1,.025,9);cam.layers.set(2);
+ const viewport=new T.Vector4();
  const hand=new T.Vector3(),point=new T.Vector3(),cursor=document.createElement('i');cursor.className='sh-cursor';
  const saved=new T.Vector3(),buttons=[];
  let task,phase,step=0,seconds=0,round=0,heading=0,line=0,audioToken=0,selected=-1,clock=0;
@@ -34,16 +35,18 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  function resize(){
   if(ui.hidden)return;
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-  const span=lesson.active?Math.max(.64,.87*h/w):Math.max(.82,1.08*h/w);
+  const span=lesson.active?Math.max(.64,.94*h/w):Math.max(.82,1.08*h/w);
   cam.fov=2*Math.atan(span/2.37)*180/Math.PI;
-  cam.setViewOffset(w,h,0,0,ui.clientWidth,ui.clientHeight);
+  // Project only into the uncovered 3D stage. Keep the native pixel ratio.
+  cam.setViewOffset(w,h,0,0,w,h);
+  viewport.set(0,ui.clientHeight-h,w,h);
   cam.position.set(X-.94,Y+.902,Z+2.75);
   cam.lookAt(X-2.12,Y+.794,Z+2.75);cam.updateMatrixWorld();
   if(lesson.active)lesson.resize(cam);
   for(let i=0;i<3;i++){
    point.set(X-2.1,Y+.7,Z+2.75-(i-1)*.253).project(cam);
-   buttons[i].style.left=(point.x+1)*ui.clientWidth*.5+'px';
-   buttons[i].style.top=(1-point.y)*ui.clientHeight*.5+'px'
+   buttons[i].style.left=(point.x+1)*w*.5+'px';
+   buttons[i].style.top=(1-point.y)*h*.5+'px'
   }
  }
  new ResizeObserver(resize).observe(stage);
@@ -174,5 +177,5 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
    if(b&&ui.contains(b))b.click();else if(lesson.active)lesson.inspect(el,py)
   }
  }
- return {open,close,cam,update,hand:handInput,get active(){return !ui.hidden},get phase(){return lesson.active?lesson.mode:phase}}
+ return {open,close,cam,viewport,update,hand:handInput,get active(){return !ui.hidden},get phase(){return lesson.active?lesson.mode:phase}}
 }

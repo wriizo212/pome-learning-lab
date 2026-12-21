@@ -1,11 +1,27 @@
 import assert from 'node:assert/strict';
 import {statSync} from 'node:fs';
 import * as T from './three.module.min.js';
-import {volume,verdict,lines,scenarios} from './settling-state.mjs';
+import {volume,verdict,lines,scenarios,pairCase} from './settling-state.mjs';
+import gloves from './glove-mesh.mjs';
 import {level} from './settling-model.mjs';
 import {doorwayDrawList} from './reactor-visibility.mjs';
 import {X,Y,Z} from './lab-plan.mjs';
 
+for(const [positions,triangles] of Object.values(gloves)){
+ const pos=Buffer.from(positions,'base64'),ix=Buffer.from(triangles,'base64');
+ assert.equal(pos.length%6,0);assert.equal(ix.length%6,0);
+ for(let j=0;j<ix.length;j+=2)assert.ok(ix.readUInt16LE(j)<pos.length/6)
+}
+const pairs=new Set();
+for(let i=0;i<6;i++){
+ const {left,right,correct,gap,slot,options}=pairCase(i);
+ pairs.add([left.name,right.name].sort().join(''));
+ assert.equal(correct,left.end<right.end?0:1);
+ assert.equal(Math.abs(volume(left,30)-volume(right,30)),gap);
+ assert.equal(options[slot],gap);assert.equal(new Set(options).size,3);
+ assert.deepEqual(pairCase(i+6),pairCase(i))
+}
+assert.equal(pairs.size,6);
 for(const s of scenarios){
  assert.equal(volume(s,0),1000);assert.equal(volume(s,30),s.end);
  let prev=1000;
@@ -51,4 +67,4 @@ for(let i=0;i<=20;i++){
  }
 }
 eye.position.z=Z-.5;test();assert.ok(objects.slice(1).every(o=>o.visible));restore();
-console.log('PASS: four settling curves, marker feedback, audio, door sight lines, shadow passes and scene restoration');
+console.log('PASS: glove mesh, six pairs, four settling curves, marker feedback, audio, door sight lines, shadow passes and scene restoration');

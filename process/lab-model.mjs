@@ -1,4 +1,4 @@
-import {receptionModel} from './reception-model.mjs?v=lab46';
+import {receptionModel} from './reception-model.mjs?v=lab47';
 import * as T from './three.module.min.js';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
