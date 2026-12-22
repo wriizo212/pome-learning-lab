@@ -83,7 +83,7 @@ export function createSound(){
    const pool=premium.length?premium:list;
    u.voice=pool[voice%pool.length]||null;u.lang=u.voice?.lang||'en-GB';
    utter=u;u.onstart=()=>{if(utter===u)onstart?.()};
-   u.onend=u.onerror=()=>{if(utter===u){utter=null;onend?.()}};
+   u.stopped=()=>onend?.();u.onend=u.onerror=()=>{if(utter===u){utter=null;onend?.()}};
    speechSynthesis.speak(u)
   };
   if(url)narrate(url,active=>active?onstart?.():onend?.(),fallback);
@@ -112,7 +112,7 @@ export function createSound(){
  // predecoded off the render loop, including the next likely line.
  const cache=new Map();
  let playing=null,utter=null,epoch=0,meter=null;
- const wave=new Uint8Array(256);
+ const wave=new Uint8Array(1024);let bands=null;
  function bufferFor(url){
   const key=url.href;
   if(cache.has(key)){
@@ -134,7 +134,7 @@ export function createSound(){
  }
  function hush(){
   epoch++;
-  if(utter){const u=utter;utter=null;speechSynthesis.cancel();u.onend=null;u.onerror=null}
+  if(utter){const u=utter;utter=null;u.onend=u.onerror=null;speechSynthesis.cancel();u.stopped?.()}
   if(playing){
    const {src,fade,onVoice}=playing;playing=null;
    fade.gain.setTargetAtTime(0,now(),.005);src.stop(now()+.035);onVoice(false)
@@ -154,7 +154,7 @@ export function createSound(){
     buffer=await bufferFor(url)
    }
    if(id!==epoch||!enabled)return;
-   if(!meter){meter=ctx.createAnalyser();meter.fftSize=wave.length;meter.connect(ctx.destination)}
+   if(!meter){meter=ctx.createAnalyser();meter.fftSize=wave.length;meter.smoothingTimeConstant=.35;meter.connect(ctx.destination)}
    const src=ctx.createBufferSource(),fade=ctx.createGain();
    src.buffer=buffer;src.connect(fade).connect(meter);
    master.gain.setTargetAtTime(.28,now(),.05);
@@ -171,9 +171,21 @@ export function createSound(){
  function amplitude(){
   if(!playing||!meter)return 0;
   meter.getByteTimeDomainData(wave);
-  let peak=0;
-  for(let i=0;i<wave.length;i+=4)peak=Math.max(peak,Math.abs(wave[i]-128));
-  return Math.min(1,peak/32)
+  let sum=0;for(let i=0;i<wave.length;i+=2){const d=wave[i]-128;sum+=d*d}
+  return Math.min(1,Math.sqrt(sum/(wave.length/2))/17)
+ }
+ // Lip shape: +1 for a bright spread vowel such as "ee", -1 for a dark round one.
+ function colour(){
+  if(!playing||!meter)return 0;
+  bands||=new Float32Array(meter.frequencyBinCount);meter.getFloatFrequencyData(bands);
+  const hz=ctx.sampleRate/meter.fftSize,power=(a,b)=>{let s=0;for(let i=Math.round(a/hz);i<b/hz;i++)s+=10**(bands[i]/10);return s};
+  const dark=power(250,850),bright=power(1700,3600);
+  return dark+bright>1e-9?Math.max(-1,Math.min(1,(10*Math.log10((bright+1e-12)/(dark+1e-12))+15)/11)):0
+ }
+ // Every speaker follows the same meter. A browser voice has no waveform: null.
+ function voice(actor,on=true){
+  const live=on&&enabled&&!!(playing||utter)&&ctx?.state==='running';
+  actor.voiceLevel=live?playing?amplitude():null:0;actor.voiceTone=live&&playing?colour():0
  }
  return {
   at,engine,
@@ -184,7 +196,7 @@ export function createSound(){
   prime(){if(!ctx){try{init(true)}catch{ctx=null}}},
   enable(on=true){enabled=on;if(on){init();if(master)master.gain.value=.7;ctx?.resume()}else{hush();ctx?.suspend()}},
   pause(value){if(enabled){if(value)ctx?.suspend();else ctx?.resume()}},
-  fx,ambient,listen,say,hush,narrate,warm,amplitude,
+  fx,ambient,listen,say,hush,narrate,warm,amplitude,voice,
   prepareLine(text){warm(voiceURL(text))}
  };
 }

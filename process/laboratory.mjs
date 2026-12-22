@@ -1,4 +1,4 @@
-import {receptionStation} from './handover.mjs?v=lab53';
+import {receptionStation} from './handover.mjs?v=lab54';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
@@ -213,10 +213,10 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   const yaw=talking?Math.atan2(operator.g.position.x+X-position().x,z+Z-position().z):Math.PI*.5+(there?1:-1)*turn*1.57;
   const diff=yaw-heading;heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt*6));
   operator.g.rotation.y=heading;
-  operator.voiceLevel=talking?play.sound.amplitude():0;
+  play.sound.voice(operator,talking&&operator.talkingNow);
   const run=walk?Math.sin(f*Math.PI):0;
   const job=time<5?'assay':time>11.5&&time<19.4?'clipboard':'';
-  if(talking)operator.pose(clock,0,operator.talkingNow?'talk':'',clock,{carry:out?'bottle':null});
+  if(talking)operator.pose(clock,0,operator.talkingNow?'talk':'',clock,{carry:out?'bottle':null,attend:true});
   else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:strideAngle(k*1.94,step),stride:step,left:(1-k)*1.94,carry:out?'bottle':null,press:job==='assay'?runSwitch:null});
   const pushed=ease((time-.4)/.32)*ease((1.12-time)/.38);
   rotor.lamp.position.x=-2.877-.007*pushed;rotor.lamp.updateMatrix();

@@ -1,7 +1,7 @@
-import {recordsLesson} from './records-lesson.mjs?v=lab53';
-import {lightLesson} from './light-lesson.mjs?v=lab53';
+import {recordsLesson} from './records-lesson.mjs?v=lab54';
+import {lightLesson} from './light-lesson.mjs?v=lab54';
 import {scenarios} from './settling-state.mjs?v=lab49';
-import {settlingLesson} from './settling.mjs?v=lab53';
+import {settlingLesson} from './settling.mjs?v=lab54';
 import * as T from './three.module.min.js';
 import {challenge,voice} from './handover-state.mjs?v=lab49';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
@@ -103,7 +103,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  function choose(i){
   if(phase!=='match')return;
   buttons.forEach((b,j)=>b.classList.toggle('miss',j===i&&i!==task.place));
-  if(i!==task.place){say(1);notify(task.labels[i]+' does not match '+task.id+'.');return}
+  if(i!==task.place){say(1);operator.react('fix');notify(task.labels[i]+' does not match '+task.id+'.');return}
   selected=i;seconds=0;step=0;show('scan');hush();play.sound.fx.click();
   find('p').textContent='Checking the sample label against the field ticket…';
   find('.ho-voice').disabled=true
@@ -116,9 +116,9 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   task.rows.forEach((text,i)=>{
    const b=document.createElement('button');b.textContent=(i+1)+'   /   '+text;
    b.onclick=()=>{
-    if(i!==task.entry){say(3);b.classList.add('miss');notify('Compare your choice with the meter entry on the ticket.');return}
+    if(i!==task.entry){say(3);operator.react('fix');b.classList.add('miss');notify('Compare your choice with the meter entry on the ticket.');return}
     const logged=!task.training&&shift.sign(task);
-    show('done');play.sound.fx.success();say(4);
+    show('done');play.sound.fx.success();say(4);operator.react('good');
     notify(task.training?'Practice complete. Take a Field Shift reading to verify a live ticket.':logged?'Verified · Added to the Field Shift notebook and CSV.':'Case changed. Please check the current ticket.');
     const again=document.createElement('button');again.textContent=task.training?'Next practice ticket':'Review again';again.onclick=start;menu.append(again);
     const exit=document.createElement('button');exit.textContent='Back to lab';exit.onclick=close;menu.append(exit)
@@ -135,7 +135,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  }
  function close(){
   if(ui.hidden)return;
-  if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();ui.hidden=true;desk.visible=false;
+  if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();operator.react(null);ui.hidden=true;desk.visible=false;
   // Leaving part way through puts the bottle down, the beam out and both hands back.
   for(const bottle of slots){bottle.position.y=.608;bottle.position.z=.005}
   beam.visible=false;selected=-1;seconds=0;phase='';fingers.wrap=fingers.open=0;support=1;reception.dock.visible=true;cursor.remove();frame.classList.remove('using-handover');
@@ -169,7 +169,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   // Travel sideways first, then reach. Follow the real cap in world space.
   operator.g.position.set(-2.365,0,2.75-centre);
   operator.g.rotation.y=-Math.PI/2;
-  operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
+  play.sound.voice(operator,operator.talkingNow);
   if(scanning){
    const bottle=slots[selected];bottle.position.y=.608+.103*up;
    bottle.position.z=.005-.029*up;

@@ -1,11 +1,15 @@
-import {fitHelmet,fitGlove} from './helmet.mjs?v=lab49';
+import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab54';
+import {buildFace,safetyLens} from './face.mjs?v=lab54';
+import {createExpression} from './expression.mjs?v=lab54';
 import {touchArms} from './hand-contact.mjs?v=lab53';
-import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_STRIDE} from './pond-motion.mjs?v=lab52';
+import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_STRIDE} from './pond-motion.mjs?v=lab54';
 import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
 // Each worker has a person behind the role (used for name tags and conversations).
+// At these jobs the worker faces the learner across a desk.
+const DESK=new Set(['receive','guide','slide','print']);
 const PEOPLE=['Azlan','Mei Ling','Ravi','Siti','Farid','Hafiz','Joko','Pak Ali'];
 const KIT_PEOPLE={operator:'Azlan',sampler:'Mei Ling',tech:'Ravi',handler:'Siti',officer:'Farid',guard:'Hafiz',harvester:'Joko',angler:'Pak Ali'};
 const KIT_VEST={operator:0xe97835,sampler:0xe2c13a,tech:0x4f9fd8,handler:0x6fc06b,officer:0xd8473b,guard:0x2e4a7a,harvester:0x7a8f45,angler:0x3f7fb0};
@@ -289,29 +293,20 @@ export function populate(scene, materials, arcade=false){
  if(rig){skin.map=textile;textile.wrapS=textile.wrapT=T.RepeatWrapping}
  function mergeJoint(joint,woven=true){
   const parts=joint.children.filter(o=>o.isMesh);if(!parts.length)return null;
-  const pos=[],nor=[],col=[],faces=[],c=new T.Color();
+  const pos=[],nor=[],col=[],faces=[],fabric=[],c=new T.Color();
   for(const m of parts){m.updateMatrix();const g=m.geometry.clone().applyMatrix4(m.matrix);c.copy(m.material.color);
    const offset=pos.length/3;
    if(g.index)for(const j of g.index.array)faces.push(offset+j);
    else for(let j=0;j<g.attributes.position.count;j++)faces.push(offset+j);
    pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);const vertex=g.attributes.position;
-   for(let i=0;i<vertex.count;i++){
-    if(!m.userData.face){col.push(c.r,c.g,c.b);continue}
-    // Bake soft occlusion under the visor and jaw, plus warm cheeks. Keep
-    // the original skin tone as the base for every individual crew member.
-    const x=Math.abs(vertex.getX(i)),y=vertex.getY(i),z=vertex.getZ(i);
-    const front=1-T.MathUtils.smoothstep(z,-.075,-.028);
-    const cheek=front*Math.exp(-(((x-.046)/.027)**2+((y-.067)/.018)**2));
-    const occlusion=1-.17*T.MathUtils.smoothstep(y,.079,.126)-.14*(1-T.MathUtils.smoothstep(y,.003,.029));
-    col.push(c.r*(occlusion+.14*cheek),c.g*(occlusion-.045*cheek),c.b*(occlusion-.04*cheek))
-   }
+   for(let i=0;i<vertex.count;i++){col.push(c.r,c.g,c.b);fabric.push(m.material.map===textile)}
    g.dispose();joint.remove(m)}
   const g=new T.BufferGeometry();g.setIndex(faces);g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeBoundingSphere();
   if(rig){
    // Keep the fabric weave off the face, visor and gloves while sharing one draw.
    const uv=new Float32Array(pos.length/3*2);
    if(woven){
-    for(let j=0,k=0;j<pos.length;j+=3){uv[k++]=(pos[j]+pos[j+2]*.47)*6;uv[k++]=pos[j+1]*6}
+    for(let j=0,k=0;j<pos.length;j+=3){const cloth=fabric[j/3];uv[k++]=cloth?(pos[j]+pos[j+2]*.47)*6:2.5/128;uv[k++]=cloth?pos[j+1]*6:2.5/128}
    }else uv.fill(2.5/128);
    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   }
@@ -376,45 +371,35 @@ export function populate(scene, materials, arcade=false){
    }
   }
   const head=pivot(torso,0,.36,0),face=mat(spec.skin),hat=mat(spec.helmet,.45);
-  if(rig)fitHelmet(head,{skin:face,shell:hat,seal:kitDark,trim:stripe,badge:vest});
+  if(rig)fitHelmet(head,{shell:hat,seal:kitDark,trim:stripe,badge:vest});
   else{oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134)}
   if(rig){
-   // Wraparound lenses, chin, helmet brim and role-coloured inspection patch.
-   const lensMat=mat(0x59727a),silver=mat(0xd6ddd0);
-   box(head,kitDark,0,.108,-.096,.038,.007,.008);
+   const silver=mat(0xd6ddd0);
    for(const side of [-1,1]){
-    const glass=oval(head,lensMat,side*.041,.101,-.086,.043,.024,.011);glass.rotation.y=-side*.22;
-    box(head,kitDark,side*.042,.125,-.088,.076,.006,.009).rotation.y=-side*.22;
-    box(head,kitDark,side*.084,.107,-.034,.007,.009,.107).rotation.y=-side*.10;
-    box(head,silver,side*.042,.116,-.096,.026,.003,.004).rotation.y=-side*.22;
-    // Hinge, temple padding and cheek straps on the safety frames.
-    oval(head,silver,side*.077,.117,-.079,.004,.004,.004);
-    box(head,kitDark,side*.079,.079,-.046,.009,.092,.009).rotation.x=-.68;
-    box(head,kitDark,side*.059,.022,-.017,.01,.073,.012).rotation.z=-side*.74;
-    box(head,kitDark,side*.025,-.006,-.023,.051,.012,.012);
     box(torso,stripe,side*.092,.254,-.069,.023,.113,.009).rotation.y=side*.57;
     box(torso,dark,side*.109,.218,-.063,.013,.04,.012).rotation.y=side*.57;
-    box(torso,navy,side*.038,.314,-.063,.065,.034,.025).rotation.z=side*.55;
-    box(torso,silver,side*.057,.319,-.078,.007,.007,.004);
     for(let k=0;k<3;k++)box(torso,dark,side*(.051+k*.019),.106,-.093,.002,.031,.002);
     box(torso,navy,side*.071,.095,-.079,.076,.044,.018);
     box(torso,kitDark,side*.071,.113,-.092,.079,.012,.012);
     box(torso,silver,side*.071,.112,-.1,.009,.006,.004)
    }
-   oval(torso,navy,0,.33,0,.071,.022,.057);
    box(torso,dark,0,.204,-.094,.009,.209,.007);
    box(torso,silver,.082,.268,-.103,.033,.004,.004);
    box(torso,kitDark,.097,.306,-.085,.005,.054,.005);
-   box(torso,kitDark,0,.183,-.094,.008,.147,.006);
-   if(spec.kit==='angler'||spec.kit==='operator'){
-    for(const side of [-1,1])box(head,kitDark,.013*side,.05,-.099,.029,.007,.005).rotation.y=-side*.45;
-    if(spec.kit==='angler')oval(head,kitDark,0,.014,-.046,.054,.022,.034)
+   if(spec.person!=='Nadia'){
+    // Photo pass on a clip: portrait in the worker's own colours, name and grade.
+    const pass=(m,x,y,z,w,h,d)=>box(torso,m,-.064+x,.224+y,z,w,h,d);
+    pass(kitDark,0,.031,-.097,.012,.016,.005);pass(silver,0,.024,-.1,.02,.004,.003);
+    pass(silver,0,0,-.0975,.049,.045,.003);pass(paper,0,0,-.0985,.046,.042,.003);pass(vest,0,.015,-.0995,.046,.011,.003);
+    pass(navy,-.012,-.005,-.1,.017,.023,.002);oval(torso,face,-.076,.2205,-.101,.0046,.006,.0016);oval(torso,hat,-.076,.2262,-.1012,.0056,.0034,.0018);oval(torso,vest,-.076,.2105,-.101,.0073,.0036,.0016);
+    for(const [k,w] of [[0,.017],[1,.013],[2,.017]])pass(k?dark:navy,.0095,-.0005-k*.0062,-.1,w,.0024,.002)
    }
+   box(torso,kitDark,0,.183,-.094,.008,.147,.006);
   }else box(head,visorMat,0,.103,-.086,.147,.029,.018);
   // Face and PPE detail: nose, ears, brows, helmet ridge, neck, collar, ID badge.
   const noseMat=mat(new T.Color(spec.skin).multiplyScalar(.86).getHex());
-  if(!rig)oval(head,noseMat,0,.07,-.09,.014,.022,.018);for(const sx of [-1,1]){oval(head,face,sx*(rig?.088:.092),.085,.004,rig?.009:.016,.023,.015);box(head,dark,sx*.033,.124,-.087,.03,.006,.006)}
-  if(!rig)box(head,hat,0,.246,0,.022,.02,.19);oval(torso,face,0,.353,0,.052,.068,.048);oval(torso,navy,0,.305,0,.085,.026,.065);box(torso,paper,-.06,.215,-.094,.028,.036,.004);
+  if(!rig)oval(head,noseMat,0,.07,-.09,.014,.022,.018);for(const sx of [-1,1]){oval(head,face,sx*(rig?.088:.092),.085,.004,rig?.009:.016,.023,.015);if(!rig)box(head,dark,sx*.033,.124,-.087,.03,.006,.006)}
+  if(!rig)box(head,hat,0,.246,0,.022,.02,.19);oval(torso,face,0,.353,0,.052,.068,.048);oval(torso,navy,0,.305,0,.085,.026,.065);if(!rig)box(torso,paper,-.06,.215,-.094,.028,.036,.004);
   for(const s of [-1,1]){
    const hip=pivot(pelvis,s*.069,0,0),knee=pivot(hip,0,-.196,0);
    if(!rig){oval(hip,navy,0,-.097,0,.069,.133,.066);oval(knee,navy,0,-.089,0,.052,.113,.053)}
@@ -439,7 +424,6 @@ export function populate(scene, materials, arcade=false){
     box(torso,stripe,side*.092,.25,.075,.031,.146,.011).rotation.z=side*.19;
     box(pelvis,navy,side*.123,.013,.006,.026,.049,.078);
     box(pelvis,dark,side*.125,.031,.006,.031,.021,.081);
-    box(head,kitDark,side*.079,.087,-.027,.009,.098,.013).rotation.x=.37;
     if(side===1)oval(head,kitDark,0,.116,.068,.095,.056,.045);
     if(spec.kit==='tech')oval(head,hat,side*.107,.1,.006,.027,.05,.045);
     const palm=hands[side===1?1:0];
@@ -478,8 +462,7 @@ export function populate(scene, materials, arcade=false){
      box(torso,kitDark,side*.044,.299,-.079,.016,.09,.007).rotation.z=-side*.56;
      box(torso,stripe,side*.045,.302,-.083,.004,.079,.003).rotation.z=-side*.56;
      box(torso,kitDark,side*.076,.242,-.094,.056,.008,.006);
-     for(let j=0;j<5;j++)box(torso,paper,side*(.056+.01*j),.242,-.098,.005,.0015,.001);
-     box(head,kitDark,.07*side,.09,-.088,.004,.014,.006).rotation.z=-side*.55
+     for(let j=0;j<5;j++)box(torso,paper,side*(.056+.01*j),.242,-.098,.005,.0015,.001)
     }
     box(torso,steel,0,.253,-.1,.011,.021,.006);
     box(torso,navy,-.067,.194,-.091,.063,.058,.006);
@@ -511,48 +494,19 @@ export function populate(scene, materials, arcade=false){
    if(spec.kit==='sampler'||spec.kit==='handler')oval(head,kitDark,0,.072,.103,.046,.067,.039)
   }
   // Blink about the eye line, not the neck. Facial pivots share the uniform draw.
-  const eyes=pivot(head,0,.1,rig?-.1:-.097),mouth=pivot(head,0,.039,rig?-.095:-.088);
-  const brows=rig?pivot(head,0,.12,-.095):null;
-  const pupils=rig?pivot(eyes,0,0,0):eyes;
-  const jaw=rig?pivot(head,0,.036,-.093):null;
-  if(rig){
-   const lip=mat(new T.Color(spec.skin).multiplyScalar(.65).getHex());
-   const tint=mat(new T.Color(spec.skin).multiplyScalar(.5).getHex());
-   oval(jaw,lip,0,0,-.002,.021,.0045,.005);
-   for(const s of [-1,1]){
-    oval(head,lip,.009*s,.044,-.095,.014,.0037,.004).rotation.z=-s*.18;
-    oval(head,tint,.008*s,.061,-.105,.0038,.002,.003);
-    oval(brows,kitDark,.039*s,0,-.002,.026,.003,.003).rotation.z=-s*.14
-   }
-   // Vary jaw width and cheek depth without changing the helmet fit.
-   const faceMesh=head.children.find(o=>o.material===face&&o.geometry.attributes.position.count>700);
-   if(faceMesh){
-    const geo=faceMesh.geometry.clone(),a=geo.attributes.position;
-    const width=[.045,-.05,.023,-.012,.052,.014,-.037][index%7];
-    for(let i=0;i<a.count;i++){
-     const weight=1-T.MathUtils.smoothstep(a.getY(i),.01,.105);
-     a.setX(i,a.getX(i)*(1+width*weight))
-    }
-    geo.computeVertexNormals();faceMesh.geometry=geo;faceMesh.userData.face=true
-   }
-  }
-  for(const x of [-.034,.034]){
-   if(rig){
-    oval(eyes,mat(0xc7d4c8),x,0,.002,.014,.006,.003);
-    oval(eyes,kitDark,x,.005,.001,.014,.0015,.002).rotation.z=-Math.sign(x)*.1
-   }
-   oval(pupils,eyeMat,x,0,0,rig?.0054:.012,rig?.006:.014,.004);
-   if(rig)oval(pupils,paper,x-.002,.003,-.003,.002,.002,.001)
-  }
-  oval(mouth,mouthMat,0,0,0,.021,.004,.005);
+  const expression=rig?createExpression(index):null;
+  const portrait=rig?buildFace(head,{skin:face.color,geometry:helmetPart('skin'),index,frame:[.03,.04,.045],strap:[.045,.055,.06],metal:[.6,.63,.6],
+   feminine:['Mei Ling','Siti','Nadia'].includes(spec.person),moustache:spec.kit==='operator'||spec.kit==='angler',beard:spec.kit==='angler'}):null;
+  const eyes=rig?null:pivot(head,0,.1,-.097),mouth=rig?null:pivot(head,0,.039,-.088);
+  if(!rig){for(const x of [-.034,.034])oval(eyes,eyeMat,x,0,0,.012,.014,.004);oval(mouth,mouthMat,0,0,0,.021,.004,.005)}
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows,pupils]:[]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips]),...toes];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,...(rig?portrait.joints:[eyes,mouth]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips]),...toes];
   let chest=null;
   for(const j of joints){
    const m=mergeJoint(j,j===pelvis||j===torso||arms.some(pair=>pair.includes(j))||legs.some(pair=>pair.includes(j)));
    if(j===torso)chest=m
   }
-  if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms,toes});chest=null}
+  if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms,toes},portrait);head.add(safetyLens());chest=null}
   if(rig){
    // Scale after binding so all facial pivots, glasses and the helmet follow.
    const height=[1.055,1.018,1.075,1.036,1.084,1.062,1.032][index%7];
@@ -612,7 +566,7 @@ export function populate(scene, materials, arcade=false){
    rest();
    const [L,R]=arms;
    body(time,walk,job,τ,extra,L,R);
-   settle(time,walk,rig?extra.pace??0:0);
+   settle(time,walk,rig?extra.pace??0:0,rig&&(extra.attend||DESK.has(job)));
    if(rig){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
     plant({phase:extra.phase,weight:extra.turning?0:walk,run:extra.pace??Number(!!extra.run),grade:extra.grade,dt,job,stride:extra.stride,left:extra.left,landing:extra.landing,up:extra.up});
@@ -846,7 +800,7 @@ export function populate(scene, materials, arcade=false){
   }
   // Blend from the previous pose so job changes and stops ease in, then add breath and blinks.
   const blendJoints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands],memory=blendJoints.map(j=>[j.rotation.x,j.rotation.y,j.rotation.z]);let memY=rig?.416:.48,memX=0,lastTime=null;
-  function settle(time,walk,pace=0){
+  function settle(time,walk,pace=0,attend=false){
    const dt=lastTime===null?1:time-lastTime;lastTime=time;const k=dt<0||dt>.5?1:1-Math.exp(-dt*(walk>0?16+44*pace:9));
    blendJoints.forEach((j,i)=>{const m=memory[i];m[0]+=(j.rotation.x-m[0])*k;m[1]+=(j.rotation.y-m[1])*k;m[2]+=(j.rotation.z-m[2])*k;j.rotation.set(m[0],m[1],m[2])});
    memY+=(pelvis.position.y-memY)*k;memX+=(pelvis.position.x-memX)*k;pelvis.position.y=memY;pelvis.position.x=memX;
@@ -855,13 +809,9 @@ export function populate(scene, materials, arcade=false){
     torso.position.y+=.0032*b;
     if(!walk){torso.rotation.x+=.012*b;head.rotation.x+=.016*Math.sin(time*1.7+index);torso.rotation.z+=.008*Math.sin(time*1.35+index)}
    }
-   const cycle=3.18+index*.135,phase=time+index*1.3,blink=phase%cycle;
-   // A short lid closure followed by a slower reopening, with an occasional second blink.
-   const lid=blink>.24&&Math.floor(phase/cycle)%4===1?blink-.29:blink;
-   eyes.scale.y=lid<0||lid>.2?1:1-.96*Math.sin(Math.PI*.5*(lid<.064?lid/.064:(.2-lid)/.136));
-   const speech=rig&&actor.voiceLevel!=null?actor.voiceLevel:Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
-   mouth.scale.y+=((talking?1+3*speech:1)-mouth.scale.y)*k;
    if(rig){
+    const f=expression.update(dt,{talking,level:actor.voiceLevel,tone:actor.voiceTone,attend,walk:walk>0,gazeX:actor.gazeX,gazeY:actor.gazeY}),speech=f.open;
+    portrait.apply(f);
     // Gaze leads a nod. Subtle head stabilisation damps shoulder roll on a run.
     head.rotation.z-=.38*torso.rotation.z;
     // Keep a carried sample upright while the forearm moves.
@@ -870,18 +820,17 @@ export function populate(scene, materials, arcade=false){
      props.bottle.rotation.x=-(torso.rotation.x+arm[0].rotation.x+arm[1].rotation.x+hands[1].rotation.x);
      props.bottle.rotation.z=-arm[0].rotation.z
     }
-    if(talking){head.rotation.x+=.058*Math.sin(time*6.5)*speech;head.rotation.y+=.035*Math.sin(time*3.1)}
-    const glance=.0023*Math.tanh(4*Math.sin(time*1.45+index*2.1));
-    pupils.position.x+=(T.MathUtils.clamp(actor.gazeX??glance,-.005,.005)-pupils.position.x)*Math.min(1,k*2);
-    pupils.position.y+=(T.MathUtils.clamp(actor.gazeY??0,-.003,.003)-pupils.position.y)*Math.min(1,k*2);
-    brows.position.y+=(.12+(talking?.004*speech:0)+.0008*b-brows.position.y)*k;
-    brows.rotation.z=talking?.035*Math.sin(time*3.1+index)*speech:0;
-    mouth.scale.x=1-.085*(mouth.scale.y-1);
-    jaw.position.y=.036-.005*(mouth.scale.y-1);mouth.position.y=.039-.0013*(mouth.scale.y-1);
-    head.rotation.x-=.008*(mouth.scale.y-1)
+    if(talking){head.rotation.x+=.05*(f.raise-.3)+.022*Math.sin(time*6.5)*speech;head.rotation.y+=.035*Math.sin(time*3.1)}
+    head.rotation.y-=.22*f.x;head.rotation.z+=attend&&!talking?.035*Math.sin(time*.55+index):0;return
    }
+   const cycle=3.18+index*.135,phase=time+index*1.3,blink=phase%cycle;
+   // A short lid closure followed by a slower reopening, with an occasional second blink.
+   const lid=blink>.24&&Math.floor(phase/cycle)%4===1?blink-.29:blink;
+   eyes.scale.y=lid<0||lid>.2?1:1-.96*Math.sin(Math.PI*.5*(lid<.064?lid/.064:(.2-lid)/.136));
+   const speech=Math.abs(Math.sin(time*17)*Math.sin(time*5.3+index));
+   mouth.scale.y+=((talking?1+3*speech:1)-mouth.scale.y)*k
   }
-  const actor={g,pose,touch:rig?touchArms({arms,hands,grips}):null,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,talk(on){talking=on;this.talkingNow=on}};
+  const actor={g,pose,touch:rig?touchArms({arms,hands,grips}):null,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,expression,talk(on){talking=on;this.talkingNow=on},react(kind){expression?.react(kind)}};
   return actor;
  }
 
@@ -1043,7 +992,7 @@ export function populate(scene, materials, arcade=false){
     a.heading+=wrapAngle(want-a.heading)*(1-Math.exp(-Math.max(0,dt)*5));a.g.rotation.y=a.heading;
     r.state.job=step.kind==='do'?step.job:'walk';r.state.label=r.hold==='talk'?'Talking with you':'Waiting for you to pass';r.state.τ=τ;r.state.step=step;
     a.tag.visible=tagsOn&&(!rig||!r.hold);a.setTag(r.state.label);
-    a.pose(t+r.phase0,0,r.hold==='talk'&&a.talkingNow?'talk':'',t,{});continue;
+    a.pose(t+r.phase0,0,r.hold==='talk'&&a.talkingNow?'talk':'',t,{attend:true});continue;
    }
    if(!blocked)r.blockedSaid=false;
    if(rig&&a.route?.length){

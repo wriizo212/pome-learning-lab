@@ -1,4 +1,4 @@
-import {workwear} from './workwear.mjs?v=lab49';
+import {workwear} from './workwear.mjs?v=lab54';
 import {strideAngle,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
 const clamp=T.MathUtils.clamp, TAU=Math.PI*2;
@@ -58,7 +58,7 @@ export function handContacts(arms,tools){
 
 // One draw per articulated body. Existing joint objects drive the palette;
 // tools, tags and facial expressions remain independently animated.
-export function bindUniform(root,joints,material,outfit){
+export function bindUniform(root,joints,material,outfit,face){
  root.updateMatrixWorld(true);
  const positions=[],normals=[],colours=[],uv=[],indices=[],weights=[],faces=[];
  const inv=root.matrixWorld.clone().invert(),matrix=new T.Matrix4();
@@ -75,7 +75,9 @@ export function bindUniform(root,joints,material,outfit){
   for(let j=0;j<attrs.position.count;j++){indices.push(i,0,0,0);weights.push(1,0,0,0)}
   joint.remove(part);geo.dispose()
  }
- if(outfit)workwear({positions,normals,colours,uv,indices,weights,faces},joints,outfit);
+ const out={positions,normals,colours,uv,indices,weights,faces};
+ face?.append(out,joints,root,2.5/128);
+ if(outfit)workwear(out,joints,outfit);
  // Let each boot bend across the ball of the foot, soles and laces included.
  if(outfit?.toes)for(const [i,foot] of outfit.footwear.entries()){
   const from=joints.indexOf(foot),to=joints.indexOf(outfit.toes[i]),point=new T.Vector3();

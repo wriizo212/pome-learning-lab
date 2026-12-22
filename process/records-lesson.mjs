@@ -45,7 +45,7 @@ export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,bac
   const b=document.createElement('button');b.textContent=text;b.onclick=fn;menu.append(b);return b
  }
  function reaction(ok){
-  response=1;right=ok;
+  response=1;right=ok;operator.react(ok?'good':'fix');
   if(ok)play.sound.fx.success();else play.sound.fx.click()
  }
  function answer(text,ok,next,hint){
@@ -129,7 +129,7 @@ export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,bac
   const focus=look*(.255-keyX[slot])+track*(keyX[slot]-paperX[slot]);
   operator.g.position.set(-2.335+.017*reach,0,2.75-.255+(.018-(keyX[slot]-keyX[0])*1.2)*reach);
   operator.g.rotation.y=-Math.PI/2-.112*focus;
-  operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
+  play.sound.voice(operator,operator.talkingNow);
   operator.gazeX=.009*focus;operator.gazeY=-.003*look+.002*track*feed;
   pose.grip=reach;pose.aim=focus;pose.lift=track*feed;pose.look=look;
   fingers.point=T.MathUtils.smoothstep(reach,.1,.6);

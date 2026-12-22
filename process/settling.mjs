@@ -67,7 +67,7 @@ export function settlingLesson({contact,light,ui,operator,reception,play,quiet,e
  let i=0,sample,time=0,line=0,mode='',playing=false,mark=700,point=0,gazeML=1000,response=0,affirm=false;
  function say(n){
   if([3,4,5,9,10,11].includes(n)){response=1;affirm=n!==5&&n!==9}
-  line=n;find('p').textContent=lines[n];speak('settle',n);
+  line=n;find('p').textContent=lines[n];speak('settle',n);if(response===1)operator.react(affirm?'good':'fix');
   const next=[1,2,3,4,0,2,7,8,9,10,6,6][n];
   play.sound.warm(new URL('./cast/settle-'+next+'.mp3',import.meta.url))
  }
@@ -223,7 +223,7 @@ export function settlingLesson({contact,light,ui,operator,reception,play,quiet,e
   const centre=(pair ? .395 : .19)+.015*point;
   operator.g.position.set(-2.365+.045*point,0,2.75-centre);
   operator.g.rotation.y=-Math.PI/2-.19*point;
-  operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
+  play.sound.voice(operator,operator.talkingNow);
   const glance=pair&&!quiet.matches ? .5+.5*Math.sin(elapsedPair*1.75) : 0;
   operator.gazeX=.004*point+.002*glance;operator.gazeY=-.003*point*(1-ml/1300);
   fingers.point=T.MathUtils.smoothstep(point,.1,.6);pose.grip=point;pose.tilt=-.6+.52*gazeML/1000;

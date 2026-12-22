@@ -52,7 +52,7 @@ export function lightLesson({contact,reports,ui,operator,reception,play,quiet,ex
   const b=document.createElement('button');b.textContent=text;b.onclick=fn;menu.append(b);return b
  }
  function respond(right){
-  feedback=1;good=right;
+  feedback=1;good=right;operator.react(right?'good':'fix');
   if(right)play.sound.fx.success();else play.sound.fx.click()
  }
  function load(){
@@ -144,7 +144,7 @@ export function lightLesson({contact,reports,ui,operator,reception,play,quiet,ex
   gaze+=((phase==='moving'?1:0)-gaze)*(1-Math.exp(-dt*10));
   operator.g.position.set(-2.345+.019*grip,0,2.75-centre);
   operator.g.rotation.y=-Math.PI/2-.115*grip;
-  operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
+  play.sound.voice(operator,operator.talkingNow);
   operator.gazeX=.004*gaze;operator.gazeY=-.003*gaze;
   pose.grip=grip;pose.look=gaze;pose.travel=(x-lampX)/pitch;
   fingers.wrap=contact.close(grip);fingers.open=contact.open(grip);

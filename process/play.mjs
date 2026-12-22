@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=mill40';
+import {createSound} from './sound.mjs?v=lab54';
 import {createLearning} from './learn.mjs?v=lab50';
 
 /*
@@ -219,19 +219,20 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   for(const [i,r] of world.roles.entries())r.actor.tag.userData.npc=i;
  }
  const BLOCKED=['Excuse me!','Coming through, please.','Mind the way!','Sorry, could I pass?'];
- let talking=null,radio=false;
- function npcSay(i,text,done){const a=world.roles[i].actor;sound.say(text,{voice:i,onstart:()=>a.talk(true),onend:()=>{a.talk(false);done?.()}})}
+ let talking=null,radio=false,speaker=null;
+ // Whoever is heard moves their lips, including a goodbye or a call in passing.
+ function npcSay(i,text,done){const a=world.roles[i].actor;sound.say(text,{voice:i,onstart:()=>{speaker=a;a.talk(true)},onend:()=>{a.talk(false);if(speaker===a)speaker=null;done?.()}})}
  function openTalk(i,remote=false){if(visitor.busy()||learn.busy)return;if(talking!==null)endTalk();radio=remote;card.hidden=true;talking=i;world.hold(i,'talk');const a=world.roles[i].actor;if(!radio)visitor.faceTowards(a.g.position.x,a.g.position.z);else if(!visitor.isWalking())watch?.(i);
   talkEl.hidden=false;talkEl.querySelector('header b').textContent=(radio?'Radio · ':'')+world.roles[i].person+' · '+world.roles[i].name;talkEl.dataset.crew=i;node(i,'start');if(document.pointerLockElement===canvas)document.exitPointerLock()}
  function node(i,id){const tree=TREES[i];if(id==='quizme'){const bank=QUIZ_KIT[world.roles[i].spec.kit]||QUIZ[0],item=bank[Math.floor(Math.random()*bank.length)],who=world.roles[i].person;endTalk();learn.quiz(item,{by:who+' asks you',reward:15});return}
   if(id==='end'){npcSay(i,tree.bye||['Take care!','See you around.','Stay safe out there.'][Math.floor(Math.random()*3)]);endTalk();return}
   const n=tree[id];const text=typeof n==='function'?n():n;const line=talkEl.querySelector('.line');line.textContent=text;
-  talkEl.dataset.line=text;npcSay(i,text);
+  talkEl.dataset.line=text;world.roles[i].actor.react(pond&&(id==='yes'||id==='no')?id==='yes'?'good':'fix':null);npcSay(i,text);
   const opts=tree.options(id);
   if(pond&&id==='start')sound.prepareLine(tree.work);
   if(pond&&id==='question'){sound.prepareLine(tree.yes);sound.prepareLine(tree.no)}
   const choices=talkEl.querySelector('.choices');choices.replaceChildren(...(pond?opts:[...opts.slice(0,-1),['Quiz me!','quizme'],opts.at(-1)]).map(([label,next],j)=>{const b=document.createElement('button');b.innerHTML=`<kbd>${j+1}</kbd> `;b.append(label);b.onclick=()=>{sound.fx.click();node(i,next)};return b}));}
- function endTalk(){if(talking===null)return;const i=talking;talking=null;setTimeout(()=>{if(talking!==i){world.hold(i,null);world.roles[i].actor.talk(false)}},600);talkEl.hidden=true;canvas.focus({preventScroll:true})}
+ function endTalk(){if(talking===null)return;const i=talking;talking=null;setTimeout(()=>{if(talking!==i){world.hold(i,null);if(speaker!==world.roles[i].actor)world.roles[i].actor.talk(false)}},600);talkEl.hidden=true;canvas.focus({preventScroll:true})}
  talkEl.querySelector('.close').onclick=()=>{sound.hush();endTalk()};
 
  /* ---------- interaction targets ---------- */
@@ -323,7 +324,8 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   camera.getWorldDirection(fwd);sound.listen(camera.position.x,camera.position.z,-Math.atan2(fwd.x,-fwd.z),dt);
   spray=Math.max(0,spray-dt);dig=Math.max(0,dig-dt);if(valveTurning>0){valveTurning-=dt;world.turnValve(dt)}
   for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,TREES[e.i]?.passing||BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
-  if(talking!==null){const a=world.roles[talking].actor;if(pond||cfg.key==='reactor')a.voiceLevel=sound.amplitude();if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
+  if(speaker)sound.voice(speaker);
+  if(talking!==null){const a=world.roles[talking].actor;if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
   if(!walking){ring.visible=false;return}
   // Scale a cached layer so sprinting never repaints the HUD gradient or forces layout.
   if(pond||cfg.key==='reactor')staminaBar.style.transform='translateZ(0) scaleX('+visitor.stamina.toFixed(3)+')';

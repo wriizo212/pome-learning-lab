@@ -18,22 +18,25 @@ for(const {actor} of crew.roles){
  assert.ok(index&&index.count>position.count);
  let seam=-1;
  for(let v=0;v<position.count;v++){
-  assert.ok(Math.abs(skinWeight.getX(v)+skinWeight.getY(v)-1)<1e-5);
+  assert.ok(Math.abs(skinWeight.getX(v)+skinWeight.getY(v)+skinWeight.getZ(v)+skinWeight.getW(v)-1)<1e-5);
   if(seam===-1&&skinIndex.getX(v)===0&&skinIndex.getY(v)===1&&skinWeight.getY(v)>.1)seam=v
  }
- assert.ok(seam>=24);
+ // 28 columns, and a last one on top of the first where the weave meets.
+ const ring=29,a0=new T.Vector3(),b0=new T.Vector3();
+ assert.ok(seam>=ring);
+ assert.ok(a0.fromBufferAttribute(position,seam).distanceTo(b0.fromBufferAttribute(position,seam+ring-1))<1e-6,'jacket back seam');
  const edges=new Set();
  for(let i=0;i<index.count;i+=3)for(let j=0;j<3;j++){
   const a=index.getX(i+j),b=index.getX(i+(j+1)%3);
-  if(Math.abs(a-b)===24)edges.add(Math.min(a,b))
+  if(Math.abs(a-b)===ring)edges.add(Math.min(a,b))
  }
- for(let v=seam-24;v<seam+72;v++)assert.ok(edges.has(v),'open jacket seam');
+ for(let v=seam-ring;v<seam+3*ring;v++)assert.ok(edges.has(v),'open jacket seam');
  const p=new T.Vector3(),q=new T.Vector3();
  for(let n=0;n<50;n++){
   actor.pose(n/60,1,'',n/60,{phase:n*.34,pace:1,run:true});
   actor.g.updateMatrixWorld(true);
-  for(let v=seam-24;v<seam+72;v+=3){
-   body.getVertexPosition(v,p);body.getVertexPosition(v+24,q);
+  for(let v=seam-ring;v<seam+3*ring;v+=3){
+   body.getVertexPosition(v,p);body.getVertexPosition(v+ring,q);
    assert.ok(p.distanceTo(q)<.062,'waist stretched open')
   }
  }

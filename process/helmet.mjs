@@ -7,16 +7,19 @@ function decode(raw){
  const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
  return new Int16Array(bytes.buffer)
 }
-export function fitHelmet(head,palette){
- for(const [id,[positions,triangles]] of Object.entries(parts)){
+export function helmetPart(id){
   if(!geometry.has(id)){
+   const [positions,triangles]=parts[id];
    const mesh=new T.BufferGeometry();
    mesh.setAttribute('position',new T.BufferAttribute(Float32Array.from(decode(positions),x=>x*.00001),3));
    mesh.setIndex(new T.BufferAttribute(Uint16Array.from(decode(triangles)),1));
    mesh.computeVertexNormals();geometry.set(id,mesh)
   }
-  head.add(new T.Mesh(geometry.get(id),palette[id]))
- }
+  return geometry.get(id)
+}
+// The skin is left to face.mjs, which gives it lids, lips and cheeks.
+export function fitHelmet(head,palette){
+ for(const id in palette)head.add(new T.Mesh(helmetPart(id),palette[id]))
 }
 
 // Reuse the same glove geometry across crew members and mirror the winding
