@@ -82,16 +82,19 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
    li.innerHTML=`<span class="n"></span><span class="v"></span><span class="b"><i style="width:${Math.max(2,Math.log10(v+1)/Math.log10(top+1)*100)}%"></i></span>`;li.querySelector('.n').textContent=s.name;li.querySelector('.v').textContent=v.toLocaleString()+' mg/L'+(pct!==null?` · −${pct}%`:'');return li}));
   const note=document.createElement('li');note.className='note';note.textContent='COD after each stage (illustrative)';stageList.append(note)}
 
+ // Runs every frame: touch the page only when something really changes.
+ const show=(el,on)=>{if(el.hidden===on)el.hidden=!on};
+ const guideText=guide.querySelector('span'),guideArrow=guide.querySelector('.arrow');
  let lastStage=-2,acc=0;
  function update(dt){
-  const walking=visitor.isWalking();level.hidden=!walking;stageList.hidden=!walking||!guided;marker.visible=walking&&guided&&S.step<trail.length;
-  if(!walking||!guided){guide.hidden=true;return}
+  const walking=visitor.isWalking();show(level,walking);show(stageList,walking&&guided);marker.visible=walking&&guided&&S.step<trail.length;
+  if(!walking||!guided){show(guide,false);return}
   const t=performance.now()/1000;ring.scale.setScalar(1+.08*Math.sin(t*3));ringMat.opacity=.6+.3*Math.sin(t*3);beam.rotation.y=t*.5;
   if((acc+=dt)<.12)return;acc=0;const p=visitor.position;
   // Direction pointer to the next checkpoint, relative to where the camera looks.
   if(marker.visible&&quizEl.hidden){const c=trail[S.step],dx=c.at[0]-p.x,dz=c.at[1]-p.z,d=Math.hypot(dx,dz);
-   if(d<.85){arrive();guide.hidden=true}else{const v=new T.Vector3();camera.getWorldDirection(v);const rel=Math.atan2(dx,-dz)-Math.atan2(v.x,-v.z);guide.hidden=false;guide.querySelector('.arrow').style.transform=`rotate(${rel*180/Math.PI-90}deg)`;guide.querySelector('span').textContent=`Stop ${S.step+1}: ${c.title} · ${d.toFixed(1)} m`}}
-  else guide.hidden=true;
+   if(d<.85){arrive();show(guide,false)}else{const v=new T.Vector3();camera.getWorldDirection(v);const rel=Math.atan2(dx,-dz)-Math.atan2(v.x,-v.z);show(guide,true);guideArrow.style.transform=`rotate(${rel*180/Math.PI-90}deg)`;const text=`Stop ${S.step+1}: ${c.title} · ${d.toFixed(1)} m`;if(guideText.textContent!==text)guideText.textContent=text}}
+  else show(guide,false);
   let best=-1,bd=2.6;stages.forEach((s,i)=>{if(!s.at)return;const d=Math.hypot(s.at[0]-p.x,s.at[1]-p.z);if(d<bd){bd=d;best=i}});
   if(best!==lastStage||Math.random()<.05){lastStage=best;renderStages(best)}
  }

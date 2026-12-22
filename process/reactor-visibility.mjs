@@ -109,6 +109,70 @@ export async function preparePlant(renderer,scene,camera,flows,tier){
  await linked
 }
 
+// Three.js shares one depth material between all shadow casters, so which variant it
+// links depends on the order they happen to be drawn in. Link every variant up front:
+// each side, plain and instanced. Programs are cached by key, so the renderer's own
+// depth material picks these up. Keep the materials: disposing them frees the programs.
+let depthKit;
+function shadowVariants(renderer,scene,camera){
+ if(!depthKit){
+  const kit=new T.Scene(),shape=new T.PlaneGeometry(.01,.01);
+  for(const side of [T.FrontSide,T.BackSide,T.DoubleSide]){
+   const material=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side});
+   kit.add(new T.Mesh(shape,material));
+   kit.add(new T.InstancedMesh(shape,material.clone(),1))
+  }
+  depthKit={kit,target:new T.WebGLRenderTarget(1,1)}
+ }
+ // Match the real shadow pass, which is part of the key: a linear target and no fog.
+ const previous=renderer.getRenderTarget(),fog=scene.fog;
+ renderer.setRenderTarget(depthKit.target);scene.fog=null;
+ try{
+  if(renderer.compileAsync)return renderer.compileAsync(depthKit.kit,camera,scene);
+  renderer.compile(depthKit.kit,camera,scene)
+ }finally{renderer.setRenderTarget(previous);scene.fog=fog}
+}
+
+// Linking a program is only half of its first-use cost. The driver also resolves
+// uniforms and attributes, and builds its own variant, on the first real draw. The
+// shadow pass has programs of its own that compile() never sees. Do all of that behind
+// the loading state, so the first step and the lab door do not pay for it.
+export async function rehearsePlant(renderer,scene,camera){
+ await shadowVariants(renderer,scene,camera);
+ const yieldUI=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
+ const lost=()=>!renderer.domElement.isConnected||renderer.getContext().isContextLost();
+ let limit=performance.now()+5;
+ for(const program of [...renderer.info.programs]){
+  if(lost())return;
+  program.getUniforms();program.getAttributes();
+  if(performance.now()>limit){await yieldUI();limit=performance.now()+5}
+ }
+ if(lost())return;
+ // One complete draw into an 8 x 8 corner: every object, hidden units and shadow
+ // casters included, at almost no fill cost. The caller redraws the real view next,
+ // in the same task, so this is never presented.
+ const hidden=[],culled=[];
+ try{
+  renderer.setScissor(0,0,8,8);renderer.setScissorTest(true);
+  // Three.js draws shadows before it registers the lights, so shadow programs made on
+  // the very first render are keyed to an unlit scene and built again on the second.
+  // Register the lights once without shadows, then rehearse with the lasting key.
+  renderer.shadowMap.needsUpdate=false;renderer.render(scene,camera);
+  scene.traverse(o=>{
+   if(!o.visible){hidden.push(o);o.visible=true}
+   if(o.frustumCulled){culled.push(o);o.frustumCulled=false}
+  });
+  renderer.shadowMap.needsUpdate=true;
+  renderer.render(scene,camera)
+ }finally{
+  renderer.setScissorTest(false);
+  for(const o of hidden)o.visible=false;
+  for(const o of culled)o.frustumCulled=true;
+  // The shadow map now holds hidden casters: rebuild it with the real view.
+  renderer.shadowMap.needsUpdate=true
+ }
+}
+
 // WebGLRenderer invokes the scene hook after world matrices update, before it
 // builds the render list. Only reject bounded objects outside the entire door
 // cone. Leave instancing to plantVisibility and all shadow passes untouched.

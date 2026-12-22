@@ -5,13 +5,13 @@ import {fieldShift} from './field-shift.mjs?v=lab49';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
-import {plantVisibility,preparePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab49';
+import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab50';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
 import {reactorScenery} from './reactor-scenery.mjs?v=lab42';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=lab42';
+import {reactorPlay} from './play.mjs?v=lab50';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
@@ -246,7 +246,8 @@ async function build(){
   await loading;
   // Submit the actual overview and its shadow map before enabling movement.
   if(view.isConnected&&!view.hidden&&fitCanvas()){
-   orbitCamera();visibility.update(camera,true);renderer.render(scene,camera);
+   orbitCamera();await rehearsePlant(renderer,scene,camera).catch(e=>console.warn('Plant rehearsal skipped',e));
+   visibility.update(camera,true);renderer.render(scene,camera);
    await new Promise(resolve=>setTimeout(resolve,0))
   }
  }finally{view.removeAttribute('aria-busy');view.inert=false}
