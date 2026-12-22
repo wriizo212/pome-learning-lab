@@ -221,6 +221,7 @@ export function mount(T, host, onPick) {
     marker.visible=Boolean(targets[stage])&&!roles.active;if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
     renderer.render(scene,camera);budget.end();
   }
+  renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)});
   host.replaceWith(wrapper);frame=requestAnimationFrame(draw);
   return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset,zoom,spin(s){spin=s;},rotate(delta,tilt=0){yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
 }

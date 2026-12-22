@@ -22,6 +22,8 @@ const wanted=()=>opt(0)?.classList.contains('active')?'ponds':'reactor';
 if(stage){
  new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))load(wanted())},{rootMargin:'700px'}).observe(stage);
  opt(0)?.addEventListener('click',()=>load('ponds'));opt(1)?.addEventListener('click',()=>load('reactor'));opt(2)?.addEventListener('click',()=>load('reactor'));
+ // A choice made while the page was still loading would otherwise be lost.
+ if(window.pomePick&&!location.hash&&!opt(window.pomePick)?.classList.contains('active'))opt(window.pomePick)?.click();
  // Jump to the mission, keeping its first sound behind a deliberate launch tap.
  if(['#uasb','#recovery'].includes(location.hash)){
   opt(location.hash==='#recovery'?2:1)?.click();

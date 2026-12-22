@@ -17,13 +17,13 @@ export function gestures(button,video,status,act,handFrame,monitor){
   handFrame?.(null,performance.now());Object.assign(stats,{frames:0,send:0,copy:0,detect:0,wait:0,tile:0,paint:0,tiles:0});
   button.textContent='Start gesture camera';button.setAttribute('aria-pressed','false');say(message);
  }
- let blank=0;
+ let blank=0,misses=0;
  function interpret(points,now){
   const hand=classifyHand(points);
   // One or two missed frames stop any movement but keep the hold, so a finished
   // action cannot fire again when the same hand comes back.
-  if(!hand&&held&&held!=='clear'&&(!blank||now-blank<280)){blank||=now;act('clear');act('hideAim');return}
-  if(blank){if(hand)since+=now-blank;blank=0}
+  if(!hand&&held&&held!=='clear'&&(!blank||now-blank<280)){blank||=now;misses++;act('clear');act('hideAim');return}
+  if(blank){if(hand){if(misses>1&&now-blank>420||now-blank>900)held=null;else since+=now-blank}blank=misses=0}
   const command=!hand?'clear':hand.pinchRatio<.28?'inspect':hand.count===5?'move':hand.count===4?'role':hand.count===3?'cut':hand.count===2?'view':hand.count===1?'look':'clear';
   if(points)act('aim',1-points[8].x,points[8].y);else act('hideAim');
   if(command!==held){held=command;since=now;fired=false}

@@ -140,5 +140,8 @@ export function roleView(T,scene,camera,{viewport,targets}){
  // Markers are picked by their distance on screen, so small ones are still easy to touch.
  function hit(uu,vv){if(!role||role.locked)return null;const W=viewport.clientWidth,H=viewport.clientHeight;let best=null,near=34;
   for(const p of pins){if(!p.id||p.state==='wrong')continue;p2.copy(p.g.position);p2.y+=p.h+p.sprite.scale.y*.42;p2.project(camera);if(p2.z>1)continue;const d=Math.hypot((p2.x*.5+.5-uu)*W,(.5-p2.y*.5-vv)*H);if(d<near){near=d;best=p.id}}return best}
- return {set,update,hit,hover(id){hover=id},get active(){return !!role},offset:aim,get zoom(){return 1-focusK*.2},open:id=>pins.some(p=>p.id===id&&p.state!=='wrong')&&!role?.locked,get moving(){return !!move&&move.t<move.time},screen(id){const p=pins.find(p=>p.id===id);if(!p)return null;p2.copy(p.g.position);p2.y+=p.h+p.sprite.scale.y*.42;p2.project(camera);return [p2.x*.5+.5,.5-p2.y*.5]},where:()=>({drone:pos.toArray(),drop:dropPos.toArray()})};
+ // Draw every part once while loading, so the first flight never waits for shaders,
+ // shadows or textures.
+ function rehearse(draw){const off=[];root.traverse(o=>{if(!o.visible){off.push(o);o.visible=true}});const map=pins[0].sprite.material.map;for(const f of faces){pins[0].sprite.material.map=f;draw()}pins[0].sprite.material.map=map;for(const o of off)o.visible=false}
+ return {set,update,hit,rehearse,hover(id){hover=id},get active(){return !!role},offset:aim,get zoom(){return 1-focusK*.2},open:id=>pins.some(p=>p.id===id&&p.state!=='wrong')&&!role?.locked,get moving(){return !!move&&move.t<move.time},screen(id){const p=pins.find(p=>p.id===id);if(!p)return null;p2.copy(p.g.position);p2.y+=p.h+p.sprite.scale.y*.42;p2.project(camera);return [p2.x*.5+.5,.5-p2.y*.5]},where:()=>({drone:pos.toArray(),drop:dropPos.toArray()})};
 }

@@ -8,7 +8,7 @@ const toward=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // Flight commands expire even if the media stream stalls with a palm in view.
 export class HandPilot{
  constructor(){this.gate=new HoldGate(670);this.reset()}
- reset(){this.gate.reset();this.at=this.taken=-Infinity;this.gone=null;this.every=66;this.pending=null;this.pose='idle';this.x=this.y=0;this.thrust=0;this.progress=0}
+ reset(){this.gate.reset();this.at=this.taken=-Infinity;this.gone=null;this.missed=0;this.every=66;this.pending=null;this.pose='idle';this.x=this.y=0;this.thrust=0;this.progress=0}
  // Thrust and steering stop at once, but a frame or two without a hand neither
  // restarts a hold nor lets a finished one act a second time.
  pause(taken){this.gone??=taken;this.gate.pause(taken);this.pending=null;this.pose='idle';this.thrust=0}
@@ -17,11 +17,13 @@ export class HandPilot{
  sample(points,now,taken=now){
   if(taken<=this.taken)return;
   if(now-taken>650){this.reset();return}
-  // A slow device sends fewer samples: one lost sample is then a longer gap.
-  const brief=clamp(this.every*2.2,170,420);
+  // A slow device sends fewer samples, so one lost sample can be a long gap. A
+  // single miss is bridged for up to 0.9 s. Two or more in a row count as gone.
+  const brief=this.missed>1?clamp(this.every*2.2,170,420):900;
   const h=classifyHand(points);
-  if(!h){this.pause(taken);if(taken-this.gone>brief)this.reset();this.taken=taken;return}
+  if(!h){this.missed++;this.pause(taken);if(this.missed>1&&taken-this.gone>clamp(this.every*2.2,170,420))this.reset();this.taken=taken;return}
   if(this.gone!==null){if(taken-this.gone>brief)this.reset();else this.gate.resume(taken);this.gone=null}
+  this.missed=0;
   const gap=taken-this.taken;this.taken=taken;if(gap<900)this.every+=(gap-this.every)*.2;
   let pose=h.count===0?'brake':h.pinchRatio<.27?'lock':h.count===5?'thrust':h.count===4?'reverse':h.count===3?'boost':h.count===2?'view':'turn';
   // A single miscount of the thumb must not reverse the ship or fire a boost.

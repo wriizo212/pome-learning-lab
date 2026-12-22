@@ -1,3 +1,4 @@
+import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab57';
 import {skiff} from './skiff.mjs?v=lab57';
@@ -257,7 +258,11 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  }
  async function warm(){
   if(panel.open)return;
-  build();await Promise.all([hud.prepare(renderer,camera,scene),pilot.prepare(renderer),world.compile(camera),view3.prepare(renderer)])
+  build();await Promise.all([hud.prepare(renderer,camera,scene),pilot.prepare(renderer),world.compile(camera),view3.prepare(renderer)]);
+  // The first set of round sample buttons used to hold the view for about 370 ms.
+  const twin=panel.cloneNode(true),all=Object.keys(samples);
+  twin.querySelector('.voy-scans').innerHTML=all.map((k,i)=>'<button type="button"'+(i%4?'':' class="tried"')+'><span>'+(i%4?'':'✕ ')+tr(samples[k])+'</span></button>').join('');
+  await rehearsePaint(panel.parentElement?.closest('.reactor-frame')||document.querySelector('.reactor-view:not(.ponds-view) .reactor-frame'),[twin])
  }
  function open(){
   if(panel.open)return;
