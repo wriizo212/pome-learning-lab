@@ -17,7 +17,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  const rows=world.roles.map((r,i)=>{const li=document.createElement('li');li.dataset.crew=i;li.innerHTML='<i></i><b></b><span></span>';li.querySelector('b').textContent=(r.person?r.person+' · ':'')+r.name;board.append(li);return li});
  const cells=rows.map(row=>row.querySelector('span'));
  let boardVisible=false;
- const watchBoard=new IntersectionObserver(([entry])=>{boardVisible=entry.isIntersecting;if(boardVisible)refreshBoard()},{rootMargin:'160px'});
+ const watchBoard=new IntersectionObserver(es=>{boardVisible=es.at(-1).isIntersecting;if(boardVisible)refreshBoard()},{rootMargin:'160px'});
  function refreshBoard(){
   if(document.hidden||!boardVisible)return;
   world.status().forEach((st,i)=>{
@@ -36,6 +36,8 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  const paintCalm=()=>{const ms=window.pomeLang?.()==='ms';calm.textContent=ms?'Kamera stabil':'Steady camera';calm.title=ms?'Kurangkan gerakan kamera semasa berjalan':'Less camera movement while walking';calm.setAttribute('aria-pressed',String(steady))};
  calm.onclick=()=>{steady=!steady;try{localStorage.setItem('pome-steady',steady?'1':'0')}catch{}paintCalm()};paintCalm();window.addEventListener('pome-lang',paintCalm);tagButton.after(calm);
  const picker=controls.querySelector('select'),pad=controls.querySelector('.walkpad'),keys=new Set();
+ // On a touch screen the walking buttons sit on the picture, under the left thumb.
+ if(!arcade&&matchMedia('(pointer:coarse)').matches){frameEl.append(pad);frameEl.classList.add('touch');pad.oncontextmenu=e=>e.preventDefault()}
  let player=world.roles[0].actor,pos=player.g.position;
  const label=document.createElement('label');label.textContent='Play as ';const role=document.createElement('select');world.roles.forEach((r,i)=>role.add(new Option((r.person?r.person+' · ':'')+r.name,i)));label.append(role);picker.parentElement.after(label);
  const listeners={};const on=(name,fn)=>(listeners[name]||=[]).push(fn),emit=(name,...a)=>(listeners[name]||[]).forEach(fn=>fn(...a));
@@ -174,7 +176,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   const fov=baseFov-zoomIn*19+(nearRoom(pos.x,pos.z)?21:0)+(steady?0:pace*7)+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;
  }
- return {frame,look,focusOn,setMode,on,relocate,setRoom(plan){wall=plan.wall;fixture=plan.fixture;inRoom=plan.inside;nearRoom=plan.near},setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
+ return {touch:frameEl.classList.contains('touch'),frame,look,focusOn,setMode,on,relocate,setRoom(plan){wall=plan.wall;fixture=plan.fixture;inRoom=plan.inside;nearRoom=plan.near},setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
   get player(){return player},get position(){return pos},get heading(){return bodyYaw},get viewHeading(){return heading},get stamina(){return stamina},
   act(job,dur,done,station=null){if(action)return false;action={job,dur,t:0,done,station,delay:station?.time||0};vel.set(0,0);return true},busy:()=>!!action,get job(){return action&&!(action.station&&action.delay>0)?action.job:null},get jobTime(){return action?.t||0},get speed(){return moveSpeed},get steady(){return steady},clear:(x,z)=>!solid(x,z)&&!fixture(x,z)&&!circleAt(x,z)&&!extraBlock(x,z),
   setHeld(name){held=name},

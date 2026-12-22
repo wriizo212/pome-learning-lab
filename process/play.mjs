@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=lab55';
+import {createSound} from './sound.mjs?v=lab56';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
 import {createLearning} from './learn.mjs?v=lab50';
@@ -359,7 +359,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   const free=talking===null&&!visitor.busy(),t=free?target():null,u=free?useSpot():null,m=free&&!u&&(!t||t.item)?missing():null,home=free&&held&&atHome()?held:null;
   if(m&&m.kind===t?.item?.kind)m.label=null;
   const text=[t?.label,u?.label,m?.label,home&&'Q · '+tr('Put back')].filter(Boolean).join('   ·   ');
-  if(text!==lastPrompt){lastPrompt=text;prompt.textContent=text;prompt.hidden=!text}
+  if(text!==lastPrompt){lastPrompt=text;prompt.textContent=visitor.touch?text.replace('E · ',''):text;prompt.hidden=!text}
   const what=held?tr('Holding')+': '+tr(held.name)+(held.kind==='bottle'?' ('+tr(sample?cfg.sampleNames[sample]:'empty')+')':''):tr('Hands free');
   if(what!==lastHeld)heldEl.textContent=lastHeld=what;
   cue={item:t?.item,place:t?.place||t?.item&&visitor.mode()==='first'&&{x:t.item.mesh.position.x,y:t.item.mesh.position.y+.36,z:t.item.mesh.position.z}||u?.place||m?.place,ready:!!(t?.place||t?.item||u?.place),home}

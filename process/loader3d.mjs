@@ -9,7 +9,7 @@
 const V='lab56';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
-const note=document.createElement('p');note.className='load3d';note.hidden=true;stage?.querySelector('svg:not(.ico)')?.before(note);
+const note=document.createElement('p');note.className='load3d';note.hidden=true;stage?.querySelector(':scope>svg:not(.ico)')?.before(note);
 let reactor=null,ponds=null;
 function busy(on){note.hidden=!on;note.textContent='⏳ '+T('Loading the 3D plant…','Memuatkan loji 3D…')}
 function load(kind){

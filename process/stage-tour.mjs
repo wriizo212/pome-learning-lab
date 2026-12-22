@@ -57,7 +57,9 @@ export function stageTour({view,trail,glow,camera,setPaused,isPaused,visitor,pla
  function only(kind){filter=kind;for(const [k,p] of Object.entries(chem.pools))p.mesh.visible=!kind||kinds[kind].show.includes(k)}
  function aim(s){glow.show(s.glow);trail.show(s.trail);camera(s)}
  function show(focus){
-  button.textContent=pick('Step by step|Langkah demi langkah');ui.setAttribute('aria-label',button.textContent);if(ui.hidden)return;
+  button.textContent=pick('Step by step|Langkah demi langkah');ui.setAttribute('aria-label',button.textContent);
+  // Fill it once while hidden, so the loading screen can rehearse painting it.
+  if(ui.hidden&&ui.dataset.ready)return;ui.dataset.ready='1';
   const s=view3(i);nav.replaceChildren();q('[data-close]').textContent=pick('Close|Tutup');
   q('.dots').innerHTML=steps.map((_,n)=>`<i class="${done||ask>=0||n<i?'on':n===i?'now':''}"></i>`).join('');
   q('.key').hidden=ask>=0||done;
@@ -72,7 +74,7 @@ export function stageTour({view,trail,glow,camera,setPaused,isPaused,visitor,pla
    const hold=add(isPaused()?'Resume|Sambung':'Pause|Jeda',()=>{setPaused(!isPaused());fx.ui();hold.textContent=pick(isPaused()?'Resume|Sambung':'Pause|Jeda');hold.setAttribute('aria-pressed',isPaused())});hold.dataset.hold='';hold.setAttribute('aria-pressed',isPaused());
    add(i===steps.length-1?'Quick check|Semakan':'Next|Seterusnya',()=>i===steps.length-1?startAsk():go(i+1),'go');
    const key=q('.key');key.replaceChildren();
-   for(const k in kinds){const b=document.createElement('button');b.type='button';b.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true">${icon[k]}</svg><span></span><small></small>`;b.dataset.kind=k;b.querySelector('span').textContent=pick(kinds[k].name);b.querySelector('small').textContent=pick(kinds[k].unit);
+   for(const k in kinds){const b=document.createElement('button');b.type='button';b.innerHTML=`<svg class="sign" viewBox="0 0 16 16" aria-hidden="true">${icon[k]}</svg><span></span><small></small>`;b.dataset.kind=k;b.querySelector('span').textContent=pick(kinds[k].name);b.querySelector('small').textContent=pick(kinds[k].unit);
     b.classList.toggle('here',k===s.kind);b.setAttribute('aria-pressed',filter===k);b.onclick=()=>{only(filter===k?null:k);fx.ui();for(const o of key.querySelectorAll('button'))o.setAttribute('aria-pressed',o.dataset.kind===filter)};key.append(b)}
    const note=document.createElement('p');note.textContent=pick('Tap one to see only that kind. Not drawn to scale.|Tekan satu untuk melihat jenis itu sahaja. Bukan mengikut skala.');key.append(note)
   }

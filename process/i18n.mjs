@@ -42,6 +42,7 @@ const D=new Map(Object.entries({
  'Now change only the treatment pathway, then save. Which one recovers the most?':'Sekarang ubah cara rawatan sahaja, kemudian simpan. Yang mana paling banyak memulihkan sumber?',
  '↺ Reset':'↺ Set semula','Save run':'Simpan larian','Three runs saved!':'Tiga larian disimpan!',
  // Process model and results
+ 'Interact':'Buat','Use':'Guna','Drop':'Letak','Run':'Lari','Jump':'Lompat','Molecule key':'Petunjuk molekul','Jobs':'Tugasan',
  'Interactive process model':'Model proses interaktif','Select a treatment stage':'Pilih peringkat rawatan','Trace the journey of POME':'Jejaki perjalanan POME',
  'Click any plant component to explore its purpose, outputs and operational limitations. This is a conceptual process model, not an engineering layout.':'Klik mana-mana bahagian loji untuk melihat fungsi, hasil dan hadnya. Ini model konsep, bukan pelan kejuruteraan.',
  'Organic load entering':'Beban organik masuk','Illustrative residual COD':'COD baki (anggaran)','mg/L · not a compliance result':'mg/L · bukan keputusan pematuhan','Captured methane potential':'Potensi metana ditangkap','m³/day · illustrative yield':'m³/hari · hasil anggaran','Potential water substitution':'Potensi air diganti','m³/day · quality dependent':'m³/hari · bergantung pada mutu',

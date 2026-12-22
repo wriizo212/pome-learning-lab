@@ -1,7 +1,7 @@
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab56';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab51';
+import {fieldShift} from './field-shift.mjs?v=lab56';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
@@ -22,8 +22,9 @@ import {reactorProcess} from './reactor-flows.mjs?v=lab56';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab56';
 import {stageTour} from './stage-tour.mjs?v=lab56';
+import {recoveryTrail} from './recovery-trail.mjs?v=lab56';
 import {legend} from './molecules.mjs?v=shift41';
-const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
+const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';
 view.innerHTML='<div class="reactor-frame"><canvas tabindex="0" aria-label="UASB reactor cutaway and aerobic basin. Drag to orbit or use arrow keys."></canvas><span class="reactor-caption">UASB section · aerobic basin</span></div><div class="reactor-controls"><label>Inspect <select aria-label="Inspect treatment stage"><option value="">Plant overview</option></select></label><button data-command="section" aria-pressed="true">Cutaway</button><button data-command="motion">Pause flow</button><button data-command="molecules" aria-pressed="true">Molecules</button><button data-command="out" aria-label="Zoom out">−</button><button data-command="in" aria-label="Zoom in">+</button><button data-command="home">Reset view</button><label class="quality">Quality <select data-quality aria-label="Rendering quality"><option value="auto">Auto</option><option value="high">High</option><option value="balanced">Balanced</option><option value="lite">Lite</option></select></label></div>';
@@ -233,16 +234,17 @@ async function build(){
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}};
  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.009,dy*.007);drag.x=e.clientX;drag.y=e.clientY};
  canvas.onpointercancel=()=>drag=null;canvas.onpointerup=e=>{if(drag&&drag.moved<6&&document.pointerLockElement!==canvas){const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
-  if(tour.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit)tour.tap(hit.object.parent.userData.id)}
+  if(tour.active||recovery.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit)(tour.active?tour:recovery).tap(hit.object.parent.userData.id)}
   else if(!play.handleClick(u,v)){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit){const id=hit.object.parent.userData.id;if(visitor.isWalking())play.showInfo(UNIT_INFO[id]);else inspect(id)}}}drag=null};
  canvas.onwheel=e=>{e.preventDefault();zoom(Math.sign(e.deltaY)*.6)};
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
  const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;signClock=0},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
- view.querySelector('[data-command=motion]').after(tour.button);glow.prepare(tour.glowList);
+ const recovery=recoveryTrail({view,trail,glow,visitor,play,home,integrated:()=>mode.integrated,values:()=>window.values(),labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ view.querySelector('[data-command=motion]').after(tour.button,recovery.button);glow.prepare([...tour.glowList,...recovery.glowList]);
  const lab=laboratory({scene,world,view,canvas,camera,visitor,play,shift,adventure});
- function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
+ function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();recovery.sync(active&&integrated);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
    else{
@@ -251,7 +253,7 @@ async function build(){
    }
    scenery.setIntegrated(integrated);world.setIntegrated(integrated);budget.refreshShadows?.()}if(!select.value)caption.textContent=homeCaption()}
  for(const o of [1,2])new MutationObserver(sync).observe(document.querySelector(`[data-option="${o}"]`),{attributes:true,attributeFilter:['class']});
- new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(!vis&&!view.getBoundingClientRect().height)visitor.stop()}).observe(canvas);
+ new IntersectionObserver(es=>{vis=es.at(-1).isIntersecting;if(!vis&&!view.getBoundingClientRect().height)visitor.stop()}).observe(canvas);
  let w=0,h=0;
  const meter=document.createElement('small');meter.style.cssText='display:inline-block;min-width:8ch;font-variant-numeric:tabular-nums';meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);
  const qualitySelect=view.querySelector('[data-quality]');qualitySelect.value=savedChoice();
@@ -279,7 +281,7 @@ async function build(){
   dynamic.forEach(fn=>fn(0));
   const loading=preparePlant(renderer,scene,camera,flows,tier);
   // Panels link while the plant's shaders do: neither needs the other.
-  const frame=view.querySelector('.reactor-frame'),painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e));
+  const frame=view.querySelector('.reactor-frame'),painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.recovery-trail'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e));
   play.sound.prime();
   await loading;
   // Submit the actual overview and its shadow map before enabling movement.
@@ -334,15 +336,15 @@ async function build(){
  for(const step of dynamic){
   if(step===flows.update)step(t,hiddenPlant);else step(t)
  }
- if(adventure.active){tour.refresh();if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
+ if(adventure.active){tour.refresh();recovery.close(false);if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
- const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover,w,h,dt);if(!lab.isolated)readSigns(dt,walking);trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
+ const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover,w,h,dt);if(!lab.isolated)readSigns(dt,walking);trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
- if(new URLSearchParams(location.search).has('debug'))window.__pome={tour,trail,glow,signs,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={tour,recovery,trail,glow,signs,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

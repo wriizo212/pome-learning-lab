@@ -33,7 +33,7 @@ import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
  the air (no cover), smell drifts away, sludge has to be dug out, and a storm can make
  the ponds overflow into the river ("Storm test").
 */
-const panel=document.querySelector('.stage'),diagram=panel?.querySelector('svg:not(.ico)'),option=document.querySelector('[data-option="0"]');
+const panel=document.querySelector('.stage'),diagram=panel?.querySelector(':scope>svg:not(.ico)'),option=document.querySelector('[data-option="0"]');
 if(panel&&diagram&&option)mount();
 
 function mount(){
@@ -136,7 +136,7 @@ function mount(){
  const riverHit=add(new T.BoxGeometry(3.6,.3,20),new T.MeshBasicMaterial({visible:false}),11.4,.1,2.5,scene,false);riverHit.userData.stage=4;pickables.push(riverHit);
  label('RIVER',11.4,1.7,-3,1.4,4,'#bfe8f0');
  // River stones and reeds.
- const stoneGeo=new T.IcosahedronGeometry(1,2),stoneTex=texture(drawCanvas(128,(g,s)=>{g.fillStyle='#cfc9ba';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle=['#8f897b55','#f4efe255','#6f7a5a44'][i%3];const r=1+(i*37%5);g.fillRect(i*61%s,i*97%s,r,r*.7)}}),{repeat:[1,1]}),stoneMat=mat(0xa39c8a,.92,0,{map:stoneTex,bumpMap:stoneTex,bumpScale:.03});
+ const stoneGeo=new T.IcosahedronGeometry(1,2),stoneTex=texture(drawCanvas(128,(g,s)=>{g.fillStyle='#cfc9ba';g.fillRect(0,0,s,s);for(let i=0;i<46;i++){const r=9+(i*37%17),x=i*61%s,y=i*97%s;for(const dx of [-s,0,s]){const b=g.createRadialGradient(x+dx,y,0,x+dx,y,r);b.addColorStop(0,['#8f897b4a','#f4efe240','#6f7a5a3a'][i%3]);b.addColorStop(1,'#cfc9ba00');g.fillStyle=b;g.fillRect(x+dx-r,y-r,r*2,r*2)}}}),{repeat:[1,1]}),stoneMat=mat(0xa39c8a,.92,0,{map:stoneTex});
  // Worn boulders: broad flat faces with rounded edges.
  {const p=stoneGeo.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let r=1;for(const [x,y,z,c] of [[.6,.7,.3,.8],[-.8,.4,.4,.76],[.2,-.5,.84,.82],[-.3,.5,-.8,.78],[.85,-.2,-.48,.8]])r=Math.min(r,c/Math.max(.01,v.x*x+v.y*y+v.z*z));p.setXYZ(i,v.x*r,v.y*r,v.z*r)}
   const n=new T.Vector3(),q=new T.Vector3(),flat=stoneGeo.attributes.normal,sum={};stoneGeo.computeVertexNormals();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();(sum[k]??=new T.Vector3()).add(q.fromBufferAttribute(flat,i))}
@@ -412,7 +412,7 @@ function mount(){
 
  if(auto&&reduced)budget.flight(true,false);
  warmShaders(renderer,scene,camera);
- let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(view);
+ let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting}).observe(view);
  
  function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(new T.Vector3(-10,16,9))}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.set(-10,16,9)}cam.updateProjectionMatrix();budget.refreshShadows()}
  let lastFit=new T.Vector3(1e9,0,0);

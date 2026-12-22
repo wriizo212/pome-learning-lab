@@ -84,3 +84,11 @@
 .reactor-view:not(.ponds-view) .play-status{transform:translateZ(0)}
 .reactor-view:not(.ponds-view) .play-toast{will-change:opacity,transform}
 .reactor-view:not(.ponds-view) .hd-badge{box-shadow:none;border:1px solid #172d2488}
+.reactor-frame.touch .walkpad:not([hidden]){position:absolute;left:8px;bottom:8px;z-index:4;display:grid;grid-template:"r u j" 46px "l d t" 46px/46px 46px 46px;gap:5px;user-select:none;-webkit-user-select:none}
+.reactor-frame.touch .walkpad button{min-width:0;width:46px;height:46px;margin:0;padding:0;border-radius:12px;border:1px solid #d9f58a;background:#102b27d9;color:#e9fbb8;font:700 12px/1 system-ui;touch-action:none}
+.reactor-frame.touch .walkpad button:nth-child(-n+4){font-size:20px}.reactor-frame.touch .walkpad button:active{background:#d9f58a;color:#102b27}
+.reactor-frame.touch .walkpad [data-key=w]{grid-area:u}.reactor-frame.touch .walkpad [data-key=a]{grid-area:l}.reactor-frame.touch .walkpad [data-key=s]{grid-area:d}.reactor-frame.touch .walkpad [data-key=d]{grid-area:t}.reactor-frame.touch .walkpad .run{grid-area:r}.reactor-frame.touch .walkpad .jump{grid-area:j}
+.reactor-frame.touch:has(.walkpad:not([hidden])) .play-status{left:10px;top:46px;bottom:auto}.reactor-frame.touch:has(.walkpad:not([hidden])) .learn-level{display:none!important}
+.reactor-frame.touch:has(:is(.play-talk,.play-card):not([hidden])) .walkpad,.reactor-frame.touch:is(.using-rotor,.using-handover,:has(.optics:not([hidden]))) .walkpad{display:none!important}
+@media(max-width:620px){.reactor-frame.touch .play-actions{right:8px;bottom:8px;display:grid;gap:5px}.reactor-frame.touch .play-actions[hidden]{display:none}.reactor-frame.touch .play-actions button{min-width:54px;min-height:46px;padding:6px 9px;border-radius:14px}}
+.reactor-frame.touch:has(.walkpad:not([hidden])) .play-toast{top:98px}
