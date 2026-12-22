@@ -921,7 +921,7 @@ export function populate(scene, materials, arcade=false){
    }
   }
   actor.heading=plan.steps[0].h1??0;
-  return {name:spec.name,person:spec.person,actor,spec,...plan,offset:i*3.7,phase0:i*3.7,hold:null,visit:visits(),aside:0,state:{job:'',label:'',τ:0}};
+  return {name:spec.name,person:spec.person,actor,spec,...plan,offset:i*3.7,phase0:i*3.7,hold:null,visit:visits(),aside:0,shift:[0,0],state:{job:'',label:'',τ:0}};
  });
  if(rig)sharedSpots(roles.map(r=>(r.rounds||[r]).flatMap(p=>p.steps)));
  const turns=turnTaking(),shiftNotes=shiftBoard(layout.board?.people||[]);
@@ -1077,10 +1077,13 @@ export function populate(scene, materials, arcade=false){
    // The way back to the lane ends before the worker arrives.
    want*=Math.min(1,(left-.35)/.5)
   }
-  const slide=Math.max(0,Math.min(.2,dt));
-  r.aside+=T.MathUtils.clamp((want-r.aside)*(1-Math.exp(-slide*7)),-slide*.55,slide*.55);
-  if(Math.abs(r.aside)<.0005)r.aside=0;
-  return r.aside
+  // The offset is kept in the scene's own directions, so it does not swing round at a corner.
+  const slide=Math.max(0,Math.min(.2,dt)),px=-Math.cos(r.course),pz=Math.sin(r.course),shift=r.shift;
+  const ex=px*want-shift[0],ez=pz*want-shift[1],e=Math.hypot(ex,ez);
+  if(e>1e-5){const move=Math.min(e*(1-Math.exp(-slide*7)),slide*.46)/e;shift[0]+=ex*move;shift[1]+=ez*move}
+  if(Math.hypot(...shift)<.0005)shift[0]=shift[1]=0;
+  r.aside=shift[0]*px+shift[1]*pz;
+  return shift
  }
  const pocketAt=new T.Vector3();
  function animate(t){
@@ -1094,7 +1097,7 @@ export function populate(scene, materials, arcade=false){
      r.steps=next.steps;r.total=next.total;r.offset=target.start+τ-t;step=target
     }
    }
-   if(a===controlled){turns.release(roles.indexOf(r));r.aside=0;r.moving=false;r.goal=null;if(rig){r.offset-=gdt;r.state.job='player';r.state.label='On manual duty';a.tag.visible=false;continue}r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;a.tag.visible=false;continue}
+   if(a===controlled){turns.release(roles.indexOf(r));r.aside=r.shift[0]=r.shift[1]=0;r.moving=false;r.goal=null;if(rig){r.offset-=gdt;r.state.job='player';r.state.label='On manual duty';a.tag.visible=false;continue}r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;a.tag.visible=false;continue}
    const dt=a.lastT===undefined?1:t-a.lastT;a.lastT=t;const k=dt<0||dt>.5?1:1-Math.exp(-dt*7);
    // Awareness of the player: wait if they block the path, stop to talk, glance at them.
    let blocked=false,near=Infinity;
@@ -1145,8 +1148,8 @@ export function populate(scene, materials, arcade=false){
     const d=walkDistance(step,τ),p=pointAt(step,d),ahead=pointAt(step,Math.min(step.len,d+.35)),speed=walkSpeed(step,τ);r.moving=speed>.25;r.goal=step.len-d<1.3&&next.kind==='do'?step.segs.at(-1).b:null;
     if(rig){
      r.lane=p;r.course=Math.hypot(ahead[0]-p[0],ahead[1]-p[1])>.02?faceTo(p,ahead):a.heading;
-     const side=pass(r,who,step,step.len-d,dt);p[0]-=Math.cos(r.course)*side;p[1]+=Math.sin(r.course)*side;
-     ahead[0]-=Math.cos(r.course)*side;ahead[1]+=Math.sin(r.course)*side
+     const shift=pass(r,who,step,step.len-d,dt);
+     p[0]+=shift[0];p[1]+=shift[1];ahead[0]+=shift[0];ahead[1]+=shift[1]
     }
     a.g.position.set(p[0],terrain?terrain(p[0],p[1]):Y0+p[2],p[1]);
     const want=Math.hypot(ahead[0]-p[0],ahead[1]-p[1])>.02?faceTo(p,ahead):faceTo(step.segs.at(-1).a,step.segs.at(-1).b);
@@ -1156,7 +1159,7 @@ export function populate(scene, materials, arcade=false){
     const grade=T.MathUtils.clamp(((terrain?terrain(ahead[0],ahead[1]):Y0+ahead[2])-a.g.position.y)/.35,-.39,.39);
     a.pose(t+r.phase0,rig?speed:.25+.75*speed,'',τ,{...step.opts,grade,...(rig?{phase:strideAngle(d,step.stride??=fitStride(step.len,CREW_STRIDE)),stride:step.stride,left:step.len-d}:{phase:d/STRIDE*Math.PI*2}),loaded:step.opts.loaded});
    }else{
-    r.moving=false;r.aside=0;r.goal=null;
+    r.moving=false;r.aside=r.shift[0]=r.shift[1]=0;r.goal=null;
     a.g.position.set(step.at[0],terrain?terrain(step.at[0],step.at[1]):Y0+(step.at[2]||0),step.at[1]);
     const turn=wrapAngle(step.h1-a.heading);a.heading+=turn*(dt<0||dt>.5?1:1-Math.exp(-dt*4.5));a.g.rotation.y=a.heading;
     // Small shuffling steps while turning on the spot, then the job pose.
