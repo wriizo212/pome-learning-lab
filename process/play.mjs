@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {createSound} from './sound.mjs?v=lab55';
+import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {createLearning} from './learn.mjs?v=lab50';
 
 /*
@@ -51,6 +52,7 @@ const INFO={
  'windsock':['Windsock','Shows the wind direction, so in a gas leak everyone moves upwind, away from the gas.'],
  'extinguisher':['Fire extinguisher','For small fires only. Pull the pin, aim at the base of the fire, squeeze and sweep.'],
  'valve':['Feed valve','Controls how fast POME is fed to the reactor. Feeding too fast overloads the microbes; acids build up and gas production drops.'],
+ 'shift board':['Shift board','Workers leave a short note here for the next person: a log, a sample result or a gas reading. A note waits in its pocket until that person collects it.'],
  'skip':['Screenings skip','Fibre and shell raked from the screen go here. They can be burnt in the mill boiler.'],
  'bench':['Field test bench','Quick tests for pH, dissolved oxygen (DO) and chemical oxygen demand (COD). Bring a filled sample bottle and press E to test it.'],
  'heap':['Compost heap','Dried sludge cake mixed with empty fruit bunches composts into a soil conditioner.'],
@@ -239,12 +241,18 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  let npcDist=0,itemDist=0;
  function nearestNPC(){let best=null,bd=1.35;world.roles.forEach((r,i)=>{if(r.actor===visitor.player)return;const d=Math.hypot(r.actor.g.position.x-visitor.position.x,r.actor.g.position.z-visitor.position.z);if(d<bd){bd=d;best=i}});npcDist=bd;return best}
  function nearestItem(){let best=null,bd=.8;for(const it of items){if(it.held)continue;const d=Math.hypot(it.mesh.position.x-visitor.position.x,it.mesh.position.z-visitor.position.z);if(d<bd){bd=d;best=it}}itemDist=bd;return best}
+ function readBoard(){
+  const [x,z]=world.board.at;visitor.faceTowards(x,z);
+  const notes=world.shiftNotes.waiting().filter(Boolean).map(n=>inWords(n.text)+': '+n.from+' → '+n.to);
+  const ms=malay();showCard(null,[ms?'Papan syif':'Shift board',notes.length?(ms?'Nota yang menunggu: ':'Notes waiting: ')+notes.join('. ')+'.':ms?'Tiada nota menunggu. Semua sudah diambil.':'No notes are waiting. They have all been collected.'],'shift board')
+ }
  const SPOT_ACTIONS={testSample,readLog,turnValve,horn:()=>{sound.fx.horn();say('The driver waves back and tips another load of bunches.')},card:s=>{faceZone(s.zone);showCard(null,typeof s.card==='function'?s.card():s.card)}};
  // The closest thing wins: a worker, an item on the ground, or a place to act.
  function target(){const c=[];
   const npc=nearestNPC();if(npc!==null)c.push({d:npcDist+.15,label:`E · Talk to ${world.roles[npc].person}`,run:()=>openTalk(npc)});
   const it=nearestItem();if(it)c.push({d:itemDist,label:`E · Pick up ${it.name.toLowerCase()}`,run:()=>pick(it)});
   for(const s of cfg.spots){if(!inZone(s.zone))continue;if(s.needs==='sample'&&!(held?.kind==='bottle'&&sample))continue;c.push({d:s.d??.5,label:'E · '+s.label,run:()=>SPOT_ACTIONS[s.run](s)})}
+  if(world.board){const [x,z]=world.board.at,d=Math.hypot(visitor.position.x-x,visitor.position.z-z);if(d<.95)c.push({d:d+.1,label:'E · Read the shift board',run:readBoard})}
   return c.sort((a,b)=>a.d-b.d)[0]||null;
  }
  function useLabel(){if(!held)return null;
@@ -495,7 +503,7 @@ export function reactorPlay(env){
    // Railings: once up on the tower you can only leave by the stairs.
    block:(x,z)=>{if(env.isIntegrated?.()&&INTEG_UNITS.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d))return true;if(!TW||env.visitor.position.y<TW.top-.6)return false;const deck=x>TW.x0+.06&&x<TW.x1-.06&&z>TW.z0+.06&&z<TW.z1-.06,stairs=x>TW.sx0+.03&&x<TW.sx1-.03&&z>=TW.z1-.12&&z<TW.sz1;return !(deck||stairs)},
    circles:[...(sc?.palmSpots||[]).map(([x,z])=>[x,z,.34]),[-17.6,-4.5,.34],[-14.4,-3,.34],[-17.6,-.5,.34],[-14.4,1,.34],[-17.6,3.5,.34],[-14.4,5.2,.34],[-21,-9,.1],[19,9,.1],[22,-14,.1],...[-18,-12,-6,0,6,12,18].map(x=>[x,7.95,.1]),...(TW?[[TW.x0+.08,TW.z0+.08,.12],[TW.x1-.08,TW.z0+.08,.12],[TW.x0+.08,TW.z1-.08,.12],[TW.x1-.08,TW.z1-.08,.12]]:[])],
-   obstacles:[[-5.83,-3.26,-.13,1.94],[-2.91,.1,-1.55,1.55],[.32,3.3,-.83,1.87],[-1.57,.76,-2.9,-1.47],[2,4.44,-2.68,-1.22],[3.8,5.68,-.23,1.65],[5.34,6.16,1.5,1.98],
+   obstacles:[[-5.83,-3.26,-.13,1.94],[-2.91,.1,-1.55,1.55],[.32,3.3,-.83,1.87],[-1.57,.76,-2.9,-1.47],[2,4.44,-2.68,-1.22],[3.8,5.68,-.23,1.65],[5.34,6.16,1.5,1.98],[-.2,.6,2.99,3.12],
     [-9.95,-7.15,-1.1,.28],[6.4,8.7,-2.55,-.95],[7.55,9.35,.85,2.65],[6.4,7.9,2.75,3.45],[-7.45,-6.95,.6,1.3],[-6.1,-5.4,2.55,3.0],[.75,1.5,-3.2,-2.45],
     [-10.6,6.3,4.37,4.53],[8.8,10.6,4.37,4.53],[-10.6,-10.4,-4.7,4.53],[10.4,10.6,-4.7,4.53],[-10.6,10.6,-4.7,-4.5],[9.55,10.35,4.5,5.2],[-8.3,-3.7,-8.2,-5.8],[1.4,4.3,-6.6,-5.8],[16.8,27.2,-27.2,-20.8],[-16.5,-15.5,4.25,4.95]]},
   items:{bottle:{name:'Sample bottle',at:[5.48,.61,1.62]},detector:{name:'Gas detector',at:[5.72,.61,1.58]},rake:{name:'Screen rake',at:[-3.3,.1,2.62]},shovel:{name:'Shovel',at:[4.95,.1,-.95]},extinguisher:{name:'Fire extinguisher',at:[-6.0,.09,2.0]}},
@@ -540,7 +548,7 @@ export function pondsPlay(env){
  return createPlay(env,{
   key:'ponds',
   walk:{bounds:{x:24,z0:-16,z1:14},ground:(x,z)=>env.groundAt(x,z),block:(x,z)=>env.blocked(x,z),
-   obstacles:[[-14.4,-10.8,-2.5,1.3],[-14,-11.2,-4.8,-2.4],[-15,-12.9,-1.4,.95],[-10.05,-7.75,-1.05,.65],[-10.45,-8.75,-3.75,-2.25],[-8.75,-8.05,-3.85,-3.35],[-3.95,-1.25,-6.45,-4.75],[-.95,1.75,-6.45,-4.75],[8.4,9.0,2.3,2.8],[8.3,9.0,1.25,1.95],[8.85,9.95,1.3,1.9],[-6.1,-4.3,-4.8,-3.4],[2.3,3.7,-7.9,-6.3],[-7.6,-.6,4.3,4.4],[.8,9.2,4.3,4.4],[9.65,13.15,-36,36]],
+   obstacles:[[-14.4,-10.8,-2.5,1.3],[-14,-11.2,-4.8,-2.4],[-15,-12.9,-1.4,.95],[-10.05,-7.75,-1.05,.65],[-10.45,-8.75,-3.75,-2.25],[-8.75,-8.05,-3.85,-3.35],[-3.95,-1.25,-6.45,-4.75],[-.95,1.75,-6.45,-4.75],[8.4,9.0,2.3,2.8],[8.3,9.0,1.25,1.95],[8.85,9.95,1.3,1.9],[-6.1,-4.3,-4.8,-3.4],[2.3,3.7,-7.9,-6.3],[-7.6,-.6,4.3,4.4],[.8,9.2,4.3,4.4],[-1.6,-.8,4.12,4.25],[9.65,13.15,-36,36]],
    circles:[...(env.palmSpots||[]).map(([x,z])=>[x,z,.34]),[-11.4,-2.1,.32],[-13.4,6,.3],[-13.4,8.2,.3],[-15.6,6,.3],[-15.6,8.2,.3],[-13.4,10.4,.3],[-15.6,10.4,.3]]},
   trail:[
    {at:[-9.2,1.45],title:'Oil trap',fact:'Hot POME from the mill slows down here so oil floats to the top and is skimmed off.',quiz:{q:'Why skim the oil before the ponds?',options:['Oil forms a film that blocks oxygen and clogs the ponds','To make the POME hotter','Oil helps bacteria grow'],answer:0,why:'Oil and grease coat surfaces and stop oxygen reaching the water. Skimmed oil can even be sold.'}},

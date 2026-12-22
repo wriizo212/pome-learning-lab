@@ -210,7 +210,8 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   if(!talking)analystTime+=dt;
   const t=analystTime;
   // Nadia transfers a sample from the rotor to the register, records it and returns.
-  const time=t%25,out=time>=6&&time<11,back=time>=20,walk=out||back;
+  // First she looks at the tube through the window, then starts the run.
+  const time=t%27.2-2.2,out=time>=6&&time<11,back=time>=20,walk=out||back;
   const f=out?(time-6)/5:back?(time-20)/5:0;
   const k=.5-.5*Math.cos(f*Math.PI);
   const z=1.48+1.94*(out?k:back?1-k:time<6?0:1);
@@ -222,9 +223,9 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   operator.g.rotation.y=heading;
   play.sound.voice(operator,talking&&operator.talkingNow);
   const run=walk?Math.sin(f*Math.PI):0;
-  const job=time<5?'assay':time>11.5&&time<19.4?'clipboard':'';
+  const job=time<0?'watch':time<5?'assay':time>11.5&&time<19.4?'clipboard':'';
   if(talking)operator.pose(clock,0,operator.talkingNow?'talk':'',clock,{carry:out?'bottle':null,attend:true});
-  else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:strideAngle(k*1.94,step),stride:step,left:(1-k)*1.94,carry:out?'bottle':null,press:job==='assay'?runSwitch:null});
+  else operator.pose(clock,run,job,time<0?time+2.2:time<6?time:time-11.5,{kind:'analyst',phase:strideAngle(k*1.94,step),stride:step,left:(1-k)*1.94,carry:out?'bottle':null,press:job==='assay'?runSwitch:null});
   const pushed=ease((time-.4)/.32)*ease((1.12-time)/.38);
   rotor.lamp.position.x=-2.877-.007*pushed;rotor.lamp.updateMatrix();
   rotor.lamp.material.color.setHex(time<.7||time>20?0xffae41:0x53ffe0);

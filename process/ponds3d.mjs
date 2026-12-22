@@ -3,14 +3,14 @@ import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPa
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=shift26';
 import {frameBudget} from './frame-budget.mjs?v=shift34';
 import {warmShaders} from './warmup.mjs?v=shift26';
-import {populate} from './crew.mjs?v=lab55';
+import {populate} from './crew.mjs?v=lab56';
 import {explore} from './explore.mjs?v=lab52';
-import {pondsPlay} from './play.mjs?v=lab55';
+import {pondsPlay} from './play.mjs?v=lab56';
 import {finishPlant} from './pond-detail.mjs?v=pond38';
 import {pondSection} from './pond-section.mjs?v=pond38';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=pond38';
 import {pondWater} from './pond-water.mjs?v=pond38';
-import {fieldWork} from './pond-work.mjs?v=pond38';
+import {fieldWork} from './pond-work.mjs?v=lab56';
 import {chemistryLens} from './pond-chemistry.mjs?v=pond38';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=pond38';
 
@@ -140,7 +140,7 @@ function mount(){
  /* ---------- grass tufts and reeds (crossed planes, alpha-tested) ---------- */
  const bladeTex=new T.CanvasTexture(drawCanvas(128,(g,s)=>{for(let i=0;i<26;i++){const x=s*(.2+rnd()*.6),h=s*(.45+rnd()*.55),lean=(rnd()-.5)*s*.3;g.strokeStyle=`rgb(${70+rnd()*60|0},${110+rnd()*60|0},${40+rnd()*30|0})`;g.lineWidth=2+rnd()*2;g.beginPath();g.moveTo(x,s);g.quadraticCurveTo(x+lean*.3,s-h*.6,x+lean,s-h);g.stroke()}}));bladeTex.colorSpace=T.SRGBColorSpace;
  const tuftGeo=(()=>{const a=new T.PlaneGeometry(.5,.38);a.translate(0,.19,0);const b=a.clone().rotateY(Math.PI/2);const g=new T.BufferGeometry();const merge=[a,b];const pos=[],uv=[],nor=[],idx=[];let base=0;for(const q of merge){pos.push(...q.attributes.position.array);uv.push(...q.attributes.uv.array);nor.push(...q.attributes.normal.array);idx.push(...[...q.index.array].map(i=>i+base));base+=q.attributes.position.count}g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);return g})();
- const tuftMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,roughness:.9});
+ const tuftMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide});
  const tufts=[];const reeds=[];
 
  /* ---------- embanked ponds swept along a rounded outline ---------- */
@@ -252,7 +252,7 @@ function mount(){
  for(let i=0;i<(hi?320:160);i++){const a=rnd()*6.28,r=6+rnd()*14;const x=-1+Math.cos(a)*r*1.3,z=Math.sin(a)*r*.7;if(x>9&&x<14)continue;tufts.push([x,0,z,.6+rnd()*.7])}
  const tuftMesh=new T.InstancedMesh(tuftGeo,tuftMat,tufts.length);tufts.forEach(([x,y,z,s],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.setScalar(s);o.updateMatrix();tuftMesh.setMatrixAt(i,o.matrix)});tuftMesh.receiveShadow=true;scene.add(tuftMesh);
  for(let i=0;i<90;i++){const sd=i%2?1:-1;reeds.push([11.4+sd*(1.65+rnd()*.4),0,-28+rnd()*56])}
- const reedMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,roughness:.9,color:0xb8c890});
+ const reedMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,color:0xb8c890});
  const reedMesh=new T.InstancedMesh(tuftGeo,reedMat,reeds.length);reeds.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.set(.8,1.6+rnd()*.8,.8);o.updateMatrix();reedMesh.setMatrixAt(i,o.matrix)});scene.add(reedMesh);
  const palms=[];
  for(let i=0;i<(hi?110:80);i++){const a=rnd()*6.28,rr=16+rnd()*20;const x=Math.cos(a)*rr*1.1,z=Math.sin(a)*rr*.8;if(x>8&&x<15)continue;palms.push([x,z])}

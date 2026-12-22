@@ -40,10 +40,11 @@ export function fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt
   effects.count=0;hook?.(emitter,t);if(effects.count)effects.instanceMatrix.needsUpdate=true;
   for(const r of world.roles){
    const {job,τ}=r.state,cue=cues[job],p=r.actor.g.position;
-   if(r.hold||visitor.isWalking()&&r.actor===visitor.player||!cue){r.lastCue=null;continue}
+   // A pause for a chat keeps the count, so a stroke is heard and applied once.
+   if(r.hold||visitor.isWalking()&&r.actor===visitor.player||!cue)continue;
    const beat=Math.floor((τ-cue[2])/cue[1]);
-   if(beat>=0&&r.lastCue!==job+beat){
-    r.lastCue=job+beat;sound.at(cue[0],p.x,p.z,5);
+   if(beat>=0&&r.visit.once(job+beat)){
+    sound.at(cue[0],p.x,p.z,5);
     if(job==='valve')water.trim();
     if(job==='rake')skim=Math.max(skim,6);
     if(job==='shovel'&&turned<5){wet.position.x=-2.6;turned=5}
