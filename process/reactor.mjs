@@ -17,7 +17,7 @@ import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
 import {populate} from './crew.mjs?v=lab56';
-import {explore} from './explore.mjs?v=lab52';
+import {explore} from './explore.mjs?v=lab56';
 import {reactorProcess} from './reactor-flows.mjs?v=lab49';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');

@@ -30,12 +30,17 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   refreshBoard()
  },400);
  const tagButton=controls.querySelector('.tags');tagButton.onclick=()=>{const on=tagButton.getAttribute('aria-pressed')!=='true';tagButton.setAttribute('aria-pressed',String(on));world.tags(on)};
+ // Steady camera: no head bob, landing dip or speed zoom. Follows the system setting until chosen.
+ let steady=matchMedia('(prefers-reduced-motion:reduce)').matches;try{const v=localStorage.getItem('pome-steady');if(v)steady=v==='1'}catch{}
+ const calm=document.createElement('button');calm.type='button';calm.className='steady';calm.setAttribute('data-noi18n','');
+ const paintCalm=()=>{const ms=window.pomeLang?.()==='ms';calm.textContent=ms?'Kamera stabil':'Steady camera';calm.title=ms?'Kurangkan gerakan kamera semasa berjalan':'Less camera movement while walking';calm.setAttribute('aria-pressed',String(steady))};
+ calm.onclick=()=>{steady=!steady;try{localStorage.setItem('pome-steady',steady?'1':'0')}catch{}paintCalm()};paintCalm();window.addEventListener('pome-lang',paintCalm);tagButton.after(calm);
  const picker=controls.querySelector('select'),pad=controls.querySelector('.walkpad'),keys=new Set();
  let player=world.roles[0].actor,pos=player.g.position;
  const label=document.createElement('label');label.textContent='Play as ';const role=document.createElement('select');world.roles.forEach((r,i)=>role.add(new Option((r.person?r.person+' · ':'')+r.name,i)));label.append(role);picker.parentElement.after(label);
  const listeners={};const on=(name,fn)=>(listeners[name]||=[]).push(fn),emit=(name,...a)=>(listeners[name]||[]).forEach(fn=>fn(...a));
  role.onchange=()=>{emit('role-change',player);player.g.visible=true;player.g.position.y=ground(pos.x,pos.z,baseY);player=world.roles[Number(role.value)].actor;pos=player.g.position;baseY=pos.y;heading=bodyYaw=player.g.rotation.y;setMode(picker.value==='orbit'?'third':picker.value)};
- let idle=1,pace=0,sway=0,heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false;
+ let idle=1,pace=0,sway=0,heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false,winded=false,ground0=0,moveSpeed=0;
  const vel=new T.Vector2(),baseFov=camera.fov,camPos=new T.Vector3(),camReady={v:false};
  let obstacles=arcade?[[-7.6,-5.8,-3.4,-1.8],[.75,1.05,-3.75,-3.45],[4.9,5.1,-3.4,-3.2],[-5.98,-5.9,-2.25,-.05],[-2.53,.7,-3.25,.02],[.53,4.73,-1.63,.96],[1.59,4.57,-4.21,-2.04],[-4.54,-.67,1.67,3.44],[4.95,5.45,-.42,1.02],
   [-7.62,-6.78,.05,2.1],[-7.65,-6.75,-1.95,-.7],[6.35,7.55,-1.05,-.05],[6.3,7.7,1.9,2.9],[4.62,5.08,-2.45,-2.15]]
@@ -106,7 +111,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   }
   zoomIn+=((subject?1:0)-zoomIn)*(1-Math.exp(-dt*6));
   if(action){f=s=0}
-  const len=Math.hypot(f,s),sprint=keys.has('shift')&&f>0&&stamina>.04&&grounded,top=(sprint?3.15:1.5)*(f<0&&!s?.7:1);
+  const len=Math.hypot(f,s),sprint=keys.has('shift')&&f>0&&!winded&&stamina>.02&&(grounded||pace>.5),top=(sprint?3.15:1.5)*(f<0&&!s?.7:1);
   const ix=len?(-Math.sin(heading)*f+Math.cos(heading)*s)/len:0,iz=len?(-Math.cos(heading)*f-Math.sin(heading)*s)/len:0;
   const k=1-Math.exp(-dt*(grounded?(len?9:12):1.5));vel.x+=(ix*top-vel.x)*k;vel.y+=(iz*top-vel.y)*k;
   const ox=pos.x,oz=pos.z,dx=vel.x*dt,dz=vel.y*dt;
@@ -122,13 +127,17 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
    tilt+=(-.18-tilt)*(1-Math.exp(-dt*7));
   }
   const moved=Math.hypot(pos.x-ox,pos.z-oz),speed=moved/Math.max(dt,1e-4);
+  // After running out of breath, walk until some of it is back.
+  if(stamina<=.02)winded=true;else if(stamina>.22)winded=false;moveSpeed=speed;
   stamina=Math.max(0,Math.min(1,stamina+(sprint&&speed>.5?-dt*.2:dt*(speed>.5?.1:.18))));
   // Body faces where you move in third person; in first person it follows the camera.
   if(picker.value==='first')bodyYaw=heading;else if(speed>.15)bodyYaw+=wrap(Math.atan2(-vel.x,-vel.y)-bodyYaw)*(1-Math.exp(-dt*11));
   if(subject)bodyYaw+=wrap(heading-bodyYaw)*(1-Math.exp(-dt*8));
   if(approach)bodyYaw+=wrap(Math.PI-bodyYaw)*(1-Math.exp(-dt*14));
   // Jumping.
-  if(jumpQueued&&grounded&&!action){vy=3.7;grounded=false;emit('jump')}jumpQueued=false;
+  // A jump pressed just before landing still counts.
+  ground0=jumpQueued?.12:Math.max(0,ground0-dt);jumpQueued=false;
+  if(ground0>0&&grounded&&!action){vy=3.7;grounded=false;ground0=0;emit('jump')}
   if(!grounded){vy-=11.5*dt;jumpY+=vy*dt;if(jumpY<=0){jumpY=0;emit('land',-vy);grounded=true;landing=Math.min(1,-vy/5)}}
   landing=Math.max(0,landing-dt*4);
   // Preserve the current foot phase when accelerating or releasing Shift.
@@ -148,9 +157,9 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   else player.pose(walkTime,moved>1e-4?Math.min(1,speed/1.5):0,'',walkTime,{phase:stridePhase,run,pace,landing,carry,tool});
   world.setPlayer?.(pos);
   // Camera: head-bob in first person, smooth over-the-shoulder follow in third person.
-  const bob=grounded&&moved>1e-4?Math.sin(stridePhase*2)*(.015+.015*pace):0;
+  const bob=!steady&&grounded&&moved>1e-4?Math.sin(stridePhase*2)*(.015+.015*pace):0;
   sway+=(bob-sway)*(1-Math.exp(-dt*19));
-  eye.copy(pos);eye.y+=(inRoom(pos.x,pos.z)?.939:.878)+sway-landing*.048;direction.set(-Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt));
+  eye.copy(pos);eye.y+=(inRoom(pos.x,pos.z)?.939:.878)+sway-(steady?0:landing*.048);direction.set(-Math.sin(heading)*Math.cos(tilt),Math.sin(tilt),-Math.cos(heading)*Math.cos(tilt));
   if(picker.value==='third'){
    right.set(Math.cos(heading),0,-Math.sin(heading));want.copy(eye).addScaledVector(right,.32);want.y+=.21;
    chase.copy(direction).multiplyScalar(-2.15+zoomIn*1.13);chase.y=.61-zoomIn*.32+Math.max(0,-tilt)*.4;let reach=1;for(let g=.1;g<=1.01;g+=.1){if(solid(want.x+chase.x*g,want.z+chase.z*g)){reach=Math.max(.15,g-.1);break}}
@@ -162,12 +171,12 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
    if(!camReady.v){camPos.copy(want);camReady.v=true}camPos.lerp(want,1-Math.exp(-dt*12));if(wall(camPos.x,camPos.z))camPos.copy(want);camera.position.copy(camPos);
    camera.lookAt(eye.x+direction.x*2+right.x*.32,eye.y+direction.y*2-.08,eye.z+direction.z*2+right.z*.32);
   }else{camera.position.copy(eye);camera.lookAt(eye.addScaledVector(direction,2))}
-  const fov=baseFov-zoomIn*19+(nearRoom(pos.x,pos.z)?21:0)+pace*7+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
+  const fov=baseFov-zoomIn*19+(nearRoom(pos.x,pos.z)?21:0)+(steady?0:pace*7)+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;
  }
  return {frame,look,focusOn,setMode,on,relocate,setRoom(plan){wall=plan.wall;fixture=plan.fixture;inRoom=plan.inside;nearRoom=plan.near},setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
   get player(){return player},get position(){return pos},get heading(){return bodyYaw},get viewHeading(){return heading},get stamina(){return stamina},
-  act(job,dur,done,station=null){if(action)return false;action={job,dur,t:0,done,station,delay:station?.time||0};vel.set(0,0);return true},busy:()=>!!action,
+  act(job,dur,done,station=null){if(action)return false;action={job,dur,t:0,done,station,delay:station?.time||0};vel.set(0,0);return true},busy:()=>!!action,get job(){return action&&!(action.station&&action.delay>0)?action.job:null},get jobTime(){return action?.t||0},get speed(){return moveSpeed},get steady(){return steady},clear:(x,z)=>!solid(x,z)&&!fixture(x,z)&&!circleAt(x,z)&&!extraBlock(x,z),
   setHeld(name){held=name},
   // A scene can widen the walkable area, add obstacles and give the ground a height.
   configure(o){if(o.bounds)bounds=o.bounds;if(o.obstacles)obstacles=o.obstacles;if(o.ground)ground=o.ground;if(o.circles){grid=new Map();for(const c of o.circles){const k=cellKey(c[0],c[1]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(c)}}},get held(){return held},blockWith(fn){extraBlock=fn},controls,

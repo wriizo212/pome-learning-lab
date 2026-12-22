@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {createSound} from './sound.mjs?v=lab55';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
+import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
 import {createLearning} from './learn.mjs?v=lab50';
 
 /*
@@ -105,6 +106,23 @@ const QUIZ_KIT={operator:QUIZ[0],sampler:QUIZ[1],tech:QUIZ[2],handler:QUIZ[3],of
  angler:[{q:'Why do fish leave a river polluted with untreated POME?',options:['Bacteria use up the dissolved oxygen','The water gets too cold','There is too much light'],answer:0,why:'Decomposing organics consume the oxygen fish need to breathe.'}]};
 const JOBTALK={rake:'raking fibre off the screen so it does not choke the pumps',dump:'tipping the screenings into the skip',valve:'trimming the feed valve so the reactor is not overloaded',clipboard:'writing readings in the log',dip:'taking a water sample',test:'testing pH, DO and COD at the bench',tablet:'checking readings on my tablet',kneel:'servicing the engine — plugs and the gas filter',shovel:'shovelling dried sludge cake',tip:'tipping cake on the compost heap',detector:'sniffing the gas line for leaks',walk:'walking to my next job'};
 
+// Prompts and short messages in Bahasa Melayu, by their English text.
+const BM={
+ 'Sample bottle':'Botol sampel','Gas detector':'Pengesan gas','Screen rake':'Cakar saringan','Skimming rake':'Cakar pengaut minyak','Shovel':'Penyodok','Fire extinguisher':'Pemadam api',
+ 'Test the sample':'Uji sampel','Read the control room log':'Baca log bilik kawalan','Read the pump house log':'Baca log rumah pam','Turn the UASB feed valve':'Pusing injap suapan UASB','Turn the digester feed valve':'Pusing injap suapan pencerna','Turn the pond inlet valve':'Pusing injap masuk kolam',
+ 'Read the flow meter':'Baca meter aliran','Check the blowers':'Periksa peniup udara','Read the treated-water tank level':'Baca paras tangki air terawat','Read the V-notch weir':'Baca empang takuk V','Wave to the lorry driver':'Lambai pemandu lori','Read the shift board':'Baca papan syif',
+ 'Talk to':'Bercakap dengan','Pick up':'Ambil','Put back':'Letak semula','Put down':'Letak','Hands free':'Tangan kosong','Holding':'Memegang','empty':'kosong',
+ 'Pour away the sample':'Buang sampel','Fill the bottle here':'Isi botol di sini','Skim floating oil':'Kaut minyak terapung','Rake the screen':'Cakar saringan','Turn the drying cake':'Balikkan kek enap cemar','Take a gas reading':'Ambil bacaan gas','Spray':'Sembur',
+ 'You need':'Anda perlukan','Fill the bottle first':'Isi botol dahulu',
+ 'aeration basin':'kolam pengudaraan','outlet':'saluran keluar','raw POME':'POME mentah','anaerobic pond':'kolam anaerobik','facultative pond':'kolam fakultatif','aerobic pond':'kolam aerobik','final discharge':'pelepasan akhir','river':'sungai','polishing basin':'kolam penggilapan',
+ 'Sample poured away.':'Sampel dibuang.','Bottle filled. Take it to the field bench and press E to test it.':'Botol sudah diisi. Bawa ke bangku ujian dan tekan E untuk mengujinya.',
+ 'Stand at the yellow rail beside the oil trap.':'Berdiri di palang kuning di sebelah perangkap minyak.','Stand at the screen to rake it.':'Berdiri di saringan untuk mencakarnya.','Stand at the edge of the drying area to turn the cake.':'Berdiri di tepi kawasan pengeringan untuk membalikkan kek.',
+ 'Oil trap skimmed. Watch fresh oil drift in.':'Minyak sudah dikaut. Lihat minyak baharu hanyut masuk.','The screen is already clean.':'Saringan sudah bersih.','Cake turned: the wet underside now faces the sun.':'Kek sudah dibalikkan. Bahagian basah kini menghadap matahari.',
+ 'Remember: pull, aim, squeeze, sweep.':'Ingat: tarik, halakan, picit, sapu.',
+ 'Stand at a sample point first: the aeration basin edge, the outlet or the inlet.':'Berdiri di titik sampel dahulu: tepi kolam pengudaraan, saluran keluar atau saluran masuk.','Stand on a pond bank, at the weir, on the river bank or at the oil trap first.':'Berdiri di tebing kolam, empang, tebing sungai atau perangkap minyak dahulu.','Stand at a sample point first: the polishing basin edge, the river bank or the intake.':'Berdiri di titik sampel dahulu: tepi kolam penggilapan, tebing sungai atau saluran masuk.'
+};
+const tr=text=>malay()?BM[text]??text:text;
+
 export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,watch,isPond=()=>false,isPolluted=()=>false},cfg){
  const sound=createSound();let learn=null;
  const info={...INFO,...cfg.info};
@@ -156,39 +174,27 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   if(kind==='shovel'){const h=new T.Mesh(new T.CylinderGeometry(.016,.016,.85,8),mat(0x9a7448,.85));h.rotation.z=Math.PI/2;h.position.y=.03;const bl=new T.Mesh(new T.BoxGeometry(.25,.02,.2),mat(0xadbcbe,.4,.6));bl.position.set(.5,.02,0);g.add(h,bl);g.rotation.y=-.4}
   if(kind==='extinguisher'){const b=new T.Mesh(new T.CylinderGeometry(.06,.06,.36,14),mat(0xc8291f,.35,.3));b.position.y=.18;const t=new T.Mesh(new T.CylinderGeometry(.03,.03,.06,10),mat(0x222,.5));t.position.y=.39;g.add(b,t)}
   g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.info=kind==='extinguisher'?'extinguisher-item':kind}});return g}
- const ring=new T.Mesh(new T.TorusGeometry(.2,.012,6,32),new T.MeshBasicMaterial({color:0xd9f58a,transparent:true,opacity:.75,depthWrite:false}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
- for(const [x,y,z] of cfg.crates||[]){const crate=new T.Mesh(new T.BoxGeometry(.42,.4,.36),mat(0x8c6a3b,.85));crate.position.set(x,y+.2,z);crate.castShadow=crate.receiveShadow=true;crate.userData.info='control';scene.add(crate)}
- const items=Object.entries(cfg.items).map(([kind,d])=>{const m=itemModel(kind);m.position.set(...d.at);scene.add(m);return {kind,name:d.name,mesh:m,held:false,groundY:d.at[1]}});
- // First-person tools stay on the camera side of the near plane.
- let gripTime=0,grip=null;
+  for(const [x,y,z] of cfg.crates||[]){const crate=new T.Mesh(new T.BoxGeometry(.42,.4,.36),mat(0x8c6a3b,.85));crate.position.set(x,y+.2,z);crate.castShadow=crate.receiveShadow=true;crate.userData.info='control';scene.add(crate)}
+ const items=Object.entries(cfg.items).map(([kind,d])=>{const m=itemModel(kind);m.position.set(...d.at);scene.add(m);return {kind,name:d.name,mesh:m,held:false,groundY:d.at[1],home:m.position.clone(),homeTurn:m.quaternion.clone()}});
+ const marks=reachMarks(scene,items,camera),hands=viewHands(scene,camera,mat);heldEl.setAttribute('data-noi18n','');prompt.setAttribute('data-noi18n','');
  function updateGrip(dt){
-  if(!pond)return;
-  if(!held||visitor.mode()!=='first'){if(grip)grip.visible=false;return}
-  if(!held.grip){
-   const g=new T.Group(),tool=held.mesh.clone(),glove=new T.Group(),leather=mat(0xbd883e),seam=mat(0x91672d);
-   function finger(x,y,z,w,h,d,m=leather){
-    const piece=new T.Mesh(new T.SphereGeometry(1,12,8),m);piece.scale.set(w,h,d);piece.position.set(x,y,z);glove.add(piece);return piece
-   }
-   finger(.015,-.008,.006,.031,.033,.042);
-   for(let i=0;i<4;i++)finger(-.004,.009,.026-i*.018,.029,.021,.009).rotation.z=.36;
-   finger(-.025,.009,.016,.013,.028,.014,seam).rotation.z=-.48;
-   finger(.04,-.043,.034,.039,.049,.042,mat(0x18384b)).rotation.z=.57;
-   finger(.027,-.027,.024,.042,.012,.043,seam).rotation.z=.56;
-   tool.visible=true;tool.position.set(0,0,0);tool.traverse(m=>{delete m.userData.info;m.castShadow=false});
-   if(held.kind==='rake'||held.kind==='shovel'){tool.rotation.y=Math.PI*.5;tool.position.z=-.26;tool.scale.setScalar(.72)}
-   else tool.scale.setScalar(.78);
-   glove.position.set(.002,.007,.012);
-   g.add(tool,glove);scene.add(g);held.grip=g
-  }
-  if(grip)grip.visible=false;grip=held.grip;grip.visible=true;
-  gripTime+=dt;const use=visitor.busy()?Math.sin(gripTime*4):0;
-  grip.quaternion.copy(camera.quaternion);
-  grip.position.set(Math.min(.178,.126*camera.aspect),-.156+.006*Math.sin(gripTime*2)+.044*use,-.46-.053*use).applyQuaternion(grip.quaternion).add(camera.position);
-  grip.rotateX(-.08+use*.28);grip.rotateY(.18);
+  const job=visitor.job;
+  hands.update(dt,{on:visitor.isWalking()&&visitor.mode()==='first'&&!viewport.matches('.using-handover,.using-rotor'),kind:held?.kind,mesh:held?.mesh,job,τ:visitor.jobTime,speed:visitor.speed,steady:visitor.steady})
  }
- function pick(it){if(held)drop();it.held=true;it.mesh.visible=false;held=it;world.equip(visitor.player,it.kind);visitor.setHeld(it.kind);sound.fx.pickup();heldEl.textContent='Holding: '+it.name;say('Picked up the '+it.name.toLowerCase()+'. '+(info[it.kind==='extinguisher'?'extinguisher-item':it.kind]?.[1]||''),4800)}
- function drop(silent){if(!held)return;const p=visitor.position,h=visitor.heading,dx=p.x-Math.sin(h)*.45,dz=p.z-Math.cos(h)*.45,gy=cfg.walk?.ground?cfg.walk.ground(dx,dz)-.02:0;if(pond&&cfg.walk.block(dx,dz))held.mesh.position.set(p.x,p.y+.01,p.z);else held.mesh.position.set(dx,gy+(held.kind==='extinguisher'?0:.01),dz);held.mesh.visible=true;held.held=false;
-  const prop=visitor.player.props[held.kind];if(prop)prop.visible=false;visitor.setHeld(null);if(!silent){sound.fx.drop();say('Put down the '+held.name.toLowerCase()+'.')}held=null;sample=null;heldEl.textContent='Hands free'}
+ function pick(it){if(held)drop();it.held=true;it.mesh.visible=false;held=it;world.equip(visitor.player,it.kind);visitor.setHeld(it.kind);sound.fx.pickup();if(malay())say(tr(it.name)+' diambil. Tekan F untuk guna, Q untuk letak.',4200);else say('Picked up the '+it.name.toLowerCase()+'. '+(info[it.kind==='extinguisher'?'extinguisher-item':it.kind]?.[1]||''),4800)}
+ // Q puts a tool back where it belongs if that is close, or on clear ground in front.
+ function drop(silent){
+  if(!held)return;const it=held,p=visitor.position,h=visitor.heading,back=!silent&&atHome();
+  if(back){it.mesh.position.copy(it.home);it.mesh.quaternion.copy(it.homeTurn)}
+  else{
+   let dx=p.x-Math.sin(h)*.45,dz=p.z-Math.cos(h)*.45;
+   if(!visitor.clear(dx,dz)){dx=p.x;dz=p.z}
+   const gy=cfg.walk?.ground?cfg.walk.ground(dx,dz)-.02:0;it.mesh.position.set(dx,gy+(it.kind==='extinguisher'?0:.01),dz)
+  }
+  it.mesh.visible=true;it.held=false;
+  const prop=visitor.player.props[it.kind];if(prop)prop.visible=false;visitor.setHeld(null);held=null;sample=null;
+  if(!silent){sound.fx.drop();say(malay()?tr(it.name)+(back?' disimpan di tempatnya.':' diletakkan.'):back?'Put the '+it.name.toLowerCase()+' back in its place.':'Put down the '+it.name.toLowerCase()+'.')}
+ }
 
  /* ---------- places ---------- */
  const zones=cfg.zones;const inZone=id=>!!zones[id]?.near(visitor.position);
@@ -249,33 +255,43 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  const SPOT_ACTIONS={testSample,readLog,turnValve,horn:()=>{sound.fx.horn();say('The driver waves back and tips another load of bunches.')},card:s=>{faceZone(s.zone);showCard(null,typeof s.card==='function'?s.card():s.card)}};
  // The closest thing wins: a worker, an item on the ground, or a place to act.
  function target(){const c=[];
-  const npc=nearestNPC();if(npc!==null)c.push({d:npcDist+.15,label:`E · Talk to ${world.roles[npc].person}`,run:()=>openTalk(npc)});
-  const it=nearestItem();if(it)c.push({d:itemDist,label:`E · Pick up ${it.name.toLowerCase()}`,run:()=>pick(it)});
-  for(const s of cfg.spots){if(!inZone(s.zone))continue;if(s.needs==='sample'&&!(held?.kind==='bottle'&&sample))continue;c.push({d:s.d??.5,label:'E · '+s.label,run:()=>SPOT_ACTIONS[s.run](s)})}
-  if(world.board){const [x,z]=world.board.at,d=Math.hypot(visitor.position.x-x,visitor.position.z-z);if(d<.95)c.push({d:d+.1,label:'E · Read the shift board',run:readBoard})}
+  const npc=nearestNPC();if(npc!==null)c.push({d:npcDist+.15,label:`E · ${tr('Talk to')} ${world.roles[npc].person}`,run:()=>openTalk(npc)});
+  const it=nearestItem();if(it)c.push({d:itemDist,label:`E · ${tr('Pick up')} ${tr(it.name).toLowerCase()}`,item:it,run:()=>pick(it)});
+  for(const s of cfg.spots){if(!inZone(s.zone))continue;if(s.needs==='sample'&&!(held?.kind==='bottle'&&sample))continue;c.push({d:s.d??.5,label:'E · '+tr(s.label),place:placeOf(s.zone),run:()=>SPOT_ACTIONS[s.run](s)})}
+  if(world.board){const [x,z]=world.board.at,d=Math.hypot(visitor.position.x-x,visitor.position.z-z);if(d<.95)c.push({d:d+.1,label:'E · '+tr('Read the shift board'),place:{x,y:visitor.position.y+1.12,z},run:readBoard})}
   return c.sort((a,b)=>a.d-b.d)[0]||null;
  }
- function useLabel(){if(!held)return null;
-  if(held.kind==='bottle'){if(sample)return inZone(cfg.benchZone)?null:'F · Pour away the sample';for(const z of Object.keys(cfg.samples))if(z!=='bench'&&inZone(z))return 'F · Fill the bottle here';return null}
-  if(held.kind==='rake')return inZone(cfg.rakeZone)?(pond?'F · Skim floating oil':'F · Rake the screen'):null;
-  if(held.kind==='shovel')return inZone(cfg.shovelZone)?'F · Turn the drying cake':null;
-  if(held.kind==='detector')return 'F · Take a gas reading';
-  if(held.kind==='extinguisher')return 'F · Spray';
+ // Where a tool works. The pointer and the F prompt share this.
+ function useSpot(){if(!held)return null;const k=held.kind,put=(text,zone)=>({label:'F · '+tr(text),place:zone&&placeOf(zone)});
+  if(k==='bottle'){if(sample)return inZone(cfg.benchZone)?null:put('Pour away the sample');const z=Object.keys(cfg.samples).find(z=>z!=='bench'&&inZone(z));return z?put('Fill the bottle here',z):null}
+  if(k==='rake')return inZone(cfg.rakeZone)?put(pond?'Skim floating oil':'Rake the screen',cfg.rakeZone):null;
+  if(k==='shovel')return inZone(cfg.shovelZone)?put('Turn the drying cake',cfg.shovelZone):null;
+  if(k==='detector')return put('Take a gas reading');
+  if(k==='extinguisher')return put('Spray');
   return null}
+ const useLabel=()=>useSpot()?.label||null;
+ // A place that needs a tool the player is not holding.
+ function missing(){
+  const want=!held||held.kind!=='rake'?inZone(cfg.rakeZone)&&'rake':null,dig=!held||held.kind!=='shovel'?inZone(cfg.shovelZone)&&'shovel':null;
+  const kind=want||dig;if(kind){const it=items.find(i=>i.kind===kind);return it&&{kind,label:tr('You need')+': '+tr(it.name).toLowerCase(),place:placeOf(want?cfg.rakeZone:cfg.shovelZone)}}
+  if(held?.kind==='bottle'&&!sample&&inZone(cfg.benchZone))return {label:tr('Fill the bottle first'),place:placeOf(cfg.benchZone)};
+  return null}
+ const atHome=()=>held&&Math.hypot(visitor.position.x-held.home.x,visitor.position.z-held.home.z)<1.15;
+ function placeOf(id){const f=zones[id].face(visitor.position),floor=visitor.position.y;return {x:f.x,y:floor+(id===cfg.benchZone?.86:id==='valve'?1.12:.95),z:f.z}}
 
  /* ---------- actions ---------- */
  let spray=0,dig=0,valveTurning=0;
  function readLog(){faceZone(cfg.logZone);showCard(null,cfg.log({isPond,isPolluted,t:performance.now()/1000}));complete('power')}
  function turnValve(){faceZone('valve');if(!visitor.act('valve',3,()=>{flows.trim?.();say(pond?'Inlet adjusted. Watch the flow into the first pond.':'Feed trimmed: the reactor gets a steadier, gentler load.')}))return;valveTurning=3;sound.fx.squeak();setTimeout(()=>sound.fx.squeak(),1200)}
- function testSample(){faceZone(cfg.benchZone);world.equip(visitor.player,'probe');if(!visitor.act('test',4.5,()=>{const src=sample;showCard(null,cfg.samples[src]({isPolluted,isPond}));sound.fx.beep(0);canvas.dispatchEvent(new CustomEvent('sample-tested',{detail:src}));if(src===cfg.sampleQuest)complete('sample');sample=null;heldEl.textContent='Holding: Sample bottle (empty)'}))return;sound.fx.click()}
+ function testSample(){faceZone(cfg.benchZone);world.equip(visitor.player,'probe');if(!visitor.act('test',4.5,()=>{const src=sample;showCard(null,cfg.samples[src]({isPolluted,isPond}));sound.fx.beep(0);canvas.dispatchEvent(new CustomEvent('sample-tested',{detail:src}));if(src===cfg.sampleQuest)complete('sample');sample=null;}))return;sound.fx.click()}
  function use(){if(!held||visitor.busy())return;const k=held.kind;
-  if(k==='bottle'){if(sample){sample=null;heldEl.textContent='Holding: Sample bottle (empty)';sound.fx.splash();say('Sample poured away.');return}
-   const z=Object.keys(cfg.samples).find(inZone);if(!z){say(cfg.sampleHint);return}
-   faceZone(z);world.equip(visitor.player,'dipper');visitor.act('dip',4,()=>{sample=z;canvas.dispatchEvent(new CustomEvent("sample-filled",{detail:z}));heldEl.textContent='Holding: Sample bottle ('+cfg.sampleNames[z]+')';say('Bottle filled. Take it to the field bench and press E to test it.')});setTimeout(()=>sound.fx.splash(),1300);return}
-  if(k==='rake'){if(!inZone(cfg.rakeZone)){say(pond?'Stand at the yellow rail beside the oil trap.':'Stand at the screen to rake it.');return}faceZone(cfg.rakeZone);visitor.act('rake',5.2,()=>{const n=flows.clearScreen?.()||0;say(pond?'Oil trap skimmed. Watch fresh oil drift in.':n?`Screen cleared: ${n} pieces of fibre lifted out.`:'The screen is already clean.');complete('screen')});[0,1300,2600,3900].forEach(t=>setTimeout(()=>sound.fx.scrape(),t+700));return}
-  if(k==='shovel'){if(!inZone(cfg.shovelZone)){say('Stand at the edge of the drying area to turn the cake.');return}faceZone(cfg.shovelZone);visitor.act('shovel',6.4,()=>{flows.turnBed?.(visitor.position.x);say('Cake turned: the wet underside now faces the sun.');complete('cake')});dig=6.4;[0,3200].forEach(t=>setTimeout(()=>sound.fx.shovel(),t+500));return}
+  if(k==='bottle'){if(sample){sample=null;sound.fx.splash();say(tr('Sample poured away.'));return}
+   const z=Object.keys(cfg.samples).find(inZone);if(!z){say(tr(cfg.sampleHint));return}
+   faceZone(z);world.equip(visitor.player,'dipper');visitor.act('dip',4,()=>{sample=z;canvas.dispatchEvent(new CustomEvent("sample-filled",{detail:z}));say(tr('Bottle filled. Take it to the field bench and press E to test it.'))});setTimeout(()=>sound.fx.splash(),1300);return}
+  if(k==='rake'){if(!inZone(cfg.rakeZone)){say(tr(pond?'Stand at the yellow rail beside the oil trap.':'Stand at the screen to rake it.'));return}faceZone(cfg.rakeZone);visitor.act('rake',5.2,()=>{const n=flows.clearScreen?.()||0;say(pond?tr('Oil trap skimmed. Watch fresh oil drift in.'):n?malay()?`Saringan dibersihkan: ${n} serpihan serabut diangkat.`:`Screen cleared: ${n} pieces of fibre lifted out.`:tr('The screen is already clean.'));complete('screen')});[0,1300,2600,3900].forEach(t=>setTimeout(()=>sound.fx.scrape(),t+700));return}
+  if(k==='shovel'){if(!inZone(cfg.shovelZone)){say(tr('Stand at the edge of the drying area to turn the cake.'));return}faceZone(cfg.shovelZone);visitor.act('shovel',6.4,()=>{flows.turnBed?.(visitor.position.x);say(tr('Cake turned: the wet underside now faces the sun.'));complete('cake')});dig=6.4;[0,3200].forEach(t=>setTimeout(()=>sound.fx.shovel(),t+500));return}
   if(k==='detector'){visitor.act('detector',3.5,gasReading);[0,500,1000,1500,2000,2500].forEach(t=>setTimeout(()=>sound.fx.beep(.2),t));return}
-  if(k==='extinguisher'){visitor.act('spray',2.5,()=>say('Remember: pull, aim, squeeze, sweep.'));spray=2.5;sound.fx.spray();return}}
+  if(k==='extinguisher'){visitor.act('spray',2.5,()=>say(tr('Remember: pull, aim, squeeze, sweep.')));spray=2.5;sound.fx.spray();return}}
  function gasReading(){const p=visitor.position,pond=isPond();let lel=0,h2s=0;
   for(const s of cfg.gasSources){const d=Math.max(0,Math.hypot(p.x-s.x,p.z-s.z)-(s.r||0));lel+=(pond&&s.pond?s.pond:s.lel||0)*Math.exp(-d/(s.fall||1));h2s+=(pond&&s.pondH2s?s.pondH2s:s.h2s||0)*Math.exp(-d/(s.fall||1))}
   lel=Math.round(lel);h2s=Math.round(h2s);const warn=lel>=10||h2s>=10;if(warn)sound.fx.alarm();
@@ -312,7 +328,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  function handleClick(u,v){const o=hitAt(u,v);if(!o)return false;
   if((pond||cfg.key==='reactor')&&o.userData.npc!==undefined&&talking===null&&visitor.isWalking()&&o.getWorldPosition(v2world).distanceTo(visitor.position)<2.2){openTalk(o.userData.npc);return true}
   const d=infoFor(o);if(!d)return false;if(talking!==null){sound.hush();endTalk()}showCard(null,d,o.userData.npc!==undefined?'crew-'+o.userData.npc:o.userData.info);return true}
- let hoverT=0;
+ let hoverT=0,cue=null,lastHeld='';
  canvas.addEventListener('pointermove',e=>{if(e.buttons||document.pointerLockElement===canvas)return;const now=performance.now();if(now-hoverT<120)return;hoverT=now;const r=canvas.getBoundingClientRect();
   const o=hitAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,false),d=o&&infoFor(o);if(d){tip.textContent=d[0];tip.hidden=false;tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+12)+'px';canvas.style.cursor='help'}else{tip.hidden=true;canvas.style.cursor=''}});
  canvas.addEventListener('pointerleave',()=>{tip.hidden=true});
@@ -334,17 +350,22 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   for(const e of world.takeEvents()){if(e.type==='blocked'){if(walking&&!sound.speaking&&talking===null)npcSay(e.i,TREES[e.i]?.passing||BLOCKED[Math.floor(Math.random()*BLOCKED.length)])}else{const n={moo:'moo',chop:'chop',thud:'thud',splash:'plop',catch:'reel'}[e.type];if(n)sound.at(n,e.x,e.z,e.type==='moo'?18:12)}}
   if(speaker)sound.voice(speaker);
   if(talking!==null){const a=world.roles[talking].actor;if(!radio&&Math.hypot(a.g.position.x-visitor.position.x,a.g.position.z-visitor.position.z)>2.2)endTalk()}
-  if(!walking){ring.visible=false;return}
+  if(!walking){marks.update(dt);cue=null;return}
+  marks.update(dt,cue||{},visitor.steady);
   // Scale a cached layer so sprinting never repaints the HUD gradient or forces layout.
   if(pond||cfg.key==='reactor')staminaBar.style.transform='translateZ(0) scaleX('+visitor.stamina.toFixed(3)+')';
   else staminaBar.style.width=Math.round(visitor.stamina*100)+'%';
   if((tick+=dt)<.1)return;tick=0;
-  const t=talking===null?target():null,u=talking===null?useLabel():null,text=[t?.label,u].filter(Boolean).join('   ·   ');
+  const free=talking===null&&!visitor.busy(),t=free?target():null,u=free?useSpot():null,m=free&&!u&&(!t||t.item)?missing():null,home=free&&held&&atHome()?held:null;
+  if(m&&m.kind===t?.item?.kind)m.label=null;
+  const text=[t?.label,u?.label,m?.label,home&&'Q · '+tr('Put back')].filter(Boolean).join('   ·   ');
   if(text!==lastPrompt){lastPrompt=text;prompt.textContent=text;prompt.hidden=!text}
-  const it=nearestItem();ring.visible=!!it;if(it){ring.position.set(it.mesh.position.x,it.mesh.position.y+.02,it.mesh.position.z);ring.scale.setScalar(1+.1*Math.sin(performance.now()/200))}
+  const what=held?tr('Holding')+': '+tr(held.name)+(held.kind==='bottle'?' ('+tr(sample?cfg.sampleNames[sample]:'empty')+')':''):tr('Hands free');
+  if(what!==lastHeld)heldEl.textContent=lastHeld=what;
+  cue={item:t?.item,place:t?.place||t?.item&&visitor.mode()==='first'&&{x:t.item.mesh.position.x,y:t.item.mesh.position.y+.36,z:t.item.mesh.position.z}||u?.place||m?.place,ready:!!(t?.place||t?.item||u?.place),home}
  }
  renderQuests();
- return {update,handleClick,showInfo:key=>showCard(key),sound,setSound,radio:i=>openTalk(i,true)};
+ return {update,handleClick,showInfo:key=>showCard(key),sound,setSound,radio:i=>openTalk(i,true),items,hands,get cue(){return cue},get held(){return held?.kind||null}};
 }
 
 /* ======================= scene configs ======================= */
