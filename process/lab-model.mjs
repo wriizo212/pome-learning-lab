@@ -1,7 +1,7 @@
 import recordsMesh from './records-mesh.mjs?v=lab49';
 import lightMesh from './light-mesh.mjs?v=lab49';
 import {housing} from './light-model.mjs?v=lab49';
-import {receptionModel} from './reception-model.mjs?v=lab49';
+import {receptionModel} from './reception-model.mjs?v=lab55';
 import * as T from './three.module.min.js';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
@@ -29,7 +29,8 @@ function instrument(mesh=meterMesh){
 }
 function texture(w,h,draw){
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
- draw(cv.getContext('2d'),w,h);const tex=new T.CanvasTexture(cv);
+ // Ordinary memory: a GPU canvas stalls a frame when it is copied into WebGL.
+ draw(cv.getContext('2d',{willReadFrequently:true}),w,h);const tex=new T.CanvasTexture(cv);
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
 }
 function print(ctx,text,x,y,size,col='#ffffff',weight=700,font='Arial'){

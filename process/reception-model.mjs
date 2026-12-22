@@ -1,6 +1,14 @@
 import {reportPrinter} from './records-model.mjs?v=lab49';
 import {opticalMeter} from './light-model.mjs?v=lab49';
 import {columnModel} from './settling-model.mjs?v=lab49';
+import {evidenceModel} from './evidence-model.mjs?v=lab55';
+import {tuneModel} from './tune-model.mjs?v=lab55';
+import {checkModel} from './check-model.mjs?v=lab55';
+import {flowModel} from './flow-model.mjs?v=lab55';
+import {tuneCase} from './tune-state.mjs?v=lab55';
+import {checkCase} from './check-state.mjs?v=lab55';
+import {flowCase} from './flow-state.mjs?v=lab55';
+import {holds} from './hand-contact.mjs?v=lab55';
 import * as T from './three.module.min.js';
 
 // Local +Z faces the visitor. The trolley only moves into the aisle for handover.
@@ -78,5 +86,11 @@ export function receptionModel(room,mats,finish,texture,panel,print,parts,record
  }
  const meter=opticalMeter(desk,mats,finish,texture,panel,print,parts);
  const printer=reportPrinter(desk,mats,finish,texture,panel,print,records);
- return {desk,slots,beam,reset,column,twin,settling,meter,printer}
+ const [book,tuner,checker,flow]=[evidenceModel,tuneModel,checkModel,flowModel].map(make=>make(desk,mats,finish,texture,panel,print));
+ // Letter every label once while the plant loads. The first use of a typeface costs
+ // about 17 ms, which otherwise lands on the frame that opens a station.
+ const row={values:[0,0],done:true,tries:0,prediction:'A'};
+ book.show({id:'PR-000',names:['A','B'],real:true,items:{settle:row,light:row,cod:row}},{highlight:'cod'});book.show(null);tuner.reset(tuneCase(0),0);checker.reset(checkCase(0));flow.reset(flowCase(0));
+ for(const {root} of [book,tuner,checker,flow])root.visible=false;
+ return {desk,slots,beam,reset,column,twin,settling,meter,printer,book,tuner,checker,flow,capFit:holds.cap.fit}
 }

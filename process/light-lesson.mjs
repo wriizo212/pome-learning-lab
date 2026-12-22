@@ -1,11 +1,11 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
-import {holds} from './hand-contact.mjs?v=lab53';
+import {holds} from './hand-contact.mjs?v=lab55';
 import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab49';
 import {lightCase,reference,nextReading,railPose,narration} from './light-state.mjs?v=lab49';
 
 const around=[.008,.06,.02];
-export function lightLesson({contact,reports,ui,operator,reception,play,quiet,exit,back,speak,hush}){
+export function lightLesson({evidence,contact,reports,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const {meter}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel';
  panel.innerHTML=`<small>09 / LIGHT BENCH</small><h3>Compare transmitted light</h3>
@@ -52,6 +52,7 @@ export function lightLesson({contact,reports,ui,operator,reception,play,quiet,ex
   const b=document.createElement('button');b.textContent=text;b.onclick=fn;menu.append(b);return b
  }
  function respond(right){
+  if(!right)evidence.miss('light');
   feedback=1;good=right;operator.react(right?'good':'fix');
   if(right)play.sound.fx.success();else play.sound.fx.click()
  }
@@ -71,6 +72,7 @@ export function lightLesson({contact,reports,ui,operator,reception,play,quiet,ex
   const action=nextReading(mask,i);
   if(action==='reference'){respond(false);say(1);msg.textContent='Select REF first.';return}
   if(action!=='scan')return;
+  evidence.begin(task.samples.map(s=>s.name));
   hush();play.sound.fx.click();sensing=false;slot=i;t=0;from=x;
   stage('moving','Reading '+label(i));meter.show('ALIGN',null);
   find('p').textContent='Nadia is aligning the cell with the light sensor…'
@@ -102,6 +104,7 @@ export function lightLesson({contact,reports,ui,operator,reception,play,quiet,ex
   stage('interpret','What does light tell us?');say(6);
   const wrong=button('Yes, the clearest has less COD',()=>{wrong.classList.add('miss');respond(false);say(9)});
   button('No, check COD separately',()=>{
+   evidence.finish('light',{names:task.samples.map(s=>s.name),values:task.samples.map(s=>s.percent),answer:task.answer,comment:'light-7'});
    stage('complete','Light check complete');respond(true);say(7);
    play.sound.warm(new URL('./cast/records-0.mp3',import.meta.url));
    msg.textContent=task.samples.map(s=>s.name+' · '+s.end+' mL settled · '+s.percent+'% light').join(' \n');

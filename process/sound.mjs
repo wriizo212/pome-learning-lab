@@ -71,17 +71,22 @@ export function createSound(){
  }
  // Fixed lines share the same local audio path as the guide. Only custom
  // descriptions and offline cache misses need a browser voice.
- function say(text,{voice=0,onstart,onend}={}){
+ // Only a voice stored on this device, so no caption is sent to a speech service.
+ function deviceVoice(...tags){
+  if(!('speechSynthesis' in window))return null;const list=speechSynthesis.getVoices().filter(v=>v.localService);
+  for(const t of tags){const v=list.find(v=>v.lang.toLowerCase().startsWith(t));if(v)return v}return null
+ }
+ function say(text,{voice=0,using=null,onstart,onend}={}){
   hush();
   if(!enabled){onend?.();return}
-  const url=voiceURL(text);
+  const url=using?null:voiceURL(text);
   const fallback=()=>{
    if(!('speechSynthesis' in window)){onend?.();return}
    const u=new SpeechSynthesisUtterance(text);
    const list=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
    const premium=list.filter(v=>/natural|neural|premium|enhanced|google/i.test(v.name));
    const pool=premium.length?premium:list;
-   u.voice=pool[voice%pool.length]||null;u.lang=u.voice?.lang||'en-GB';
+   u.voice=using||pool[voice%pool.length]||null;u.lang=u.voice?.lang||'en-GB';
    utter=u;u.onstart=()=>{if(utter===u)onstart?.()};
    u.stopped=()=>onend?.();u.onend=u.onerror=()=>{if(utter===u){utter=null;onend?.()}};
    speechSynthesis.speak(u)
@@ -196,7 +201,7 @@ export function createSound(){
   prime(){if(!ctx){try{init(true)}catch{ctx=null}}},
   enable(on=true){enabled=on;if(on){init();if(master)master.gain.value=.7;ctx?.resume()}else{hush();ctx?.suspend()}},
   pause(value){if(enabled){if(value)ctx?.suspend();else ctx?.resume()}},
-  fx,ambient,listen,say,hush,narrate,warm,amplitude,voice,
+  fx,ambient,listen,say,deviceVoice,hush,narrate,warm,amplitude,voice,
   prepareLine(text){warm(voiceURL(text))}
  };
 }

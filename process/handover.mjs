@@ -1,11 +1,18 @@
-import {recordsLesson} from './records-lesson.mjs?v=lab54';
-import {lightLesson} from './light-lesson.mjs?v=lab54';
+import {recordsLesson} from './records-lesson.mjs?v=lab55';
+import {lightLesson} from './light-lesson.mjs?v=lab55';
 import {scenarios} from './settling-state.mjs?v=lab49';
-import {settlingLesson} from './settling.mjs?v=lab54';
+import {settlingLesson} from './settling.mjs?v=lab55';
+import {evidenceBook} from './evidence.mjs?v=lab55';
+import {evidenceLesson} from './evidence-lesson.mjs?v=lab55';
+import {tuneLesson} from './tune-lesson.mjs?v=lab55';
+import {checkLesson} from './check-lesson.mjs?v=lab55';
+import {flowLesson} from './flow-lesson.mjs?v=lab55';
+import {vivaLesson} from './viva-lesson.mjs?v=lab55';
+import {lightCase} from './light-state.mjs?v=lab49';
 import * as T from './three.module.min.js';
 import {challenge,voice} from './handover-state.mjs?v=lab49';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
-import {deskHands,holds} from './hand-contact.mjs?v=lab53';
+import {deskHands,holds} from './hand-contact.mjs?v=lab55';
 
 const ease=t=>T.MathUtils.smoothstep(t,0,1);
 export function receptionStation({frame,canvas,play,shift,operator,visitor,reception,quiet}){
@@ -23,22 +30,44 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  frame.append(ui);
  const find=s=>ui.querySelector(s),stage=find('.ho-counter'),card=find('.ho-card'),menu=find('.ho-choices'),slotBar=find('.ho-slots');
  const contact=deskHands(operator,{X,Y,Z});
- const light=lightLesson({contact,reports,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
- const records=recordsLesson({contact,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ let storage=null;try{storage=localStorage}catch{}
+ const evidence=evidenceBook({storage});evidence.open();
+ const light=lightLesson({evidence,contact,reports,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ const records=recordsLesson({evidence,notebook:()=>enter('book'),contact,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
  function reports(task){
-  light.close();phase='reports';records.open(task);resize();find('.ho-close').focus({preventScroll:true})
+  shut();phase='reports';slotBar.hidden=card.hidden=settleButton.hidden=true;records.open(task);resize();find('.ho-close').focus({preventScroll:true})
  }
- const lesson=settlingLesson({contact,light:illuminate,ui,operator,reception,play,quiet,exit:close,back:start,speak,hush});
+ const lesson=settlingLesson({evidence,contact,light:illuminate,ui,operator,reception,play,quiet,exit:close,back:start,speak,hush});
  const settleButton=find('.sd-go');
+ // Stations 11 to 14 and the evidence book share one host and open one at a time.
+ const host={ui,operator,reception,play,quiet,contact,evidence,exit:close,go,speak,hush,
+  resume(id){const r=evidence.resume(id);if(r)go(evidence.nextStep(r)??'book',r.names)},pair:names=>go('settle',names)};
+ const extras={book:evidenceLesson(host),tune:tuneLesson(host),check:checkLesson(host),flow:flowLesson(host),viva:vivaLesson(host)};
+ let extra=null;
+ function shut(){
+  if(extra){extra.close();extra=null}else if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();
+  operator.react(null)
+ }
+ function enter(kind){
+  shut();phase=kind;slotBar.hidden=card.hidden=settleButton.hidden=true;
+  extra=extras[kind];extra.open();resize();find('.ho-close').focus({preventScroll:true})
+ }
+ const sample=n=>scenarios.find(s=>s.name===n);
+ function go(kind,names){
+  if(extras[kind])enter(kind);
+  else if(kind==='light')illuminate(...names.map(sample));
+  else if(kind==='cod')reports(lightCase(...names.map(sample)));
+  else settling(true,names)
+ }
  function illuminate(left=scenarios[0],right=scenarios[1]){
-  if(lesson.active)lesson.close();
+  shut();
   phase='light';slotBar.hidden=true;card.hidden=true;settleButton.hidden=true;
   light.open(left,right);resize();find('.ho-close').focus({preventScroll:true})
  }
- function settling(pair=false){
-  if(records.active)records.close();else if(light.active)light.close();
+ function settling(pair=false,names=null){
+  shut();
   phase='settle';slotBar.hidden=true;card.hidden=true;settleButton.hidden=true;
-  lesson.open(pair===true);resize();find('.ho-close').focus({preventScroll:true})
+  lesson.open(pair===true,names);resize();find('.ho-close').focus({preventScroll:true})
  }
  settleButton.onclick=settling;
  const fingers={flat:[1,1],point:0,wrap:0,open:0,fit:holds.cap.fit},reachPose={grip:0,desk:fingers},around=[.05,.03,0],raised=[0,.02,0];let support=1;
@@ -46,12 +75,12 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  const viewport=new T.Vector4();let revision=0;
  const point=new T.Vector3(),cursor=document.createElement('i');cursor.className='sh-cursor';
  const saved=new T.Vector3(),buttons=[];
- let task,phase,step=0,seconds=0,round=0,heading=0,line=0,audioToken=0,selected=-1,clock=0;
+ let task,phase,step=0,seconds=0,round=0,wrong=0,heading=0,line=0,audioToken=0,selected=-1,clock=0;
  const notify=text=>find('.ho-status').textContent=text;
  function resize(){
   if(ui.hidden)return;
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
-  const span=records.active||light.active?Math.max(.66,.96*h/w):lesson.active?Math.max(.64,.94*h/w):Math.max(.82,1.08*h/w);
+  const span=extra||records.active||light.active?Math.max(.66,.96*h/w):lesson.active?Math.max(.64,.94*h/w):Math.max(.82,1.08*h/w);
   cam.fov=2*Math.atan(span/2.37)*180/Math.PI;
   // Project only into the uncovered 3D stage. Keep the native pixel ratio.
   cam.setViewOffset(w,h,0,0,w,h);
@@ -61,6 +90,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   if(lesson.active)lesson.resize(cam);
   if(light.active)light.resize(cam);
   if(records.active)records.resize(cam);
+  extra?.resize(cam);
   for(let i=0;i<3;i++){
    point.set(X-2.1,Y+.7,Z+2.75-(i-1)*.253).project(cam);
    buttons[i].style.left=(point.x+1)*w*.5+'px';
@@ -94,7 +124,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  }
  function start(){
   if(lesson.active){lesson.close();resize();find('.ho-close').focus({preventScroll:true})}card.hidden=settleButton.hidden=false;
-  task=challenge(shift.ticket(),round++);reception.reset(task.labels);selected=-1;
+  task=challenge(shift.ticket(),round++);reception.reset(task.labels);selected=-1;wrong=0;
   buttons.forEach((b,i)=>{
    b.classList.remove('miss');b.dataset.code=task.labels[i];b.setAttribute('aria-label','Select bottle '+(i+1)+' '+task.labels[i])
   });
@@ -103,7 +133,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  function choose(i){
   if(phase!=='match')return;
   buttons.forEach((b,j)=>b.classList.toggle('miss',j===i&&i!==task.place));
-  if(i!==task.place){say(1);operator.react('fix');notify(task.labels[i]+' does not match '+task.id+'.');return}
+  if(i!==task.place){wrong++;say(1);operator.react('fix');notify(task.labels[i]+' does not match '+task.id+'.');return}
   selected=i;seconds=0;step=0;show('scan');hush();play.sound.fx.click();
   find('p').textContent='Checking the sample label against the field ticket…';
   find('.ho-voice').disabled=true
@@ -116,8 +146,9 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   task.rows.forEach((text,i)=>{
    const b=document.createElement('button');b.textContent=(i+1)+'   /   '+text;
    b.onclick=()=>{
-    if(i!==task.entry){say(3);operator.react('fix');b.classList.add('miss');notify('Compare your choice with the meter entry on the ticket.');return}
+    if(i!==task.entry){wrong++;say(3);operator.react('fix');b.classList.add('miss');notify('Compare your choice with the meter entry on the ticket.');return}
     const logged=!task.training&&shift.sign(task);
+    evidence.ticket({id:task.id,answer:task.answer,linked:logged===true,tries:wrong,comment:'handover-4'});
     show('done');play.sound.fx.success();say(4);operator.react('good');
     notify(task.training?'Practice complete. Take a Field Shift reading to verify a live ticket.':logged?'Verified · Added to the Field Shift notebook and CSV.':'Case changed. Please check the current ticket.');
     const again=document.createElement('button');again.textContent=task.training?'Next practice ticket':'Review again';again.onclick=start;menu.append(again);
@@ -131,11 +162,11 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   saved.copy(operator.g.position);heading=operator.g.rotation.y;clock=t;
   visitor.player.g.visible=false;operator.g.visible=true;operator.tag.visible=false;
   frame.classList.add('using-handover');ui.hidden=false;desk.visible=true;reception.dock.visible=false;
-  if(column==='light')illuminate();else if(column)settling();else start();resize();find('.ho-close').focus({preventScroll:true})
+  if(extras[column])enter(column);else if(column==='light')illuminate();else if(column)settling();else start();resize();find('.ho-close').focus({preventScroll:true})
  }
  function close(){
   if(ui.hidden)return;
-  if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();operator.react(null);ui.hidden=true;desk.visible=false;
+  shut();evidence.leave();ui.hidden=true;desk.visible=false;
   // Leaving part way through puts the bottle down, the beam out and both hands back.
   for(const bottle of slots){bottle.position.y=.608;bottle.position.z=.005}
   beam.visible=false;selected=-1;seconds=0;phase='';fingers.wrap=fingers.open=0;support=1;reception.dock.visible=true;cursor.remove();frame.classList.remove('using-handover');
@@ -148,7 +179,8 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   if(e.repeat)return;
   if(e.code==='KeyH'||e.code==='Escape'){e.preventDefault();close()}
   if(/^[123]$/.test(e.key)){
-   if(records.active)records.pick(Number(e.key)-1);
+   if(extra)extra.pick(Number(e.key)-1);
+   else if(records.active)records.pick(Number(e.key)-1);
    else if(light.active)light.pick(Number(e.key)-1);
    else if(lesson.active)lesson.pick(Number(e.key)-1);
    else if(phase==='match')choose(Number(e.key)-1);
@@ -156,7 +188,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   }
  };
  function update(dt){
-  clock+=dt;if(records.active){records.update(dt,clock);return}if(light.active){light.update(dt,clock);return}if(lesson.active){lesson.update(dt,clock);return}
+  clock+=dt;if(extra){extra.update(dt,clock);return}if(records.active){records.update(dt,clock);return}if(light.active){light.update(dt,clock);return}if(lesson.active){lesson.update(dt,clock);return}
   const scanning=phase==='scan',explaining=!scanning&&operator.talkingNow;
   // Lower an explaining hand before it sets off for the bottle.
   support+=((explaining?0:1)-support)*(1-Math.exp(-dt*(scanning?15:7)));
@@ -208,5 +240,5 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
    if(b&&ui.contains(b))b.click();else if(lesson.active)lesson.inspect(el,py)
   }
  }
- return {open,close,cam,viewport,get revision(){return revision},update,hand:handInput,get active(){return !ui.hidden},get phase(){return records.active?records.phase:light.active?light.phase:lesson.active?lesson.mode:phase}}
+ return {open,close,cam,viewport,get revision(){return revision},update,hand:handInput,get active(){return !ui.hidden},get miss(){return operator.contactMiss??0},get phase(){return extra?extra.phase:records.active?records.phase:light.active?light.phase:lesson.active?lesson.mode:phase}}
 }

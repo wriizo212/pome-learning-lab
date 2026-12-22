@@ -1,7 +1,7 @@
 import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab54';
 import {buildFace,safetyLens} from './face.mjs?v=lab54';
 import {createExpression} from './expression.mjs?v=lab54';
-import {touchArms} from './hand-contact.mjs?v=lab53';
+import {touchArms} from './hand-contact.mjs?v=lab55';
 import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_STRIDE} from './pond-motion.mjs?v=lab54';
 import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';

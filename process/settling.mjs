@@ -4,7 +4,7 @@ import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
 const topReach=.9,over=[0,.03,0];
-export function settlingLesson({contact,light,ui,operator,reception,play,quiet,exit,back,speak,hush}){
+export function settlingLesson({evidence,contact,light,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const panel=document.createElement('div');
  panel.className='ho-card settle-panel';panel.hidden=true;
  panel.innerHTML=`<small>08   /   SETTLING LAB</small><h3>Read the layers</h3>
@@ -169,6 +169,7 @@ export function settlingLesson({contact,light,ui,operator,reception,play,quiet,e
  }
  function predict(n){
   if(document.activeElement===badges[n])ui.querySelector('.ho-close').focus({preventScroll:true});
+  evidence.begin([pair.left.name,pair.right.name]);evidence.predict('settle',(n?pair.right:pair.left).name);
   prediction=n;badges[n].classList.add('chosen');play.sound.fx.click();
   pairControls(true);say(7)
  }
@@ -183,7 +184,7 @@ export function settlingLesson({contact,light,ui,operator,reception,play,quiet,e
   pair.options.forEach(value=>{
    const b=button(value+' mL',()=>{
     if(value!==pair.gap){
-     b.classList.add('miss');say(9);message.textContent='Each small division is 50 mL.';return
+     b.classList.add('miss');evidence.miss('settle');say(9);message.textContent='Each small division is 50 mL.';return
     }
     report()
    })
@@ -191,6 +192,7 @@ export function settlingLesson({contact,light,ui,operator,reception,play,quiet,e
  }
  function report(){
   stage('report');play.sound.fx.success();say(prediction===pair.correct?10:11);
+  evidence.finish('settle',{names:[pair.left.name,pair.right.name],values:[pair.left.end,pair.right.end],answer:pair.gap,comment:'settle-'+line});
   const small=pair.correct?pair.right:pair.left,large=pair.correct?pair.left:pair.right;
   find('h3').textContent='Sample '+small.name+' settled lower';
   find('strong').textContent=large.end+' − '+small.end+' = '+pair.gap+' mL';
@@ -202,7 +204,9 @@ export function settlingLesson({contact,light,ui,operator,reception,play,quiet,e
    '<div><b>'+pair.left.name+' · '+pair.left.end+' mL</b><span>0 → 30 min</span><b>'+pair.right.name+' · '+pair.right.end+' mL</b></div>';
   button('09 · Test both with light',()=>light(pair.left,pair.right)).className='sd-light';button('Compare next pair',compare);button('Single sample',sampleStart);button('Back to lab',exit)
  }
- function open(dual=false){
+ function open(dual=false,names=null){
+  // A repeat from the evidence book or the viva starts at that very pair.
+  if(names)for(let k=0;k<6;k++){const p=pairCase(k);if(names.includes(p.left.name)&&names.includes(p.right.name))pairNo=k}
   panel.hidden=false;title.textContent='08  /  SETTLING COLUMN';ui.setAttribute('aria-label','Settling simulation');
   reception.settling(true);if(dual)compare();else sampleStart()
  }

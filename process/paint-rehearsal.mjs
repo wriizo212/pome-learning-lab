@@ -15,6 +15,7 @@ function copy(panel){
  if(twin.localName==='dialog')twin.setAttribute('open','');
  // Hit areas over 3D objects get their size from the camera, so a copy has none yet.
  for(const el of twin.querySelectorAll('.lb-vial,.rp-key,.ho-pick'))el.style.cssText='left:50%;top:50%;width:44px;height:64px';
+ for(const el of twin.querySelectorAll('.st-spot'))el.style.cssText='left:40%;top:40%;width:96px;height:96px';
  // The sprint bar shrinks by fractions of a pixel, which needs a soft-edged pipeline.
  const bar=twin.querySelector('.play-stamina i');if(bar)bar.style.transform='scaleX(.937)';
  const from=panel.querySelectorAll('canvas'),to=twin.querySelectorAll('canvas');

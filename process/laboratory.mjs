@@ -1,10 +1,11 @@
-import {receptionStation} from './handover.mjs?v=lab54';
+import {receptionStation} from './handover.mjs?v=lab55';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
 import {lines} from './lab-lines.mjs?v=lab42';
+import {pick} from './words.mjs?v=lab55';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab49';
+import {labModel} from './lab-model.mjs?v=lab55';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
@@ -75,9 +76,14 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  columnBtn.onclick=()=>verify(true);
  const lightBtn=document.createElement('button');lightBtn.hidden=true;lightBtn.textContent='K · Light';
  lightBtn.className='lab-light';ask.before(lightBtn);lightBtn.onclick=()=>verify('light');
+ // One button opens the book, which leads to stations 11 to 14. U, I, O and P go straight there.
+ const bookBtn=document.createElement('button'),bookText=()=>bookBtn.textContent=pick('B · Evidence book|B · Buku bukti');
+ bookBtn.hidden=true;bookBtn.className='lab-book';bookBtn.dataset.noi18n='';bookText();addEventListener('pome-lang',bookText);
+ ask.before(bookBtn);bookBtn.onclick=()=>verify('book');
+ const benches={KeyB:'book',KeyU:'tune',KeyI:'check',KeyO:'flow',KeyP:'viva'};
  function verify(column=false){
   if(!insideLast||visitor.busy()||scope.active||machine.active||intake.active||shift.open||adventure.active)return;
-  finishTalk();intake.open(clock,column==='light'?'light':column===true)
+  finishTalk();intake.open(clock,typeof column==='string'?column:column===true)
  }
  intakeBtn.onclick=verify;
  const spinBtn=document.createElement('button');spinBtn.className='lab-spin';spinBtn.hidden=true;
@@ -186,6 +192,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  canvas.addEventListener('keydown',e=>{
   if(shift.open||adventure.active||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   if(talking&&['Escape','KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','Space'].includes(e.code))finishTalk();
+  if(benches[e.code]&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify(benches[e.code]);return}
   if(e.code==='KeyK'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify('light');return}
   if(e.code==='KeyJ'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify(true);return}
   if(e.code==='KeyH'&&insideLast){e.preventDefault();e.stopImmediatePropagation();verify();return}
@@ -267,7 +274,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    }
   }
   if(near!==nearby){hud.hidden=!near;nearby=near;view.classList.toggle('near-lab',near)}
-  if(within!==insideLast){lightBtn.hidden=columnBtn.hidden=intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
+  if(within!==insideLast){bookBtn.hidden=lightBtn.hidden=columnBtn.hidden=intakeBtn.hidden=spinBtn.hidden=optical.hidden=ask.hidden=!within;if(!within)finishTalk();view.classList.toggle('inside-lab',within);insideLast=within}
   if(near){
    const i=atBench(),fresh=shift.sample;
    const label=current?'Reading '+names[current.i]+'…':i>=0?'G · '+names[i]+(fresh?'  /  Sample':'  /  Practice'):

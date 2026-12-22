@@ -1,5 +1,5 @@
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab54';
+import {laboratory} from './laboratory.mjs?v=lab55';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
 import {fieldShift} from './field-shift.mjs?v=lab51';
 import {createAdventure} from './adventure.mjs?v=shift35';
@@ -7,16 +7,16 @@ import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab50';
 import {warmShaders} from './warmup.mjs?v=shift26';
-import {rehearsePaint} from './paint-rehearsal.mjs?v=lab51';
+import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
 import {reactorScenery} from './reactor-scenery.mjs?v=lab42';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=lab54';
+import {reactorPlay} from './play.mjs?v=lab55';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab54';
+import {populate} from './crew.mjs?v=lab55';
 import {explore} from './explore.mjs?v=lab52';
 import {reactorProcess} from './reactor-flows.mjs?v=lab49';
 import {legend} from './molecules.mjs?v=shift41';

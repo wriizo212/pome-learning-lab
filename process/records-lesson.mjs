@@ -4,7 +4,7 @@ import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab49';
 import {recordCase,recordCSV,prompts,pressPose} from './records-state.mjs?v=lab49';
 
 const over=[0,.04,0];
-export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,back,speak,hush}){
+export function recordsLesson({evidence,notebook,contact,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const {printer}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel records-panel';
  panel.innerHTML=`<small>10 / INDEPENDENT REPORTS</small><h3></h3>
@@ -15,7 +15,7 @@ export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,bac
  const cards=[],keys=[],project=new T.Vector3(),motion={},fingers={flat:[1,1],point:0,wrap:0};
  const pose={grip:0,aim:0,lift:0,desk:fingers};
  let task,phase='',elapsed=0,mask=0,slot=0,line=0,prediction,printed=false,clicked=false,response=0,right=false;
- const letter=i=>task.rows[i].name;
+ const letter=i=>task.rows[i].name,names=()=>task.rows.map(r=>r.name);
  for(let i=0;i<2;i++){
   const card=document.createElement('div');
   card.innerHTML='<span></span><strong></strong><em></em>';find('.rp-data').append(card);cards.push(card);
@@ -51,7 +51,7 @@ export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,bac
  function answer(text,ok,next,hint){
   const b=button(text,()=>{
    reaction(ok);
-   if(ok)next();else{b.classList.add('miss');say(hint);message.textContent='Try again.'}
+   if(ok)next();else{b.classList.add('miss');evidence.miss('cod');say(hint);message.textContent='Try again.'}
   })
  }
  function reset(){
@@ -62,7 +62,9 @@ export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,bac
    keys[i].textContent=r.name;keys[i].setAttribute('aria-label','Print report '+r.name)
   });
   stage('predict-cod','Predict the lower COD',0);
-  for(const i of [0,1,-1])button(i===-1?'Need the reports':'Sample '+letter(i),()=>{prediction=i;choose()});
+  for(const i of [0,1,-1])button(i===-1?'Need the reports':'Sample '+letter(i),()=>{
+   prediction=i;evidence.begin(names());evidence.predict('cod',i<0?null:letter(i));choose()
+  });
   message.textContent='Practice only · Your prediction is ungraded.'
  }
  function choose(){
@@ -101,9 +103,10 @@ export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,bac
   a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function complete(){
+  evidence.finish('cod',{names:names(),values:task.rows.map(r=>r.cod),answer:task.gap,comment:'records-'+(task.agrees?7:6)});
   stage('cod-complete','Report checked',task.agrees?7:6);
   printer.show('COD GAP',task.gap+' mg O₂/L');
-  button('Save practice CSV',download);button('Try a new pair',back);button('Back to lab',exit);
+  button('Save practice CSV',download);button('Try a new pair',back);button('Back to lab',exit);button('Open evidence book',notebook);
   message.textContent='Sample '+letter(task.low)+' was lower by '+task.gap+' mg O₂/L. Simulated data only.'
  }
  function open(pair){

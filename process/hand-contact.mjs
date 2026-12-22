@@ -136,8 +136,8 @@ export function deskHands(operator,{X,Y,Z}){
   cap:(x,y,z)=>hold('cap',x,y,z),
   knob:(x,y,z)=>hold('knob',x,y,z),
   // Index pad on the glass, just in front of the clamp bar.
-  glass(x,y,radius=.0669){
-   const c=Math.cos(.2),s=Math.sin(.2);fingertip('glass',x+radius*c,y,radius*s,c,0,s);
+  glass(x,y,radius=.0669,depth=0){
+   const c=Math.cos(.2),s=Math.sin(.2);fingertip('glass',x+radius*c,y,depth+radius*s,c,0,s);
    aim(tool.finger,-.85,-.05,.53);aim(tool.face,.25,-.9,.4);return tool
   },
   key(x,y,z){
