@@ -49,6 +49,17 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  const crackTex=new T.CanvasTexture(cv);crackTex.colorSpace=T.SRGBColorSpace;crackTex.wrapS=crackTex.wrapT=T.RepeatWrapping;crackTex.repeat.set(2,1);
  const cakeTop=add(new T.PlaneGeometry(1.88,.9),new T.MeshStandardMaterial({map:crackTex,bumpMap:crackTex,bumpScale:.03,roughness:.97}),3.2,.458,-1.95);cakeTop.rotation.x=-Math.PI/2;
 
+ /* ---- inside the reactor: gas deflectors and the overflow gutter ---- */
+ {
+  const from=Math.PI*.45,arc=Math.PI*1.26,plate=steel;
+  const ring=(top,bottom,h,y,m=plate)=>{const o=add(new T.CylinderGeometry(top,bottom,h,72,1,true,from,arc),m,x,y,0);o.castShadow=false;return o};
+  ring(.98,1.2,.17,2.4);                              // sloping plates send bubbles towards the hoods
+  ring(1.07,1.07,.15,3.33);                           // inner wall of the gutter
+  const floor=add(new T.RingGeometry(1.06,1.22,72,1,from-Math.PI/2,arc),plate,x,3.26,0);floor.rotation.x=-Math.PI/2;floor.castShadow=false;
+  const teeth=new T.InstancedMesh(new T.CylinderGeometry(0,.042,.05,3),plate,44),o=new T.Object3D();
+  for(let i=0;i<44;i++){const a=from+arc*(i+.5)/44;o.position.set(x+1.07*Math.sin(a),3.425,1.07*Math.cos(a));o.rotation.y=a;o.scale.set(1,1,.3);o.updateMatrix();teeth.setMatrixAt(i,o.matrix)}
+  scene.add(teeth)
+ }
  /* ---- liquids: wavy surfaces and translucent bodies for the cutaway ---- */
  const diffuserRows=[-.28,.4,1.08];
  const surfaces=[
@@ -61,13 +72,16 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  const volumes=[
   liquidVolume(scene,{x:-4.55,y:.61,z:.9,w:2.1,h:.58,d:1.6,color:0x6d4b28,opacity:.32}),
   liquidVolume(scene,{x,y:2.14,z:0,r:1.18,h:2.48,color:0x4a4a2e,opacity:.2}),
+  // The bed thins out upwards: dense grains, a loose blanket, then clearer water.
+  liquidVolume(scene,{x,y:1.2,z:0,r:1.16,h:.62,color:0x3a2415,opacity:.34}),
+  liquidVolume(scene,{x,y:1.62,z:0,r:1.15,h:.5,color:0x4a3220,opacity:.2}),
   liquidVolume(scene,{x:1.8,y:.64,z:.5,w:2.55,h:.64,d:2.2,color:0x6e7f50,opacity:.22}),
   liquidVolume(scene,{x:4.75,y:.65,z:.7,r:.68,h:.94,color:0x78c0b5,opacity:.14})
  ];
 
  /* ---- slot tables ---- */
  const S={inW:seeds(40,6,3),inF:seeds(18,4,5),inO:seeds(10,4,7),steam:seeds(14,4,9),pour:seeds(10,3,13),
-  uOrg:seeds(44,9,17),uW:seeds(44,5,19),uGran:seeds(22,4,23),uHead:seeds(18,4,29),
+  uOrg:seeds(44,9,17),uW:seeds(44,5,19),uGran:seeds(38,4,23),uHead:seeds(18,4,29),
   bub:seeds(63,4,31),dO2:seeds(30,5,37),floc:seeds(16,4,41),aOrg:seeds(28,4,43),aN:seeds(10,4,47),
   oW:seeds(30,4,53),oF:seeds(8,3,59),dDrain:seeds(28,3,61),dEvap:seeds(12,3,67),dPour:seeds(6,2,71),
   exh:seeds(18,3,73),air:seeds(10,3,79),spark:seeds(10,1,83)};
@@ -148,7 +162,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
   }
   for(const [s0,s1,s2,s3] of S.uGran){if(!visible())continue;
    const f=(s0+t/7)%1,a=s1*6.283,r=Math.sqrt(s2)*1.0,lift=f<.5?smooth(f/.5):1-smooth((f-.5)/.5);
-   C.put('granule',x+r*Math.cos(a),1.0+1.45*lift*s3,r*Math.sin(a),.04+.02*s3,t*.8+s1*9);
+   C.put('granule',x+r*Math.cos(a),1.0+1.35*lift*s3*s3,r*Math.sin(a),.032+.018*s3,t*.8+s1*9);
   }
   for(const [s0,s1,s2,s3] of S.uHead){if(!visible())continue;
    const f=(s0+t/5)%1,a=s1*6.283+t*.3,r=.7*s2*(1-f);

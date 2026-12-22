@@ -10,7 +10,7 @@ import {warmShaders} from './warmup.mjs?v=shift26';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
-import {reactorScenery} from './reactor-scenery.mjs?v=lab42';
+import {reactorScenery} from './reactor-scenery.mjs?v=lab56';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
 import {reactorPlay} from './play.mjs?v=lab56';
 import * as T from './three.module.min.js';
@@ -18,7 +18,10 @@ import * as T from './three.module.min.js';
 import {batchStations} from './batch.mjs';
 import {populate} from './crew.mjs?v=lab56';
 import {explore} from './explore.mjs?v=lab56';
-import {reactorProcess} from './reactor-flows.mjs?v=lab49';
+import {reactorProcess} from './reactor-flows.mjs?v=lab56';
+import {lines as plantLines} from './plant-route.mjs?v=lab56';
+import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab56';
+import {stageTour} from './stage-tour.mjs?v=lab56';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');
 const view=document.createElement('section');
@@ -69,16 +72,19 @@ async function build(){
  function pipe(a,b,r,mat){pipeSegs.push([a,b,r]);const start=v(...a),end=v(...b),dir=end.clone().sub(start);const m=mesh(new T.CylinderGeometry(r,r,dir.length(),12),mat,...start.lerp(end,.5).toArray());m.quaternion.setFromUnitVectors(v(0,1,0),dir.normalize());return m}
  function run(points,r,mat){points.slice(1).forEach((p,i)=>pipe(points[i],p,r,mat))}
  const occluders=tankView();
- function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid)}
+ function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid===water?cement:liquid)}
  function label(text,x,y,z,w){
   const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';ctx.fillText(text,256,64);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
   const sprite=new T.Sprite(new T.SpriteMaterial({map:tex}));sprite.position.set(x,y,z);sprite.scale.set(w,w*96/512,1);sprite.userData.info=text.toLowerCase();group.add(sprite);
  }
- // Pipe runs carry several glowing parcels tinted by what flows inside them.
+ // Pipe runs carry tapered bands of light that point the way the contents move.
  const parcels=[];
- function stream(points,r,tint,n){const path=new T.CurvePath();points.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(v(...points[i]),v(...p))));n??=Math.max(4,Math.round(path.getLength()*1.6));for(let k=0;k<n;k++)parcels.push({path,r:r*1.32,tint:new T.Color(tint),k:k/n,speed:.5/Math.max(1,path.getLength())})}
- function route(points,mat,r,tint=0xacddd2){run(points,r,mat);stream(points,r,tint)}
+ function stream(points,r,tint,n,only=0){
+  let length=0;const legs=points.slice(1).map((p,i)=>{const a=v(...points[i]),d=v(...p).sub(a),l=d.length(),at=length;length+=l;return {a,d:d.divideScalar(l||1),l,at,q:new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(v(0,1,0),d))}});
+  n??=Math.max(3,Math.round(length*1.25));for(let k=0;k<n;k++)parcels.push({legs,length,r,tint:new T.Color(tint),k:k/n,speed:.5/Math.max(1,length),only})
+ }
+ function route(points,mat,r,tint=0xacddd2,only=0){run(points,r,mat);stream(points,r,tint,undefined,only)}
  box(0,-.41,0,200,.24,200,base).renderOrder=85;box(0,-.12,0,12.4,.42,6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
  group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
@@ -104,11 +110,11 @@ async function build(){
  const axle=pipe([-1.14,.48,-2.16],[.31,.48,-2.16],.08,steel);for(let j=0;j<4;j++){cyl(-1+j*.2,.55,-2.2,.105,.43,teal);cyl(-1+j*.2,.79,-2.2,.113,.06,steel)}
  const rotor=cyl(.1,.5,-2.19,.25,.46,brass);rotor.rotation.z=Math.PI/2;for(let j=0;j<8;j++){const a=j*Math.PI/4;pipe([-.14,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],[.32,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],.024,dark)}
  movers.add(rotor);movers.add(axle);dynamic.push(t=>{rotor.rotation.x=t*2;axle.rotation.x=t*2});
- route([[x,4.16,0],[x,4.16,-1.55],[-.46,4.16,-1.55],[-.46,.96,-1.55],[-.46,.96,-2.18]],brass,.077,0xffc94a);label('BIOGAS ENGINE',-.4,1.62,-2.18,1.9);
+ route(plantLines.gas.path,brass,.077,0xffc94a,1);label('BIOGAS ENGINE',-.4,1.62,-2.18,1.9);
  group=groups[4];tank(3.2,-1.95,2,1.03,.58,sludge);label('DRYING BED',3.2,1.1,-1.95,1.6);run([[2.95,.5,-.5],[3.1,.5,-.98],[3.1,.7,-1.95]],.07,dark);
- group=groups[5];mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7));cyl(4.75,.22,.7,.69,.16,water);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route([[3.16,.74,.5],[3.96,.74,.5],[3.96,1.18,.5],[4.49,1.18,.5]],teal,.095,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
- group=groups[0];route([[-3.44,.57,.91],[-2.82,.57,.91],[x,.57,.91],[x,.57,.48]],teal,.085,0x9a6a38);
- group=groups[1];route([[x+1.17,3.35,0],[.2,3.35,0],[.2,1.18,0],[.78,1.18,0]],teal,.105,0x8f9a58);
+ group=groups[5];mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7));cyl(4.75,.22,.7,.69,.16,cement);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route(plantLines.toOutlet.path,teal,.095,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
+ group=groups[0];route(plantLines.feed.path,teal,.085,0x9a6a38);
+ group=groups[1];route(plantLines.overflow.path,teal,.105,0x8f9a58);
  group=groups[0];
  for(let j=0;j<11;j++){const bar=box(-5.33+j*.153,.66,1.07,.043,.69,.045,steel);bar.rotation.x=-.32}
  group=groups[2];for(let j=0;j<3;j++){const z=-.28+j*.68;pipe([.69,.47,z],[2.94,.47,z],.048,teal);for(let k=0;k<7;k++)cyl(.85+k*.31,.52,z,.073,.055,dark)}
@@ -143,16 +149,19 @@ async function build(){
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,.45,.7],ry:Math.PI/2,w:.3}]});
  const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
  for(const obj of scene.children)if(obj.material?.uniforms?.zen)obj.renderOrder=99;
- stream(scenery.airMain,.055,0xe9f6ff);stream(scenery.reusePipe,.06,0x9fe3d6);stream([[5.38,.34,.7],[6.15,.34,.7]],.07,0x9fe3d6,2);
- const parcelMesh=new T.InstancedMesh(new T.SphereGeometry(1,10,7),new T.MeshStandardMaterial({color:0xffffff,emissive:0x444444,roughness:.3}),parcels.length);
+ stream(scenery.airMain,.055,0xe9f6ff);stream(plantLines.out.path,.07,0x9fe3d6);
+ for(const [k,c] of [['hotFeed',0xffa36a],['coolFeed',0xc98a55],['gasStore',0xffc94a],['gasClean',0xffc94a],['gasEngine',0xffe27a],['gasFuel',0xffe27a],['oil',0xffb040],['polish',0x9fe3d6],['permeate',0xbfeaff],['reject',0xa7b79a]])stream(plantLines[k].path,plantLines[k].r,c,undefined,2);
+ const parcelMesh=new T.InstancedMesh(new T.CylinderGeometry(1.03,1.3,1,18,1,true),new T.MeshStandardMaterial({color:0xffffff,emissive:0x3c3c3c,roughness:.32,side:T.DoubleSide}),parcels.length);
  parcels.forEach((p,i)=>parcelMesh.setColorAt(i,p.tint));parcelMesh.castShadow=false;parcelMesh.frustumCulled=false;scene.add(parcelMesh);
- const pv=new T.Vector3(),matrices=parcelMesh.instanceMatrix;
+ const pv=new T.Vector3(),pm=new T.Matrix4(),ps=new T.Vector3(),matrices=parcelMesh.instanceMatrix;
  matrices.setUsage(T.DynamicDrawUsage);
- parcels.forEach((p,i)=>{const k=i*16;matrices.array[k]=matrices.array[k+5]=matrices.array[k+10]=p.r});
  dynamic.push(t=>{
   for(let i=0;i<parcels.length;i++){
-   const p=parcels[i];p.path.getPoint((t*p.speed+p.k)%1,pv);
-   pv.toArray(matrices.array,i*16+12)
+   const p=parcels[i],here=!p.only||p.only===(mode.integrated?2:1),d=((t*p.speed+p.k)%1)*p.length;
+   let j=p.legs.length-1;while(j&&p.legs[j].at>d)j--;
+   const leg=p.legs[j],u=d-leg.at,end=Math.min(1,u/.07,(leg.l-u)/.07);
+   pv.copy(leg.a).addScaledVector(leg.d,u);const s=here?p.r*Math.max(.001,end):.0001;
+   pm.copy(leg.q).scale(ps.set(s,s*1.7,s)).setPosition(pv).toArray(matrices.array,i*16)
   }
   matrices.needsUpdate=true
  });
@@ -197,17 +206,43 @@ async function build(){
  const UNIT_INFO=['inlet','uasb','aeration','biogas engine','drying bed','outlet'];
  updateMotion();view.querySelector('.reactor-controls').onclick=e=>{switch(e.target.dataset.command){case 'home':home();break;case 'in':zoom(-1);break;case 'out':zoom(1);break;case 'motion':paused=!paused;updateMotion();break;case 'molecules':{const on=molecules.getAttribute('aria-pressed')!=='true';molecules.setAttribute('aria-pressed',String(on));flows.chem.show(on);view.querySelector('.chem-legend').hidden=!on;break}case 'section':budget.refreshShadows();cut=!cut;solids.forEach(m=>m.visible=!cut);toggle.setAttribute('aria-pressed',String(cut));break}};
  solids.forEach(m=>m.visible=false);
+ const trail=trails(scene,camera),glow=partGlow(scene),shiftView=viewShift(camera);
+ // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
+ const signs=[];scene.traverse(o=>{if(o.isSprite&&o.userData.info&&o.userData.npc===undefined&&o.scale.x>.4&&o.material.map?.image?.width>400){o.matrixAutoUpdate=true;signs.push({o,w:o.scale.x,ratio:o.scale.y/o.scale.x,at:new T.Vector3(),shown:true})}});
+ let signsOn=true,signClock=0;const sp=new T.Vector3();
+ function readSigns(dt,walking){
+  signClock-=dt;const check=signClock<=0;if(check)signClock=.18;
+  const taken=[],unit=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,h);
+  for(const s of signs){s.o.getWorldPosition(s.at);s.d=s.at.distanceTo(camera.position)}
+  if(check)signs.sort((a,b)=>a.d-b.d);
+  for(const s of signs){
+   // 22 px of sign height keeps the lettering at about 10 px or more.
+   const want=Math.min(s.w*(walking?1:3.4),Math.max(22*unit*s.d/s.ratio,Math.min(s.w,s.d*.2)));
+   s.o.scale.set(want,want*s.ratio,1);
+   if(!check)continue;
+   let on=signsOn;
+   if(on&&!walking){
+    sp.copy(s.at).project(camera);const px=want/unit/s.d,py=px*s.ratio,cx=(sp.x+1)/2*w,cy=(1-sp.y)/2*h;
+    const r=[cx-px/2,cy-py/2,cx+px/2,cy+py/2];
+    on=!taken.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);if(on)taken.push(r)
+   }
+   s.o.material.visible=on
+  }
+ }
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}};
  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.009,dy*.007);drag.x=e.clientX;drag.y=e.clientY};
  canvas.onpointercancel=()=>drag=null;canvas.onpointerup=e=>{if(drag&&drag.moved<6&&document.pointerLockElement!==canvas){const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
-  if(!play.handleClick(u,v)){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit){const id=hit.object.parent.userData.id;if(visitor.isWalking())play.showInfo(UNIT_INFO[id]);else inspect(id)}}}drag=null};
+  if(tour.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit)tour.tap(hit.object.parent.userData.id)}
+  else if(!play.handleClick(u,v)){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit){const id=hit.object.parent.userData.id;if(visitor.isWalking())play.showInfo(UNIT_INFO[id]);else inspect(id)}}}drag=null};
  canvas.onwheel=e=>{e.preventDefault();zoom(Math.sign(e.deltaY)*.6)};
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
+ const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;signClock=0},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ view.querySelector('[data-command=motion]').after(tour.button);glow.prepare(tour.glowList);
  const lab=laboratory({scene,world,view,canvas,camera,visitor,play,shift,adventure});
- function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
+ function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
    else{
@@ -244,7 +279,7 @@ async function build(){
   dynamic.forEach(fn=>fn(0));
   const loading=preparePlant(renderer,scene,camera,flows,tier);
   // Panels link while the plant's shaders do: neither needs the other.
-  const frame=view.querySelector('.reactor-frame'),painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e));
+  const frame=view.querySelector('.reactor-frame'),painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e));
   play.sound.prime();
   await loading;
   // Submit the actual overview and its shadow map before enabling movement.
@@ -299,15 +334,15 @@ async function build(){
  for(const step of dynamic){
   if(step===flows.update)step(t,hiddenPlant);else step(t)
  }
- if(adventure.active){lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
+ if(adventure.active){tour.refresh();if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
- const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();lab.update(dt,walking);shift.update(dt);
+ const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover,w,h,dt);if(!lab.isolated)readSigns(dt,walking);trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
- if(new URLSearchParams(location.search).has('debug'))window.__pome={lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={tour,trail,glow,signs,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

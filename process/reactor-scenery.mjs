@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {wind,windify,texture,concrete,grass,gravel,asphalt,corrugated,sign,platformDecal,blobShadow,mergeStatic,sky,oilPalm,palmMaterial} from './life.mjs?v=shift26';
 import {fauna} from './fauna.mjs?v=shift26';
 
@@ -214,6 +215,12 @@ export function reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit=()=
  // Stage 4: UF/RO membrane skid between the outlet and the reuse tank.
  ib(6.85,-.29,.15,1.0,.06,.6,dark);for(const [x,y] of [[6.55,.0],[6.55,.2],[6.85,.0],[6.85,.2],[7.15,.0],[7.15,.2]]){const v=ia(new T.CylinderGeometry(.07,.07,.56,14),membrane,x,y,.15);v.rotation.x=Math.PI/2}
  for(const x of [6.4,7.3])ib(x,-.29,.15,.04,.6,.58,steel);ic(7.4,-.23,-.25,.08,.2,skid);irun([[6.6,.34,.7],[6.6,.34,.45]],.035,teal);ilabel('UF / RO',6.85,.85,.15,.85,'#bfe8f0');
+ // Links between the recovery units, from the shared route table.
+ for(const [k,m] of [['gasStore',gasPipe],['permeate',teal],['reject',mat(0x6f7f77,.5,.4)]])irun(plantLines[k].path,plantLines[k].r,m);
+ irun(plantLines.coolFeed.path.slice(1,4),.045,mat(0x8a5a35,.5,.3));irun([[-.9,2.1,-3.5],[-.4,2.1,-3.5]],.035,gasPipe);
+ for(const y of [2.35])for(const x of [6.4,4.5,2.6])if(x===4.5)ib(x,.09,-.16,.05,2.23,.05,steel);
+ // Red wheels mark the two bypass valves that stay shut in the integrated plant.
+ const shut=mat(0xb8322a,.45,.3);for(const [x,y,z,flat] of [[-.46,3.3,-1.55,0],[6.95,.34,.7,1]]){ic(x,y-.06,z,.1,.12,steel);const w=ia(new T.TorusGeometry(.1,.016,8,22),shut,x+(flat?0:.16),y+(flat?.2:0),z);if(flat)w.rotation.x=Math.PI/2;else w.rotation.y=Math.PI/2;ipipe([x,y,z],flat?[x,y+.2,z]:[x+.16,y,z],.014,steel)}
  // Stage 5: screw press and EFB + sludge co-composting windrows.
  ib(5.55,-.29,-3.7,.8,.35,.35,mat(0x8a9c95,.5,.4));const screw=ia(new T.CylinderGeometry(.1,.1,.75,12),steel,5.55,.18,-3.7);screw.rotation.z=Math.PI/2;
  const compost=mat(0x5e4529,.97),efb=mat(0x8a6a3e,.95);
