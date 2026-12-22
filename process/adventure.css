@@ -1,4 +1,4 @@
-@import url('./pilot.css?v=shift35');
+@import url('./pilot.css?v=lab57');
 .reactor-view button.voy-launch{
  display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 18px;margin:0;border:0;border-radius:0;
  color:#f2fff9;background:radial-gradient(ellipse at 78% 115%,#196454,transparent 58%),#081e26;
@@ -85,3 +85,29 @@ dialog.voy[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
  .voy .voy-scans button:before{width:min(13vw,102px,26dvh)}
  .voy-location{font-size:12px;top:6px;padding:5px 10px}
 }
+.voy .voy-scans button.tried{opacity:.42;cursor:default}
+.voy .voy-scans button.tried:before{border-color:#ffb98a}
+/* Micro mission */
+.voy-models{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.voy .voy-models button{position:absolute;left:0;top:0;width:clamp(74px,11vw,150px);aspect-ratio:1;min-height:44px;padding:0;background:transparent;border:0;border-radius:50%;pointer-events:auto}
+.voy .voy-models button[hidden]{display:none}
+.voy-models span{position:absolute;left:50%;top:100%;transform:translate(-50%,-6px);background:#03191ff5;border:1px solid #6fb8b4;border-radius:20px;padding:3px 12px;font-size:15px;color:#d5ff98}
+.voy .voy-models button:hover span,.voy .voy-models button.picked span{background:#cefc88;color:#142822}
+.voy .voy-models button.tried span{background:#392a22f0;color:#ffc9a8;border-color:#a8714f}
+.voy .voy-models button.tried span:after{content:" ×"}
+.voy-caption .voy-symbol{display:inline-block;margin:0 4px;padding:2px 12px;border-radius:9px;background:#cefc88;color:#10241f;font-size:1.25em}
+.voy-slot{display:inline-block;border:1px dashed #6f9b96;border-radius:8px;padding:2px 10px;color:#a9c9c4}
+.voy-slot.now{border:1px solid #cefc88;color:#fff}
+.voy-stars{font-style:normal;color:#ffd977;letter-spacing:.06em;white-space:nowrap}
+.voy.micro .voy-choices{flex-wrap:wrap}
+.voy-map{display:grid;grid-template-columns:repeat(5,minmax(84px,1fr));gap:6px;flex:1 1 100%}
+.voy .voy-map button{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 6px;font-size:13px}
+.voy .voy-map b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2c5a5b;color:#eafff6}
+.voy .voy-map button.next{border-color:#cefc88}
+.voy .voy-map button.next b{background:#cefc88;color:#10241f}
+@media(max-width:520px){
+ .voy .voy-map{grid-template-columns:1fr}
+ .voy .voy-map button{display:flex;justify-content:flex-start;padding:7px 10px;min-height:44px}
+ .voy .voy-map .voy-stars{margin-left:auto}
+}
+@media(max-height:540px) and (orientation:landscape){.voy .voy-map{grid-template-columns:1fr}.voy .voy-map button{display:flex;padding:5px 8px}.voy .voy-map .voy-stars{margin-left:auto}}

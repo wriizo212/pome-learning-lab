@@ -92,6 +92,7 @@ function dynamicBatches(scene){
  }
  const sphere=new T.Sphere(),frustum=new T.Frustum(),pv=new T.Matrix4();
  return {
+  all,
   active(on){
    for(const {list,batch} of all){
     for(const m of list){if(on){m.userData.prevLayers=m.layers.mask;m.layers.disableAll()}else m.layers.mask=m.userData.prevLayers}
@@ -187,5 +188,13 @@ export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details
   const frustum=pool.update(camera);
   if(craft||close)visibleMolecules(chemicals,frustum,ball)
  }
- return {enter,leave,prepare}
+ // The batched figures and far trees are only drawn in flight. Link them early.
+ function compile(camera){
+  if(!renderer.compileAsync)return Promise.resolve();
+  const trial=new T.Group();
+  for(const {batch} of pool.all){if(!batch.instanceColor)batch.setColorAt(0,batch.material.color)}
+  if(far){const m=new T.InstancedMesh(trees.geometry,trees.material,1);if(far.instanceColor)m.setColorAt(0,new T.Color());trial.add(m)}
+  return Promise.all([peaks,shadow,trial,...pool.all.map(v=>v.batch)].map(o=>renderer.compileAsync(o,camera,scene)))
+ }
+ return {enter,leave,prepare,compile}
 }

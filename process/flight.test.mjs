@@ -60,4 +60,41 @@ for(const hz of [20,60,120]){
   assert.ok(dock,'Reach '+stop.title+' at '+hz+' simulation steps per second');at=stop.cam
  }
 }
+// F65: the same stick movement must trace the same path at every rate.
+const rates=[20,60,120];
+function fly(hz,plan,free=true,at=[0,5,6]){
+ const f=new Flight();f.begin(new Vector3(...at),[[0,5,0]],free);
+ let t=0;for(const [seconds,...keys] of plan){f.keys.clear();for(const k of keys)f.keys.add(k);for(let i=0;i<Math.round(seconds*hz);i++)f.step(1/hz,(t+=1/hz)*1000)}
+ return f
+}
+const trip=[[1,'KeyW'],[.6,'KeyW','ArrowRight'],[.5,'KeyW','ShiftLeft'],[.5],[.25,'Space']];
+const ends=rates.map(hz=>fly(hz,trip));
+for(const f of ends){assert.ok(f.p.distanceTo(ends[2].p)<.12,'path differs by '+f.p.distanceTo(ends[2].p).toFixed(3));assert.ok(Math.abs(f.yaw-ends[2].yaw)<.02);assert.ok(f.speed<.1,'brake stops the craft')}
+for(const hz of rates){
+ const early=fly(hz,[[.2,'KeyW']]),late=fly(hz,[[1.5,'KeyW']]),glide=fly(hz,[[1.5,'KeyW'],[.5]]),rest=fly(hz,[[1.5,'KeyW'],[4]]),stop=fly(hz,[[1.5,'KeyW'],[.3,'Space']]);
+ assert.ok(early.speed>.6&&early.speed<1.4,'builds speed gradually');assert.ok(late.speed>2&&late.speed<=2.15);
+ assert.ok(glide.speed>.5&&glide.speed<1.1,'glides after release');assert.ok(rest.speed<.01,'and comes to rest');assert.ok(stop.speed<.05,'brake is quicker');
+ const drift=late.p.distanceTo(rest.p);assert.ok(drift>.7&&drift<1.2,'glide of '+drift.toFixed(2));
+ // Site boundary: slows, stays inside, asks for help, then recovers into clear air.
+ const wall=fly(hz,[[8,'KeyW']],true,[0,5,-2]);
+ assert.ok(wall.p.z<=10&&wall.p.z>9.8,'stops at the boundary '+wall.p.z);assert.ok(wall.edge>.9&&wall.stuck>1.4,'boundary is reported');
+ const before=wall.p.clone();wall.recover();assert.ok(wall.p.z<before.z-.4,'recovers inside the site');assert.equal(wall.speed>0&&wall.v.length()>0,false);
+ wall.keys.clear();wall.step(1/hz,9e6);assert.ok(wall.edge<.2&&!wall.bump);
+ // Digester wall: one knock is reported once, and the hull never passes through.
+ const f=new Flight();f.begin(new Vector3(-1.4,2,-4),[[-1.4,2,0]],true);f.keys.add('KeyW');let hits=0;
+ for(let i=0;i<hz*2.5;i++){f.step(1/hz,i*1000/hz);if(f.hit>.5)hits++}
+ assert.ok(f.p.z<-1.3,'stays outside the tank');assert.ok(hits>=1&&hits<=2,'reported '+hits+' hard knocks');assert.ok(f.stuck>.5);
+ // View switch takes about 0.4 s, is monotonic, and does not flicker near a wall.
+ const camera={position:new Vector3(),rotation:{set(){}},fov:63,updateProjectionMatrix(){}};
+ const v=new Flight();v.begin(new Vector3(0,5,6),[[0,5,0]],true);v.step(1/hz,0);assert.equal(v.place(camera,false,1/hz,false),0);
+ let last=0,n=0;while(last<1&&n<hz){const m=v.place(camera,true,1/hz,false);assert.ok(m>=last);last=m;n++}
+ assert.ok(n/hz>.35&&n/hz<.56,'switch took '+(n/hz).toFixed(2));assert.ok(camera.position.distanceTo(v.p)<.001);
+ assert.equal(v.place(camera,false,1/hz,true),0,'reduced motion cuts');
+ // Leaving and starting again clears speed, spin, camera and recovery points.
+ v.keys.add('KeyW');v.keys.add('ArrowLeft');for(let i=0;i<hz;i++)v.step(1/hz,i*1000/hz);
+ v.begin(new Vector3(0,3,5),[[0,3,0]],true);
+ assert.deepEqual([v.speed,v.spinX,v.spinY,v.bank,v.rpm,v.stuck,v.home.length,v.mix,v.lag],[0,0,0,0,0,0,0,null,null]);
+ v.step(1/hz,1);assert.ok(v.v.length()===0&&Math.abs(v.yaw)<.001)
+}
+console.log('PASS: same path, glide, brake, boundary, recovery, view switch and re-entry at 20, 60 and 120 steps per second.');
 console.log('PASS: hand input, signal loss, braking, boundaries and all 8 flight legs at three simulation rates.');

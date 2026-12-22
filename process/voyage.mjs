@@ -71,3 +71,22 @@ export const tests=[
  [['How do we judge treated water quality?|Bagaimana menilai kualiti air terawat?','Test a sample|Uji sampel','Check colour alone|Lihat warna sahaja','Count bubbles|Kira gelembung'],
  ['The outlet looks clear. What should the mill do before reuse?|Air keluar nampak jernih. Apa perlu dibuat sebelum guna semula?','Verify results against reuse criteria|Semak keputusan mengikut syarat guna semula','Approve it by sight|Luluskan berdasarkan rupa','Use generator output as proof|Rujuk kuasa penjana sebagai bukti']]
 ];
+// Mira's other lines. Recorded in English only; Malay uses a voice stored on the device or captions.
+export const extraLines={
+ lost:'Looks like we are drifting away, captain. Face the beacon and fly straight, or let me take the controls.|Nampaknya kita makin jauh, kapten. Hadap ke gelang dan terbang lurus, atau biar saya yang pandu.',
+ told0:'Screens only catch large pieces. Dissolved waste passes through, so microbes must treat it next.|Jeriji hanya menahan bahan besar. Sisa terlarut melepasinya, jadi mikrob perlu merawatnya kemudian.',
+ told1:'The UASB has no air, so its microbes make biogas. Aeration adds oxygen for a different group of microbes.|UASB tidak dibekalkan udara, jadi mikrobnya menghasilkan biogas. Pengudaraan membekalkan oksigen kepada kumpulan mikrob lain.',
+ told2:'Clear water can still carry dissolved pollutants. Only test results, compared with the reuse criteria, can tell.|Air jernih masih boleh membawa bahan pencemar terlarut. Hanya keputusan ujian yang dibandingkan dengan syarat guna semula dapat menentukannya.',
+ micro:'Captain, micro mode is on! Follow the glowing drops, match each symbol to its model, and explain one change. Pick any checkpoint to start.|Kapten, mod mikro dihidupkan! Ikut titisan bercahaya, padankan simbol dengan model dan terangkan satu perubahan. Pilih mana-mana pusat semakan untuk mula.',
+ fact0:'H₂O. Two hydrogen atoms share one oxygen. Most of POME is water, and the water carries everything else.|H₂O. Dua atom hidrogen berkongsi satu oksigen. Sebahagian besar POME ialah air, dan air membawa bahan lain bersamanya.',
+ fact1:'Acetate has two carbon atoms. The minus sign shows one negative charge. Microbes make it from larger waste molecules.|Asetat mempunyai dua atom karbon. Tanda tolak menunjukkan satu cas negatif. Mikrob menghasilkannya daripada molekul sisa yang lebih besar.',
+ fact2:'One C and four H. Methane is the part of biogas that burns as fuel.|Satu C dan empat H. Metana ialah bahagian biogas yang terbakar sebagai bahan api.',
+ fact3:'Two O atoms joined together. Air bubbles bring oxygen in, and it dissolves in the water.|Dua atom O bergabung. Gelembung udara membawa oksigen masuk, lalu ia larut dalam air.',
+ fact4:'One N, three O and a minus sign. Nitrate can stay in clear water, so we still need a test.|Satu N, tiga O dan tanda tolak. Nitrat boleh kekal dalam air jernih, jadi ujian masih diperlukan.',
+ change1:'Well explained! Without air, microbes change acetate into methane and carbon dioxide.|Penerangan yang baik! Tanpa udara, mikrob menukar asetat kepada metana dan karbon dioksida.',
+ change3:'Well explained! With oxygen, bacteria change ammonium into nitrate. We call it nitrification.|Penerangan yang baik! Dengan oksigen, bakteria menukar ammonium kepada nitrat. Proses ini dipanggil nitrifikasi.',
+ microdone:'Journey complete! You followed the water from the inlet to the treated tank.|Perjalanan selesai! Kapten sudah mengikut aliran air dari salur masuk hingga tangki air terawat.'
+};
+export const recorded=key=>key in extraLines?['en']:['en','ms'];
+// The station that explains each quiz topic, by route index.
+export const recapStop=[0,1,6];

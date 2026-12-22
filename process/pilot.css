@@ -87,3 +87,6 @@
  .pilot-controls{top:4px}
  .pilot-target{top:46px}
 }
+.voy .pilot button.pilot-recover{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);background:var(--glow);color:#0a2727;border-color:transparent;font:700 14px/1.2 system-ui;padding:11px 18px;min-height:44px}
+.pilot.knock .pilot-sight{filter:hue-rotate(150deg) saturate(3)}
+.pilot.knock .pilot-target{color:#ffc474}

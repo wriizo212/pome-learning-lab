@@ -20,13 +20,16 @@ self.onmessage=async ({data:d})=>{
   }
   if(d.type==='frame'){
    if(d.frame){
-    try{d.bitmap=await createImageBitmap(d.frame)}
+    const t=performance.now();
+    try{d.bitmap=await createImageBitmap(d.frame);d.copy=performance.now()-t}
     catch{self.postMessage({type:'useBitmap'});return}
     finally{d.frame.close()}
    }
-   try{const h=d.hands&&hand?hand.detectForVideo(d.bitmap,d.time):null;const f=d.face&&face?face.detectForVideo(d.bitmap,d.time):null;let tile=null;
-    if(d.preview){try{tile=thumbnail(d.bitmap)}catch{/* Tracking can still run if conversion is unavailable. */}}
-    self.postMessage({type:'result',tile,time:d.time,hands:h?.landmarks||[],face:f?.faceLandmarks?.[0]||null,blendshapes:f?.faceBlendshapes?.[0]?.categories||[],handedness:h?.handedness||[]},tile?[tile.data.buffer]:[])}finally{d.bitmap.close()}
+   try{
+    // Send the picture before inference, so the preview never waits for the tracker.
+    if(d.preview){try{const t=performance.now(),tile=thumbnail(d.bitmap);self.postMessage({type:'tile',tile,cost:performance.now()-t},[tile.data.buffer])}catch{/* Tracking can still run if conversion is unavailable. */}}
+    const began=performance.now(),h=d.hands&&hand?hand.detectForVideo(d.bitmap,d.time):null;const f=d.face&&face?face.detectForVideo(d.bitmap,d.time):null;
+    self.postMessage({type:'result',time:d.time,copy:d.copy||0,detect:performance.now()-began,hands:h?.landmarks||[],face:f?.faceLandmarks?.[0]||null,blendshapes:f?.faceBlendshapes?.[0]?.categories||[],handedness:h?.handedness||[]})}finally{d.bitmap.close()}
   }
  }catch(e){self.postMessage({type:'error',message:e.message||'Inference failed'})}
 };

@@ -48,6 +48,8 @@ export function createSound(){
   chop(){noise(.08,{freq:2800,q:2,gain:.2});tone(420,.06,{type:'square',gain:.05})},
   thud(){noise(.25,{type:'lowpass',freq:260,gain:.35});tone(70,.2,{type:'sine',gain:.15})},
   reel(){for(let i=0;i<8;i++)setTimeout(()=>tone(2400,.015,{type:'square',gain:.03}),i*45)},
+  boost(){noise(.7,{freq:500,to:2300,q:.8,gain:.12,attack:.06,decay:.65});tone(90,.5,{gain:.05,to:190,attack:.05})},
+  knock(force=1){noise(.2,{type:'lowpass',freq:340,gain:Math.min(.34,.12+force*.07)});tone(96,.22,{gain:.1,to:54});tone(410,.07,{type:'triangle',gain:.025})},
   plop(){tone(700,.12,{type:'sine',gain:.08,to:300});noise(.18,{freq:1400,q:1,gain:.08})}
  };
  // Ambient loops: kind = hum | roar | water | bubbles | birds.
@@ -97,19 +99,24 @@ export function createSound(){
  // One-shot sound placed in the world: quieter with distance, panned by direction.
  function at(name,x,z,radius=12){if(!enabled||!fx[name])return;const dx=x-lx,dz=z-lz,d=Math.hypot(dx,dz);if(d>radius)return;scale=Math.max(.05,(1-d/radius)**1.5);panAt=Math.max(-.9,Math.min(.9,Math.sin(Math.atan2(dx,-dz)+lyaw)));fx[name]();scale=1;panAt=0}
  let motor=null;
- function engine(power){
+ // Spool, thrust and hull tone. `inside` closes the cabin around the sound and
+ // `lean` moves it across the stereo field while the craft turns.
+ function engine(power,{boost=false,inside=0,lean=0}={}){
   if(!enabled||!ctx||power===null){
-   if(motor){const {gain,rotors}=motor;gain.gain.setTargetAtTime(0,now(),.035);rotors.forEach(o=>o.stop(now()+.16));motor=null}
+   if(motor){const {gain,rotors,jet}=motor;gain.gain.setTargetAtTime(0,now(),.035);[...rotors,jet].forEach(o=>o.stop(now()+.16));motor=null}
    return
   }
   if(!motor){
-   const gain=ctx.createGain();gain.gain.value=0;gain.connect(master);
+   const gain=ctx.createGain(),hull=ctx.createBiquadFilter(),pan=ctx.createStereoPanner();gain.gain.value=0;hull.type='lowpass';hull.frequency.value=4200;gain.connect(hull).connect(pan).connect(master);
    const rotors=['sine','triangle','sine'].map(type=>{const o=ctx.createOscillator();o.type=type;o.connect(gain);o.start();return o});
-   motor={gain,rotors}
+   const jet=ctx.createBufferSource(),air=ctx.createBiquadFilter(),blow=ctx.createGain();jet.buffer=noiseBuf;jet.loop=true;air.type='bandpass';air.Q.value=.7;blow.gain.value=0;jet.connect(air).connect(blow).connect(gain);jet.start();
+   motor={gain,rotors,jet,air,blow,hull,pan}
   }
   const base=68+power*86;
   motor.rotors.forEach((o,i)=>o.frequency.setTargetAtTime(i===0?base:i===1?base*2.02:base*3+.8,now(),.075));
-  motor.gain.gain.setTargetAtTime(.014+power*.024,now(),.09)
+  motor.gain.gain.setTargetAtTime(.014+power*.024,now(),.09);
+  motor.air.frequency.setTargetAtTime(420+power*1500+(boost?500:0),now(),.12);motor.blow.gain.setTargetAtTime(.25+power*1.5+(boost?1.1:0),now(),boost?.06:.18);
+  motor.hull.frequency.setTargetAtTime(inside>.5?1050:4200,now(),.12);motor.pan.pan.setTargetAtTime(Math.max(-.45,Math.min(.45,lean)),now(),.1)
  }
  // Use the existing audio context so a guide clip can start on automatic
  // arrival, including mobile browsers that require a gesture to unlock audio.

@@ -1,10 +1,19 @@
 import {FlightCheck} from './flight-check.mjs?v=shift35';
 import * as T from './three.module.min.js';
-import {Flight} from './flight.mjs?v=shift32';
-import {gestures} from './visitor-hands.mjs?v=shift34';
+import {Flight} from './flight.mjs?v=lab57';
+import {flightAir} from './flight-air.mjs?v=lab57';
+import {gestures} from './visitor-hands.mjs?v=lab57';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const poses={idle:'Show hand|Tunjuk tangan',thrust:'Forward|Maju',reverse:'Reverse|Undur',turn:'Aim|Halakan',boost:'Boost|Pecut',brake:'Brake|Brek',view:'Switch view|Tukar pandangan',lock:'Align|Jajar'};
+const notes={
+ 'Requesting camera…':'Requesting camera…|Meminta kebenaran kamera…','Loading hand tracking…':'Loading hand tracking…|Memuatkan penjejak tangan…',
+ 'Camera disconnected':'Camera disconnected • Try again|Kamera terputus • Cuba lagi',
+ 'Camera permission was declined. You can use the movement controls.':'Camera permission was declined. Keyboard and touch still work.|Kebenaran kamera ditolak. Papan kekunci dan sentuhan masih berfungsi.',
+ 'Camera unavailable. Check the device and try again.':'Camera unavailable. Check the device and try again.|Kamera tidak dapat digunakan. Semak peranti dan cuba lagi.',
+ 'Tracking interrupted. Restart camera to retry.':'Tracking interrupted. Start the camera again.|Penjejakan terganggu. Mulakan kamera semula.',
+ 'Tracking unavailable. Try another browser or use the movement controls.':'Tracking unavailable. Try another browser, or use keys and touch.|Penjejakan tidak tersedia. Cuba pelayar lain, atau guna kekunci dan sentuhan.'
+};
 const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
 const clip=T.MathUtils.clamp;
 
@@ -15,7 +24,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  // gradient, dashed-border and shadow layers during the first flight frame.
  box.innerHTML='<div class="pilot-sight" aria-hidden="true"></div><div class="pilot-marker"><b></b></div>'+
   '<div class="pilot-strip"><div class="pilot-speed"></div><div class="pilot-height"></div><div class="pilot-yaw"></div><div class="pilot-fps"></div></div>'+
-  '<div class="pilot-target"></div><div class="pilot-controls"><button class="pilot-cam"></button><button class="pilot-monitor" hidden aria-pressed="false">◉</button><button class="pilot-help">?</button></div>'+
+  '<div class="pilot-target"></div><button type="button" class="pilot-recover" hidden></button><div class="pilot-controls"><button class="pilot-cam"></button><button class="pilot-monitor" hidden aria-pressed="false">◉</button><button class="pilot-help">?</button></div>'+
   '<div class="pilot-preview"><div class="pilot-feed"><video muted playsinline hidden></video><canvas width="160" height="120" class="pilot-tile" aria-hidden="true"></canvas><div class="pilot-zone" aria-hidden="true"></div><i hidden></i></div><span role="status"></span><div class="pilot-check" hidden><output></output><button type="button"></button></div></div>'+
   '<div class="pilot-pad"><div class="pilot-stick"><b></b></div><div class="pilot-lift"><button data-key="KeyE">↑</button><button data-key="KeyQ">↓</button><button data-key="ShiftLeft">»</button><button data-key="Space">■</button></div></div>'+
   '<canvas class="pilot-radar" width="288" height="288" aria-hidden="true"></canvas><div class="pilot-manual" hidden></div>';
@@ -39,6 +48,9 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const cam=get('cam'),vid=box.querySelector('video'),dot=get('preview').querySelector('i'),status=get('preview').querySelector('span'),manual=get('manual');
  const stick=get('stick'),nub=stick.firstChild,marker=get('marker'),target=get('target');
  const proxy=document.createElement('button'),message=document.createElement('span');
+ const recover=get('recover');
+ recover.onclick=()=>{craft.recover();sound.fx.pickup();recover.hidden=true};
+ const air=flightAir(scene);
  let running=false,paused=false,lastUI=0,pointer=null,originalTip='',prompt=null;
  let started=0,frames=0,results=0,rate=0,preview=false;
  let previousFrame=0,lastMiss=-Infinity,limitUntil=0;
@@ -61,11 +73,11 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  const blank=()=>{tile.fillStyle='#041c24';tile.fillRect(0,0,160,120)};
  blank();
  monitor.onclick=()=>{preview=!preview;if(!preview){check.cancel();blank()}refresh()};
- const stop=gestures(proxy,vid,message,()=>{},(points,now)=>{
+ const stop=gestures(proxy,vid,message,()=>{},(points,now,taken)=>{
   if(!vid.srcObject){check.cancel();blank()}
   if(!running||paused||!manual.hidden)return;
   if(vid.srcObject)results++;
-  const fire=craft.hand.sample(points,now);
+  const fire=craft.hand.sample(points,now,taken);
   check.sample(craft.hand,now);
   if(fire==='view')command('view');if(fire==='lock')craft.align();
   dot.hidden=!points;
@@ -79,7 +91,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   if(cam.getAttribute('aria-pressed')!==String(on))cam.setAttribute('aria-pressed',String(on));
   set(cam,tr(on?'■ Camera|■ Kamera':busy?'Cancel|Batal':'Hands|Tangan'));
   const text=on?tr(poses[craft.hand.pose])+(craft.hand.progress?' '+Math.round(craft.hand.progress*100)+'%':'')+(rate?' · '+rate+' Hz':''):message.textContent;
-  set(status,text==='Camera off'?'':text==='Camera disconnected'?tr('Camera disconnected • Try again|Kamera terputus • Cuba lagi'):text);
+  set(status,text==='Camera off'?'':tr(notes[text]||text));
   const caption=tr(preview?'Hide preview|Tutup pratonton':'Show preview|Buka pratonton');
   if(monitor.title!==caption){monitor.title=caption;monitor.setAttribute('aria-label',caption)}
   if(monitor.hidden===on)monitor.hidden=!on;
@@ -108,7 +120,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   manual.hidden=!toggle;release();
   if(toggle){
    manual.innerHTML='<b>'+tr('Pilot controls|Kawalan juruterbang')+'</b><p>'+
-    tr('W/S forward and reverse · A/D strafe · E/Q climb and dive · Shift boost · Space brake · V change view · F face gate.|W/S maju dan undur · A/D gerak sisi · E/Q naik dan turun · Shift pecut · Space brek · V tukar pandangan · F hadap gelang.')+'</p><p>'+
+    tr('W/S forward and reverse · A/D strafe · E/Q climb and dive · Shift boost · Space brake · V change view · F face gate · R recover.|W/S maju dan undur · A/D gerak sisi · E/Q naik dan turun · Shift pecut · Space brek · V tukar pandangan · F hadap gelang · R pulih.')+'</p><p>'+
     tr('Drag or use arrows to steer. Touch the left stick to fly. ↑ ↓ altitude, » boost, ■ brake.|Seret atau guna anak panah untuk membelok. Kayu bedik kiri untuk terbang. ↑ ↓ ketinggian, » pecut, ■ brek.')+'</p><p>'+
     tr('Hands • Move your palm left, right, up or down to steer. Open palm flies, fist brakes, one finger aims, four reverse, three boost. Hold two fingers to change view or pinch to align. Camera frames stay on this device.|Tangan • Gerakkan tapak tangan ke kiri, kanan, atas atau bawah. Buka untuk maju, genggam untuk brek, satu jari untuk menghala, empat untuk undur, tiga untuk pecut. Tahan dua jari untuk tukar pandangan atau cubit untuk jajar. Video diproses pada peranti ini.')+
     '</p><p>'+tr('Select ◉ to show the camera preview. Leave it off for smoother flight.|Tekan ◉ untuk paparan kamera. Biarkan pratonton ditutup untuk penerbangan lebih lancar.')+'</p><button>'+tr('Understood|Faham')+'</button>';
@@ -131,12 +143,13 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  }
  function key(e){
   if(!running)return false;
-  if(!controls.has(e.code)&&!['KeyV','KeyF','KeyH'].includes(e.code))return false;
+  if(!controls.has(e.code)&&!['KeyV','KeyF','KeyH','KeyR'].includes(e.code))return false;
   e.preventDefault();if(paused)return true;
   if(e.code==='KeyH'&&!e.repeat)help(manual.hidden);
   if(manual.hidden){
    if(!e.repeat&&e.code==='KeyV')command('view');
    if(!e.repeat&&e.code==='KeyF')craft.align();
+   if(!e.repeat&&e.code==='KeyR'){craft.recover();sound.fx.pickup()}
    if(controls.has(e.code))craft.keys.add(e.code)
   }
   return true
@@ -157,12 +170,12 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  ring.add(marks);
  const path=new T.InstancedMesh(new T.OctahedronGeometry(.021),halo,14);
  path.frustumCulled=false;path.visible=false;scene.add(path);
- let prepared=false;
+ let prepared=null;
  function prepare(renderer){
-  if(prepared||!renderer.compileAsync)return;
-  prepared=true;
+  if(!renderer.compileAsync)return Promise.resolve();
+  if(prepared)return prepared;
   // Include the instanced marker shader while the briefing is on screen.
-  renderer.compileAsync(ring,camera,scene).catch(()=>{prepared=false})
+  return prepared=Promise.all([renderer.compileAsync(ring,camera,scene),renderer.compileAsync(path,camera,scene),air.prepare(renderer,camera)]).catch(()=>{prepared=null})
  }
  const map=new T.Vector3();
  const screen=get('radar').getContext('2d');
@@ -200,7 +213,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  }
  // Initialise the 2D backing store and font before switching to manual flight.
  radar();
- let markerX,markerY;
+ let markerX,markerY,launching=false,boosting=false;
  function navigate(t,w,h){
   ring.position.copy(craft.goal);ring.lookAt(camera.position);ring.rotateZ(t*.27);
   ring.scale.setScalar(1+.04*Math.sin(t*3));
@@ -224,12 +237,12 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
  }
  function start(at,points,free){
   started=performance.now();frames=results=rate=0;set(get('fps'),'– FPS');
-  craft.begin(at,points,free);running=true;box.hidden=false;ring.visible=path.visible=true;
+  craft.begin(at,points,free);craft.mix=1;launching=true;boosting=false;running=true;box.hidden=false;ring.visible=path.visible=true;
   panel.classList.add('piloting');refresh()
  }
  function end(){
   if(!running)return;
-  running=false;ring.visible=path.visible=false;box.hidden=true;panel.classList.remove('piloting');help(false);stop();sound.engine(null)
+  running=false;ring.visible=path.visible=false;box.hidden=true;panel.classList.remove('piloting');recover.hidden=true;box.classList.remove('knock');air.hide();help(false);stop();sound.engine(null)
  }
  function update(dt,t,first,reduce,w,h){
   const now=performance.now(),hold=paused||!manual.hidden;
@@ -251,19 +264,25 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   }
   const event=hold?null:craft.step(dt,now);
   if(event==='gate')sound.fx.pickup();
+  if(craft.boost&&!boosting)sound.fx.boost();boosting=craft.boost;
+  if(craft.hit>.5)sound.fx.knock(craft.hit);
   if(event==='dock')return {dock:true};
-  const cockpit=craft.place(camera,first,dt,reduce);
+  const mix=craft.place(camera,first,dt,reduce);
+  // Taking the controls pulls the camera out of the cabin. No dashboard yet.
+  if(launching&&(mix===0||craft.mix===1&&first))launching=false;
+  air.update(hold?0:dt,craft,camera,mix,reduce);
   navigate(t,w,h);
   if(now-lastUI>66){
-   lastUI=now;refresh();radar();sound.engine(hold?null:craft.speed/4.3);
+   lastUI=now;refresh();radar();sound.engine(hold?null:Math.min(1,craft.rpm*.6+craft.speed/4.3*.5),{boost:craft.boost,inside:mix,lean:craft.spinX*.2});
    set(get('speed'),craft.speed.toFixed(1)+' m/s');
    set(get('height'),'ALT '+craft.p.y.toFixed(1)+' m');
    set(get('yaw'),String((Math.round(craft.yaw*180/Math.PI)%360+360)%360).padStart(3,'0')+'°');
-   const heading=tr(craft.bump?'Obstacle • climb ↑|Halangan • naik ↑':craft.boost?'BOOST|PECUT':craft.free?'FREE FLIGHT|TERBANG BEBAS':'GATE '+(craft.gate+1)+' / '+craft.points.length+'|GELANG '+(craft.gate+1)+' / '+craft.points.length);
+   const heading=tr(craft.bump?'Obstacle • climb ↑|Halangan • naik ↑':craft.edge>.35?'Edge of the site • turn back|Sempadan tapak • pusing balik':craft.boost?'BOOST|PECUT':craft.free?'FREE FLIGHT|TERBANG BEBAS':'GATE '+(craft.gate+1)+' / '+craft.points.length+'|GELANG '+(craft.gate+1)+' / '+craft.points.length);
    set(target,!monitor.hidden&&!preview&&!craft.bump?heading+' · '+status.textContent:heading);
-   box.classList.toggle('boost',craft.boost)
+   box.classList.toggle('boost',craft.boost);box.classList.toggle('knock',craft.bump>.12);
+   const offer=craft.stuck>1.2;if(recover.hidden===offer){recover.hidden=!offer;set(recover,tr('↺ Recover (R)|↺ Pulihkan (R)'))}
   }
-  return {cockpit}
+  return {mix,helm:launching?0:mix}
  }
- return {craft,prepare,start,end,update,key,get running(){return running},get tracking(){return running&&!!vid.srcObject},pause(value){paused=value;if(value){release();stop();sound.engine(null)}box.inert=value}}
+ return {craft,prepare,start,end,update,key,get running(){return running},get steering(){return running&&!paused&&manual.hidden},get tracking(){return running&&!!vid.srcObject},stats:stop.stats,pause(value){paused=value;if(value){release();stop();sound.engine(null)}box.inert=value}}
 }
