@@ -1,5 +1,5 @@
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab51';
+import {laboratory} from './laboratory.mjs?v=lab52';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
 import {fieldShift} from './field-shift.mjs?v=lab51';
 import {createAdventure} from './adventure.mjs?v=shift35';
@@ -16,8 +16,8 @@ import {reactorPlay} from './play.mjs?v=lab50';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab49';
-import {explore} from './explore.mjs?v=lab42';
+import {populate} from './crew.mjs?v=lab52';
+import {explore} from './explore.mjs?v=lab52';
 import {reactorProcess} from './reactor-flows.mjs?v=lab49';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector('svg:not(.ico)');

@@ -1,5 +1,6 @@
 import {receptionStation} from './handover.mjs?v=lab49';
 import {rotorStation} from './rotor.mjs?v=lab44';
+import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
@@ -197,6 +198,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
  },true);
  visitor.setRoom({wall,inside,near:(x,z)=>Math.abs(x-X)<3.72&&z>Z-1.82&&z<Z+5.97,fixture:(x,z)=>fixture(x,z)||(Math.abs(z-Z)<.15&&Math.abs(x-X)<1&&Math.abs(x-X)+.145>.965*ease(opening))});
  const runSwitch=new T.Vector3(X-2.877,Y+.745,Z+1.35);
+ const step=fitStride(1.94,.58);
  function analyst(dt){
   if(!talking)analystTime+=dt;
   const t=analystTime;
@@ -205,16 +207,17 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   const f=out?(time-6)/5:back?(time-20)/5:0;
   const k=.5-.5*Math.cos(f*Math.PI);
   const z=1.48+1.94*(out?k:back?1-k:time<6?0:1);
-  const turn=ease(f*6)*ease((1-f)*6);
+  // She turns on the spot before setting off, and turns to the bench as she arrives.
+  const there=time>5.15&&time<11.3,turn=there?ease((time-5.15)/.75)*ease((11.3-time)/.6):time>19.42?ease((time-19.42)/.7)*ease((25-time)/.6):0;
   operator.g.position.set(-2.645+.266*Math.sin(f*Math.PI),0,z);
-  const yaw=talking?Math.atan2(operator.g.position.x+X-position().x,z+Z-position().z):Math.PI*.5+(out?1:-1)*turn*1.57;
+  const yaw=talking?Math.atan2(operator.g.position.x+X-position().x,z+Z-position().z):Math.PI*.5+(there?1:-1)*turn*1.57;
   const diff=yaw-heading;heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt*6));
   operator.g.rotation.y=heading;
   operator.voiceLevel=talking?play.sound.amplitude():0;
   const run=walk?Math.sin(f*Math.PI):0;
   const job=time<5?'assay':time>11.5&&time<19.4?'clipboard':'';
   if(talking)operator.pose(clock,0,operator.talkingNow?'talk':'',clock,{carry:out?'bottle':null});
-  else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:k*1.94*2*Math.PI/.72,carry:out?'bottle':null,press:job==='assay'?runSwitch:null});
+  else operator.pose(clock,run,job,time<6?time:time-11.5,{phase:strideAngle(k*1.94,step),stride:step,left:(1-k)*1.94,carry:out?'bottle':null,press:job==='assay'?runSwitch:null});
   const pushed=ease((time-.4)/.32)*ease((1.12-time)/.38);
   rotor.lamp.position.x=-2.877-.007*pushed;rotor.lamp.updateMatrix();
   rotor.lamp.material.color.setHex(time<.7||time>20?0xffae41:0x53ffe0);

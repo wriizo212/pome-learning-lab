@@ -1,5 +1,6 @@
 import {fitHelmet,fitGlove} from './helmet.mjs?v=lab49';
-import {bindUniform,roundRoute,bootsOnGround,handContacts,rememberPath,returnToShift} from './pond-motion.mjs?v=lab49';
+import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_STRIDE} from './pond-motion.mjs?v=lab52';
+import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
 import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
 
@@ -15,7 +16,7 @@ const KIT_VEST={operator:0xe97835,sampler:0xe2c13a,tech:0x4f9fd8,handler:0x6fc06
  The plan is a pure function of time, so pausing, resuming and orbiting stay in sync.
 */
 
-const SPEED=.5,RAMP=.45,STRIDE=.72;
+const SPEED=.5,RAMP=.45,STRIDE=.72,CREW_STRIDE=.58;
 // Distance walked τ seconds into a leg, with gentle acceleration and braking.
 function walkDistance(step,τ){const V=SPEED,r=RAMP,d=step.dur;if(τ<=0)return 0;if(τ>=d)return step.len;if(τ<r)return .5*V*τ*τ/r;if(τ<d-r)return .5*V*r+V*(τ-r);const q=d-τ;return step.len-.5*V*q*q/r}
 function walkSpeed(step,τ){return Math.max(0,Math.min(1,τ/RAMP,(step.dur-τ)/RAMP))}
@@ -358,7 +359,7 @@ export function populate(scene, materials, arcade=false){
  function worker(spec,index){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
   const dark=kitDark;
-  const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[],grips=[];
+  const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[],toes=[],grips=[];
   const vest=mat(spec.person==='Nadia'?0x21998f:KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
   if(!rig)oval(torso,vest,0,.18,0,.149,.218,.092);
   box(torso,navy,0,.262,-.093,.008,.104,.009);box(torso,stripe,-.075,.276,-.083,.052,.029,.01);
@@ -417,7 +418,7 @@ export function populate(scene, materials, arcade=false){
    const hip=pivot(pelvis,s*.069,0,0),knee=pivot(hip,0,-.196,0);
    if(!rig){oval(hip,navy,0,-.097,0,.069,.133,.066);oval(knee,navy,0,-.089,0,.052,.113,.053)}
    if(rig){
-    const foot=pivot(knee,0,-.171,0);footwear.push(foot);
+    const foot=pivot(knee,0,-.171,0);footwear.push(foot);toes.push(pivot(foot,0,-.052,BALL));
     for(let j=0;j<4;j++)box(foot,dark,0,.022-j*.005,-.069-j*.01,.065,.006,.008);
     for(let j=0;j<5;j++)box(foot,dark,0,-.056,-.102+j*.035,j===0?.062:.076,.006,.012);
     box(hip,navy,s*.057,-.093,0,.026,.071,.086);
@@ -544,13 +545,13 @@ export function populate(scene, materials, arcade=false){
   }
   oval(mouth,mouthMat,0,0,0,.021,.004,.005);
   let talking=false;
-  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows,pupils]:[]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips])];
+  const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,eyes,mouth,...(jaw?[jaw,brows,pupils]:[]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips]),...toes];
   let chest=null;
   for(const j of joints){
    const m=mergeJoint(j,j===pelvis||j===torso||arms.some(pair=>pair.includes(j))||legs.some(pair=>pair.includes(j)));
    if(j===torso)chest=m
   }
-  if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms});chest=null}
+  if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms,toes});chest=null}
   if(rig){
    // Scale after binding so all facial pivots, glasses and the helmet follow.
    const height=[1.055,1.018,1.075,1.036,1.084,1.062,1.032][index%7];
@@ -578,10 +579,10 @@ export function populate(scene, materials, arcade=false){
    tagTex.needsUpdate=true}
 
   const props={},tools={};
-  const plant=rig?bootsOnGround({legs,boots:footwear,pelvis,torso}):null,grasp=rig?handContacts(arms,tools):null;
+  const plant=rig?plantedFeet({g,pelvis,legs,boots:footwear,toes}):null,grasp=rig?handContacts(arms,tools):null;
   let poseTime=-1;
   function rest(){
-   if(rig){for(const f of footwear)f.rotation.x=0;torso.position.y=.035}
+   if(rig){for(const f of footwear)f.rotation.set(0,0,0);for(const t of toes)t.rotation.x=0;torso.position.y=.035}
    pelvis.position.set(0,rig?.416:.48,0);pelvis.rotation.set(0,0,0);torso.rotation.set(0,0,0);head.rotation.set(0,0,0);
    for(const [h,k] of legs){h.rotation.set(0,0,0);k.rotation.set(0,0,0)}
    for(const [s,e] of arms){s.rotation.set(0,0,0);e.rotation.set(0,0,0)}
@@ -610,10 +611,10 @@ export function populate(scene, materials, arcade=false){
    rest();
    const [L,R]=arms;
    body(time,walk,job,τ,extra,L,R);
-   settle(time,walk);
+   settle(time,walk,rig?extra.pace??0:0);
    if(rig){
     const elapsed=time-poseTime,dt=elapsed>0&&elapsed<.25?elapsed:.016;poseTime=time;
-    plant(extra.phase??time*9,walk,extra.pace??!!extra.run,extra.grade||0,dt,job);
+    plant({phase:extra.phase,weight:extra.turning?0:walk,run:extra.pace??Number(!!extra.run),grade:extra.grade,dt,job,stride:extra.stride,left:extra.left,landing:extra.landing,up:extra.up});
     grasp(job,τ,dt,extra.tool,extra.press,extra.grip);
     // Both hands share a time step. Cache the damping factors across frames
     // with matching intervals without quantising the animation clock.
@@ -663,9 +664,10 @@ export function populate(scene, materials, arcade=false){
      pelvis.rotation.z=-load*.043;
      torso.rotation.z=load*(.06+.026*run);
      head.rotation.z=-load*.018;
-     head.rotation.y=drive*(.067+.095*run);
+     head.rotation.y=-drive*(.07+.095*run);
      head.rotation.x+=walk*.018*Math.sin(2*phase-.38);
-     pelvis.rotation.y=.088*drive;torso.rotation.y=-drive*(.17+.12*run);
+     // The hip follows the leading boot. The opposite shoulder and arm swing against it.
+     pelvis.rotation.y=-(.075+.03*run)*drive;torso.rotation.y=drive*(.15+.13*run);
      for(let i=0;i<2;i++){
       const arm=arms[i],push=(i?1:-1)*drive;
       arm[0].rotation.x=swing*push-.35*run;
@@ -688,7 +690,9 @@ export function populate(scene, materials, arcade=false){
     return;
    }
    switch(job){
-    case 'air':{const up=Math.max(-1,Math.min(1,(extra.vy||0)/3.6));for(const [i,[h,k]] of legs.entries()){h.rotation.x=(i?.15:.7)*(1-.4*up);k.rotation.x=-(i?.5:1.2)*(1-.3*up)}
+    case 'air':{const up=Math.max(-1,Math.min(1,(extra.vy||0)/3.6));for(const [i,[h,k]] of legs.entries()){
+      // Tuck on the way up, then reach for the ground before touchdown.
+      const tuck=rig?.5+.5*up:1-.35*up;h.rotation.x=(i?.12:.7)*tuck+(rig?.25:0);k.rotation.x=-(i?.5:1.2)*tuck-(rig?.5:0)}
      L[0].rotation.x=R[0].rotation.x=.4+.6*up;L[0].rotation.z=.6;R[0].rotation.z=-.6;L[1].rotation.x=R[1].rotation.x=.6;torso.rotation.x=-.12;head.rotation.x=.1;if(extra.carry)show(extra.carry);break}
     case 'talk':{if(extra.carry==='bottle')show('bottle');const emphasis=.32+.68*(actor.voiceLevel??.62),g1=emphasis*Math.max(0,Math.sin(τ*1.7)),g2=emphasis*Math.sin(τ*2.3);hands[1].rotation.y=.4+.36*g2;hands[1].rotation.z=.19+.23*g1;torso.rotation.y=-.09*g1;torso.rotation.x=-.038*emphasis;R[0].rotation.x=.3+.35*g1;R[1].rotation.x=.95+.25*g2;inward(1,.28);L[0].rotation.x=.12+.15*Math.max(0,Math.sin(τ*1.1+2));L[1].rotation.x=.4;
      if(extra.carry==='bottle'){R[0].rotation.x=.43;R[1].rotation.x=.78;inward(1,.1)}
@@ -818,8 +822,8 @@ export function populate(scene, materials, arcade=false){
   }
   // Blend from the previous pose so job changes and stops ease in, then add breath and blinks.
   const blendJoints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands],memory=blendJoints.map(j=>[j.rotation.x,j.rotation.y,j.rotation.z]);let memY=rig?.416:.48,memX=0,lastTime=null;
-  function settle(time,walk){
-   const dt=lastTime===null?1:time-lastTime;lastTime=time;const k=dt<0||dt>.5?1:1-Math.exp(-dt*(walk>0?16:9));
+  function settle(time,walk,pace=0){
+   const dt=lastTime===null?1:time-lastTime;lastTime=time;const k=dt<0||dt>.5?1:1-Math.exp(-dt*(walk>0?16+44*pace:9));
    blendJoints.forEach((j,i)=>{const m=memory[i];m[0]+=(j.rotation.x-m[0])*k;m[1]+=(j.rotation.y-m[1])*k;m[2]+=(j.rotation.z-m[2])*k;j.rotation.set(m[0],m[1],m[2])});
    memY+=(pelvis.position.y-memY)*k;memX+=(pelvis.position.x-memX)*k;pelvis.position.y=memY;pelvis.position.x=memX;
    const b=.83*Math.sin(time*(1.48+.08*index)+index)+.17*Math.sin(time*3.12+index);if(chest)chest.scale.set(1+.012*b,1+.006*b,1+.018*b);
@@ -1021,7 +1025,7 @@ export function populate(scene, materials, arcade=false){
    if(rig&&a.route?.length){
     r.offset-=gdt;returnToShift(a,gdt,terrain||returnGround);
     r.state.job='return';r.state.label='Returning to duty';a.tag.visible=tagsOn;a.setTag(r.state.label);
-    a.pose(t+r.phase0,1,'',t,{phase:a.returnPhase});continue
+    a.pose(t+r.phase0,1,'',t,{phase:a.returnPhase,stride:RETURN_STRIDE});continue
    }
    r.state.job=step.kind==='do'?step.job:'walk';r.state.label=step.label;r.state.τ=τ;r.state.step=step;
    if(reactor){
@@ -1038,14 +1042,16 @@ export function populate(scene, materials, arcade=false){
     const d=walkDistance(step,τ),p=pointAt(step,d),ahead=pointAt(step,Math.min(step.len,d+.35)),speed=walkSpeed(step,τ);
     a.g.position.set(p[0],terrain?terrain(p[0],p[1]):Y0+p[2],p[1]);
     const want=Math.hypot(ahead[0]-p[0],ahead[1]-p[1])>.02?faceTo(p,ahead):faceTo(step.segs.at(-1).a,step.segs.at(-1).b);
-    a.heading+=wrapAngle(want-a.heading)*k;a.g.rotation.y=a.heading;
+    // A person turns through a half circle in steps, not in one spin.
+    const swing=wrapAngle(want-a.heading)*k,most=rig&&dt>0&&dt<.5?dt*5.2:Infinity;
+    a.heading+=T.MathUtils.clamp(swing,-most,most);a.g.rotation.y=a.heading;
     const grade=T.MathUtils.clamp(((terrain?terrain(ahead[0],ahead[1]):Y0+ahead[2])-a.g.position.y)/.35,-.39,.39);
-    a.pose(t+r.phase0,rig?speed:.25+.75*speed,'',τ,{...step.opts,grade,phase:d/STRIDE*Math.PI*2,loaded:step.opts.tool==='rake'&&step===r.steps[1]});
+    a.pose(t+r.phase0,rig?speed:.25+.75*speed,'',τ,{...step.opts,grade,...(rig?{phase:strideAngle(d,step.stride??=fitStride(step.len,CREW_STRIDE)),stride:step.stride,left:step.len-d}:{phase:d/STRIDE*Math.PI*2}),loaded:step.opts.tool==='rake'&&step===r.steps[1]});
    }else{
     a.g.position.set(step.at[0],terrain?terrain(step.at[0],step.at[1]):Y0+(step.at[2]||0),step.at[1]);
     const turn=wrapAngle(step.h1-a.heading);a.heading+=turn*(dt<0||dt>.5?1:1-Math.exp(-dt*4.5));a.g.rotation.y=a.heading;
     // Small shuffling steps while turning on the spot, then the job pose.
-    if(Math.abs(turn)>.16){a.turnPhase=(a.turnPhase||0)+Math.abs(turn)*Math.max(0,dt)*9;a.pose(t+r.phase0,Math.min(.45,Math.abs(turn)),'',τ,{phase:a.turnPhase})}
+    if(Math.abs(turn)>.16){a.turnPhase=(a.turnPhase||0)+Math.abs(turn)*Math.max(0,dt)*9;a.pose(t+r.phase0,Math.min(.45,Math.abs(turn)),'',τ,{phase:a.turnPhase,turning:true})}
     else a.pose(t+r.phase0,0,step.job,τ);
    }
    // Glance at the player when they are close.

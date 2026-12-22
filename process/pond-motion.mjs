@@ -1,4 +1,5 @@
 import {workwear} from './workwear.mjs?v=lab49';
+import {strideAngle,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
 const clamp=T.MathUtils.clamp, TAU=Math.PI*2;
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -15,54 +16,6 @@ export function roundRoute(step,d,point){
   break
  }
  return point
-}
-
-// Ankle path in body space. In stance the boot travels backwards by the
-// distance the worker advances. The recovery arc clears the floor on swing.
-export function footCycle(phase,weight,run,uphill,out){
- const f=(phase/TAU%1+1)%1,stance=.48-.16*run,land=(.72+.43*run)*stance*.5/.89;
- const swing=clamp((f-stance)/(1-stance),0,1);
- const reach=f<stance?1-2*f/stance:2*smooth(swing)-1;
- const rise=Math.sin(Math.PI*swing)**2;
- out.forward=weight*reach*land;
- out.up=weight*rise*(.063+.055*run)+out.forward*uphill;
- // Heel strike, flat stance, toe-off, then a relaxed ankle through swing.
- const heel=.16*(1-smooth(f/.105))+.16*smooth((f-.91)/.09);
- const toe=smooth((f-stance+.115)/.115)*(1-smooth(swing/.5));
- out.roll=weight*(heel-(.22+.18*run)*toe-.18*rise);
- return out
-}
-
-export function bootsOnGround({legs,boots,pelvis,torso}){
- const feet=[{},{}];
- let amount=0;
- return function place(phase,weight,run,slope,dt,job){
-  const active=!job&&weight>0;
-  amount+=(Number(active)-amount)*(1-Math.exp(-dt*20));
-  if(job==='air')amount=0;
-  if(!active&&amount<.001)return;
-  const a=.196,b=.171;
-  if(active)for(let i=0;i<2;i++)footCycle(phase+i*Math.PI,weight,run,slope,feet[i]);
-  let hipY=.421-weight*(.024+.009*Math.cos(phase*2-.2));
-  for(const foot of feet){
-   if(foot.up===undefined)continue;
-   // Keep both leg targets inside the reach of the two-link chain.
-   hipY=Math.min(hipY,.058+foot.up+Math.sqrt(Math.max(0,(a+b-.001)**2-foot.forward**2)))
-  }
-  const adjust=(hipY-pelvis.position.y)*amount;
-  pelvis.position.y+=adjust;
-  // The torso inherits the pelvis. Counter-translating it here lifted the jacket off the belt.
-  for(let i=0;i<2;i++){
-   const [hip,knee]=legs[i],foot=feet[i],boot=boots[i];
-   const rollLift=Math.max(0,Math.sin(foot.roll)*(foot.roll>0?.045:-.12));
-   const height=hipY-.058-foot.up-rollLift+(i?1:-1)*.069*Math.sin(pelvis.rotation.z);
-   const r=clamp(Math.hypot(foot.forward,height),.095,a+b-.00001);
-   const bend=Math.acos(clamp((r*r-a*a-b*b)/(2*a*b),-1,1));
-   const lift=Math.atan2(foot.forward,height)+Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
-   hip.rotation.x+=(lift-hip.rotation.x)*amount;knee.rotation.x+=(-bend-knee.rotation.x)*amount;
-   boot.rotation.x=(bend-lift+foot.roll)*amount
-  }
- }
 }
 
 // Solve the elbow in the plane defined by the shoulder, grip and outward pole.
@@ -123,6 +76,17 @@ export function bindUniform(root,joints,material,outfit){
   joint.remove(part);geo.dispose()
  }
  if(outfit)workwear({positions,normals,colours,uv,indices,weights,faces},joints,outfit);
+ // Let each boot bend across the ball of the foot, soles and laces included.
+ if(outfit?.toes)for(const [i,foot] of outfit.footwear.entries()){
+  const from=joints.indexOf(foot),to=joints.indexOf(outfit.toes[i]),point=new T.Vector3();
+  matrix.copy(foot.matrixWorld).invert().multiply(root.matrixWorld);
+  for(let v=0;v<positions.length/3;v++){
+   let held=0;for(let k=v*4;k<v*4+4;k++)if(indices[k]===from)held+=weights[k];
+   if(held<.98)continue;
+   const share=smooth((BALL+.014-point.fromArray(positions,v*3).applyMatrix4(matrix).z)/.028);
+   if(share>0){indices.splice(v*4,4,from,to,0,0);weights.splice(v*4,4,1-share,share,0,0)}
+  }
+ }
  const geometry=new T.BufferGeometry();geometry.setIndex(faces);
  for(const [name,values,n] of [['position',positions,3],['normal',normals,3],['color',colours,3],['uv',uv,2],['skinWeight',weights,4]])
   geometry.setAttribute(name,new T.Float32BufferAttribute(values,n));
@@ -148,6 +112,7 @@ export function rememberPath(path,p){
  }
  path.push({x:p.x,z:p.z})
 }
+export const RETURN_STRIDE=.66;
 export function returnToShift(a,dt,ground){
  const path=a.route,p=a.g.position;
  let left=dt*.78,walked=0;
@@ -162,5 +127,6 @@ export function returnToShift(a,dt,ground){
   left-=move;walked+=move
  }
  p.y+=(ground(p.x,p.z,p.y)-p.y)*(1-Math.exp(-dt*16));a.g.rotation.y=a.heading;
- a.returnPhase=(a.returnPhase||0)+walked*TAU/.72
+ a.returnPhase=(a.returnPhase??strideAngle(0,RETURN_STRIDE))+walked*TAU/RETURN_STRIDE;
+ if(!path.length)a.returnPhase=undefined
 }

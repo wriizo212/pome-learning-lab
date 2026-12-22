@@ -35,7 +35,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  const label=document.createElement('label');label.textContent='Play as ';const role=document.createElement('select');world.roles.forEach((r,i)=>role.add(new Option((r.person?r.person+' · ':'')+r.name,i)));label.append(role);picker.parentElement.after(label);
  const listeners={};const on=(name,fn)=>(listeners[name]||=[]).push(fn),emit=(name,...a)=>(listeners[name]||[]).forEach(fn=>fn(...a));
  role.onchange=()=>{emit('role-change',player);player.g.visible=true;player.g.position.y=ground(pos.x,pos.z,baseY);player=world.roles[Number(role.value)].actor;pos=player.g.position;baseY=pos.y;heading=bodyYaw=player.g.rotation.y;setMode(picker.value==='orbit'?'third':picker.value)};
- let pace=0,sway=0,heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false;
+ let idle=1,pace=0,sway=0,heading=0,bodyYaw=0,tilt=.03,forward=0,turn=0,vertical=0,walkTime=0,stridePhase=0,lastStep=0,jumpY=0,vy=0,grounded=true,landing=0,stamina=1,action=null,held=null,jumpQueued=false;
  const vel=new T.Vector2(),baseFov=camera.fov,camPos=new T.Vector3(),camReady={v:false};
  let obstacles=arcade?[[-7.6,-5.8,-3.4,-1.8],[.75,1.05,-3.75,-3.45],[4.9,5.1,-3.4,-3.2],[-5.98,-5.9,-2.25,-.05],[-2.53,.7,-3.25,.02],[.53,4.73,-1.63,.96],[1.59,4.57,-4.21,-2.04],[-4.54,-.67,1.67,3.44],[4.95,5.45,-.42,1.02],
   [-7.62,-6.78,.05,2.1],[-7.65,-6.75,-1.95,-.7],[6.35,7.55,-1.05,-.05],[6.3,7.7,1.9,2.9],[4.62,5.08,-2.45,-2.15]]
@@ -133,16 +133,20 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   landing=Math.max(0,landing-dt*4);
   // Preserve the current foot phase when accelerating or releasing Shift.
   pace+=(T.MathUtils.smoothstep(speed,1.52,3.05)-pace)*(1-Math.exp(-dt*15));
+  // From a standstill, begin with one boot under the body and the other stepping out.
+  if(moved<=1e-4)idle+=dt;else{if(idle>.25){stridePhase=(Math.ceil(stridePhase/Math.PI/2)+.3)*Math.PI*2;lastStep=Math.floor(stridePhase/Math.PI)}idle=0}
   const run=pace>.5;stridePhase+=moved/(.72+.43*pace)*Math.PI*2;
   if(grounded&&moved>1e-4&&Math.floor(stridePhase/Math.PI)!==lastStep){lastStep=Math.floor(stridePhase/Math.PI);emit('step',{run,x:pos.x,z:pos.z})}
   walkTime+=dt;
+  // Ground height can change (platform to yard); step smoothly between levels.
+  // Face and stand first: the boots are placed from where the body really is.
+  baseY+=(ground(pos.x,pos.z,baseY)-baseY)*(1-Math.exp(-dt*12));
+  player.heading=bodyYaw;player.g.rotation.y=bodyYaw;pos.y=baseY+jumpY;
   const carry=held&&!longTools.has(held)?held:null,tool=held&&longTools.has(held)?held:null;
   if(action&&!aligning){action.t+=dt;player.pose(walkTime,0,action.job,action.t,{carry,press:approach?.target});if(action.t>=action.dur){const done=action.done;action=null;done?.()}}
-  else if(!grounded)player.pose(walkTime,0,'air',walkTime,{vy,carry});
+  else if(!grounded)player.pose(walkTime,0,'air',walkTime,{vy,carry,up:jumpY});
   else player.pose(walkTime,moved>1e-4?Math.min(1,speed/1.5):0,'',walkTime,{phase:stridePhase,run,pace,landing,carry,tool});
-  // Ground height can change (platform to yard); step smoothly between levels.
-  baseY+=(ground(pos.x,pos.z,baseY)-baseY)*(1-Math.exp(-dt*12));
-  player.heading=bodyYaw;player.g.rotation.y=bodyYaw;pos.y=baseY+jumpY;world.setPlayer?.(pos);
+  world.setPlayer?.(pos);
   // Camera: head-bob in first person, smooth over-the-shoulder follow in third person.
   const bob=grounded&&moved>1e-4?Math.sin(stridePhase*2)*(.015+.015*pace):0;
   sway+=(bob-sway)*(1-Math.exp(-dt*19));

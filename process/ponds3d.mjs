@@ -3,8 +3,8 @@ import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPa
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=shift26';
 import {frameBudget} from './frame-budget.mjs?v=shift34';
 import {warmShaders} from './warmup.mjs?v=shift26';
-import {populate} from './crew.mjs?v=lab49';
-import {explore} from './explore.mjs?v=pond38';
+import {populate} from './crew.mjs?v=lab52';
+import {explore} from './explore.mjs?v=lab52';
 import {pondsPlay} from './play.mjs?v=lab50';
 import {finishPlant} from './pond-detail.mjs?v=pond38';
 import {pondSection} from './pond-section.mjs?v=pond38';
