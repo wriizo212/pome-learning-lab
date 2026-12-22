@@ -34,4 +34,24 @@
 .depth-note button{float:right;margin-left:6px}
 .depth-note b{color:#d5ef92;font-size:16px}.ponds-view .depth-note p{font:14px/1.4 system-ui;color:#e6f2ea;margin:4px 0 0}
 @media(max-width:670px){.depth-ui button,.depth-ui select{padding:7px 8px;font-size:12px}.depth-ui .depth-note{padding:9px 12px}.ponds-view .depth-note p{font-size:12px}.depth-note b{font-size:14px}.depth-ui .depth-head{margin-top:9px}}
+.ponds-view .pond-clues{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(620px,96%);max-height:66%;overflow:auto;padding:10px 14px 12px;border-radius:14px;border:1px solid #97c4a5;background:linear-gradient(130deg,#0b2625fa,#123632f7);color:#eef9eb;font:14px/1.4 system-ui;z-index:13}
+.pond-clues[hidden],.pond-clues [hidden]{display:none!important}
+.pond-clues header{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;position:static;padding:0;background:none;border:0}
+.pond-clues header b{color:#d5ef92;font-size:13px;letter-spacing:0;white-space:nowrap}.pond-clues .dots{display:flex;gap:5px;margin-right:auto}
+.pond-clues .dots i{width:clamp(8px,1.6vw,16px);height:5px;border-radius:3px;background:#34584f}.pond-clues .dots .on{background:#d5ef92}.pond-clues .dots .now{background:#7fae83}
+.ponds-view .pond-clues p{margin:4px 0 0;font:14px/1.4 system-ui;color:#d3e6da;max-width:none}
+.ponds-view .pond-clues .clue{font-size:17px;font-weight:650;color:#fff;outline:0}
+.ponds-view .pond-clues .say{color:#fff}.ponds-view .pond-clues .say[data-good=false]{color:#ffd08a}.pond-clues .say:empty{display:none}
+.pond-clues nav{display:flex;flex-wrap:wrap;gap:7px;margin:5px 0 -12px;position:sticky;bottom:-12px;padding:5px 0 12px;background:#12342f;border:0}
+.ponds-view .pond-clues button{width:auto;min-height:40px;margin:0;padding:8px 13px;border-radius:9px;border:1px solid #52806f;background:#1c463e;color:#f0fff2;font:600 13.5px/1.25 system-ui;text-align:left;cursor:pointer}
+.ponds-view .pond-clues header button{min-height:32px;padding:5px 11px;font-size:12.5px}
+.ponds-view .pond-clues button:is(:hover,:focus-visible,.go){background:#cff18e;color:#15342a}
+.pond-clues .data{margin-top:7px;padding:8px 10px;border-radius:9px;background:#0a201f}.pond-clues .data b{font-size:13px;color:#bdd5ca}
+.pond-clues dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;margin:5px 0 0;align-items:center;font-size:13px}
+.pond-clues dt{color:#bdd5ca}.pond-clues dd{margin:0;position:relative;display:grid;gap:2px;padding-right:74px}
+.pond-clues dd i{display:block;height:7px;border-radius:4px;background:#4d8a7a}.pond-clues dd span{position:absolute;right:0;top:50%;transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.pond-clues .here{color:#d5ef92;font-weight:650}.pond-clues .here i{background:#cff18e}
+.ponds-view.in-clues :is(.reactor-caption,.learn-level,.learn-stages,.learn-guide,.play-quests,.play-status){display:none!important}
+.ponds-view.in-section .pond-clues{display:none}
+@media(max-width:620px){.ponds-view .pond-clues{max-height:66%;padding:8px 10px 12px}.ponds-view .pond-clues .clue{font-size:15px}.ponds-view .pond-clues p{font-size:13px}.ponds-view .pond-clues nav{gap:6px}.ponds-view .pond-clues nav button{flex:1 1 44%;padding:7px 9px;font-size:13px}}
 .ponds-view .play-stamina i{transform-origin:left center;will-change:transform;transition:none}

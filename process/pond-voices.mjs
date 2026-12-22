@@ -65,6 +65,7 @@ export const fieldNotes={
  'ponds:h2s':['Hydrogen sulphide','This gas can form in oxygen-free water. It can smell like rotten eggs. The green markers show its path through the air.'],
  'ponds:transfer':['Transfer chamber','Water passes between ponds through a pipe. The grille gives access to the chamber and the moving streaks show the direction of flow.'],
  'ponds:weir':['V-notch weir','A triangular opening concentrates the flow. The water level upstream of the notch helps the team estimate the discharge rate.'],
+ 'ponds:sludge pump':['Floating sludge pump','This pump floats on the anaerobic pond. It lifts settled sludge through a hose to the drying bed, which leaves more room for water.'],
  'ponds:gauge':['Level staff','Read the waterline against the bands. Switch on the storm to see the gap between the water and the bank shrink.'],
  'ponds:danger':['Deep water','The sloping banks lead into deep wastewater. Stay on the crest to inspect the water.'],
  'ponds:notice':['Effluent ponds','These are treatment ponds. Only authorised workers enter the operating area.'],

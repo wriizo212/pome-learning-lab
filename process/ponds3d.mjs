@@ -9,10 +9,13 @@ import {pondsPlay} from './play.mjs?v=lab56';
 import {finishPlant} from './pond-detail.mjs?v=pond38';
 import {pondSection} from './pond-section.mjs?v=pond38';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=pond38';
-import {pondWater} from './pond-water.mjs?v=pond38';
+import {pondSurface} from './pond-surface.mjs?v=lab56';
+import {pondClues} from './pond-clues.mjs?v=lab56';
+import {pick as words} from './words.mjs?v=lab55';
+import {pondWater} from './pond-water.mjs?v=lab56';
 import {fieldWork} from './pond-work.mjs?v=lab56';
 import {chemistryLens} from './pond-chemistry.mjs?v=pond38';
-import {fieldNotes,pondTalk} from './pond-voices.mjs?v=pond38';
+import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
 /*
  Conventional ponding system in 3D (shown when "Conventional ponds" is the pathway).
@@ -133,7 +136,11 @@ function mount(){
  const riverHit=add(new T.BoxGeometry(3.6,.3,20),new T.MeshBasicMaterial({visible:false}),11.4,.1,2.5,scene,false);riverHit.userData.stage=4;pickables.push(riverHit);
  label('RIVER',11.4,1.7,-3,1.4,4,'#bfe8f0');
  // River stones and reeds.
- const stoneGeo=new T.DodecahedronGeometry(1,0),stoneMat=mat(0x8c8676,.9);
+ const stoneGeo=new T.IcosahedronGeometry(1,2),stoneTex=texture(drawCanvas(128,(g,s)=>{g.fillStyle='#cfc9ba';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle=['#8f897b55','#f4efe255','#6f7a5a44'][i%3];const r=1+(i*37%5);g.fillRect(i*61%s,i*97%s,r,r*.7)}}),{repeat:[1,1]}),stoneMat=mat(0xa39c8a,.92,0,{map:stoneTex,bumpMap:stoneTex,bumpScale:.03});
+ // Worn boulders: broad flat faces with rounded edges.
+ {const p=stoneGeo.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let r=1;for(const [x,y,z,c] of [[.6,.7,.3,.8],[-.8,.4,.4,.76],[.2,-.5,.84,.82],[-.3,.5,-.8,.78],[.85,-.2,-.48,.8]])r=Math.min(r,c/Math.max(.01,v.x*x+v.y*y+v.z*z));p.setXYZ(i,v.x*r,v.y*r,v.z*r)}
+  const n=new T.Vector3(),q=new T.Vector3(),flat=stoneGeo.attributes.normal,sum={};stoneGeo.computeVertexNormals();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();(sum[k]??=new T.Vector3()).add(q.fromBufferAttribute(flat,i))}
+  for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();n.copy(sum[k]).normalize();flat.setXYZ(i,n.x,n.y,n.z)}}
  const river=new T.InstancedMesh(stoneGeo,stoneMat,70),o=new T.Object3D();
  for(let i=0;i<70;i++){const sd=i%2?1:-1;o.position.set(11.4+sd*(1.75+rnd()*.3),.02,-30+rnd()*60);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.12+rnd()*.15,.06+rnd()*.06,.1+rnd()*.15);o.updateMatrix();river.setMatrixAt(i,o.matrix)}river.receiveShadow=true;scene.add(river);
 
@@ -172,13 +179,14 @@ function mount(){
   const P={cx,w,d,surf,pts};ponds.push(P);return P;
  }
  const P1=pond(-4.2,5.2,4.4,waterMats.anaerobic,1),P2=pond(1.4,4.6,4.4,waterMats.facult,2),P3=pond(6.4,3.8,4.4,waterMats.aerobic,3);
- const riprap=new T.InstancedMesh(stoneGeo,mat(0x8a8473,.9),ponds.stones.length);ponds.stones.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.09+rnd()*.08,.05+rnd()*.05,.08+rnd()*.08);o.updateMatrix();riprap.setMatrixAt(i,o.matrix)});riprap.castShadow=true;riprap.receiveShadow=true;scene.add(riprap);
+ const riprap=new T.InstancedMesh(stoneGeo,stoneMat,ponds.stones.length);ponds.stones.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.09+rnd()*.08,.05+rnd()*.05,.08+rnd()*.08);o.updateMatrix();riprap.setMatrixAt(i,o.matrix)});riprap.castShadow=true;riprap.receiveShadow=true;scene.add(riprap);
  label('ANAEROBIC POND',-4.2,2.3,0,2,1,'#ffd39b');label('FACULTATIVE POND',1.4,2.3,0,2.1,2,'#e8f0a0');label('AEROBIC POND',6.4,2.3,0,1.8,3,'#bff5c8');
  // Floating scum rafts on the anaerobic pond (drift slowly), algae mats on the others.
  const crustShape=new T.Shape();
- for(let i=0;i<32;i++){const a=i*Math.PI/16,r=.63+rnd()*.37;crustShape[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+ // A torn mat with bays and tongues, not a star.
+ for(let i=0;i<64;i++){const a=i*Math.PI/32,r=.74+.13*Math.sin(a*3+.6)+.09*Math.sin(a*5+2)+.05*Math.sin(a*11)+(rnd()-.5)*.05;crustShape[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
  const crust=new T.InstancedMesh(new T.ShapeGeometry(crustShape),mat(0xddc8a9,.88,0,{map:scumTex,bumpMap:scumTex,bumpScale:.03}),37);
- for(let i=0;i<crust.count;i++){o.position.set(-4.2+(rnd()-.5)*3.8,WATER+.012,(rnd()-.5)*3);o.rotation.set(-Math.PI/2,0,rnd()*6);o.scale.set(.08+rnd()*.34,.04+rnd()*.18,1);o.updateMatrix();crust.setMatrixAt(i,o.matrix)}scene.add(crust);
+ for(let i=0;i<crust.count;i++){o.position.set(-4.2,-1,0);o.scale.setScalar(.0001);o.updateMatrix();crust.setMatrixAt(i,o.matrix)}scene.add(crust);
 
  /* ---------- mill, oil trap and pump house ---------- */
  const clad=mat(0xffffff,.55,.35,{map:texture(corrugated(TS,'#9fb2b0'),{repeat:[3,1]})}),roofM=mat(0xffffff,.5,.45,{map:texture(corrugated(TS,'#6f8186'),{repeat:[4,1]})});
@@ -194,6 +202,7 @@ function mount(){
   box(-8.9+sign*1.05,.22,-.2,.1,.38,1.41,cementMat)
  }
  extraInfo.push(['ponds:oil trap',[-8.9,.47,-.2],[2.1,.15,1.5]]);const trapTop=add(new T.PlaneGeometry(2,1.4),mat(0x7a4f22,.15,.25,{normalMap:ripple,normalScale:new T.Vector2(.15,.15)}),-8.9,.55,-.2,scene,false);trapTop.rotation.x=-Math.PI/2;
+ const trapHit=add(new T.BoxGeometry(2.3,.7,1.7),new T.MeshBasicMaterial({visible:false}),-8.9,.35,-.2,scene,false);trapHit.userData.stage=0;pickables.push(trapHit);
  for(const dx of [-.4,.35])box(-8.9+dx,.3,-.2,.06,.35,1.5,cementMat);
  const grating=mat(0x6b7472,.5,.6,{map:texture(drawCanvas(64,(g,s)=>{g.fillStyle='#4b5452';g.fillRect(0,0,s,s);g.strokeStyle='#9aa6a3';g.lineWidth=3;for(let i=0;i<s;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,s);g.stroke()}}),{repeat:[6,1]})});
  box(-8.9,.6,.72,2.3,.04,.42,grating);for(const x of [-10,-8.9,-7.8]){cyl(x,.62,.92,.02,.55,yellow)}pipe([-10,1.15,.92],[-7.8,1.15,.92],.022,yellow);pipe([-10,.88,.92],[-7.8,.88,.92],.018,yellow);
@@ -269,11 +278,8 @@ function mount(){
  const egretMat=mat(0xf6f4ee,.6),legMat=mat(0x2b2b28,.6);
  const egrets=[[5.3,1.3],[7.4,-1.2],[6.2,1.8]].map(([x,z],i)=>{const g=new T.Group();g.position.set(x,WATER-.05,z);g.rotation.y=i*2;g.scale.setScalar(.7);scene.add(g);const body=add(new T.SphereGeometry(.09,12,8),egretMat,0,.28,0,g);body.userData.info='ponds:egret';body.scale.set(1.6,1,1);const neck=new T.Group();neck.position.set(.11,.32,0);g.add(neck);add(new T.CylinderGeometry(.018,.022,.2,8),egretMat,0,.1,0,neck);add(new T.SphereGeometry(.03,10,8),egretMat,0,.21,0,neck);add(new T.ConeGeometry(.012,.09,6),mat(0xe6b33a,.5),.05,.21,0,neck).rotation.z=-Math.PI/2;for(const z of [-.03,.03])add(new T.CylinderGeometry(.007,.007,.24,5),legMat,0,.12,z,g);return {g,neck,o:i*1.3}});
  const live=[];
- const parcelPaths=[[[-10.9,1.0,-.2],[-10.1,1.0,-.2]],[[-7.8,.35,-.2],[-7.2,.35,-.2]],[[-7.2,.82,.8],[-6.2,.82,.8]],[[-1.55,.7,.8],[-.95,.7,.8]],[[3.65,.7,.8],[4.55,.7,.8]],[[9.0,.74,1.6],[9.9,.2,1.6]]];
- const parcels=new T.InstancedMesh(new T.SphereGeometry(.05,8,6),mat(0x8a5a2a,.4,0,{emissive:0x2a1400}),parcelPaths.length*3);parcels.frustumCulled=false;scene.add(parcels);
- live.push((dt,t)=>{parcelPaths.forEach(([a,b],i)=>{for(let k=0;k<3;k++){const f=(t*.35+k/3+i*.13)%1;o.position.set(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+.06,a[2]+(b[2]-a[2])*f);o.rotation.set(0,0,0);o.scale.setScalar(1);o.updateMatrix();parcels.setMatrixAt(i*3+k,o.matrix)}});parcels.instanceMatrix.needsUpdate=true});
  // Methane: bubbles swell and pop leaving ripple rings, then drift up as CH4 (and a little H2S).
- const bubbles=new T.InstancedMesh(new T.SphereGeometry(1,12,8),mat(0xd8dccb,.15,.1,{transparent:true,opacity:.75}),60);{const z=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<60;i++)bubbles.setMatrixAt(i,z)}scene.add(bubbles);
+ const bubbles=new T.InstancedMesh(new T.SphereGeometry(1,18,8,0,Math.PI*2,0,Math.PI/2),mat(0xb79a72,.07,.05,{transparent:true,opacity:.46,envMapIntensity:1.6,depthWrite:false}),60);bubbles.renderOrder=2;{const z=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<60;i++)bubbles.setMatrixAt(i,z)}scene.add(bubbles);
  const bub=Array.from({length:60},()=>({x:-4.2+(rnd()-.5)*4.2,z:(rnd()-.5)*3.4,ph:rnd(),sp:.4+rnd()*.6}));
  const ringGeo=new T.RingGeometry(.7,1,20);ringGeo.rotateX(-Math.PI/2);const rings=new T.InstancedMesh(ringGeo,new T.MeshBasicMaterial({color:0xd8d2bf,transparent:true,opacity:.35,depthWrite:false}),60);rings.frustumCulled=false;scene.add(rings);
  function textTex(t,color){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.font='bold 38px Arial';g.textAlign='center';g.fillStyle='rgba(0,0,0,.45)';g.fillText(t,66,46);g.fillStyle=color;g.fillText(t,64,44);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
@@ -335,6 +341,7 @@ function mount(){
  const updateGrove=crownLOD(scene,nearMesh,palmsMid);
  const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid);
  const water=pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
+ const surface=pondSurface({scene,ponds,crust,bubbles,rings,sites:bub,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,palmRows:[...nearPalms.filter(p=>p[1]<-8).map(([x,z])=>[x+1.3,z-.1]),[-14.2,5],[15.1,.8],[15,4.7]]});
  const works=fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water});
  const lift=finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake});
  premiumSurfaces(scene,tier,renderer);mergeStatic(stat);
@@ -347,14 +354,15 @@ function mount(){
 
  /* ---------- camera, picking, controls ---------- */
  const goal=new T.Vector3(-1,.53,0),look=goal.clone();let yaw=.23,pitch=.69,dist=22.6,sy=yaw,sp2=pitch,sd=dist;
- function home(){goal.set(-1,.53,0);yaw=.23;pitch=.69;dist=22.6;select.value='';caption.textContent='Conventional ponds · open to the air';}
+ // On a narrow screen step back until every pond fits.
+ function home(){goal.set(-1,.53,0);yaw=.23;pitch=.69;dist=Math.max(22.6,Math.min(34,27*canvasEl.clientHeight/Math.max(1,canvasEl.clientWidth)));select.value='';caption.textContent='Conventional ponds · open to the air';}
  function inspect(i,focus=false){const s=STAGES[i];if(!s)return home();select.value=String(i);goal.set(...s.at);dist=focus?s.d*.74:s.d;pitch=focus?.95:.71;yaw=.25;caption.textContent=s.text;budget.refreshShadows()}
  select.onchange=()=>select.value===''?home():inspect(+select.value);
  let drag=null,moved=0;const ray=new T.Raycaster();
  const orbit=(dx,dy)=>{yaw-=dx;pitch=Math.max(.12,Math.min(1.35,pitch+dy))};
- function pick(u,v){if(play.handleClick(u,v))return;ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)inspect(hit.object.userData.stage)}
+ function pick(u,v){if(clues.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)clues.tap(hit.object.userData.stage);return}if(play.handleClick(u,v))return;ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)inspect(hit.object.userData.stage)}
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
- let stormT=0;
+ let stormT=0,quiet=false,lift2=0;
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
   const a=world.roles[i].actor;goal.copy(a.g.position);goal.y+=.735;dist=2.22;pitch=.18;
   yaw=i===0&&a.g.position.z<2?.15:i===2?1.37:a.heading+Math.PI+.42;
@@ -366,6 +374,14 @@ function mount(){
  const labelsButton=document.createElement('button');labelsButton.textContent='Labels';labelsButton.setAttribute('aria-pressed','true');
  labelsButton.onclick=()=>{const on=labelsButton.getAttribute('aria-pressed')!=='true';labelsButton.setAttribute('aria-pressed',on);labels.forEach(s=>s.visible=on)};
  view.querySelector('[data-act=mol]').after(labelsButton);
+ const flowButton=document.createElement('button');flowButton.dataset.noi18n='';flowButton.setAttribute('aria-pressed','false');
+ const nameFlow=()=>flowButton.textContent=words('Flow path|Laluan air');addEventListener('pome-lang',nameFlow);nameFlow();
+ flowButton.onclick=()=>{const on=!surface.flow;surface.showFlow(on);flowButton.setAttribute('aria-pressed',on);if(on){home();caption.dataset.noi18n='';caption.textContent=words('Follow the arrows: mill → oil trap → anaerobic → facultative → aerobic → river|Ikut anak panah: kilang → perangkap minyak → anaerobik → fakultatif → aerobik → sungai')}else home()};
+ labelsButton.after(flowButton);
+ const clues=pondClues({view,surface,home,visitor,play,labels:on=>{quiet=!on},inspect:key=>{
+  const s={trap:0,anaerobic:1,facultative:2,aerobic:3,outlet:4}[key];inspect(s);
+  if(key==='outlet'){goal.set(9.5,.3,1.6);dist=6}
+ }});
  visitor.on('mode',mode=>{caption.hidden=mode!=='orbit'});
  const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
  const chat=view.querySelector('.play-talk');
@@ -397,7 +413,7 @@ function mount(){
  if(auto&&reduced)budget.flight(true,false);
  warmShaders(renderer,scene,camera);
  let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(view);
- const m4=new T.Object3D();
+ 
  function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(new T.Vector3(-10,16,9))}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.set(-10,16,9)}cam.updateProjectionMatrix();budget.refreshShadows()}
  let lastFit=new T.Vector3(1e9,0,0);
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden){budget.idle();last=now;return}
@@ -410,13 +426,12 @@ function mount(){
   if(storm){rainGeo.setDrawRange(0,reduced?RN:2*RN);const p=rainGeo.attributes.position;for(let i=0;i<RN;i++){let y=p.array[i*6+1]-dt*14;if(y<0)y+=12;p.array[i*6+1]=y;p.array[i*6+4]=y-.45}p.needsUpdate=true}
   sun.intensity=2.2*(1-.55*stormT);hemi.intensity=1.02*(1-.3*stormT);
   for(const p of ponds)p.surf.position.y=p.surf.userData.base+stormT*.12;
-  crust.position.set(.055*Math.sin(time*.33),stormT*.12,.045*Math.cos(time*.22));crust.visible=!lens.C.root.visible;
+  crust.visible=!lens.C.root.visible;
   const over=stormT>.7;spill.material.opacity=Math.max(0,(stormT-.7)*2.7);alert.hidden=!over;
   riverMat.color.copy(riverClean).lerp(riverDirty,Math.max(0,(stormT-.7)*1.7));
-  if(bubbles.visible){bub.forEach((b,i)=>{const f=(b.ph+time*b.sp*.4)%1;m4.position.set(b.x,P1.surf.position.y+.02,b.z);m4.rotation.set(0,0,0);m4.scale.setScalar(f<.8?.02+f*.07:.0001);m4.updateMatrix();bubbles.setMatrixAt(i,m4.matrix);
-    const rf=f<.8?0:(f-.8)/.2;m4.position.y=P1.surf.position.y+.015;m4.scale.setScalar(rf>0?.05+rf*.35:.0001);m4.updateMatrix();rings.setMatrixAt(i,m4.matrix)});bubbles.instanceMatrix.needsUpdate=true;rings.instanceMatrix.needsUpdate=true;
+  if(bubbles.visible){
    gas.forEach(s=>{const f=(s.userData.o+time*.06)%1;s.position.set(s.userData.x+Math.sin(time*.5+s.userData.o*9)*.4,.9+f*4,s.userData.z+f*1.2);const k=.55+f*.4;s.scale.set(k,k*.5,1);s.material.opacity=f<.15?f/.15:1-(f-.15)/.85})}
-  water.step(time,stormT,play.sound);
+  water.step(time,stormT,play.sound);surface.step(dt,time,stormT);
   smoke.forEach(s=>{const f=(s.userData.o+time*.05)%1;s.position.set(-11.4+f*2.5,4.9+f*4,-2.1+f*1.2);s.scale.setScalar(.6+f*2.4);s.material.opacity=.45*(1-f)});
   egrets.forEach(e=>{const c=(time*.4+e.o)%4;e.neck.rotation.z=c<.5?-.9*Math.sin(c/.5*Math.PI):.1*Math.sin(time*2+e.o);e.g.position.y=P3.surf.position.y-.05});
   birds.forEach(b=>{const a=b.a+time*.25;b.g.position.set(-1+Math.cos(a)*b.r,b.h+.3*Math.sin(time+b.a),Math.sin(a)*b.r*.6);b.g.rotation.y=-a;const fl=.6*Math.sin(time*9+b.a*4);b.w1.rotation.z=fl;b.w2.rotation.z=-fl});
@@ -426,10 +441,13 @@ function mount(){
   lift(time);
   const k=1-Math.exp(-dt*6);sy+=(yaw-sy)*k;sp2+=(pitch-sp2)*k;sd+=(dist-sd)*k;look.lerp(goal,k);
   if(!walking){camera.position.set(look.x+sd*Math.cos(sp2)*Math.sin(sy),look.y+sd*Math.sin(sp2),look.z+sd*Math.cos(sp2)*Math.cos(sy));camera.lookAt(look)}else look.copy(visitor.position);
+  // Slide the picture up while a question panel covers the lower part of the view.
+  const cover=clues.active?clues.cover/2:0;lift2+=(cover-lift2)*k;
+  if(lift2>.5)camera.setViewOffset(w,h,0,lift2,w,h);else if(camera.view?.enabled)camera.clearViewOffset();
   // HD when close: shadows fitted tightly around what you are looking at.
   const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
-  const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden;
+  const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;
   for(const s of labels){
    const distance=s.position.distanceTo(camera.position);
    s.visible=labelled&&distance>1.5;
@@ -443,5 +461,5 @@ function mount(){
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display=''});
- if(new URLSearchParams(location.search).has('debug'))window.__ponds={renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))window.__ponds={surface,clues,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }

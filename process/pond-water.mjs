@@ -1,63 +1,142 @@
 import * as T from './three.module.min.js';
 import {mergeStatic} from './life.mjs?v=shift26';
+import {basins} from './pond-route.mjs?v=lab56';
 
-// Blend a second, counter-moving normal field with local paddle wakes and storm rings.
-// All ripples share a simulation clock. No per-frame texture painting.
+// Water for each stage: a route-bound current, local rings, a wet shoreline and foam.
+// All surfaces share a simulation clock. No per-frame texture painting.
 export function pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo}){
  const clock={value:0},rain={value:0};
+ // Every surface reads the same route table: water spreads from the inlet that really
+ // feeds this basin and gathers at the outlet that really drains it.
  function current(m,stage){
+  const b=basins[stage],river=!b;
   m.transparent=true;m.depthWrite=false;
   m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{pondT:clock,rainStrength:rain,reach:{value:stage}});
+   Object.assign(s.uniforms,{pondT:clock,rainStrength:rain,
+    ports:{value:b?new T.Vector4(...b.in,...b.out):new T.Vector4(9.9,1.6,11.4,-60)},
+    bank:{value:b?new T.Vector4(b.cx,b.cz,b.w/2-b.r,b.d/2-b.r):new T.Vector4(11.4,0,1.8,99)},
+    corner:{value:b?b.r:0},pace:{value:b?b.pace:.95}});
    s.vertexShader='varying vec2 site;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nsite=(modelMatrix*vec4(transformed,1.)).xz;');
-   s.fragmentShader=`varying vec2 site;
-    uniform float pondT,rainStrength,reach;
-    float wake(vec2 p){float d=length(p*vec2(.78,1.25));return exp(-2.75*d)*(.73+.27*cos(d*34.-pondT*12.));}
+   s.fragmentShader='#define REACH '+stage+'\n'+`varying vec2 site;
+    uniform float pondT,rainStrength,corner,pace;
+    uniform vec4 ports,bank;
+    float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    // Value noise with its slope, so waves need no texture and never show a repeat.
+    vec3 ns(vec2 p){
+     vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),du=6.*f*(1.-f);
+     float a=hs(i),b=hs(i+vec2(1,0)),c=hs(i+vec2(0,1)),k=a-b-c+hs(i+1.);
+     return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,du*(vec2(b-a,c-a)+k*u.yx));
+    }
+    vec2 chop(vec2 p,float t,float px){
+     const mat2 m=mat2(.8,-.6,.6,.8);
+     vec2 g=ns(p*2.3+vec2(t*.31,-t*.22)).yz*.9;
+     p=m*p;g+=ns(p*5.7+vec2(-t*.62,t*.41)).yz*m*1.05*(1.-smoothstep(.12,.42,px*5.7));
+     p=m*p;g+=ns(p*13.1+vec2(t*.9,t*.77)).yz*m*m*.95*(1.-smoothstep(.12,.42,px*13.1));
+     return g;
+    }
+    // Rings that really start where something hits the water.
+    vec2 ringsFrom(vec2 p,vec2 at,float reach,float f){
+     vec2 d=p-at;float l=length(d)+1e-4;
+     return d/l*cos(l*f-pondT*9.)*exp(-l*reach);
+    }
    `+s.fragmentShader.replace('#include <map_fragment>',`
     float t=pondT;
     vec2 p=site;
-    vec2 drift=.012*vec2(sin(p.y*5.+t*.65)+sin(p.x*2.5-t*.4),cos(p.x*5.-t*.5));
-    vec2 flowUV=vNormalMapUv*1.63+vec2(-t*.052,t*.067)+drift;
-    vec2 flow=(texture2D(normalMap,flowUV).rg-.5)*3.8;
-    float grain=fract(52.982*fract(dot(floor(280.*(p+drift)),vec2(.06711,.00584))));
-    float turbulence=0.;
-    float jet=0.;
-    if(reach<4.){
-      float inlet=reach==1.?-5.88:reach==2.?-.29:5.22;
-      vec2 offset=p-vec2(inlet,.8);
-      jet=wake(offset+flow*.084);
-      // Keep discharge wakes asymmetric, including trailing foam.
-      jet+=.22*exp(-length(offset*vec2(2.,6.)))*smoothstep(-.22,.20,offset.x);
-    }
-    if(reach==3.){
-      turbulence=wake(p-vec2(5.6,-.52)+flow*.18)+wake(p-vec2(7.2,1.38)+flow*.18);
-    }else if(reach==4.){turbulence=wake(p-vec2(9.86,1.6)+flow*.25);}
-    #ifdef USE_MAP
-      vec2 uvP=vMapUv+drift*(reach==1.?.21:1.)+flow*.04;
-      diffuseColor*=texture2D(map,uvP);
-      diffuseColor.rgb*=.85+.19*smoothstep(-.25,.25,flow.x);
+    float px=length(fwidth(p));
+    #if REACH==4
+     vec2 vel=vec2(.09*sin(p.y*1.3),-1.);
+     float sd=abs(p.x-bank.x)-bank.z;
+    #else
+     vec2 a=p-ports.xy,b=p-ports.zw;
+     vec2 vel=a/(dot(a,a)+.06)-b/(dot(b,b)+.06);
+     vel/=max(1.,length(vel)*1.1);
+     vec2 q=abs(p-bank.xy)-bank.zw;
+     // The bank slopes, so the waterline lies inside the crest.
+     float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-corner+(REACH==0?0.:.165);
     #endif
-    if(reach==4.){
-      float downstream=1.6-p.y;
-      float centre=9.77+clamp(downstream*.24,0.,1.7)+.21*sin(downstream*2.1-t*.6);
-      float edge=abs(p.x-centre+flow.x*.48);
-      float plume=(1.-smoothstep(.08,.52+max(0.,downstream)*.12,edge))*smoothstep(-.38,.16,downstream);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.112,.034),plume*smoothstep(.64,1.,rainStrength));
-    }
-    if(reach==0.){
-      jet=wake(p-vec2(-9.68,-.2)+flow*.045);
-      float film=.5+.5*sin(40.*p.y+12.*p.x+flow.x*6.-t*.7);
-      diffuseColor.rgb+=film*vec3(.049,.023,.009);
-    }
-    if(reach==4.){
-      float edgeWet=smoothstep(1.28,1.82,abs(p.x-11.4)+flow.x*.18);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.103,.051),edgeWet*.58);
-      float crest=smoothstep(.16,.4,flow.x+flow.y+.08*sin(p.y*19.+t*4.));
-      diffuseColor.rgb+=crest*vec3(.069,.12,.14);
-    }
+    // Two overlapping phases carry the pattern along the current without stretching it.
+    float ph=fract(t*.16),ph2=fract(ph+.5),mixer=abs(1.-2.*ph);
+    vec2 run=vel*pace*1.7;
+    vec2 pa=p-run*(ph-.5),pb=p-run*(ph2-.5)+7.31;
+    vec2 slope=mix(chop(pa,t,px),chop(pb,t,px),mixer);
+    vec3 na=ns(pa*9.),nb=ns(pb*9.);
+    float speck=mix(ns(pa*31.).x,ns(pb*31.).x,mixer);
+    float patchy=mix(na.x,nb.x,mixer);
+    float wobble=.05*(patchy-.5);
+    float shallow=smoothstep(-.62,-.02,sd+wobble*2.);
+    float lap=.012*sin(t*1.3+p.x*2.1+p.y*1.7);
+    float line=1.-smoothstep(.0,.055+.05*patchy,abs(sd+.045+lap+wobble));
+    float turbulence=0.,glare=.5;
+    vec2 local=vec2(0.);
+    #if REACH==4
+     float jet=0.;
+     vec2 w=p-vec2(9.95,1.6);
+     turbulence=1.25*exp(-2.1*length(w*vec2(.9,1.1)))+.55*exp(-abs(w.x-.25+.18*w.y)*3.6)*smoothstep(.25,-.2,w.y)*exp(w.y*.62);
+     local=ringsFrom(p,vec2(9.95,1.6),2.4,24.)*.9;
+     float roughen=.62;
+    #else
+     float jet=1.15*exp(-3.1*length(a*vec2(.85,1.15)))+.3*exp(-abs(a.y+slope.x*.03)*7.)*smoothstep(-.1,.25,a.x)*exp(-a.x*1.5);
+     local=ringsFrom(p,ports.xy,1.9,27.)*(REACH==0?.25:.8);
+    #endif
+    #if REACH==0
+     float roughen=.12;
+    #elif REACH==1
+     float roughen=.17;
+    #elif REACH==2
+     float roughen=.3;
+    #elif REACH==3
+     float roughen=.56;
+     for(int i=0;i<2;i++){
+      vec2 c=i==0?vec2(5.6,-.72):vec2(7.2,1.18);
+      vec2 e=p-c;
+      turbulence+=1.2*exp(-2.5*length(e*vec2(1.15,1.)))+.5*exp(-abs(e.x)*3.4)*smoothstep(-.1,.3,e.y)*exp(-e.y*1.4);
+      local+=ringsFrom(p,c,1.25,22.)*.8;
+     }
+    #endif
+    #ifdef USE_MAP
+      vec2 k=(vMapUv-floor(vMapUv));
+      #if REACH==4
+       vec4 skin=texture2D(map,vMapUv);
+      #else
+       vec2 size=2.*(bank.zw+corner);
+       vec2 toUV=vec2(1.3,1.1)/size;
+       vec4 skin=mix(texture2D(map,vMapUv+(pa-p)*toUV+slope*.0016),texture2D(map,vMapUv+(pb-p-7.31)*toUV+slope*.0016+.37),mixer);
+      #endif
+      diffuseColor*=skin;
+      float film=smoothstep(.12,.42,dot(skin.rgb,vec3(.4,.45,.15)));
+    #else
+      float film=0.;
+    #endif
+    #if REACH==0
+     float sheen=.5+.5*sin(26.*p.y+9.*p.x+slope.x*2.6-t*.5);
+     diffuseColor.rgb+=sheen*vec3(.058,.027,.010);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.19,.055),smoothstep(.52,.74,patchy)*.5);
+     vec3 mud=vec3(.11,.066,.03),froth=vec3(.62,.44,.24);float edging=.75;
+    #elif REACH==1
+     vec3 mud=vec3(.083,.052,.026),froth=vec3(.52,.40,.25);float edging=.95;
+    #elif REACH==2
+     vec3 mud=vec3(.17,.15,.06),froth=vec3(.66,.68,.45);float edging=.55;
+    #elif REACH==3
+     vec3 mud=vec3(.15,.2,.1),froth=vec3(.83,.9,.8);float edging=.75;
+    #else
+     vec3 mud=vec3(.17,.15,.085),froth=vec3(.82,.9,.88);float edging=.4;
+     float downstream=1.6-p.y;
+     float centre=9.77+clamp(downstream*.24,0.,1.7)+.21*sin(downstream*2.1-t*.6);
+     float plume=(1.-smoothstep(.08,.52+max(0.,downstream)*.12,abs(p.x-centre+slope.x*.05)))*smoothstep(-.38,.16,downstream);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.112,.034),plume*smoothstep(.64,1.,rainStrength));
+     // Faster water in the middle carries long, pale streaks downstream.
+     float streak=ns(vec2(p.x*9.+.3*sin(p.y),p.y*.7+t*.62)).x;
+     diffuseColor.rgb*=.8+.42*streak*(1.-shallow*.7);
+    #endif
+    diffuseColor.rgb=mix(diffuseColor.rgb,mud,shallow*.78);
+    // Scum is pushed along the current and collects on the bank near the outlet.
+    float gather=.45+.55*smoothstep(ports.x,ports.z,p.x);
+    float shoreFoam=line*edging*gather*smoothstep(.34,.62,speck*.55+patchy*.55);
     turbulence+=jet;
-    float foam=smoothstep(.15,.52,turbulence*(.34+grain+flow.y));
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.89,.78),foam);
+    float cells=.55*speck+.45*patchy;
+    float foam=smoothstep(.5,.78,turbulence*.5+cells*.72-.07)*min(1.,turbulence*2.2);
+    foam=max(foam,shoreFoam*.86);
+    diffuseColor.rgb=mix(diffuseColor.rgb,froth*(.6+.5*speck),foam*.88);
     vec2 cell=p*3.6;
     float ring=0.;
     if(rainStrength>.001){
@@ -68,14 +147,18 @@ export function pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,stee
      ring=(1.-smoothstep(.0,.05,abs(d-.45*phase)))*(1.-phase)*rainStrength;
      diffuseColor.rgb+=ring*.09;
     }
-    diffuseColor.rgb+=vec3(.28,.42,.46)*smoothstep(.21,.51,flow.x+flow.y+drift.y)*.31;
-   `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    normal=normalize(normal+mat3(viewMatrix)*vec3(flow.x,0.,flow.y)*(.24+foam+rainStrength*.27)
-      +mat3(viewMatrix)*vec3(fract(cell).x-.5,0.,fract(cell).y-.5)*ring);
+    vec2 tilt=slope*(roughen*(1.-.55*film*(REACH==1?1.:.5))+turbulence*.35+rainStrength*.3)*.17+local*.13;
+    tilt*=1.-.75*foam;
+   `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+    roughnessFactor=mix(roughnessFactor+(REACH==1?.38:.12)*film,.86,max(foam,shallow*.35));
+   `).replace('#include <normal_fragment_maps>',`
+    vec3 up=normalize(vec3(-tilt.x,1.,-tilt.y)+vec3(fract(cell).x-.5,0.,fract(cell).y-.5)*ring);
+    normal=normalize(mat3(viewMatrix)*up);
     float facing=clamp(1.-dot(normalize(vViewPosition),normal),.0,1.);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.38,.6,.66),facing*facing*facing*.49);`);
+    float skyward=facing*facing*facing;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.57,.64),skyward*(REACH==1?.26:.5)*(1.-foam)*(1.-.5*shallow));`);
   };
-  m.customProgramCacheKey=()=>'pond-current-2';
+  m.customProgramCacheKey=()=>'pond-current-3-'+stage;
  }
  for(const [i,p] of ponds.entries()){current(p.surf.material,i+1);p.surf.renderOrder=1}
  current(riverMat,4);current(trapTop.material,0);
