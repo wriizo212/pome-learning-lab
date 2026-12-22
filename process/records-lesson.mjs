@@ -3,7 +3,8 @@ import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab49';
 import {recordCase,recordCSV,prompts,pressPose} from './records-state.mjs?v=lab49';
 
-export function recordsLesson({ui,operator,reception,play,quiet,exit,back,speak,hush}){
+const over=[0,.04,0];
+export function recordsLesson({contact,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const {printer}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel records-panel';
  panel.innerHTML=`<small>10 / INDEPENDENT REPORTS</small><h3></h3>
@@ -11,8 +12,8 @@ export function recordsLesson({ui,operator,reception,play,quiet,exit,back,speak,
  <p aria-live="polite"></p><div class="ho-choices"></div><div class="ho-status" role="status"></div>`;
  ui.append(panel);
  const find=s=>panel.querySelector(s),menu=find('.ho-choices'),message=find('.ho-status'),voice=find('.ho-voice');
- const cards=[],keys=[],project=new T.Vector3(),motion={},wrist=new T.Vector3(),palm=new T.Quaternion();
- const pose={press:wrist,grip:0,aim:0,lift:0},hold=new T.Quaternion().setFromEuler(new T.Euler(.07,-Math.PI/2,0,'YXZ'));
+ const cards=[],keys=[],project=new T.Vector3(),motion={},fingers={flat:[1,1],point:0,wrap:0};
+ const pose={grip:0,aim:0,lift:0,desk:fingers};
  let task,phase='',elapsed=0,mask=0,slot=0,line=0,prediction,printed=false,clicked=false,response=0,right=false;
  const letter=i=>task.rows[i].name;
  for(let i=0;i<2;i++){
@@ -111,7 +112,8 @@ export function recordsLesson({ui,operator,reception,play,quiet,exit,back,speak,
   reception.settling(true);reception.column.stand.visible=false;reset()
  }
  function close(){
-  hush();phase='';panel.hidden=true;printer.root.visible=false;keys.forEach(b=>b.hidden=true);
+  if(phase==='printing')printer.move(slot,pressPose(0,motion));
+  elapsed=0;hush();phase='';panel.hidden=true;printer.root.visible=false;keys.forEach(b=>b.hidden=true);
   title.textContent=original;operator.gazeX=operator.gazeY=null;reception.settling(false);ui.setAttribute('aria-label','Sample handover')
  }
  function update(dt,clock){
@@ -125,17 +127,15 @@ export function recordsLesson({ui,operator,reception,play,quiet,exit,back,speak,
   // Look at the key before reaching, then follow the report up the guide.
   const track=look*T.MathUtils.smoothstep(elapsed,1.01,1.48);
   const focus=look*(.255-keyX[slot])+track*(keyX[slot]-paperX[slot]);
-  operator.g.position.set(-2.335+.017*reach,0,2.75-.255+(.145-keyX[slot])*.42*reach);
+  operator.g.position.set(-2.335+.017*reach,0,2.75-.255+(.018-(keyX[slot]-keyX[0])*1.2)*reach);
   operator.g.rotation.y=-Math.PI/2-.112*focus;
   operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
   operator.gazeX=.009*focus;operator.gazeY=-.003*look+.002*track*feed;
   pose.grip=reach;pose.aim=focus;pose.lift=track*feed;pose.look=look;
-  wrist.set(X-2.127,Y+base+keyTop+.065-.018*drop,Z+2.75-keyX[slot]+.002);
+  fingers.point=T.MathUtils.smoothstep(reach,.1,.6);
   operator.pose(clock,0,'print',clock,pose);
-  if(reach>0){
-   const joint=operator.hands[1];joint.parent.getWorldQuaternion(palm);
-   joint.quaternion.slerp(palm.invert().multiply(hold),reach)
-  }
+  contact.touch(0,contact.rest(0,.38));
+  contact.touch(1,contact.rest(1,.12,.716,0,-.14),contact.key(keyX[slot],base+keyTop-.018*drop,-.01),reach,1,over);
   response=Math.max(0,response-dt);
   if(response&&!quiet.matches){
    const k=.102*Math.sin(response*Math.PI*3)*Math.sin(response*Math.PI);

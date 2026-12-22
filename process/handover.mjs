@@ -1,10 +1,11 @@
-import {recordsLesson} from './records-lesson.mjs?v=lab49';
-import {lightLesson} from './light-lesson.mjs?v=lab49';
+import {recordsLesson} from './records-lesson.mjs?v=lab53';
+import {lightLesson} from './light-lesson.mjs?v=lab53';
 import {scenarios} from './settling-state.mjs?v=lab49';
-import {settlingLesson} from './settling.mjs?v=lab49';
+import {settlingLesson} from './settling.mjs?v=lab53';
 import * as T from './three.module.min.js';
 import {challenge,voice} from './handover-state.mjs?v=lab49';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {deskHands,holds} from './hand-contact.mjs?v=lab53';
 
 const ease=t=>T.MathUtils.smoothstep(t,0,1);
 export function receptionStation({frame,canvas,play,shift,operator,visitor,reception,quiet}){
@@ -21,12 +22,13 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   </div>`;
  frame.append(ui);
  const find=s=>ui.querySelector(s),stage=find('.ho-counter'),card=find('.ho-card'),menu=find('.ho-choices'),slotBar=find('.ho-slots');
- const light=lightLesson({reports,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
- const records=recordsLesson({ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ const contact=deskHands(operator,{X,Y,Z});
+ const light=lightLesson({contact,reports,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
+ const records=recordsLesson({contact,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
  function reports(task){
   light.close();phase='reports';records.open(task);resize();find('.ho-close').focus({preventScroll:true})
  }
- const lesson=settlingLesson({light:illuminate,ui,operator,reception,play,quiet,exit:close,back:start,speak,hush});
+ const lesson=settlingLesson({contact,light:illuminate,ui,operator,reception,play,quiet,exit:close,back:start,speak,hush});
  const settleButton=find('.sd-go');
  function illuminate(left=scenarios[0],right=scenarios[1]){
   if(lesson.active)lesson.close();
@@ -39,10 +41,10 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   lesson.open(pair===true);resize();find('.ho-close').focus({preventScroll:true})
  }
  settleButton.onclick=settling;
- const palm=new T.Quaternion(),hold=new T.Quaternion().setFromEuler(new T.Euler(.15,-Math.PI/2,.14,'YXZ'));
+ const fingers={flat:[1,1],point:0,wrap:0,open:0,fit:holds.cap.fit},reachPose={grip:0,desk:fingers},around=[.05,.03,0],raised=[0,.02,0];let support=1;
  const cam=new T.PerspectiveCamera(37,1,.025,9);cam.layers.set(2);
  const viewport=new T.Vector4();let revision=0;
- const hand=new T.Vector3(),point=new T.Vector3(),cursor=document.createElement('i');cursor.className='sh-cursor';
+ const point=new T.Vector3(),cursor=document.createElement('i');cursor.className='sh-cursor';
  const saved=new T.Vector3(),buttons=[];
  let task,phase,step=0,seconds=0,round=0,heading=0,line=0,audioToken=0,selected=-1,clock=0;
  const notify=text=>find('.ho-status').textContent=text;
@@ -133,7 +135,10 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  }
  function close(){
   if(ui.hidden)return;
-  if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();ui.hidden=true;desk.visible=false;reception.dock.visible=true;cursor.remove();frame.classList.remove('using-handover');
+  if(records.active)records.close();else if(light.active)light.close();else if(lesson.active)lesson.close();else hush();ui.hidden=true;desk.visible=false;
+  // Leaving part way through puts the bottle down, the beam out and both hands back.
+  for(const bottle of slots){bottle.position.y=.608;bottle.position.z=.005}
+  beam.visible=false;selected=-1;seconds=0;phase='';fingers.wrap=fingers.open=0;support=1;reception.dock.visible=true;cursor.remove();frame.classList.remove('using-handover');
   operator.g.position.copy(saved);operator.g.rotation.y=heading;
   visitor.player.g.visible=visitor.mode()!=='first';canvas.focus({preventScroll:true})
  }
@@ -152,26 +157,30 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  };
  function update(dt){
   clock+=dt;if(records.active){records.update(dt,clock);return}if(light.active){light.update(dt,clock);return}if(lesson.active){lesson.update(dt,clock);return}
-  const scanning=phase==='scan';
+  const scanning=phase==='scan',explaining=!scanning&&operator.talkingNow;
+  // Lower an explaining hand before it sets off for the bottle.
+  support+=((explaining?0:1)-support)*(1-Math.exp(-dt*(scanning?15:7)));
   if(scanning)seconds+=dt;
   const t=seconds;
   const align=scanning?ease(t/.58)*ease((3.34-t)/.59):0;
   const grip=scanning?ease((t-.34)/.49)*ease((3.02-t)/.48):0;
   const up=scanning?ease((t-.89)/.52)*ease((2.49-t)/.46):0;
-  const x=(selected-1)*.253;
+  const x=(selected-1)*.253,centre=(x+.116)*align;
   // Travel sideways first, then reach. Follow the real cap in world space.
-  operator.g.position.set(-2.365,0,2.75-(x+.116)*align);
+  operator.g.position.set(-2.365,0,2.75-centre);
   operator.g.rotation.y=-Math.PI/2;
   operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
   if(scanning){
    const bottle=slots[selected];bottle.position.y=.608+.103*up;
    bottle.position.z=.005-.029*up;
-   hand.set(X-2.12+bottle.position.z-.012,Y+bottle.position.y+.179,Z+2.75-x+.046);
-   operator.pose(clock,0,'receive',t,{grip,press:hand});
-   // Turn the palm against the exposed side of the cap during the lift.
-   const handJoint=operator.hands[1];
-   handJoint.parent.getWorldQuaternion(palm);
-   handJoint.quaternion.slerp(palm.invert().multiply(hold),grip);
+   // Fingers close over the last third of the reach and open before it leaves.
+   fingers.flat[1]=1;fingers.wrap=contact.close(grip);fingers.open=contact.open(grip);reachPose.grip=grip;
+   operator.pose(clock,0,'receive',t,reachPose);
+   // Lift both hands clear of the rail while stepping across to the bottle.
+   const lift=.14*align*(1-align);
+   contact.touch(0,contact.rest(0,Math.min(.43,centre+.12),undefined,lift));
+   if(grip<=0)contact.touch(1,contact.rest(1,centre-.2,undefined,lift),contact.explain(centre-.17,clock),1-support,1,raised);
+   else contact.touch(1,contact.rest(1,centre-.2,undefined,lift),contact.cap(x,bottle.position.y+.179,bottle.position.z),contact.travel(grip),1,around);
    beam.visible=t>1.39&&t<2.04;
    if(beam.visible){
     beam.position.set(x,.757+.052*(quiet.matches?0:Math.sin((t-1.39)*9.67-1.57)),.048);
@@ -180,7 +189,11 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
    }
    if(t>=3.34)record()
   }else{
-   operator.pose(clock,0,operator.talkingNow?'talk':'receive',clock,{grip:0});
+   fingers.wrap=fingers.open=reachPose.grip=0;
+   operator.pose(clock,0,explaining?'talk':'receive',clock,reachPose);
+   // One hand stays on the rail while the other one explains.
+   fingers.flat[1]=.3+.7*support;
+   contact.touch(0,contact.rest(0,.12));contact.touch(1,contact.rest(1,-.2),contact.explain(-.17,clock),1-support,1,raised);
    operator.head.rotation.y*=.5;
    if(phase==='done')operator.head.rotation.x+=.06*Math.sin(clock*4)
   }

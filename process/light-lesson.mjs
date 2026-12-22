@@ -1,9 +1,11 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {holds} from './hand-contact.mjs?v=lab53';
 import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab49';
 import {lightCase,reference,nextReading,railPose,narration} from './light-state.mjs?v=lab49';
 
-export function lightLesson({reports,ui,operator,reception,play,quiet,exit,back,speak,hush}){
+const around=[.008,.06,.02];
+export function lightLesson({contact,reports,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const {meter}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel';
  panel.innerHTML=`<small>09 / LIGHT BENCH</small><h3>Compare transmitted light</h3>
@@ -12,9 +14,8 @@ export function lightLesson({reports,ui,operator,reception,play,quiet,exit,back,
  <p aria-live="polite"></p><div class="ho-choices"></div><div class="ho-status" role="status"></div>`;
  ui.append(panel);
  const find=s=>panel.querySelector(s),menu=find('.ho-choices'),msg=find('.ho-status');
- const readings=[],hits=[],project=new T.Vector3(),palm=new T.Quaternion();
- const hold=new T.Quaternion().setFromEuler(new T.Euler(.24,-Math.PI/2,.24,'YXZ'));
- const hand=new T.Vector3(),pose={press:hand,grip:0,tilt:-.49},move={};
+ const readings=[],hits=[],project=new T.Vector3();
+ const fingers={flat:[1,1],point:0,wrap:0,open:0,fit:holds.knob.fit},pose={grip:0,tilt:-.49,desk:fingers},move={};
  let gaze=0,sensing=false;
  let task,phase='',mask=0,slot=0,line=0,from=0,x=0,t=0,grip=0,feedback=0,good=false;
  for(let j=0;j<3;j++){
@@ -121,7 +122,7 @@ export function lightLesson({reports,ui,operator,reception,play,quiet,exit,back,
   reception.settling(true);reception.column.stand.visible=false;meter.root.visible=true;reset()
  }
  function close(){
-  hush();panel.hidden=true;phase='';meter.root.visible=false;
+  grip=gaze=0;hush();panel.hidden=true;phase='';meter.root.visible=false;
   for(const b of hits)b.hidden=true;
   title.textContent=original;operator.gazeX=operator.gazeY=null;reception.settling(false);
   ui.setAttribute('aria-label','Sample handover')
@@ -139,18 +140,17 @@ export function lightLesson({reports,ui,operator,reception,play,quiet,exit,back,
    if(move.done)finishReading()
   }
   feedback=Math.max(0,feedback-dt);
-  const reach=x+leverX;
+  const reach=x+leverX,centre=.25+.7*(x-lampX);
   gaze+=((phase==='moving'?1:0)-gaze)*(1-Math.exp(-dt*10));
-  operator.g.position.set(-2.345+.019*grip,0,2.75-.238-.27*(x-lampX));
+  operator.g.position.set(-2.345+.019*grip,0,2.75-centre);
   operator.g.rotation.y=-Math.PI/2-.115*grip;
   operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
   operator.gazeX=.004*gaze;operator.gazeY=-.003*gaze;
-  hand.set(X-2.116,Y+baseY+.239,Z+2.75-reach+.019);
   pose.grip=grip;pose.look=gaze;pose.travel=(x-lampX)/pitch;
-  pose.handle=T.MathUtils.smoothstep(grip,.48,1);
+  fingers.wrap=contact.close(grip);fingers.open=contact.open(grip);
   operator.pose(clock,0,'slide',clock,pose);
-  const joint=operator.hands[1];joint.parent.getWorldQuaternion(palm);
-  joint.quaternion.slerp(palm.invert().multiply(hold),grip);
+  contact.touch(0,contact.rest(0,Math.min(.43,centre+.12)));
+  contact.touch(1,contact.rest(1,Math.min(.12,centre-.14),.733,0,-.14),contact.knob(reach,baseY+.2185,0),contact.travel(grip),1,around);
   operator.head.rotation.y-=.145*gaze*(1-reach);
   if(!quiet.matches){
    const reaction=.115*Math.sin(feedback*3*Math.PI)*Math.sin(feedback*Math.PI);

@@ -1,4 +1,5 @@
 import {fitHelmet,fitGlove} from './helmet.mjs?v=lab49';
+import {touchArms} from './hand-contact.mjs?v=lab53';
 import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_STRIDE} from './pond-motion.mjs?v=lab52';
 import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
@@ -625,6 +626,7 @@ export function populate(scene, materials, arcade=false){
      }
     }
     for(const h of grips){
+     if(extra.desk){deskFingers(h,extra.desk,dt);continue}
      const right=h.side>0,hold=!!((extra.grip>.52&&right&&job!=='guide')||extra.tool||extra.carry&&(right||extra.carry==='ffb')||job==='clipboard'||job==='valve'||job==='rake'||job==='shovel'||job==='harvest'||job==='dip');
      const point=right&&(job==='print'&&extra.grip>.18||job==='assay'||job==='tablet'||job==='guide');
      const flex=hold?1.21:point?1.05:job==='talk'?.19+.15*Math.sin(τ*3.4):.32+.26*walk;
@@ -633,6 +635,7 @@ export function populate(scene, materials, arcade=false){
      // around a handle, with a slight spread while the hand relaxes.
      const wrap=right&&extra.handle!==undefined?extra.handle:null;
      h.thumb.rotation.y+=(sign*(hold?.69:point?.37:.16)-h.thumb.rotation.y)*k;
+     h.thumb.rotation.x-=h.thumb.rotation.x*k;h.thumb.rotation.z+=(sign*.39-h.thumb.rotation.z)*k;
      const bend=hold?.87:point?.95:.15+.18*walk;
      for(let j=0;j<4;j++){
       const base=h.bases[j],tip=h.tips[j];
@@ -646,6 +649,27 @@ export function populate(scene, materials, arcade=false){
      }
     }
    }
+  }
+  // At the trolley each hand lies flat, points, or closes on a measured handle.
+  const level=[0,0,0];
+  function deskFingers(h,desk,dt){
+   const right=h.side>0,k=1-Math.exp(-dt*20),sign=-h.side;
+   const flat=desk.flat[right?1:0],point=right?desk.point:0,wrap=right?desk.wrap:0,fit=desk.fit;
+   const mix=(relaxed,pointing,closed)=>{
+    const a=relaxed+(pointing-relaxed)*point;return a+(closed-a)*wrap
+   };
+   for(let j=0;j<4;j++){
+    const base=h.bases[j],tip=h.tips[j],open=.36*(1-flat),index=j===0;
+    base.rotation.z+=(sign*mix(.06+open,index?.05:1.3+.05*j,wrap?fit.bases[j]:0)-base.rotation.z)*k;
+    tip.rotation.z+=(sign*mix(.1+open,index?.12:1.42,wrap?fit.tips[j]:0)-tip.rotation.z)*k;
+    base.rotation.x+=((1.5-j)*(.02+.05*flat)*(1-Math.max(point,wrap))-base.rotation.x)*k
+   }
+   const t=h.thumb.rotation,f=fit?fit.thumb:level;
+   // The thumb opens before the hand arrives, then the fingers close.
+   const early=right&&fit?desk.open:0,swing=(relaxed,pointing,closed)=>{const a=relaxed+(pointing-relaxed)*point;return a+(closed-a)*early};
+   t.x+=(swing(.5*flat,0,f[0])-t.x)*k;
+   t.y+=(sign*swing(0,.42,f[1])-t.y)*k;
+   t.z+=(sign*swing(.39-.57*flat,.8,f[2])-t.z)*k
   }
   function body(time,walk,job,τ,extra,L,R){
    if(walk>0||job===''){
@@ -857,7 +881,7 @@ export function populate(scene, materials, arcade=false){
     head.rotation.x-=.008*(mouth.scale.y-1)
    }
   }
-  const actor={g,pose,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,talk(on){talking=on;this.talkingNow=on}};
+  const actor={g,pose,touch:rig?touchArms({arms,hands,grips}):null,arms,hands,torso,head,setTag,tag,tools,props,spec,heading:0,lookYaw:0,talkingNow:false,talk(on){talking=on;this.talkingNow=on}};
   return actor;
  }
 

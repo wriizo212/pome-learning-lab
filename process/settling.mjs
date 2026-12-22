@@ -3,7 +3,8 @@ import {level,axis,pairAxes} from './settling-model.mjs?v=lab49';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 import * as T from './three.module.min.js';
 
-export function settlingLesson({light,ui,operator,reception,play,quiet,exit,back,speak,hush}){
+const topReach=.9,over=[0,.03,0];
+export function settlingLesson({contact,light,ui,operator,reception,play,quiet,exit,back,speak,hush}){
  const panel=document.createElement('div');
  panel.className='ho-card settle-panel';panel.hidden=true;
  panel.innerHTML=`<small>08   /   SETTLING LAB</small><h3>Read the layers</h3>
@@ -62,8 +63,7 @@ export function settlingLesson({light,ui,operator,reception,play,quiet,exit,back
   if(!dual)pair=null
  }
  const title=ui.querySelector('.ho-counter>b'),original=title.textContent;
- const wrist=new T.Quaternion(),aim=new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,.06,.03));
- const target=new T.Vector3(),pose={press:target,grip:0,tilt:0};
+ const fingers={flat:[1,1],point:0,wrap:0},pose={grip:0,tilt:0,desk:fingers};
  let i=0,sample,time=0,line=0,mode='',playing=false,mark=700,point=0,gazeML=1000,response=0,affirm=false;
  function say(n){
   if([3,4,5,9,10,11].includes(n)){response=1;affirm=n!==5&&n!==9}
@@ -207,7 +207,7 @@ export function settlingLesson({light,ui,operator,reception,play,quiet,exit,back
   reception.settling(true);if(dual)compare();else sampleStart()
  }
  function close(){
-  dragRect=null;hush();setPair(false);hit.hidden=true;panel.hidden=true;mode='';response=0;gazeML=1000;playing=false;operator.gazeX=operator.gazeY=null;
+  dragRect=null;hush();setPair(false);hit.hidden=true;panel.hidden=true;mode='';response=0;gazeML=1000;point=0;playing=false;operator.gazeX=operator.gazeY=null;
   title.textContent=original;ui.setAttribute('aria-label','Sample handover');reception.settling(false)
  }
  function update(dt,clock){
@@ -220,14 +220,13 @@ export function settlingLesson({light,ui,operator,reception,play,quiet,exit,back
   response=Math.max(0,response-dt*1.05);
   const follow=mode==='watch'&&time>0||mode==='read'||mode==='race'||mode==='gap';
   point+=((follow?1:0)-point)*(1-Math.exp(-dt*6));
-  const lateral=pair ? .145 : 0;
-  operator.g.position.set(-2.365+.045*point,0,2.75-.184+.053*point-lateral);
+  const centre=(pair ? .395 : .19)+.015*point;
+  operator.g.position.set(-2.365+.045*point,0,2.75-centre);
   operator.g.rotation.y=-Math.PI/2-.19*point;
   operator.voiceLevel=operator.talkingNow&&play.sound.enabled?play.sound.amplitude():0;
   const glance=pair&&!quiet.matches ? .5+.5*Math.sin(elapsedPair*1.75) : 0;
   operator.gazeX=.004*point+.002*glance;operator.gazeY=-.003*point*(1-ml/1300);
-  target.set(X-2.157,Y+level(gazeML)+.002,Z+2.75+.006-(pair ? .226 : 0));
-  pose.grip=point;pose.tilt=-.6+.52*gazeML/1000;
+  fingers.point=T.MathUtils.smoothstep(point,.1,.6);pose.grip=point;pose.tilt=-.6+.52*gazeML/1000;
   operator.pose(clock,0,'guide',clock,pose);
   operator.head.rotation.y-=.16*glance;
   if(response&&!quiet.matches){
@@ -235,8 +234,11 @@ export function settlingLesson({light,ui,operator,reception,play,quiet,exit,back
    if(affirm)operator.head.rotation.x-=a;else operator.head.rotation.y+=a
   }
   operator.torso.rotation.z+=.024*point;
-  const palm=operator.hands[1];palm.parent.getWorldQuaternion(wrist);
-  palm.quaternion.slerp(wrist.invert().multiply(aim),point);
+  // The index pad rests on the glass at the boundary. Above comfortable reach it
+  // points from just off the glass and lands as the layer comes down.
+  const boundary=level(gazeML),y=Math.min(boundary,topReach),off=.03*T.MathUtils.smoothstep(boundary,topReach-.004,topReach+.035);
+  contact.touch(0,contact.rest(0,Math.min(.43,centre+.12)));
+  contact.touch(1,contact.rest(1,centre-.1),contact.glass(pair?pairAxes[1]:axis,y,.0669+off),point,1,over);
   if(!quiet.matches)operator.head.rotation.x+=.035*Math.sin(clock*3.2)*(1-point)
  }
  function inspect(element,y){
