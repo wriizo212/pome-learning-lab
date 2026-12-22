@@ -433,7 +433,7 @@
   ];
   function arena(root, api) {
     const qs = shuffle(BANK).slice(0, 10).map(([q, opts, why, stage]) => ({q, why, stage, options: shuffle(opts.map((label, i) => ({label, ok: i === 0})))}));
-    const S = {i: 0, lives: 3, streak: 0, score: 0, best: +(localStorage.getItem('pome-arena-best') || 0), left: 12, locked: false, over: false};
+    const S = {i: 0, lives: 3, streak: 0, score: 0, best: window.MillTurns?.on ? 0 : +(localStorage.getItem('pome-arena-best') || 0), left: 12, locked: false, over: false};
     const hud = h('div', {class: 'g-hud arena-hud'}), timer = h('div', {class: 'arena-timer'}, h('i')), question = h('h3', {class: 'arena-q'}), opts = h('div', {class: 'arena-opts'}), combo = h('div', {class: 'arena-combo'});
     root.append(hud, timer, question, opts, combo);
     function show() {
@@ -443,7 +443,7 @@
       paint();
     }
     function paint() {
-      hud.replaceChildren(h('span', {}, '❤️'.repeat(S.lives) + '🖤'.repeat(3 - S.lives)), h('span', {}, 'Q ' + (S.i + 1) + ' / ' + qs.length), h('span', {}, '⭐ ' + S.score), h('span', {class: 'arena-best'}, '🏆 ' + S.best));
+      hud.replaceChildren(h('span', {}, '❤️'.repeat(S.lives) + '🖤'.repeat(3 - S.lives)), h('span', {}, 'Q ' + (S.i + 1) + ' / ' + qs.length), h('span', {}, '⭐ ' + S.score), ...(window.MillTurns?.on ? [] : [h('span', {class: 'arena-best'}, '🏆 ' + S.best)]));
       const mult = S.streak >= 6 ? 3 : S.streak >= 3 ? 2 : 1;
       combo.textContent = S.streak >= 3 ? '🔥 Combo ×' + mult + ' · streak ' + S.streak : S.streak ? 'Streak ' + S.streak : '';
       combo.dataset.hot = String(S.streak >= 3);
@@ -468,11 +468,13 @@
     function end() {
       S.over = true; stop();
       const right = qs.slice(0, S.i + 1).length - (3 - S.lives);
-      if (S.score > S.best) localStorage.setItem('pome-arena-best', S.score);
+      // The best score belongs to one player's device, so it is neither shown nor saved while taking turns.
+      const best = S.score > S.best && !window.MillTurns?.on;
+      if (best) localStorage.setItem('pome-arena-best', S.score);
       const n = S.lives === 3 ? 3 : S.lives >= 1 ? 2 : 1;
       const rank = S.score >= 2400 ? 'Plant Hero' : S.score >= 1500 ? 'Shift Supervisor' : S.score >= 800 ? 'Operator' : 'Trainee';
       api.sound(n >= 2 ? 'win' : 'bad');
-      api.finish(`${stars(n)} ${rank}! Score ${S.score}${S.score > S.best ? ' · new best!' : ''} · ${Math.max(0, right)} correct.`, 'Play again for a new mix of questions and try to keep a ×3 combo.');
+      api.finish(`${stars(n)} ${rank}! Score ${S.score}${best ? ' · new best!' : ''} · ${Math.max(0, right)} correct.`, 'Play again for a new mix of questions and try to keep a ×3 combo.');
     }
     show();
     return {key: answer, state: () => ({locked: S.locked, finished: S.over}), destroy: () => { S.over = true; stop(); }};

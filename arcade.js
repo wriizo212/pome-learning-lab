@@ -1,5 +1,8 @@
 (() => {
   const el = id => document.getElementById(id);
+  const tr = window.roleText;
+  // Two-language text is written as 'English|Bahasa Melayu'; other text is left to the page translator.
+  const put = (node, text) => { node.toggleAttribute('data-noi18n', text.includes('|')); node._two = text; node.textContent = tr(text); };
   const sites = {
     intake: 'Intake · Hot raw POME (about 80 °C) arrives from the mill. Floating fibre and shell are raked off, oil droplets float to the top, and water, dissolved organics (COD) and ammonium flow on to the digester.',
     digester: 'Digester · Inside the covered tank, microbes break organic matter down to acetate, then methanogens turn it into biogas (CH₄ + CO₂, with a trace of H₂S). Open ponds make the same gas but let it escape to the air.',
@@ -15,13 +18,18 @@
   Object.entries(sites).forEach(([id, description]) => {
     stationPicker.add(new Option(description.split(' · ')[0], id));
   });
+  // A numbered marker, or the unit under it, is an answer while a role challenge is open.
+  function touch(id) {
+    if (id.startsWith('spot:')) game?.spot?.(id.slice(5));
+    else if (!game?.spot?.(id)) inspect(id);
+  }
   function inspect(id) {
     stationPicker.value = id;
     el('inspect').textContent = sites[id] || 'Select a plant unit to inspect it.';
     model.update({stage:id});
   }
   const modelState = {};
-  let renderer = Plant.mount(el('plant'), inspect);
+  let renderer = Plant.mount(el('plant'), touch);
   let autoOrbit = false;
   const model = {
     update(change){Object.assign(modelState,change);renderer.update(change);},
@@ -92,6 +100,7 @@
     model.update({paused: paused = !paused});
     el('motion').textContent = paused ? 'Resume motion' : 'Pause motion';
   };
+  const join = (...parts) => parts.some(p => p.includes('|')) ? [0,1].map(k => parts.map(p => p.split('|')[k] ?? p).join(' · ')).join('|') : parts.join(' · ');
   const api = {
     get scenario(){ return el('scenario').value; },
     model(change){ model.update({mode: active.id, ...change}); },
@@ -99,7 +108,7 @@
     sound,
     feedback(text, tone){ const f = el('feedback'); f.textContent = text; f.className = 'result' + (tone ? ' ' + tone : ''); f.hidden = !text; },
     progress(label, step, total){
-      el('progress').textContent = active.title + ' · ' + label;
+      put(el('progress'), join(active.title, label));
       track.replaceChildren(...Array.from({length: total}, (_, index) => {
         const segment = document.createElement('span');
         segment.className = index < step - 1 ? 'complete' : index === step - 1 ? 'current' : '';
@@ -115,12 +124,13 @@
       const banner = document.createElement('div');
       banner.className = 'game-over';
       banner.innerHTML = '<b></b><p></p>';
-      banner.querySelector('b').textContent = summary;
-      banner.querySelector('p').textContent = lesson || '';
+      put(banner.querySelector('b'), summary);
+      put(banner.querySelector('p'), lesson || '');
       stage.prepend(banner);
       el('next').textContent = 'View mission record';
       el('next').hidden = false;
       el('next').focus({preventScroll:true});
+      paintTurn();
     }
   };
   function start(id) {
@@ -128,21 +138,25 @@
     game?.destroy?.();
     active = Missions.games.find(g => g.id === id);
     history = []; finished = false; result = null;
-    model.update({success:null, pathway:'uasb', mode:id, storm:0, alarm:false});
+    model.update({role:null, success:null, pathway:'uasb', mode:id, storm:0, alarm:false});
     el('record').hidden = true;
     el('reflection').value = '';
     el('next').hidden = true;
     api.feedback('');
-    el('games').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id === id)));
-    el('mission').textContent = active.icon + ' ' + active.title;
-    el('brief').textContent = active.subtitle;
+    document.querySelectorAll('.games button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id === id)));
+    put(el('mission'), active.title.split('|').map(t => active.icon + ' ' + t).join('|'));
+    put(el('brief'), active.subtitle);
+    document.querySelector('.layout').classList.toggle('role-game', active.group === 'role');
     stage.closest('article').dataset.game = id;
-    game = Missions.mount(id, stage, api);
+    game = null; game = Missions.mount(id, stage, api);
+    window.PomeMission.game = game;
+    paintTurn();
   }
   function finish() {
     el('record').hidden = false;
     el('next').hidden = true;
-    el('summary').textContent = active.title + ' · ' + el('scenario').selectedOptions[0].text + ' · ' + (result?.summary || '');
+    put(el('summary'), active.group === 'role' ? join(active.title, result?.summary || '') : active.title + ' · ' + el('scenario').selectedOptions[0].text + ' · ' + (result?.summary || ''));
+    el('log').toggleAttribute('data-noi18n', active.group === 'role');
     el('log').replaceChildren(...history.map(turn => {
       const item = document.createElement('li');
       item.textContent = (turn.success ? '✔ ' : '✖ ') + turn.choice + (turn.feedback ? ' — ' + turn.feedback : '');
@@ -150,36 +164,72 @@
     }));
     el('record').scrollIntoView();
   }
+  // Role challenges sit in their own row above the five mill games.
+  const rows = {role: el('roleGames'), mill: el('games')};
   Missions.games.forEach(g => {
     const button = document.createElement('button');
     const icon = document.createElement('span');
     icon.className = 'game-icon';
     icon.textContent = g.icon;
     const title = document.createElement('strong');
-    title.textContent = g.title;
+    put(title, g.title);
     const description = document.createElement('small');
-    description.textContent = g.subtitle;
+    put(description, g.subtitle);
     button.append(icon, title, description);
-    button.title = g.subtitle;
     button.dataset.id = g.id;
     button.onclick = () => start(g.id);
-    el('games').append(button);
+    rows[g.group || 'mill'].append(button);
   });
   el('next').onclick = () => finished ? finish() : null;
   el('again').onclick = () => start(active.id);
   el('print').onclick = () => window.print();
   el('scenario').onchange = () => start(active.id);
   document.addEventListener('keydown', event => {
-    if (el('modal').open || !el('cameraHelp').hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,textarea,select')) return;
+    if (el('modal').open || cover.open || !el('cameraHelp').hidden || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,textarea,select')) return;
     if (/^[1-4]$/.test(event.key)) choose(Number(event.key) - 1);
+  });
+  /* ---- taking turns on one device ---- */
+  // Nothing from one player is kept or shown to the next: no names, no table of scores.
+  const turn = window.MillTurns = {on: false, player: 1};
+  const bar = el('turns'), cover = el('passCover');
+  function paintTurn() {
+    if (!bar) return;
+    const [mode, who, pass] = bar.children;
+    put(mode, turn.on ? 'Taking turns: on|Bergilir-gilir: hidup' : 'Take turns on this device|Bergilir pada peranti ini');
+    // Notebook and trail progress belong to whoever owns this device.
+    document.body.classList.toggle('taking-turns', turn.on);
+    mode.setAttribute('aria-pressed', String(turn.on));
+    who.hidden = pass.hidden = !turn.on;
+    put(who, 'Player ' + turn.player + '|Pemain ' + turn.player);
+    put(pass, finished ? 'Clear my result and pass the device|Padam keputusan saya dan serahkan peranti' : 'End my turn|Tamatkan giliran saya');
+    pass.classList.toggle('ready', finished);
+  }
+  function wipe() {
+    history = []; result = null; el('learner').value = ''; el('reflection').value = '';
+    el('log').replaceChildren(); el('summary').textContent = ''; el('record').hidden = true; api.feedback('');
+    window.dispatchEvent(new Event('pome-pass'));
+  }
+  bar.children[0].onclick = () => { turn.on = !turn.on; turn.player = 1; wipe(); start(active.id); };
+  bar.children[2].onclick = () => {
+    wipe(); turn.player++; start(active.id);
+    put(cover.querySelector('h2'), 'Pass the device to Player ' + turn.player + '|Serahkan peranti kepada Pemain ' + turn.player);
+    put(cover.querySelector('p'), 'The last player’s answers and result have been cleared.|Jawapan dan keputusan pemain sebelum ini telah dipadam.');
+    put(cover.querySelector('button'), 'I’m Player ' + turn.player + '. Ready|Saya Pemain ' + turn.player + '. Sedia');
+    cover.showModal();
+  };
+  cover.addEventListener('cancel', event => event.preventDefault());
+  cover.querySelector('button').onclick = () => { cover.close(); stage.querySelector('.g-start')?.focus({preventScroll:true}); };
+  window.addEventListener('pome-lang', () => {
+    document.querySelectorAll('[data-noi18n]').forEach(node => { if (node._two) node.textContent = tr(node._two); });
+    game?.lang?.();
   });
   start(Missions.games[0].id);
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab54')
+      import('./mill-gpu.mjs?v=lab57')
     ]).then(([three, assets]) => {
-      const enhanced=assets.mount(three,el('plant'),inspect);
+      const enhanced=assets.mount(three,el('plant'),touch);
       renderer.destroy();renderer=enhanced;renderer.update(modelState);renderer.spin(autoOrbit);
     }).catch(error=>console.info('Using lightweight plant renderer.',error.message));
   }

@@ -10,6 +10,7 @@ import {addWaves} from './process/molecules.mjs?v=shift26';
 import {hdZoom,hardware} from './process/hd.mjs?v=shift26';
 import {frameBudget} from './process/frame-budget.mjs?v=shift34';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=shift26';
+import {roleView} from './process/role-view.mjs?v=lab57';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=shift26';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export function mount(T, host, onPick) {
@@ -147,7 +148,7 @@ export function mount(T, host, onPick) {
   canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:0};canvas.setPointerCapture(e.pointerId);};
   canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(visitor.isWalking())visitor.look(dx*.008,dy*.006);else orbit(dx*.008,dy*.006);};
   canvas.onpointercancel=()=>{drag=null;};
-  canvas.onpointerup=e=>{if(drag&&drag.moved<5&&document.pointerLockElement!==canvas){const rect=canvas.getBoundingClientRect(),u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;if(!play.handleClick(u,v))pick(u,v);}drag=null;};
+  canvas.onpointerup=e=>{if(drag&&drag.moved<5&&document.pointerLockElement!==canvas){const rect=canvas.getBoundingClientRect(),u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;const mark=!visitor.isWalking()&&roles.hit(u,v);if(mark)onPick('spot:'+mark);else if(!play.handleClick(u,v))pick(u,v);}drag=null;};
   canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.12:-.12);};
   canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowUp:()=>pitch=Math.min(1.33,pitch+.1),ArrowDown:()=>pitch=Math.max(.2,pitch-.1),'+':()=>zoom(.12),'=':()=>zoom(.12),'-':()=>zoom(-.12),Home:reset};if(actions[e.key]){e.preventDefault();actions[e.key]();}};
   const wrapper=document.createElement('div');wrapper.className='mill-gpu';wrapper.style.cssText='width:100%';
@@ -198,6 +199,9 @@ export function mount(T, host, onPick) {
    const DO=polluted?2.1+.3*Math.sin(t):6.9-1.6*storm+.2*Math.sin(t*.7),gas=open?0:alarmOn?165+25*Math.sin(t*3):330+12*Math.sin(t*.9),kw=gas*2;
    const row=(icon,name,value,tone)=>'<div data-tone="'+tone+'"><span>'+icon+' '+name+'</span><b>'+value+'</b></div>';
    hud.innerHTML='<h4>Plant status <small>live · illustrative</small></h4>'+row('🐟','River oxygen',DO.toFixed(1)+' mg/L',DO<4?'bad':DO<5.5?'warn':'good')+row('🔥','Biogas',open?'escaping to air':Math.round(gas)+' m³/h',open?'bad':alarmOn?'warn':'good')+row('⚡','Power',open?'0 kW':Math.round(kw)+' kW',open?'bad':alarmOn?'warn':'good')+row(storm>.5?'⛈️':storm>.05?'🌧️':'☀️','Weather',storm>.5?'Storm':storm>.05?'Rain':'Clear',storm>.5?'warn':'good')+(alarmOn?row('🚨','Alarm','digester upset','bad'):'');}
+  const roles=roleView(T,scene,camera,{viewport,targets});
+  canvas.addEventListener('pointermove',e=>{if(!roles.active||e.buttons||visitor.isWalking())return;const r=canvas.getBoundingClientRect(),id=roles.hit((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);roles.hover(id);if(id)canvas.style.cursor='pointer'});
+  if(window.__arcade)window.__arcade.roles=roles;
   // Compile every shader now (hidden units too) so nothing stalls when it first appears.
   warmShaders(renderer,scene,camera);knob=densityKnob(scene);
   wrapper.querySelector('.hand-start').addEventListener('click',()=>window.stopCamera?.(true),true);
@@ -208,15 +212,15 @@ export function mount(T, host, onPick) {
     frame=requestAnimationFrame(draw);if(document.hidden||!visible||!wrapper.clientWidth){budget.idle();return}budget.tick(now);
     const dt=Math.min(.08,(now-previous)/1000);previous=now;
     if(!paused&&!reduced){time+=dt;if(spin)yaw+=dt*.18;fan.rotation.y+=dt*4;}
-    const w=viewport.clientWidth,h=viewport.clientHeight;world.animate(time);weatherFx.update(dt,time);hudUpdate(dt,time);scenery.update(time);extras.update(time);siteDetail.update(time);outer.update(time);flows.update(time);play.update(dt);ripples.offset.set(time*.03,time*.05);
+    const w=viewport.clientWidth,h=viewport.clientHeight;world.animate(time);weatherFx.update(dt,time);hudUpdate(dt,time);scenery.update(time);extras.update(time);siteDetail.update(time);outer.update(time);roles.update(dt);flows.update(time);play.update(dt);ripples.offset.set(time*.03,time*.05);
     if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
     camera.aspect=w/h;camera.updateProjectionMatrix();const radius=distance*Math.max(1,1.25/camera.aspect);
     const ck=1-Math.exp(-dt*7);sy+=(yaw-sy)*ck;sp+=(pitch-sp)*ck;sd+=(distance-sd)*ck;const rr=sd*Math.max(1,1.25/camera.aspect);
-    const walking=visitor.frame(dt);if(!walking){camera.position.set(rr*Math.cos(sp)*Math.sin(sy),.6+rr*Math.sin(sp),rr*Math.cos(sp)*Math.cos(sy));camera.lookAt(0,.5,0)}
+    const walking=visitor.frame(dt);if(!walking){const o=roles.offset,rz=rr*roles.zoom;camera.position.set(o.x+rz*Math.cos(sp)*Math.sin(sy),.6+o.y+rz*Math.sin(sp),o.z+rz*Math.cos(sp)*Math.cos(sy));camera.lookAt(o.x,.5+o.y,o.z)}
     hd.update(walking?0:distance,walking?camera.position:center);
-    marker.visible=Boolean(targets[stage]);if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
+    marker.visible=Boolean(targets[stage])&&!roles.active;if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
     renderer.render(scene,camera);budget.end();
   }
   host.replaceWith(wrapper);frame=requestAnimationFrame(draw);
-  return {update(s){weatherFx.set(s);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset,zoom,spin(s){spin=s;},rotate(delta,tilt=0){yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
+  return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset,zoom,spin(s){spin=s;},rotate(delta,tilt=0){yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
 }

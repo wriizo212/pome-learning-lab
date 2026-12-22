@@ -120,3 +120,31 @@ article[data-game=rescue]{--tone:#7fc8e8}article[data-game=train]{--tone:#e2c172
 .plant-hud div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.plant-hud b{font-variant-numeric:tabular-nums}
 .plant-hud [data-tone=good] b{color:#c9f59a}.plant-hud [data-tone=warn] b{color:#ffd27a}.plant-hud [data-tone=bad] b{color:#ff9a8a}
 @media(max-width:700px){.plant-hud{display:none}}
+
+/* Role challenges and taking turns */
+.games-title{margin:22px 0 -6px;font-size:18px;color:#e2fba1}
+.games.role-games{grid-template-columns:repeat(3,minmax(0,1fr))}
+.games button[data-id=courier]{--mission-tone:#c7ee6e}.games button[data-id=flow]{--mission-tone:#67d3ee}.games button[data-id=evidence]{--mission-tone:#e5b98a}
+article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee}article[data-game=evidence]{--tone:#e5b98a}
+.role-on .plant-hud{display:none}
+.role-box{display:grid;gap:12px}.role-intro p,.role-box .g-tip{margin:0}.role-job{font-weight:700;color:var(--tone)}.role-goal{color:#e6efdd}.role-goal b{display:block;color:#f2ffd5}.role-note{color:#bcd0bf}
+.role-ask{margin:2px 0;font-size:19px;line-height:1.35;font-weight:650;color:#f4f8ea;outline-offset:4px;text-wrap:pretty}.role-ask:focus{outline:0}.role-ask:focus-visible{outline:2px solid #d4f982}
+.role-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role-opt{display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;text-align:left;min-height:56px;padding:12px!important;border-radius:12px!important}
+.role-opt kbd{margin:0}.role-opt small{color:#c1cdc3}.role-opt[aria-pressed=true]{border-color:#ffe08a!important;background:#3a3a24!important}
+.role-opt[data-outcome=success]{background:#1f4a32!important;border-color:#b6f08a!important}.role-opt[data-outcome=review]{background:#3c2623!important;border-color:#a8695c!important}
+.role-opt:disabled{opacity:.6}.role-opt[data-outcome=success]:disabled{opacity:1}
+.role-slip{display:grid;gap:10px;justify-items:start;padding:14px 16px;border-radius:6px;background:#fbfaf0;color:#1c2b25;border-top:8px solid #2f7fd0;box-shadow:0 8px 20px #0005;animation:g-pop .25s}.role-slip p{margin:0;color:#1c2b25;font-size:17px;line-height:1.45}.role-slip small{color:#44544c;font-weight:650}
+.role-say{margin:0}.role-say.clue{border-left-color:#ffd34d}.role-skip{margin-left:auto;padding:8px 12px}
+.role-games strong,.role-games small{text-wrap:pretty}
+.turns{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:14px 0 0}.turns button[aria-pressed=true]{background:#2d5a3c;border-color:#b6f08a}.turn-pass.ready{background:#c7ee6e;color:#14301f;font-weight:700}
+.pass-cover{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:24px;background:#0d1f1a;color:#eff5df;text-align:center}.pass-cover[open]{display:grid;align-content:center;justify-items:center;gap:14px}.pass-cover h2{font-size:clamp(26px,5vw,44px);margin:0;max-width:20ch;text-wrap:balance}.pass-cover p{margin:0;max-width:44ch}
+@media(max-width:950px){.games.role-games{display:grid;overflow:visible;padding:0}.games.role-games button{min-width:0;max-width:none}}
+@media(max-width:800px){.games.role-games{grid-template-columns:1fr}.games.role-games button{min-height:0}
+ /* On a phone the model stays in view above the questions. */
+ .layout.role-game .world{position:sticky;top:0;z-index:5;border-radius:14px}.layout.role-game .world>.toolbar,.layout.role-game .camera-bar,.layout.role-game .mill-gpu>:not(.reactor-frame){display:none}.layout.role-game .reactor-frame{height:38vh!important;height:38svh!important}
+ .layout.role-game .chem-legend{display:none}
+ .layout.role-game article{padding:14px}.layout.role-game #mission{font-size:19px;margin:0 0 8px}.layout.role-game .mission-track{margin:8px 0 10px}.layout.role-game #brief{display:none}.layout.role-game .game-stage{margin:0}.role-ask{font-size:17px}.role-opt{padding:8px 10px!important;min-height:50px;font-size:15px}.role-box .g-hud{padding:6px 12px;flex-wrap:nowrap}.role-box .g-hud span{white-space:nowrap}}
+.taking-turns .learn-book-btn,.taking-turns .learn-trail-btn,.taking-turns .learn-level,.taking-turns .learn-guide{display:none!important}
+@media(prefers-reduced-motion:reduce){.role-slip{animation:none}}
+@media print{.turns,.games-title{display:none}}
