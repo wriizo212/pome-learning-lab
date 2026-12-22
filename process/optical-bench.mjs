@@ -64,11 +64,11 @@ export function opticalBench(frame,canvas,visitor,sound){
  const find=s=>panel.querySelector(s),cv=find('canvas'),ctx=cv.getContext('2d');
  const input=find('input'),note=find('.optic-note'),save=find('.optic-save'),quiz=find('.optic-quiz'),closeButton=find('.optic-close');
  const source=[],snapshot=[null,null],xy=[{x:0,y:0},{x:0,y:0}],values=[16,16];
- let slide=0,power=0,drag=null,raf=0,solved=false;
+ let slide=0,power=0,drag=null,raf=0,solved=false,trial=null;
  const radius=()=>power?126:310;
  function draw(){
   raf=0;
-  const r=radius(),p=xy[slide],err=Math.abs(values[slide]-focusAt(slide,power));
+  const r=radius(),p=xy[slide],err=Math.abs((trial??values[slide])-focusAt(slide,power));
   p.x=Math.max(r-400,Math.min(400-r,p.x));p.y=Math.max(r-400,Math.min(400-r,p.y));
   const src=source[slide]??=prepareSlide(slide);
   ctx.fillStyle=slide?'#b8d7c7':'#d6c291';ctx.fillRect(0,0,512,512);
@@ -156,7 +156,20 @@ export function opticalBench(frame,canvas,visitor,sound){
   }else if(cmd==='inspect')el.closest('button')?.click()
  }
  const pointer=document.createElement('i');pointer.className='sh-cursor';
- return {close,hand,get active(){return !panel.hidden},open(){
+ return {close,hand,get active(){return !panel.hidden},
+ // Blur links GPU pipelines of its own. Draw the whole focus range once, and prepare
+ // both slides, while the plant loads, so the first look and the focus slider stay smooth.
+ async warm(pause){
+  if(!panel.hidden)return;
+  const kept=[slide,power];
+  try{
+   for(const [i,gap] of [[1,40],[0,40],[0,26],[0,17],[0,10],[0,5],[0,0]]){
+    slide=i;
+    trial=focusAt(slide,power)+gap;draw();await pause(cv);
+    if(!panel.hidden)return
+   }
+  }finally{[slide,power]=kept;trial=null}
+ },open(){
   if(document.pointerLockElement===canvas)document.exitPointerLock();
   panel.hidden=false;update();closeButton.focus({preventScroll:true});
   find('.optic-panel').scrollTop=0;

@@ -1,6 +1,6 @@
 import {receptionStation} from './handover.mjs?v=lab49';
 import {rotorStation} from './rotor.mjs?v=lab44';
-import {opticalBench} from './optical-bench.mjs?v=lab43';
+import {opticalBench} from './optical-bench.mjs?v=lab51';
 import {lines} from './lab-lines.mjs?v=lab42';
 import * as T from './three.module.min.js';
 import {labModel} from './lab-model.mjs?v=lab49';

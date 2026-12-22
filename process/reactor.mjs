@@ -1,12 +1,13 @@
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab49';
+import {laboratory} from './laboratory.mjs?v=lab51';
 import {shiftWeather} from './shift-weather.mjs?v=lab42';
-import {fieldShift} from './field-shift.mjs?v=lab49';
+import {fieldShift} from './field-shift.mjs?v=lab51';
 import {createAdventure} from './adventure.mjs?v=shift35';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=mill39';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab50';
 import {warmShaders} from './warmup.mjs?v=shift26';
+import {rehearsePaint} from './paint-rehearsal.mjs?v=lab51';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
 import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
 import {reactorScenery} from './reactor-scenery.mjs?v=lab42';
@@ -242,11 +243,14 @@ async function build(){
  try{
   dynamic.forEach(fn=>fn(0));
   const loading=preparePlant(renderer,scene,camera,flows,tier);
+  // Panels link while the plant's shaders do: neither needs the other.
+  const frame=view.querySelector('.reactor-frame'),painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e));
   play.sound.prime();
   await loading;
   // Submit the actual overview and its shadow map before enabling movement.
   if(view.isConnected&&!view.hidden&&fitCanvas()){
    orbitCamera();await rehearsePlant(renderer,scene,camera).catch(e=>console.warn('Plant rehearsal skipped',e));
+   await painted;
    visibility.update(camera,true);renderer.render(scene,camera);
    await new Promise(resolve=>setTimeout(resolve,0))
   }

@@ -64,6 +64,10 @@ export function fieldShift(env){
    if(u.page===4)studio.mount(host,'plant',s.chain)
   }).catch(()=>{host.textContent='3D preview unavailable. The controls and notebook still work.'})
  }
+ // A detached copy of the front page, so its first paint can be rehearsed while loading.
+ function preview(){
+  const page=panel.cloneNode(false);page.innerHTML=tablet(s,{...u,page:0,quiz:null,reset:false},env);return page
+ }
  function show(page=0,msg=''){
   if(view.hidden||adventure.active)return;
   facility?.finishTalk();
@@ -247,7 +251,7 @@ export function fieldShift(env){
   if(watch.textContent!==text)watch.textContent=text;
   if(watch.hidden)watch.hidden=false
  }
- return {update,setFacility(lab){facility=lab;lab.refreshLog()},
+ return {update,preview,setFacility(lab){facility=lab;lab.refreshLog()},
   log(){return (s.signoffs||[]).slice(-4).reverse().map(r=>r.id+'   '+displayReading(r.metric,r.value)+'   OK')},
   desk(){u.metric=0;show(s.stage==='detect'||s.stage==='respond'?5:1)},
   get stage(){return s.stage},
