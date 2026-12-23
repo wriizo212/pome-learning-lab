@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {put,repaint,word} from './board.mjs?v=lab60';
-import {skyProbe} from './light-cost.mjs?v=lab61';
+import {skyProbe} from './light-cost.mjs?v=lab63';
 
 /*
  Shared "alive scene" helpers: a global wind clock that sways foliage on the GPU,

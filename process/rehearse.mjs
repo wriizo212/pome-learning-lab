@@ -41,7 +41,7 @@ async function batches(items,renderer,done,run){
 
 export async function uploadMaps(renderer,scene){
  const maps=new Set();
- for(const {material:m} of list(scene))for(const map of [m.map,m.normalMap,m.emissiveMap])if(map?.image&&!map.isRenderTargetTexture)maps.add(map);
+ for(const {material:m} of list(scene))for(const map of [m.map,m.normalMap,m.roughnessMap,m.emissiveMap])if(map?.image&&!map.isRenderTargetTexture)maps.add(map);
  await caughtUp(renderer);
  let from=performance.now(),n=0;
  for(const map of maps){

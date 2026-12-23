@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
-import {mergeStatic} from './life.mjs?v=lab61';
+import {mergeStatic} from './life.mjs?v=lab63';
 
 // All coordinates are in the plant frame. One static batch per finish per pathway.
-export function processDetail(scene,recovery,world,{steel,brass,dark,teal}){
+export function processDetail(scene,recovery,world,{steel,brass,dark,teal,bare=true}){
  const base=new T.Group(),extra=new T.Group();scene.add(base);recovery.add(extra);
  const up=new T.Vector3(0,1,0),cube=new T.BoxGeometry(),rodGeo=new T.CylinderGeometry(1,1,1,12);
  const paint=new T.MeshStandardMaterial({color:0xd1992e,roughness:.52,metalness:.35});
@@ -32,7 +32,8 @@ export function processDetail(scene,recovery,world,{steel,brass,dark,teal}){
  for(const z of [.22,.94])bar(base,steel,-4.53,.93+(z-.22)*.17,z,1.91,.047,.049);
  bar(base,teal,-3.685,.858,.91,.023,.245,1.58);
  ticks(base,-5.62,.47,1.81,11,.05);
- // Sight tube on the front jamb, split inlet manifold and gas hood collars.
+ // Sight tube on the front jamb, split inlet manifold and gas hood collars. The Blender model has its own.
+ if(bare){
  for(const x of [-2.37,-.43]){
   pipe(base,steel,[x,.51,.86],[x,3.61,.86],.025);
   for(let j=0;j<9;j++)bar(base,j%2?dark:paint,x,.57+j*.374,.885,.092,.027,.035)
@@ -45,7 +46,8 @@ export function processDetail(scene,recovery,world,{steel,brass,dark,teal}){
   for(let j=0;j<5;j++)pipe(base,steel,[x,1.01,-.62+.31*j],[x,1.082,-.62+.31*j],.017)
  }
  pipe(base,teal,[-1.95,1.01,.48],[-.85,1.01,.48],.044);
- pipe(base,teal,[-1.4,.57,.48],[-1.4,1.01,.48],.053);
+ pipe(base,teal,[-1.4,.57,.48],[-1.4,1.01,.48],.053)
+ }
  // Valve extension connects the handle at the walkway to the feed line.
  pipe(base,teal,[-2.4,.57,.91],[-2.4,.57,1.39],.051);
  ring(base,steel,-2.4,.57,1.32,.073,.016,'z');

@@ -1,4 +1,4 @@
-import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab60';
+import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab63';
 import {doorView} from './door-view.mjs?v=lab43';
 import * as T from './three.module.min.js';
 

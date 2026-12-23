@@ -4,16 +4,17 @@ import {laboratory} from './laboratory.mjs?v=lab62';
 import {labModelInSteps} from './lab-model.mjs?v=lab60';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
 import {fieldShift} from './field-shift.mjs?v=lab62';
-import {createAdventure} from './adventure.mjs?v=lab62';
+import {createAdventure} from './adventure.mjs?v=lab63';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {processDetail} from './reactor-detail.mjs?v=lab61';
-import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab60';
+import {processDetail} from './reactor-detail.mjs?v=lab63';
+import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab63';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
-import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab61';
+import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab63';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab61';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab63';
+import {loadModel,finish as baked,clearPanel} from './asset.mjs?v=lab63';
 import {hdZoom,hardware} from './hd.mjs?v=lab60';
 import {reactorPlay} from './play.mjs?v=lab62';
 import * as T from './three.module.min.js';
@@ -23,9 +24,9 @@ import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab61';
+import {populateInSteps} from './crew.mjs?v=lab63';
 import {explore} from './explore.mjs?v=lab60';
-import {reactorProcess} from './reactor-flows.mjs?v=lab60';
+import {reactorProcess} from './reactor-flows.mjs?v=lab63';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
 import {stageTour} from './stage-tour.mjs?v=lab58';
@@ -44,6 +45,9 @@ const units=[...diagram.querySelectorAll('[data-stage]')];
 units.forEach((u,i)=>select.add(new Option(u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove()}
+// The reactor itself is a Blender model. It downloads while the rest is built; without it the
+// plain shapes below stand in.
+const reactorModel=renderer?loadModel('uasb1',['a','b'],tierName==='high').catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
 if(renderer)await build();
 async function build(){
  const step=builder('reactor',493);view.hidden=true;await step('renderer');
@@ -51,7 +55,7 @@ async function build(){
  scene.background=new T.Color(0x203535);scene.fog=new T.FogExp2(0x203535,.028);
  renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
- scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,2.0));
+ scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,1.8));
  const sun=new T.DirectionalLight(0xffe3b5,3.4);sun.position.set(-6,11,8);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);
  Object.assign(sun.shadow.camera,{left:-12.5,right:12.5,top:10,bottom:-10,near:.5,far:40});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;scene.add(sun);
  const rim=new T.DirectionalLight(0x9adbe9,2);rim.position.set(5,4,-8);scene.add(rim);
@@ -104,19 +108,24 @@ async function build(){
  group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
  await step('inlet');
- group=groups[1];const x=-1.4;
- cyl(x,.22,0,1.52,.3,cement);
+ group=groups[1];const x=-1.4,made=await reactorModel;
  const start=Math.PI*.45,arc=Math.PI*1.26;
  function jacket(y,r,h,angle,sweep,mat){return mesh(new T.CylinderGeometry(r,r,h,80,1,true,angle,sweep),mat,x,y,0)}
+ if(!made){
+ cyl(x,.22,0,1.52,.3,cement);
  jacket(2.01,1.25,3.45,start,arc,shell);
  const closed=jacket(2.01,1.25,3.45,start+arc,2*Math.PI-arc,shell);solids.push(closed);
  for(const y of [.43,1.5,2.6,3.68]){jacket(y,1.28,.065,start,arc,steel);solids.push(jacket(y,1.28,.065,start+arc,2*Math.PI-arc,steel))}
  cyl(x,3.85,0,.43,.35,shell,1.27);cyl(x,4.08,0,.44,.12,steel);
- cyl(x,.65,0,1.19,.49,sludge);const grain=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),sludge,360);const transform=new T.Object3D();
- for(let i=0;i<360;i++){const a=rand()*6.28,r=Math.sqrt(rand())*1.12;transform.position.set(x+r*Math.cos(a),.86+rand()*.19,r*Math.sin(a));transform.scale.setScalar(.048+rand()*.06);transform.updateMatrix();grain.setMatrixAt(i,transform.matrix)}group.add(grain);
+ cyl(x,.65,0,1.19,.49,sludge)
+ }
+ const grain=made?granules(x):new T.InstancedMesh(new T.IcosahedronGeometry(1,0),sludge,360);if(!made){const transform=new T.Object3D();
+ for(let i=0;i<360;i++){const a=rand()*6.28,r=Math.sqrt(rand())*1.12;transform.position.set(x+r*Math.cos(a),.86+rand()*.19,r*Math.sin(a));transform.scale.setScalar(.048+rand()*.06);transform.updateMatrix();grain.setMatrixAt(i,transform.matrix)}}group.add(grain);
+ if(!made){
  for(const offset of [-.55,0,.55]){const hood=cyl(x+offset,2.82,.05,.1,.46,steel,.33);hood.scale.z=2;pipe([x+offset,3.06,.05],[x+offset,3.35,.05],.06,brass)}
  for(const s of [-1,1])pipe([x-1.27,.4,.24+s*.17],[x-1.27,3.97,.24+s*.17],.031,steel);
- for(let i=0;i<15;i++)pipe([x-1.27,.49+i*.23,.07],[x-1.27,.49+i*.23,.41],.026,brass);
+ for(let i=0;i<15;i++)pipe([x-1.27,.49+i*.23,.07],[x-1.27,.49+i*.23,.41],.026,brass)
+ }
  label('UASB',x,4.56,0,1.5);
  await step('uasb');
  group=groups[2];tank(1.8,.5,2.65,2.3,1.05,water);
@@ -128,11 +137,11 @@ async function build(){
  const axle=pipe([-1.14,.48,-2.16],[.31,.48,-2.16],.08,steel);for(let j=0;j<4;j++){cyl(-1+j*.2,.55,-2.2,.105,.43,teal);cyl(-1+j*.2,.79,-2.2,.113,.06,steel)}
  const rotor=cyl(.1,.5,-2.19,.25,.46,brass);rotor.rotation.z=Math.PI/2;for(let j=0;j<8;j++){const a=j*Math.PI/4;pipe([-.14,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],[.32,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],.024,dark)}
  movers.add(rotor);movers.add(axle);dynamic.push(t=>{rotor.rotation.x=t*2;axle.rotation.x=t*2});
- route(plantLines.gas.path,brass,.077,0xffc94a,1);label('BIOGAS ENGINE',-.4,1.62,-2.18,1.9);
+ (made?stream(plantLines.gas.path,.077,0xffc94a,undefined,1):route(plantLines.gas.path,brass,.077,0xffc94a,1));label('BIOGAS ENGINE',-.4,1.62,-2.18,1.9);
  group=groups[4];tank(3.2,-1.95,2,1.03,.58,sludge);label('DRYING BED',3.2,1.1,-1.95,1.6);run([[2.95,.5,-.5],[3.1,.5,-.98],[3.1,.7,-1.95]],.07,dark);
  group=groups[5];mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7));cyl(4.75,.22,.7,.69,.16,cement);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route(plantLines.toOutlet.path,teal,.095,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
- group=groups[0];route(plantLines.feed.path,teal,.085,0x9a6a38);
- group=groups[1];route(plantLines.overflow.path,teal,.105,0x8f9a58);
+ group=groups[0];made?stream(plantLines.feed.path,.085,0x9a6a38):route(plantLines.feed.path,teal,.085,0x9a6a38);
+ group=groups[1];made?stream(plantLines.overflow.path,.105,0x8f9a58):route(plantLines.overflow.path,teal,.105,0x8f9a58);
  group=groups[0];
  for(let j=0;j<11;j++){const bar=box(-5.33+j*.153,.66,1.07,.043,.69,.045,steel);bar.rotation.x=-.32}
  group=groups[2];for(let j=0;j<3;j++){const z=-.28+j*.68;pipe([.69,.47,z],[2.94,.47,z],.048,teal);for(let k=0;k<7;k++)cyl(.85+k*.31,.52,z,.073,.055,dark)}
@@ -140,6 +149,7 @@ async function build(){
  pipe([2.32,.17,-1.64],[4.18,.17,-1.64],.051,teal);
  await step('units');
  batchStations(groups,pickables,solids,movers);
+ const opened=[];if(made)fitReactor();
  // The merged station shells never change local transforms. Rotors remain live.
  scene.matrixAutoUpdate=false;
  for(const group of groups){
@@ -149,19 +159,35 @@ async function build(){
   }
  }
  await step('batch');
+ // Loose granules on the bed: dark, wet and slightly different from each other.
+ function granules(cx){
+  const shape=new T.IcosahedronGeometry(1,1),p=shape.attributes.position,n=shape.attributes.normal,q=new T.Vector3(),o=new T.Object3D(),tint=new T.Color(),count=tier.detail>=.9?620:360;
+  for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i).normalize();const k=1+.13*Math.sin(q.x*4.1+q.y*2.7)+.1*Math.cos(q.z*5.3-q.x*3.1);p.setXYZ(i,q.x*k,q.y*k*.86,q.z*k);n.setXYZ(i,q.x,q.y,q.z)}
+  const m=new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:.42}),count);
+  for(let i=0;i<count;i++){const a=rand()*6.283,r=Math.sqrt(rand())*1.15;o.position.set(cx+r*Math.cos(a),.885+rand()*rand()*.17,r*Math.sin(a));o.rotation.set(rand()*6,rand()*6,rand()*6);o.scale.setScalar(.026+rand()*rand()*.055);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,tint.setHSL(.06+rand()*.03,.34+rand()*.2,.022+rand()*rand()*.085))}
+  m.castShadow=m.receiveShadow=true;return m
+ }
+ function fitReactor(){
+  const a=baked(made.maps.a,{repeat:22}),b=baked(made.maps.b,{repeat:24}),glass=clearPanel(),of={A:a,B:b,glass};
+  for(const [name,unit] of [['shell-A',1],['shell-B',1],['front-A',1],['front-B',1],['glassrail-B',1],['glass-glass',1],['feed-B',0],['gas-B',3]]){
+   const m=new T.Mesh(made.shapes[name],of[name.split('-')[1]]);m.name=name;m.position.x=x;m.castShadow=m.receiveShadow=name!=='glass-glass';
+   groups[unit].add(m);if(name.startsWith('front'))solids.push(m);if(name.startsWith('glass'))opened.push(m);
+   if(name==='glass-glass')m.renderOrder=3;else pickables.push(m)
+  }
+ }
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
  const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
  await step('crew');
- const flows=reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
+ const flows=reactorProcess(scene,{bare:!made,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
  await step('flows');
  const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,emit:e=>world.emit(e)});dynamic.push(scenery.update);
  await step('scenery');
  const weather=shiftWeather(scene,sun,rim,scenery,flows);dynamic.push(weather.update);
  await step('weather');
- dynamic.push(processDetail(scene,scenery.recovery,world,{steel,brass,dark,teal}));
+ dynamic.push(processDetail(scene,scenery.recovery,world,{bare:!made,steel,brass,dark,teal}));
 
  await step('detail');
- environment(renderer,scene,{intensity:.45});
+ environment(renderer,scene,{intensity:.62});
  await step('sky');
  // Premium finish: normal-mapped relief, sharper texture filtering, contact shadows under equipment.
  premiumSurfaces(scene,tier,renderer);
@@ -174,7 +200,7 @@ async function build(){
  // Fine hardware that appears only when zoomed in: bolt rings, pipe flanges, name plates.
  const flanges=[];for(const [a,b,r] of pipeSegs){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d);if(len<.45||r<.04)continue;const axis=Math.abs(d[1])>Math.abs(d[0])&&Math.abs(d[1])>Math.abs(d[2])?'y':Math.abs(d[0])>Math.abs(d[2])?'x':'z';for(const k of [.08,.92])flanges.push([a[0]+d[0]*k,a[1]+d[1]*k,a[2]+d[2]*k,r*1.45,axis])}
  const details=hardware(scene,{
-  rings:[...[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})),{x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018}],
+  rings:[...(made?[]:[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})).concat({x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018})),{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013}],
   flanges,
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,.45,.7],ry:Math.PI/2,w:.3}]});
  await step('hardware');
@@ -239,7 +265,7 @@ async function build(){
  const play=reactorPlay({scene,camera,canvas,viewport:view.querySelector('.reactor-frame'),world,visitor,flows,scenery,isIntegrated:()=>mode.integrated});
  await step('play');
  const UNIT_INFO=['inlet','uasb','aeration','biogas engine','drying bed','outlet'];
- updateMotion();view.querySelector('.reactor-controls').onclick=e=>{switch(e.target.dataset.command){case 'home':home();break;case 'in':zoom(-1);break;case 'out':zoom(1);break;case 'motion':paused=!paused;updateMotion();break;case 'molecules':{const on=molecules.getAttribute('aria-pressed')!=='true';molecules.setAttribute('aria-pressed',String(on));flows.chem.show(on);view.querySelector('.chem-legend').hidden=!on;break}case 'section':budget.refreshShadows();cut=!cut;solids.forEach(m=>m.visible=!cut);toggle.setAttribute('aria-pressed',String(cut));break}};
+ updateMotion();view.querySelector('.reactor-controls').onclick=e=>{switch(e.target.dataset.command){case 'home':home();break;case 'in':zoom(-1);break;case 'out':zoom(1);break;case 'motion':paused=!paused;updateMotion();break;case 'molecules':{const on=molecules.getAttribute('aria-pressed')!=='true';molecules.setAttribute('aria-pressed',String(on));flows.chem.show(on);view.querySelector('.chem-legend').hidden=!on;break}case 'section':budget.refreshShadows();cut=!cut;solids.forEach(m=>m.visible=!cut);opened.forEach(m=>m.visible=cut);toggle.setAttribute('aria-pressed',String(cut));break}};
  solids.forEach(m=>m.visible=false);
  const trail=trails(scene,camera),glow=partGlow(scene),shiftView=viewShift(camera);
  await step('glow');

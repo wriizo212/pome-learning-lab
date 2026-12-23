@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab63, 24 December
+- The UASB reactor is now a model made in Blender: welded plates, stiffening rings, flanges with bolts, ladder with a safety cage, guard rail, gas dome, relief valve, sampling taps, gate valve, gas hoods with rolled edges and an overflow weir. Its paint, rust, stains, steel and concrete are baked into textures. The cut edges are red, as in a workshop section model, and a clear panel shows where the water stands.
+- Sizes are unchanged, so the water, molecules, tours and missions still line up. If the model cannot be downloaded, the earlier plain shapes are used.
+- The model is an illustration for learning, not an engineering drawing.
+- The main picture was taken again so that it shows the new reactor.
+- Less work for small graphics chips: the soft shadow filter skips reads that cannot change the result, and one texture is read once instead of three times.
+- Scripts that make it are in `tools/uasb/`.
+
 ## lab62, 24 December
 - New page `trial.html` for a small trial with real learners: the same five questions before and after, five tasks, a short form, an observer sheet and printed pages. A learner is a number from 1 to 12, never a name. Nothing is sent anywhere. The class learners saved on the same computer are not touched.
 - The teacher's part (`trial.html#guru`) adds up real answers only. Without answers it stays empty. It uses counts, says what a small trial cannot show, and saves a table (CSV).

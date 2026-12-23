@@ -14,7 +14,7 @@ import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidCl
   drying    water drains through sand and gravel to the underdrain or evaporates.
   outlet    clear water spirals to the draw-off strainer while the last flocs settle.
 */
-export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut,tier={molecules:1,detail:1}}){
+export function reactorProcess(scene,{bare=true,x,steel,brass,dark,teal,cement,world,isCut,tier={molecules:1,detail:1}}){
  // Thin entire reaction paths by a repeatable slot number. Filtering by
  // output order made unrelated particles flicker when a reaction changed species.
  const C=chemistry(scene,{},1.3,{detail:tier.detail});
@@ -50,7 +50,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  const cakeTop=add(new T.PlaneGeometry(1.88,.9),new T.MeshStandardMaterial({map:crackTex,bumpMap:crackTex,bumpScale:.03,roughness:.97}),3.2,.458,-1.95);cakeTop.rotation.x=-Math.PI/2;
 
  /* ---- inside the reactor: gas deflectors and the overflow gutter ---- */
- {
+ if(bare){
   const from=Math.PI*.45,arc=Math.PI*1.26,plate=steel;
   const ring=(top,bottom,h,y,m=plate)=>{const o=add(new T.CylinderGeometry(top,bottom,h,72,1,true,from,arc),m,x,y,0);o.castShadow=false;return o};
   ring(.98,1.2,.17,2.4);                              // sloping plates send bubbles towards the hoods

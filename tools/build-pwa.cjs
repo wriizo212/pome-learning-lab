@@ -41,7 +41,7 @@ fs.writeFileSync('manifest.webmanifest',JSON.stringify({
 /* ---- service worker ---- */
 // The names and contents are those in Git's index, which is what GitHub Pages serves. Run
 // "git add" first. Each file keeps its Git blob id, so an update downloads only what changed.
-const index=execSync('git ls-files -s',{encoding:'utf8',maxBuffer:1e8}).trim().split('\n').map(l=>{const [,id,f]=l.match(/^\d+ (\w+) \d+\t(.*)$/);return [f,id]}).filter(([f])=>!/^(tools\/|README|CHANGELOG|LICENSES|\.|sw\.js$|offline-files\.json$)/.test(f)&&!/\.test\./.test(f));
+const index=execSync('git ls-files -s',{encoding:'utf8',maxBuffer:1e8}).trim().split('\n').map(l=>{const [,id,f]=l.match(/^\d+ (\w+) \d+\t(.*)$/);return [f,id]}).filter(([f])=>!/^(tools\/|README|CHANGELOG|LICENSES|\.|sw\.js$|offline-files\.json$)/.test(f)&&!/\.test\./.test(f)&&!/-2k\.webp$/.test(f)); // the sharpest maps are saved on first use; offline, the 1024 ones stand in
 const media=index.filter(([f])=>f.endsWith('.mp3')||/gesture\/vendor\//.test(f)),app=index.filter(e=>!media.includes(e));
 // The exact address each file is asked for, with its ?v=, so nothing is downloaded twice.
 const loaderV=/const V='(\w+)'/.exec(fs.readFileSync('process/loader3d.mjs','utf8'))[1],asked=new Map();
@@ -91,7 +91,7 @@ async function page(req){try{const res=await fetch(req,{cache:'no-cache'});if(re
 async function file(req,url){
  const media=/\\.mp3$|\\/gesture\\/vendor\\//.test(url.pathname),cache=await caches.open(media?MEDIA:APP),hit=await cache.match(req)||(media?await cache.match(req,loose):null);
  if(hit)return hit;
- for(let n=0;;n++)try{const res=await fetch(req.clone());if(res.ok&&res.type==='basic'&&(media||known.has(req.url)))cache.put(req,res.clone()).catch(()=>{});if(res.status>=500&&!n)throw Error(res.status);return res}
+ for(let n=0;;n++)try{const res=await fetch(req.clone());if(res.ok&&res.type==='basic'&&(media||known.has(req.url)||/-2k\\.webp$/.test(url.pathname)))cache.put(req,res.clone()).catch(()=>{});if(res.status>=500&&!n)throw Error(res.status);return res}
  catch(err){const any=media?null:await cache.match(req,loose);if(any)return any;if(n)return Response.error();await wait(500)}}
 self.addEventListener('fetch',e=>{const req=e.request,url=new URL(req.url);if(req.method!=='GET'||url.origin!==location.origin||req.headers.has('range')||!req.url.startsWith(self.registration.scope))return;e.respondWith(req.mode==='navigate'?page(req):file(req,url))});
 `);

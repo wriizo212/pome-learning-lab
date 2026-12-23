@@ -6,8 +6,10 @@ import * as T from './three.module.min.js';
     not from the picture itself (it is so blurred that both give the same colour);
   - rough surfaces take their faint sheen from the same nine numbers;
   - the shadow is not looked up on the side facing away from the sun, which is dark anyway.
- The lighter tiers use the plain shadow filter. There, a pixel whose surroundings are all
- lit or all shaded skips the rest of the samples. High keeps every sample.
+ A pixel whose surroundings are all lit or all shaded skips the rest of the shadow samples.
+ The lighter tiers use the plain filter and look at five places first. High uses the soft
+ filter and looks at half of its sixteen texels, set like the black squares of a chessboard,
+ so that even a thin rail is met. Where any of them differ, all sixteen count as before.
 */
 const C=T.ShaderChunk,ROUGH='.8';
 const swap=(chunk,from,to)=>{if(!C[chunk].includes(from))return false;C[chunk]=C[chunk].replace(from,()=>to);return true};
@@ -36,6 +38,22 @@ swap('lights_fragment_begin','receiveShadow ) ? getShadow( directionalShadowMap'
  if(at>=0&&end>at)C.shadowmap_pars_fragment=chunk.slice(0,at)+chunk.slice(at,end).replace('shadow = (',()=>`float near = ${tap('dx0','dy0')} + ${tap('dx1','dy0')} + ${tap('dx0','dy1')} + ${tap('dx1','dy1')} + ${tap('0.0','0.0')};
 			if ( near < 0.5 || near > 4.5 ) shadow = near * 0.2; else shadow = (`)+chunk.slice(end)
 }
+{
+ // Named by column and row: a is one texel before, b and c are the middle two, d is one after.
+ const chunk=C.shadowmap_pars_fragment,at=chunk.indexOf('shadow = (',chunk.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )')),end=chunk.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )');
+ const X={a:'-dx',b:'0.0',c:'dx',d:'2.0 * dx'},Y={a:'-dy',b:'0.0',c:'dy',d:'2.0 * dy'};
+ const read=list=>list.split(' ').map(n=>`float ${n} = texture2DCompare( shadowMap, uv + vec2( ${X[n[0]]}, ${Y[n[1]]} ), shadowCoord.z );`).join('\n');
+ if(at>0&&end>at&&chunk.slice(at,end).split('texture2DCompare').length===17)C.shadowmap_pars_fragment=chunk.slice(0,at)+`
+${read('aa ca bb db ac cc bd dd')}
+float seen = aa + ca + bb + db + ac + cc + bd + dd;
+if ( seen < 0.5 || seen > 7.5 ) shadow = seen * 0.125; else {
+${read('ba da ab cb bc dc ad cd')}
+shadow = ( bb + cb + bc + cc + mix( ab, db, f.x ) + mix( ac, dc, f.x ) + mix( ba, bd, f.y ) + mix( ca, cd, f.y ) + mix( mix( aa, da, f.x ), mix( ad, dd, f.x ), f.y ) ) * ( 1.0 / 9.0 );
+}
+`+chunk.slice(end)
+}
+// The shadow picture has one size only. Saying so lets the graphics chip really skip the reads above.
+swap('shadowmap_pars_fragment','unpackRGBAToDepth( texture2D( depths, uv ) )','unpackRGBAToDepth( textureLod( depths, uv, 0.0 ) )');
 
 const basis=(x,y,z)=>[.886227,1.023328*y,1.023328*z,1.023328*x,.858086*x*y,.858086*y*z,.743125*z*z-.247708,.858086*x*z,.429043*(x*x-y*y)];
 // Least squares fit of nine colours to samples on an even grid of directions.
