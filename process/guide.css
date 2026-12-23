@@ -33,3 +33,15 @@
 .reactor-view .recovery-trail nav{margin-top:7px}.reactor-view .recovery-trail nav button{padding:7px 11px}.reactor-view .recovery-trail .values{font-size:13.5px}
 @media(min-width:900px){.reactor-view .recovery-trail header{display:flex}}
 @media(max-width:620px){.reactor-view.in-guide .reactor-frame{height:min(78svh,650px)}.reactor-view.in-guide .reactor-frame>canvas{width:100%;height:100%}.reactor-view .guide{max-height:58%}}
+/* Route incident: evidence list, lab slips and the reading */
+.route-case .found{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+.route-case .found li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;font:13.5px/1.35 system-ui;color:#b8d2c6}
+.route-case .found i{width:18px;height:18px;border-radius:50%;border:2px dashed #6f958a;box-sizing:border-box}
+.route-case .found .has{color:#fff}.route-case .found .has i{border:0;background:#cff18e linear-gradient(#15342a,#15342a) no-repeat 50% 50%/0 0;position:relative}
+.route-case .found .has i::after{content:'';position:absolute;left:6px;top:3px;width:4px;height:8px;border:solid #15342a;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.reactor-view .route-case .ask{font-weight:650;color:#fff}.reactor-view .route-case .ask:empty,.route-case .lead:empty{display:none}
+.route-case .reading{display:block;width:max-content;max-width:100%;margin:2px 0 6px;padding:7px 14px;border-radius:7px;background:#f6f4e6;color:#12302a;font:700 21px/1.2 ui-monospace,Consolas,monospace}
+.reactor-view .route-case nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.reactor-view .route-case nav button{min-height:44px;text-align:left}
+.reactor-view .route-case nav .slip{border-left:6px solid #f0b953}.reactor-view .route-case nav .back{background:transparent;border-color:#4b6f63}
+.route-case .body{padding-right:6px}.route-case .made{display:block;margin-top:9px;font-size:12px;color:#a9c4b8}
+@media(min-width:900px){.reactor-view .route-case nav{gap:6px;margin-top:7px}.reactor-view .route-case nav button{min-height:40px;padding:7px 12px}.route-case .made{margin-top:7px;font-size:11.5px}.reactor-view .route-case .body>p{margin-top:3px}}

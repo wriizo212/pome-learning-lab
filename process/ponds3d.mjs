@@ -11,6 +11,7 @@ import {pondSection} from './pond-section.mjs?v=pond38';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab58';
 import {pondSurface} from './pond-surface.mjs?v=lab58';
 import {pondClues} from './pond-clues.mjs?v=lab56';
+import {routeShift} from './route-shift.mjs?v=lab58';
 import {pick as words} from './words.mjs?v=lab55';
 import {pondWater} from './pond-water.mjs?v=lab58';
 import {fieldWork} from './pond-work.mjs?v=lab56';
@@ -360,9 +361,9 @@ function mount(){
  select.onchange=()=>select.value===''?home():inspect(+select.value);
  let drag=null,moved=0;const ray=new T.Raycaster();
  const orbit=(dx,dy)=>{yaw-=dx;pitch=Math.max(.12,Math.min(1.35,pitch+dy))};
- function pick(u,v){if(clues.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)clues.tap(hit.object.userData.stage);return}if(play.handleClick(u,v))return;ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)inspect(hit.object.userData.stage)}
+ function pick(u,v){if(incident.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);incident.tap(ray);return}if(clues.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)clues.tap(hit.object.userData.stage);return}if(play.handleClick(u,v))return;ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)inspect(hit.object.userData.stage)}
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
- let stormT=0,quiet=false,lift2=0;
+ let stormT=0,quiet=false,lift2=0,slide=0,foul=0;
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
   const a=world.roles[i].actor;goal.copy(a.g.position);goal.y+=.735;dist=2.22;pitch=.18;
   yaw=i===0&&a.g.position.z<2?.15:i===2?1.37:a.heading+Math.PI+.42;
@@ -382,6 +383,8 @@ function mount(){
   const s={trap:0,anaerobic:1,facultative:2,aerobic:3,outlet:4}[key];inspect(s);
   if(key==='outlet'){goal.set(9.5,.3,1.6);dist=6}
  }});
+ const incident=routeShift({view,scene,world,visitor,play,home,ground:groundAt,route:()=>'ponds',labels:on=>{quiet=!on},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ view.querySelector('[data-clues]').after(incident.button);incident.prepare(['ponds']);
  visitor.on('mode',mode=>{caption.hidden=mode!=='orbit'});
  const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
  const chat=view.querySelector('.play-talk');
@@ -428,7 +431,8 @@ function mount(){
   for(const p of ponds)p.surf.position.y=p.surf.userData.base+stormT*.12;
   crust.visible=!lens.C.root.visible;
   const over=stormT>.7;spill.material.opacity=Math.max(0,(stormT-.7)*2.7);alert.hidden=!over;
-  riverMat.color.copy(riverClean).lerp(riverDirty,Math.max(0,(stormT-.7)*1.7));
+  // The open incident is about brown water at the outlet, so show it there too.
+  foul+=((incident.active?.42:0)-foul)*(1-Math.exp(-dt*2));riverMat.color.copy(riverClean).lerp(riverDirty,Math.max(foul,(stormT-.7)*1.7));if(!over)spill.material.opacity=foul;
   if(bubbles.visible){
    gas.forEach(s=>{const f=(s.userData.o+time*.06)%1;s.position.set(s.userData.x+Math.sin(time*.5+s.userData.o*9)*.4,.9+f*4,s.userData.z+f*1.2);const k=.55+f*.4;s.scale.set(k,k*.5,1);s.material.opacity=f<.15?f/.15:1-(f-.15)/.85})}
   water.step(time,stormT,play.sound);surface.step(dt,time,stormT);
@@ -442,8 +446,8 @@ function mount(){
   const k=1-Math.exp(-dt*6);sy+=(yaw-sy)*k;sp2+=(pitch-sp2)*k;sd+=(dist-sd)*k;look.lerp(goal,k);
   if(!walking){camera.position.set(look.x+sd*Math.cos(sp2)*Math.sin(sy),look.y+sd*Math.sin(sp2),look.z+sd*Math.cos(sp2)*Math.cos(sy));camera.lookAt(look)}else look.copy(visitor.position);
   // Slide the picture up while a question panel covers the lower part of the view.
-  const cover=clues.active?clues.cover/2:0;lift2+=(cover-lift2)*k;
-  if(lift2>.5)camera.setViewOffset(w,h,0,lift2,w,h);else if(camera.view?.enabled)camera.clearViewOffset();
+  const side=walking?null:incident.cover,cover=clues.active?clues.cover/2:side?side.y/2:0;lift2+=(cover-lift2)*k;slide+=((side?side.x/2:0)-slide)*k;incident.step(time,camera);
+  if(lift2>.5||slide>.5)camera.setViewOffset(w,h,-slide,lift2,w,h);else if(camera.view?.enabled)camera.clearViewOffset();
   // HD when close: shadows fitted tightly around what you are looking at.
   const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
@@ -458,8 +462,8 @@ function mount(){
   camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);renderer.render(scene,camera);budget.end();
  }
  requestAnimationFrame(frame);
- function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
+ function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display=''});
- if(new URLSearchParams(location.search).has('debug'))window.__ponds={surface,clues,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))window.__ponds={surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }

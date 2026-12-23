@@ -69,6 +69,24 @@ export function viewShift(camera){
  let x=0,y=0;
  return (cover,w,h,dt)=>{const k=1-Math.exp(-dt*7);x+=((cover?.x||0)/2-x)*k;y+=((cover?.y||0)/2-y)*k;if(!cover&&Math.max(x,y)<2)x=y=0;if(x>.5||y>.5)camera.setViewOffset(w,h,-x,y,w,h);else if(camera.view?.enabled)camera.clearViewOffset()}
 }
+// A camera direction with a clear view of a point: the first one near the wanted angle
+// where nothing solid stands between. Only nearby models are tested, a few milliseconds
+// per frame, so asking for a view never holds up the picture.
+export async function clearView(scene,actor,at,dist,yaw,pitch=.14,people=[]){
+ let since=performance.now();const rest=async()=>{if(performance.now()-since>4){await new Promise(r=>requestAnimationFrame(r));since=performance.now()}},ray=new T.Raycaster(),ball=new T.Sphere(new T.Vector3(...at),dist),s=new T.Sphere(),near=[],to=new T.Vector3(),from=new T.Vector3(),q=new T.Vector3();
+ scene.traverseVisible(o=>{if(!o.isMesh||o.isSkinnedMesh||o.parent?.name==='chemistry'||o.count>300||(o.material.transparent&&o.material.opacity<.5)||o.geometry.attributes.position.count>45000)return;
+  for(let p=o;p;p=p.parent)if(p===actor)return;
+  if(o.isInstancedMesh){if(!o.boundingSphere)o.computeBoundingSphere();s.copy(o.boundingSphere)}else{if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();s.copy(o.geometry.boundingSphere)}
+  if(s.applyMatrix4(o.matrixWorld).intersectsSphere(ball))near.push(o)});
+ let best=null;
+ for(const p of [pitch,pitch+.2,pitch+.45]){if(best?.free===dist)break;for(const a of [0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4]){
+  let free=dist;
+  for(const h of [.2,-.12]){from.set(at[0],at[1]+h,at[2]);to.set(at[0]+dist*Math.cos(p)*Math.sin(yaw+a),at[1]+dist*Math.sin(p),at[2]+dist*Math.cos(p)*Math.cos(yaw+a)).sub(from).normalize();ray.set(from,to);ray.near=.3;ray.far=dist+.2;let hit=null;for(const o of near){const h=ray.intersectObject(o,false)[0];if(h&&(!hit||h.distance<hit.distance))hit=h;await rest()}if(hit)free=Math.min(free,hit.distance);
+   // Other people are tested as simple upright shapes. Their skinned meshes are too slow to test.
+   for(const o of people)if(o!==actor){q.copy(o.position);q.y=from.y;const along=q.sub(from).dot(to);if(along>.3&&along<dist&&q.addScaledVector(to,-along).setY(0).length()<.32)free=Math.min(free,along)}}
+  const score=free-Math.abs(a)*.25-(p-pitch)*.6;if(!best||score>best.score)best={score,free,yaw:yaw+a,pitch:p};if(free===dist&&!a&&p===pitch)return best}}
+ return best
+}
 // How much of the picture a panel hides: on the left on a wide screen, below on a narrow one.
 export function panelCover(ui,frame){
  let cover=null;const read=()=>{cover=ui.hidden?null:ui.offsetWidth<frame.clientWidth*.6?{x:ui.offsetWidth+10,y:0}:{x:0,y:ui.offsetHeight+10}};

@@ -99,7 +99,7 @@ export function pondClues({view,surface,inspect,home,visitor,play,labels}){
  function next(){run.next();note='';good=null;fx.ui();if(run.step==='done')home();else if(run.clue.at==='outlet'){inspect('outlet');surface.mark('outlet',true)}else home();show();focus()}
  function begin(){run=clueRun();shuffled=-1;note='';good=null;home();show();focus()}
  function open(){
-  if(visitor.isWalking())visitor.setMode('orbit');
+  if(visitor.isWalking())visitor.setMode('orbit');view.dispatchEvent(new CustomEvent('guide-open',{detail:'clues'}));
   view.querySelector('.play-talk:not([hidden]) .close')?.click();view.querySelector('.play-card:not([hidden]) .close')?.click();
   ui.hidden=false;view.classList.add('in-clues');button.setAttribute('aria-pressed','true');labels(false);
   frame.scrollIntoView({block:'center'});fx.ui();begin()
@@ -111,7 +111,7 @@ export function pondClues({view,surface,inspect,home,visitor,play,labels}){
  }
  button.onclick=()=>ui.hidden?open():close();q('[data-out]').onclick=()=>close();
  ui.addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Escape'){e.preventDefault();close()}});
- visitor.on('mode',m=>{if(m!=='orbit')close(false)});
+ visitor.on('mode',m=>{if(m!=='orbit')close(false)});view.addEventListener('guide-open',e=>{if(e.detail!=='clues')close(false)});
  addEventListener('pome-lang',show);show();
  return {
   // A tap on the water answers the question. Other taps keep their usual meaning.
