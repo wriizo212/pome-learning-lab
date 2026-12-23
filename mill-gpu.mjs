@@ -1,3 +1,4 @@
+import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab59';
 import {populate} from './process/crew.mjs?v=lab59';
 import {explore} from './process/explore.mjs?v=lab59';
@@ -222,8 +223,17 @@ export function mount(T, host, onPick) {
     marker.visible=Boolean(targets[stage])&&!roles.active;if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
     renderer.render(scene,camera);budget.end();
   }
-  renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)});
+  renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{
+    // Draw everything once, very small: hidden units and those outside the view too. The first
+    // real draw of a unit used to stop the picture for about 0.4 s when a game opened it.
+    const off=[],culled=[];scene.traverse(o=>{if(!o.visible&&!o.isLight){off.push(o);o.visible=true}if(o.frustumCulled){culled.push(o);o.frustumCulled=false}});
+    renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);for(const o of off)o.visible=false;for(const o of culled)o.frustumCulled=true});renderer.shadowMap.needsUpdate=true;
   host.replaceWith(wrapper);frame=requestAnimationFrame(draw);
-  canvas.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(frame);visitor.stop();stopped(wrapper,'lost','#arcade')});
+  // Paint one copy of each special surface used in the games (dials, timers, the train board),
+  // or the browser stops for about 0.4 s when a game shows it for the first time.
+  const swatch=document.createElement('div');swatch.innerHTML='<div class="g-hud rescue-hud"><div class="g-clock">90</div><div class="g-rain">1</div></div><div class="g-meters">'+[0,1.3,43.7,100].map((w,i)=>'<div class="g-meter"'+(i===1?' data-tone="bad"':'')+'><span>1</span><div class="g-bar"><i style="width:'+w+'%"></i></div><b>1</b></div>').join('')+'</div><div class="g-tools"><button class="g-tool"><kbd>1</kbd><span class="g-tool-icon">1</span><b>1</b><small>1</small></button></div><div class="rescue-card"><span class="rescue-icon">!</span><b>POME</b><i class="rescue-timer" style="--p:.7"></i></div><div class="train-board" style="width:320px"><div class="train-slot"><button class="train-tile picked"><span>1</span>POME</button></div></div><div class="gauge"><div class="gauge-dial" style="--lo:.3;--hi:.7;width:92px"></div></div><button class="mgr-card locked"><b>POME</b></button>';
+  swatch.style.cssText='display:grid;gap:8px;width:360px';
+  document.fonts?.ready.then(()=>rehearsePaint(wrapper,[swatch,swatch])).catch(()=>{});
+  canvas.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(frame);canvas.style.visibility='hidden';visitor.stop();stopped(wrapper,'lost','#arcade')});
   return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset,zoom,spin(s){spin=s;},rotate(delta,tilt=0){yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
 }
