@@ -148,3 +148,5 @@ article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee
 .taking-turns .learn-book-btn,.taking-turns .learn-trail-btn,.taking-turns .learn-level,.taking-turns .learn-guide{display:none!important}
 @media(prefers-reduced-motion:reduce){.role-slip{animation:none}}
 @media print{.turns,.games-title{display:none}}
+
+@media(pointer:coarse){header a,footer a,main a,details>summary{padding-block:12px}.pwa-install{min-height:44px}a.back,header a,footer a{display:inline-block}}

@@ -147,7 +147,7 @@ const D=new Map(Object.entries({
  'Pretreatment':'Prarawatan','Anaerobic treatment':'Rawatan anaerobik','Aerobic treatment and polishing':'Rawatan aerobik dan penggilapan','Biogas and energy':'Biogas dan tenaga','Sludge management':'Pengurusan enap cemar','Water destination':'Destinasi air',
  'Investigate':'Siasat','Explore':'Teroka','Experiment':'Eksperimen','Decide':'Putuskan','Reflect':'Refleksi',
  // Toolbars, laboratory shortcuts, crew jobs and the molecule key
- "kg COD/day":"kg COD/hari","What does this mean?":"Apakah maksudnya?","Zoom in":"Zum masuk","Zoom out":"Zum keluar","Inspect treatment stage":"Lihat peringkat rawatan","Inspect a pond":"Lihat satu kolam","Rendering quality":"Kualiti gambar","Close laboratory activity":"Tutup aktiviti makmal","End conversation":"Tamatkan perbualan",
+ "POME Lab · Three jobs and five games":"POME Lab · Tiga tugas dan lima permainan","kg COD/day":"kg COD/hari","What does this mean?":"Apakah maksudnya?","Zoom in":"Zum masuk","Zoom out":"Zum keluar","Inspect treatment stage":"Lihat peringkat rawatan","Inspect a pond":"Lihat satu kolam","Rendering quality":"Kualiti gambar","Close laboratory activity":"Tutup aktiviti makmal","End conversation":"Tamatkan perbualan",
  "Career missions · Lab · Plant builder":"Misi kerjaya · Makmal · Bina loji",
  "Open tablet ↗":"Buka tablet ↗",
  "Return to plant":"Kembali ke loji",
