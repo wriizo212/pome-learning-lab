@@ -33,3 +33,20 @@
 .demo-ribbon{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:80;margin:0;background:#ffd39b;color:#3a2408;border-radius:8px;padding:5px 12px;font-weight:700;font-size:14px;pointer-events:none}
 @media(max-width:700px){.demo-bar{padding:6px 12px 8px;max-height:46dvh;overflow:auto}.demo-bar button{min-height:44px}.demo-steps{display:none}.demo-tools{margin-top:4px}.demo-tools strong{flex-basis:100%}.demo-pair,.demo-both{grid-template-columns:1fr}.demo-swap{flex-direction:row}}
 @media print{.demo-bar,.demo-ribbon{display:none}}
+/* Learning record and its printed page */
+.lesson-record{max-width:820px}
+.rp-part h3{font-size:16px;margin:16px 0 4px}.rp-part table{font-variant-numeric:tabular-nums}
+.lesson-record .rp-part th{width:auto}.rp-none{color:var(--muted);margin:4px 0}.rp-limits{margin:4px 0;padding-left:20px}
+.lesson-record .rp{overflow-x:auto}
+.print-sheet{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body.print-record{background:#fff!important}
+ body.print-record>*:not(.print-sheet){display:none!important}
+ body.print-record>.print-sheet{display:block;color:#000;background:#fff;font:10.5pt/1.4 system-ui,sans-serif}
+ .print-sheet h1{font-size:17pt;margin:0;color:#000}.print-sheet header{all:unset;display:block;border-bottom:1.5pt solid #1c5a4a;padding-bottom:6pt;margin-bottom:8pt}.print-sheet header p{margin:3pt 0 0;color:#333}.print-sheet h1{letter-spacing:0;line-height:1.2}
+ .print-sheet h3{font-size:12pt;margin:11pt 0 3pt;color:#14483b;break-after:avoid}
+ .print-sheet table{width:100%;border-collapse:collapse}.print-sheet th,.print-sheet td{border:.6pt solid #9db3ab;padding:3pt 5pt;text-align:left;vertical-align:top;color:#000;background:none}
+ .print-sheet th{background:#e8f1ec;font-weight:700}.print-sheet tr,.rp-limits li{break-inside:avoid}.print-sheet thead{display:table-header-group}
+ .print-sheet ul{margin:3pt 0;padding-left:14pt}
+}

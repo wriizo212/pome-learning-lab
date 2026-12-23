@@ -1,0 +1,43 @@
+import {repair,KEY,steps,units} from './evidence.mjs?v=lab55';
+import {cases,clean,SURE,endings} from './route-cases.mjs?v=lab58';
+import {progress,skills,tasks} from './skills.mjs?v=lab58';
+import {goals,byGoal} from './align.mjs?v=lab59';
+/*
+ The learner's report: what was tried, what was found, in which unit, and what the
+ simulation cannot say. Everything is read from saved work. Nothing is estimated.
+*/
+const json=(s,k)=>{try{return JSON.parse(s.getItem(k)||'null')}catch{return null}};
+const stationOf={settle:'08',light:'09',cod:'10'},bench={tune:'11',check:'12',flow:'13',viva:'14'};
+export const benchName={tune:'Check the instrument|Semak alat',check:'Check the records|Semak rekod',flow:'Before and after treatment|Sebelum dan selepas rawatan',viva:'Explain to Nadia|Terangkan kepada Nadia'};
+const whatName={settle:'Settled solids|Mendapan',light:'Light passed|Cahaya menembusi',cod:'COD|COD'};
+export function learnerReport(store,quiz={}){
+ const book=repair(json(store,KEY)).data,route=clean(json(store,'pome.route-case.v1')).runs,p=progress(store),lab=[];
+ for(const x of book.pairs)for(const s of steps){const it=x.items[s];if(!it?.done)continue;
+  lab.push({record:x.id,station:stationOf[s],test:whatName[s],unit:units[s],samples:x.names,values:it.values,prediction:it.prediction==='none'?null:it.prediction,wrong:it.tries})}
+ return {
+  goals:goals.map(g=>({goal:g.goal,of:g.quiz.length,before:byGoal(quiz.preA,g.quiz),after:byGoal(quiz.postA,g.quiz)})),
+  lab,
+  tickets:book.tickets.map(t=>({station:'07',id:t.id,answer:t.answer,wrong:t.tries})),
+  benches:book.benches.map(b=>({station:bench[b.kind],name:benchName[b.kind],result:b.result,wrong:b.tries})),
+  incidents:Object.entries(route).filter(([,r])=>r.got.length||r.ending||r.runs).map(([id,r])=>({title:cases[id].title,evidence:r.got.length,of:3,ending:r.ending?endings[r.ending]:r.best?endings[r.best]:null,sure:r.ending||r.best?SURE[1]:null,wrong:Object.values(r.slips).reduce((a,b)=>a+b,0)+r.guesses})),
+  skills:Object.keys(skills).map(k=>({name:skills[k].name,shown:p.count[k],of:tasks.filter(t=>t.skill===k).length})),points:p.points,rank:p.name
+ }
+}
+export const limits=[
+ 'All values are invented for class. They are not measurements from a plant.|Semua nilai direka untuk kelas. Ini bukan ukuran daripada loji.',
+ 'COD, light and settled solids are three different tests. One cannot replace another.|COD, cahaya dan mendapan ialah tiga ujian berbeza. Satu ujian tidak boleh menggantikan ujian lain.',
+ 'This report cannot show that water is safe to release, or that a mill follows the law.|Laporan ini tidak boleh menunjukkan bahawa air selamat dilepaskan atau kilang mematuhi undang-undang.',
+ 'A higher final score shows that the answers changed. It does not prove that the lesson was the cause.|Skor akhir yang lebih tinggi menunjukkan jawapan berubah. Ia tidak membuktikan bahawa pelajaran ini puncanya.'
+];
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const table=(cls,head,rows)=>`<table class="${cls}"><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+export function reportHTML(r,say){
+ const dash='–',none=t=>`<p class="rp-none">${esc(say(t))}</p>`,h=t=>`<h3>${esc(say(t))}</h3>`,part=(t,body)=>`<section class="rp-part">${h(t)}${body}</section>`;
+ const score=(n,of)=>of?n==null?dash:`${n} / ${of}`:say('Teacher reads the decision|Guru membaca keputusan');
+ return part('Goals and quiz|Matlamat dan kuiz',table('rp-goals',[say('Goal|Matlamat'),say('Before|Sebelum'),say('After|Selepas')],r.goals.map(g=>[say(g.goal),score(g.before,g.of),g.of?score(g.after,g.of):''])))
+ +part('Lab results|Keputusan makmal',r.lab.length?table('rp-lab',[say('Station|Stesen'),say('Test|Ujian'),say('Prediction|Ramalan'),say('Result|Keputusan'),say('Unit|Unit'),say('Wrong tries|Cubaan salah')],r.lab.map(l=>[l.station,say(l.test),l.prediction??dash,l.samples.map((n,i)=>`${n} ${l.values[i]}`).join(' · '),l.unit,l.wrong])):none('No lab result saved yet. Try stations 08 to 10.|Belum ada keputusan makmal. Cuba stesen 08 hingga 10.'))
+ +(r.tickets.length+r.benches.length?part('Other stations|Stesen lain',table('rp-other',[say('Station|Stesen'),say('Task|Tugasan'),say('Result|Keputusan'),say('Wrong tries|Cubaan salah')],[...r.tickets.map(t=>['07',say('Match a ticket|Padankan tiket')+' '+t.id,t.answer,t.wrong]),...r.benches.map(b=>[b.station,say(b.name),b.result,b.wrong])])):'')
+ +part('Incidents|Kejadian',r.incidents.length?table('rp-cases',[say('Incident|Kejadian'),say('Evidence|Bukti'),say('Ending|Pengakhiran'),say('How sure|Sejauh mana pasti'),say('Wrong tries|Cubaan salah')],r.incidents.map(c=>[say(c.title),`${c.evidence} / ${c.of}`,c.ending?say(c.ending):say('Not finished|Belum selesai'),c.sure?say(c.sure):dash,c.wrong])):none('No incident investigated yet.|Belum ada kejadian yang disiasat.'))
+ +part('Skills shown|Kemahiran yang ditunjukkan',table('rp-skills',[say('Skill|Kemahiran'),say('Tasks|Tugasan')],r.skills.map(s=>[say(s.name),`${s.shown} / ${s.of}`])))
+ +part('Limits of this simulation|Had simulasi ini',`<ul class="rp-limits">${limits.map(l=>`<li>${esc(say(l))}</li>`).join('')}</ul>`)
+}

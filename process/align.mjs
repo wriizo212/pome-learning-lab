@@ -1,0 +1,25 @@
+/*
+ How the lesson fits together, in one place: each goal, the tasks that practise it, the quiz
+ questions that check it and the part of Rubric B it answers. The rubric names and marks are
+ those in the SBV60104 assignment brief. Text is 'English|Bahasa Melayu'.
+*/
+export const goals=[
+ {id:'harm',goal:'Explain why untreated POME harms a river|Terangkan mengapa POME yang tidak dirawat merosakkan sungai',
+  tasks:'Start here card; brown water incident; stations 08 to 10|Kad Mula di sini; kejadian air perang; stesen 08 hingga 10',
+  shows:'Lab readings with units, and the evidence chosen for the incident|Bacaan makmal dengan unit, dan bukti yang dipilih bagi kejadian',quiz:[0,1]},
+ {id:'systems',goal:'Describe how three treatment systems work|Huraikan cara tiga sistem rawatan berfungsi',
+  tasks:'Three 3D models; step by step; resource trails; station 13|Tiga model 3D; langkah demi langkah; jejak sumber; stesen 13',
+  shows:'Answers in the 3D models, and readings before and after treatment|Jawapan dalam model 3D, dan bacaan sebelum dan selepas rawatan',quiz:[2,3,4]},
+ {id:'choose',goal:'Choose one system for a mill with reasons|Pilih satu sistem untuk kilang dengan alasan',
+  tasks:'Saved runs; decision for the mill manager; station 14|Larian yang disimpan; keputusan untuk pengurus kilang; stesen 14',
+  shows:'A choice, two reasons, one problem and one condition. The teacher reads this part|Satu pilihan, dua sebab, satu masalah dan satu syarat. Guru membaca bahagian ini',quiz:[]}
+];
+export const rubric=[
+ ['Alignment of learning outcome, environmental problem and activity|Penjajaran hasil pembelajaran, masalah alam sekitar dan aktiviti',3,'One case from start to end. The table above links every goal to a task and a check.|Satu kes dari mula hingga akhir. Jadual di atas menghubungkan setiap matlamat dengan tugasan dan semakan.'],
+ ['Appropriateness and integration of digital technology|Kesesuaian dan integrasi teknologi digital',5,'3D models show gas and flow inside tanks. Learners change one value and see the effect.|Model 3D menunjukkan gas dan aliran di dalam tangki. Pelajar mengubah satu nilai dan melihat kesannya.'],
+ ['Pedagogical design and learner engagement|Reka bentuk pedagogi dan penglibatan pelajar',5,'Predict, investigate, compare, decide, reflect. Mistakes get a hint and can be corrected.|Ramal, siasat, banding, putuskan, refleksi. Kesilapan diberi petunjuk dan boleh dibetulkan.'],
+ ['Functionality and usability of digital artefact|Kefungsian dan kebolehgunaan artifak digital',4,'Works in a browser, on phones and offline after the first visit, in Malay and English.|Berfungsi dalam pelayar, pada telefon dan tanpa internet selepas lawatan pertama, dalam BM dan BI.'],
+ ['Demonstration and design rationale|Demonstrasi dan rasional reka bentuk',3,'Lecturer demo of 5 or 8 minutes, with talking notes and a summary of the limits.|Demo pensyarah 5 atau 8 minit, dengan nota bercakap dan rumusan had.']
+];
+// How many answers were right for each goal. null when an older record kept only the total.
+export const byGoal=(answers,quiz)=>Array.isArray(answers)&&quiz.length?quiz.filter(i=>answers[i]===true).length:null;

@@ -8,6 +8,9 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
+import {learnerReport,reportHTML,limits} from './report.mjs?v=lab59';
+import {goals,rubric} from './align.mjs?v=lab59';
+import {pick} from './words.mjs?v=lab55';
 import {chooseDemo} from './demo.mjs?v=lab59';
 import {learner,store,tab as brief,demo} from './learner.mjs?v=lab59';
 const $=id=>document.getElementById(id);
@@ -72,7 +75,7 @@ function renderTest(){
  dlg.querySelector('[data-submit]').onclick=finishTest;
 }
 function finishTest(){
- const score=answers.filter(a=>a===0).length;S[mode]=score;save();
+ const score=answers.filter(a=>a===0).length;S[mode]=score;S[mode+'A']=answers.map(a=>a===0);save();
  const gain=S.pre!==null&&S.post!==null?S.post-S.pre:null;
  dlg.innerHTML=`<form method="dialog"><h2>${tx('Your score','Skor anda')}: ${score} / 5</h2>
   <ol class="lesson-review">${QUESTIONS.map((q,qi)=>`<li class="${answers[qi]===0?'ok':'bad'}">${answers[qi]===0?'✔':'✖'} ${tx(q.en,q.ms)}<small>${tx('Answer','Jawapan')}: ${tx(q.a[0][0],q.a[0][1])}</small></li>`).join('')}</ol>
@@ -91,11 +94,11 @@ function gather(){
  const choice=document.querySelector('[data-choice].active')?.textContent||'';
  return {adventure,prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,
   runs:(typeof runs!=='undefined'?runs:[]).map(v=>({mill:v.scenario,pathway:v.pathway,flow:v.flow,cod:v.cod,residualCOD:Math.round(v.residual),methane:Math.round(v.gas),waterReused:Math.round(v.water)})),
-  choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,lessonStep:S.on?STEPS[S.step].en:'not started'};
+  choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,report:learnerReport(store,S),lessonStep:S.on?STEPS[S.step].en:'not started'};
 }
 function showRecord(){
  const r=gather(),gain=r.pre!==null&&r.post!==null?r.post-r.pre:null;const name=store.getItem('pome-learner')||'';
- rec.innerHTML=`<form method="dialog"><h2>📄 ${tx('Learning record','Rekod pembelajaran')}</h2>
+ rec.innerHTML=`<form method="dialog"><h2>📄 ${tx('Learning record','Rekod pembelajaran')}${demo?' · DEMO':''}</h2>
   <label>${tx('Name','Nama')} <input id="lr-name" value="${name.replace(/"/g,'&quot;')}" placeholder="${tx('Your name','Nama anda')}"></label>
   <table><tbody>
   <tr><th>${tx('Prediction','Ramalan')}</th><td>${r.prediction||'–'}</td></tr>
@@ -106,14 +109,33 @@ function showRecord(){
   <tr><th>${tx('Quizzes','Kuiz')}</th><td>${tx('Warm-up','Pemanasan')} ${r.pre??'–'} / 5 → ${tx('Final','Akhir')} ${r.post??'–'} / 5${gain!==null?` <b>(${gain>0?'+':''}${gain})</b>`:''}${r.quizScore!=null?` · ${tx('Concept check','Semakan konsep')} ${r.quizScore} / 3`:''}</td></tr>
   ${r.adventure?`<tr><th>Adventure · Aqua One</th><td>${+r.adventure.pre}/3 → ${+r.adventure.post}/3 · ${tx('First scans','Imbasan pertama')} ${+r.adventure.first}/${+r.adventure.total}</td></tr>`:''}
   </tbody></table>
+  <div class="rp">${reportHTML(r.report,pick)}</div>
   <p class="lesson-sub">${tx('Your name is only for the printed page. The JSON file has a learner number instead.','Nama anda hanya untuk halaman bercetak. Fail JSON menggunakan nombor pelajar.')}</p>
-  <p class="lesson-sub">${tx('Illustrative educational model: values are not plant measurements.','Model pendidikan: nilai hanyalah anggaran, bukan ukuran loji sebenar.')}</p>
   <div class="lesson-test-btns"><button value="close" class="ghost">${tx('Close','Tutup')}</button><button type="button" data-dl>${tx('Download (JSON)','Muat turun (JSON)')}</button><button type="button" class="primary" data-print>🖨 ${tx('Print / save as PDF','Cetak / simpan PDF')}</button></div></form>`;
  rec.querySelector('#lr-name').oninput=e=>{try{store.setItem('pome-learner',e.target.value)}catch{}};
- rec.querySelector('[data-print]').onclick=()=>{document.body.classList.add('print-record');window.print();setTimeout(()=>document.body.classList.remove('print-record'),500)};
- rec.querySelector('[data-dl]').onclick=()=>{const blob=new Blob([JSON.stringify({title:'POME Lab learning record',learner:'Learner '+learner.slot,...gather(),assumptions:'Illustrative educational model; not plant predictions or compliance evidence.'},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='pome-learning-record.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ rec.querySelector('[data-print]').onclick=()=>window.print();
+ rec.querySelector('[data-dl]').onclick=()=>{const blob=new Blob([JSON.stringify({title:'POME Lab learning record',learner:demo?'Demo example':'Learner '+learner.slot,...gather(),assumptions:'Illustrative educational model; not plant predictions or compliance evidence.'},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='pome-learning-record.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
  if(!rec.open)rec.showModal();
 }
+// The printed page is built when printing starts, so Ctrl+P gives the same page as the button.
+const sheet=document.createElement('article');sheet.className='print-sheet';sheet.dataset.noi18n='';document.body.append(sheet);
+addEventListener('beforeprint',()=>{if(!rec.open)return;
+ const form=rec.querySelector('form').cloneNode(true),name=rec.querySelector('#lr-name').value.trim();form.querySelector('label').remove();form.querySelector('.lesson-test-btns').remove();form.querySelectorAll('.lesson-sub').forEach(p=>p.remove());form.querySelector('h2').remove();
+ const top=document.createElement('header'),h=document.createElement('h1'),who=document.createElement('p');h.textContent='POME Lab · '+tx('Learning record','Rekod pembelajaran')+(demo?' · DEMO':'');
+ who.textContent=[name||tx('Name: ____________________','Nama: ____________________'),new Date().toLocaleDateString(L()==='en'?'en-GB':'ms-MY'),'SBV60104 · '+tx('Class activity','Aktiviti kelas')].join('  ·  ');top.append(h,who);sheet.replaceChildren(top,...form.childNodes);document.body.classList.add('print-record')});
+addEventListener('afterprint',()=>{document.body.classList.remove('print-record');sheet.replaceChildren()});
+
+/* ---------- how the lesson fits together, for the teacher ---------- */
+const fit=document.createElement('div');fit.className='panel section';fit.dataset.noi18n='';
+function drawFit(){
+ const cells=(tag,list)=>'<tr>'+list.map(c=>`<${tag}>${c}</${tag}>`).join('')+'</tr>',qs=g=>g.quiz.length?g.quiz.map(i=>`${i+1}. ${tx(QUESTIONS[i].en,QUESTIONS[i].ms)}`).join('<br>'):tx('No quiz question. The written decision is the check.','Tiada soalan kuiz. Keputusan bertulis ialah semakannya.');
+ fit.innerHTML=`<h2>${tx('From goal to evidence','Daripada matlamat kepada bukti')}</h2><p>${tx('The same five questions are asked before and after. This table shows what each goal, task and question is for.','Lima soalan yang sama ditanya sebelum dan selepas. Jadual ini menunjukkan tujuan setiap matlamat, tugasan dan soalan.')}</p>
+  <div class="guide-scroll"><table class="guide-table"><thead>${cells('th',[tx('Goal','Matlamat'),tx('Tasks','Tugasan'),tx('What shows it','Bukti'),tx('Question before and after','Soalan sebelum dan selepas')])}</thead><tbody>${goals.map(g=>cells('td',[pick(g.goal),pick(g.tasks),pick(g.shows),qs(g)])).join('')}</tbody></table></div>
+  <h3>${tx('Where Rubric B is answered','Tempat Rubrik B dijawab')}</h3><p class="muted">${tx('Criteria and marks are from the SBV60104 brief. The last column is our own description, not a mark.','Kriteria dan markah daripada taklimat SBV60104. Lajur terakhir ialah huraian kami, bukan markah.')}</p>
+  <div class="guide-scroll"><table class="guide-table"><thead>${cells('th',[tx('Criterion','Kriteria'),tx('Marks','Markah'),tx('In this activity','Dalam aktiviti ini')])}</thead><tbody>${rubric.map(([n,m,h])=>cells('td',[pick(n),m,pick(h)])).join('')}</tbody></table></div>
+  <h3>${tx('What the results cannot show','Perkara yang tidak boleh ditunjukkan')}</h3><ul>${limits.map(l=>`<li>${pick(l)}</li>`).join('')}</ul>`}
+drawFit();addEventListener('pome-lang',()=>{drawFit();if(rec.open)showRecord()});
+document.querySelector('#learn .timeline')?.after(fit);
 // The old export button now opens the same complete record.
 const exp=$('export');if(exp)exp.onclick=showRecord;
 

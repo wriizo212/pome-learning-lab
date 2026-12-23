@@ -154,7 +154,7 @@
 .lesson-record table{width:100%;border-collapse:collapse;margin:10px 0}.lesson-record th{text-align:left;width:30%;color:var(--lime);vertical-align:top;padding:8px;border-bottom:1px solid #2f5246}.lesson-record td{padding:8px;border-bottom:1px solid #2f5246;font-size:14px}
 .lesson-record input{width:100%;padding:8px;border-radius:8px;border:1px solid #3f6a55;background:#0b1f1a;color:var(--ink)}
 .lesson-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;padding:12px 18px;border-radius:14px;background:#2b231a;border:1px solid #ffd39b;color:#ffe3c4;z-index:60;transition:.3s;pointer-events:none}.lesson-toast.show{opacity:1;transform:translate(-50%,0)}
-@media print{body.print-record>*:not(.lesson-record){display:none!important}.lesson-record{position:static;display:block;color:#000;background:#fff;border:0}.lesson-record th,.lesson-record td{color:#000}.lesson-record .lesson-test-btns{display:none}}
+/* Printing: see demo.css */
 /* ===== Lazy 3D note, first-time 3D tips, decision scaffolding ===== */
 .load3d{margin:6px 0;color:var(--amber);font-size:14px}
 .tips3d{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(420px,90%);padding:16px 18px;border-radius:18px;background:#0f2620f2;border:1px solid var(--lime);box-shadow:0 18px 40px #0008;color:var(--ink)}
