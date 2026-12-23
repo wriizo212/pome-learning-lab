@@ -22,4 +22,12 @@ export function learners(local,session){
  }
 }
 const box=name=>{try{return globalThis[name]??null}catch{return null}};
-export const learner=learners(box('localStorage'),box('sessionStorage')),store=learner.store;
+// A demonstration (?demo=5, 8 or 10) keeps everything under its own names in this tab, so it
+// can never read or change a learner's saved work.
+export const DEMO='demo:';
+export const demo=(()=>{try{const n=Number(new URLSearchParams(location.search).get('demo'));return [5,8,10].includes(n)?n:0}catch{return 0}})();
+export const shadow=s=>({getItem:k=>s?.getItem(DEMO+k)??null,setItem:(k,v)=>s?.setItem(DEMO+k,v),removeItem:k=>s?.removeItem(DEMO+k)});
+export const learner=demo?learners(shadow(box('sessionStorage')),null):learners(box('localStorage'),box('sessionStorage')),store=learner.store;
+// For short records that end with the tab.
+export const tab=demo?shadow(box('sessionStorage')):box('sessionStorage');
+if(demo)globalThis.pomeDemo=demo;

@@ -8,7 +8,8 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learner,store} from './learner.mjs?v=lab58';
+import {chooseDemo} from './demo.mjs?v=lab59';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab59';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -36,11 +37,12 @@ function openBrief(){const b=document.querySelector('.brief');if(b?.classList.co
 
 /* ---------- step bar ---------- */
 const bar=document.createElement('div');bar.className='lesson-bar';bar.setAttribute('role','region');
-document.querySelector('header')?.after(bar);
+// During a demonstration the demo has its own bar in this place.
+if(!demo)document.querySelector('header')?.after(bar);
 let tick=0;
 function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function render(){
- if(!S.on){bar.innerHTML=`<button class="lesson-start">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span>${S.pre!==null||S.post!==null?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
+ if(!S.on){bar.innerHTML=`<button class="lesson-start">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="demo-start" aria-haspopup="dialog">${tx('Lecturer demo','Demo pensyarah')}</button>${S.pre!==null||S.post!==null?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
  const st=STEPS[S.step],left=S.left??st.min*60,low=left<=60;
  bar.innerHTML=`<ol class="lesson-steps">${STEPS.map((s,i)=>`<li><button data-step="${i}" class="${i<S.step?'past':''}" aria-current="${i===S.step?'step':'false'}"><span>${i+1}</span>${tx(s.en,s.ms)}<small>${s.min} min</small></button></li>`).join('')}</ol>
   <div class="lesson-now"><p><b>${tx('Now','Sekarang')}:</b> ${tx(st.goEn,st.goMs)}</p>
@@ -50,6 +52,7 @@ function render(){
 function goStep(i){S.step=Math.max(0,Math.min(4,i));S.left=STEPS[S.step].min*60;S.running=true;save();render();STEPS[S.step].go()}
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('lesson-start')){S.on=true;S.started=Date.now();save();goStep(0);return}
+ if(b.classList.contains('demo-start')){chooseDemo(b);return}
  if(b.classList.contains('lesson-rec')){showRecord();return}
  if(b.dataset.step){goStep(+b.dataset.step);return}
  const a=b.dataset.act;if(a==='pause'){S.running=!S.running;save();render()}if(a==='go')STEPS[S.step].go();if(a==='next')goStep(S.step+1);if(a==='record')showRecord();if(a==='end'){S.on=false;save();render()}});
@@ -83,7 +86,7 @@ function finishTest(){
 const rec=document.createElement('dialog');rec.className='lesson-test lesson-record';document.body.append(rec);
 function gather(){
  let adventure=null;
- try{adventure=JSON.parse(sessionStorage.getItem('pome-voyage'))}catch{}
+ try{adventure=JSON.parse(brief.getItem('pome-voyage'))}catch{}
  let poster={};try{poster=JSON.parse(store.getItem('pome-poster'))||{}}catch{}
  const choice=document.querySelector('[data-choice].active')?.textContent||'';
  return {adventure,prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,

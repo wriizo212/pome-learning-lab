@@ -1,4 +1,4 @@
-import {receptionStation} from './handover.mjs?v=lab58';
+import {receptionStation} from './handover.mjs?v=lab59';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
@@ -315,6 +315,12 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    for(const child of reception.desk.children)if(child.visible)child.updateMatrixWorld(true)
   }
  }
- const api={scope,machine,intake,refreshLog(){reception.showLog(shift.log())},inspectTicket,inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
+ // The demonstration goes straight to one station with the pair of samples it needs.
+ function station(kind,names){
+  if(intake.active)intake.close();
+  visit();if(!visitor.isWalking())return false;
+  visitor.relocate(X-.6,Z+2.9,Math.PI/2);finishTalk();intake.open(clock,{kind,names});return intake.active
+ }
+ const api={station,scope,machine,intake,refreshLog(){reception.showLog(shift.log())},inspectTicket,inspectRotor,visit,finishTalk,nearLab,interact,returnToPlant,update,resetGaze,root,get aperture(){return ease(opening)},get open(){return opening},get isolated(){return isolated}};
  shift.setFacility(api);return api
 }

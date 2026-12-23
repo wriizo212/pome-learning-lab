@@ -1,8 +1,8 @@
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab58';
+import {laboratory} from './laboratory.mjs?v=lab59';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
-import {fieldShift} from './field-shift.mjs?v=lab58';
-import {createAdventure} from './adventure.mjs?v=lab58';
+import {fieldShift} from './field-shift.mjs?v=lab59';
+import {createAdventure} from './adventure.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=lab58';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab50';
@@ -13,7 +13,7 @@ import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
 import {reactorScenery} from './reactor-scenery.mjs?v=lab58';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=lab58';
+import {reactorPlay} from './play.mjs?v=lab59';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
@@ -24,8 +24,8 @@ import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
 import {stageTour} from './stage-tour.mjs?v=lab58';
 import {recoveryTrail} from './recovery-trail.mjs?v=lab58';
-import {routeShift} from './route-shift.mjs?v=lab58';
-import {skillsButton} from './skills-panel.mjs?v=lab58';
+import {routeShift} from './route-shift.mjs?v=lab59';
+import {skillsButton} from './skills-panel.mjs?v=lab59';
 import {learnTools} from './toolbar.mjs?v=lab58';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
@@ -356,5 +356,6 @@ async function build(){
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false});requestAnimationFrame(frame);
+ if(window.pomeDemo)window.pomeStage={station:lab.station};
  if(new URLSearchParams(location.search).has('debug'))window.__pome={adventure,tour,recovery,incident,trail,glow,signs,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

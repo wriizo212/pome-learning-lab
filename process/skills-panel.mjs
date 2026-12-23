@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {learner,store,SLOTS} from './learner.mjs?v=lab58';
+import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab59';
 import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab58';
 
 /* My skills: what the learner has shown, why it earned points, what fixes a mistake, and
@@ -7,12 +7,12 @@ import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab58';
 let dlg=null,sure=false,opener=null,said='';
 const rankName={Intern:'Pelatih','Lab assistant':'Pembantu makmal','Plant operator':'Operator loji','Environmental officer':'Pegawai alam sekitar','Process engineer':'Jurutera proses','Sustainability manager':'Pengurus kelestarian','Plant director':'Pengarah loji'};
 export const rankText=n=>pick(n+'|'+(rankName[n]||n));
-export const learnerText=(n=learner.slot)=>pick(`Learner ${n}|Pelajar ${n}`);
+export const learnerText=(n=learner.slot)=>demo?pick('Demo example|Contoh demo'):pick(`Learner ${n}|Pelajar ${n}`);
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 function draw(){
  const p=progress(store),box=el('div',null,'sk-body'),opened=new Set([...dlg.querySelectorAll('details[open]')].map(d=>d.dataset.skill));
  const head=el('header'),shut=el('button',pick('Close|Tutup'));shut.dataset.close='';shut.onclick=()=>dlg.close();head.append(el('h2',pick('My skills|Kemahiran saya')),shut);
- const who=el('label',null,'sk-who'),list=document.createElement('select');who.append(el('span',pick('Learner on this computer|Pelajar pada komputer ini')),list);
+ const who=el('label',null,'sk-who'),list=document.createElement('select');who.hidden=!!demo;who.append(el('span',pick('Learner on this computer|Pelajar pada komputer ini')),list);
  for(let n=1;n<=SLOTS;n++){const o=el('option',learnerText(n)+(n===learner.slot?'':learner.used(n)?pick(' · has saved work| · ada kerja disimpan'):pick(' · empty| · kosong')));o.value=n;o.selected=n===learner.slot;list.append(o)}
  list.onchange=()=>{if(learner.choose(+list.value))restart()};
  const top=el('section',null,'sk-rank');top.append(el('small',pick('Rank|Pangkat')),el('strong',rankText(p.name)),el('span',pick(`${p.points} points|${p.points} mata`)));
@@ -38,7 +38,7 @@ function draw(){
  box.append(row,out);dlg.replaceChildren(head,box);dlg.setAttribute('aria-label',pick('My skills|Kemahiran saya'))
 }
 // Every part of the page reads its progress at the start, so a new learner starts a fresh page.
-function restart(){try{sessionStorage.removeItem('pome-voyage')}catch{}location.reload()}
+function restart(){try{tab.removeItem('pome-voyage')}catch{}location.reload()}
 export function openSkills(from){
  if(!dlg){dlg=document.createElement('dialog');dlg.className='skills-dialog';dlg.dataset.noi18n='';document.body.append(dlg);
   dlg.addEventListener('close',()=>{sure=false;said='';opener?.focus({preventScroll:true})});dlg.addEventListener('keydown',e=>e.stopPropagation());dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});

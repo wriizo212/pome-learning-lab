@@ -87,6 +87,8 @@ export function evidenceLesson(host){
  return {
   open(){
    evidence.refresh();tab='pairs';step='';at=Math.max(0,pairs().length-1);const u=evidence.unfinished();if(u)at=pairs().indexOf(u);
+   // Asked for one pair: open the book at its page.
+   const want=evidence.current;if(want){const k=pairs().findIndex(p=>p.id===want.id);if(k>=0)at=k;evidence.leave()}
    reception.settling(true);reception.column.stand.visible=false;book.root.visible=true;book.show(record());st.stand(.36);
    st.show('07–14','EVIDENCE|BUKTI','Evidence book|Buku bukti');st.repaint=()=>{book.stop();book.show(record(),{highlight:step});list()};
    main(!pairs().length?2:u?1:0)

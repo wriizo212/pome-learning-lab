@@ -2,9 +2,9 @@ import {recordsLesson} from './records-lesson.mjs?v=lab58';
 import {lightLesson} from './light-lesson.mjs?v=lab55';
 import {scenarios} from './settling-state.mjs?v=lab49';
 import {settlingLesson} from './settling.mjs?v=lab55';
-import {store} from './learner.mjs?v=lab58';
+import {store} from './learner.mjs?v=lab59';
 import {evidenceBook} from './evidence.mjs?v=lab55';
-import {evidenceLesson} from './evidence-lesson.mjs?v=lab55';
+import {evidenceLesson} from './evidence-lesson.mjs?v=lab59';
 import {tuneLesson} from './tune-lesson.mjs?v=lab55';
 import {checkLesson} from './check-lesson.mjs?v=lab55';
 import {flowLesson} from './flow-lesson.mjs?v=lab55';
@@ -163,7 +163,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
   saved.copy(operator.g.position);heading=operator.g.rotation.y;clock=t;
   visitor.player.g.visible=false;operator.g.visible=true;operator.tag.visible=false;
   frame.classList.add('using-handover');ui.hidden=false;desk.visible=true;reception.dock.visible=false;
-  if(extras[column])enter(column);else if(column==='light')illuminate();else if(column)settling();else start();resize();find('.ho-close').focus({preventScroll:true})
+  if(column?.kind){if(column.kind==='book')evidence.resume(evidence.latest(column.names)?.id);go(column.kind,column.names)}else if(extras[column])enter(column);else if(column==='light')illuminate();else if(column)settling();else start();resize();find('.ho-close').focus({preventScroll:true})
  }
  function close(){
   if(ui.hidden)return;

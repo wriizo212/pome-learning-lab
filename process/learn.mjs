@@ -9,7 +9,7 @@ import * as T from './three.module.min.js';
 const LEVELS=[[0,'Trainee'],[80,'Operator'],[200,'Senior operator'],[380,'Process engineer'],[600,'Plant expert']];
 const BADGES={first:['First stop','Reached your first trail checkpoint'],trail:['Trail complete','Followed the POME through every stage'],curious:['Curious mind','Discovered 12 things in the plant'],ace:['Quiz ace','Answered 5 quiz questions correctly'],jobs:['Crew favourite','Finished every job the crew asked for']};
 
-import {store} from './learner.mjs?v=lab58';
+import {store} from './learner.mjs?v=lab59';
 export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trail,stages,say}){
  const mine='pome-learn-'+key;
  let S;try{S=JSON.parse(store.getItem(mine))}catch{}S=Object.assign({xp:0,found:{},badges:{},step:0,correct:0,asked:{}},S||{});

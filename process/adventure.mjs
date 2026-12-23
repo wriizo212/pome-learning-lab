@@ -1,3 +1,4 @@
+import {tab} from './learner.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab58';
@@ -165,9 +166,9 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  }
  // The unit being visited: a stop of the voyage, or a checkpoint of the micro mission.
  const here=()=>micro||stops[idx];
- const stored=()=>{try{return JSON.parse(sessionStorage.getItem('pome-micro'))}catch{return null}};
+ const stored=()=>{try{return JSON.parse(tab.getItem('pome-micro'))}catch{return null}};
  const micro0=()=>{const l=new MicroLog(stored());return l.total()?l.total()+' / '+most:''};
- const keep=()=>{try{sessionStorage.setItem('pome-micro',JSON.stringify(log.save()))}catch{}};
+ const keep=()=>{try{tab.setItem('pome-micro',JSON.stringify(log.save()))}catch{}};
  const star=(n,m)=>'<i class="voy-stars" role="img" aria-label="'+n+' / '+m+'">'+'★'.repeat(n)+'☆'.repeat(m-n)+'</i>';
  function microText(){
   const p=points[place],total=tr('Points|Mata')+' '+log.total()+' / '+most,won=gain?'  ·  +'+gain:'';
@@ -234,7 +235,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(id==='map'){hold();openMap();return true}
   if(/^to\d$/.test(id)){begin(+id.slice(2));return true}
   if(id==='retry'){begin(place);return true}
-  if(id==='wipe'){log=new MicroLog();try{sessionStorage.removeItem('pome-micro')}catch{}openMap();return true}
+  if(id==='wipe'){log=new MicroLog();try{tab.removeItem('pome-micro')}catch{}openMap();return true}
   if(id==='sum'){view3.show(null,pos,aim);change('report');return true}
   if(/^model\d$/.test(id)&&state==='find'){view3.pick(+id.slice(-1));nudge='';sound.fx.beep();paint(false);return true}
   if(id==='sure'&&state==='find'){sure();return true}
@@ -325,7 +326,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  }
  function more(){
   if(++q<tests.length){test('post');return}
-  try{sessionStorage.setItem('pome-voyage',JSON.stringify({path:stops.length===8?'Integrated':'UASB',pre:sum(pre),post:sum(post),first:sum(scans),total:stops.length,topics:topics.map((name,i)=>({name:tr(name,0),before:pre[i],after:post[i]})),stations:stops.map((s,i)=>({name:tr(s.title,0),firstTry:scans[i]}))}))}catch{}
+  try{tab.setItem('pome-voyage',JSON.stringify({path:stops.length===8?'Integrated':'UASB',pre:sum(pre),post:sum(post),first:sum(scans),total:stops.length,topics:topics.map((name,i)=>({name:tr(name,0),before:pre[i],after:post[i]})),stations:stops.map((s,i)=>({name:tr(s.title,0),firstTry:scans[i]}))}))}catch{}
   sound.fx.pickup();change('done')
  }
  panel.onclick=e=>{
