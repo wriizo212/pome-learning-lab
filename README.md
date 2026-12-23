@@ -1,2 +1,49 @@
-# pome-learning-lab
-Interactive POME treatment decision simulator for SBV60104.
+# POME Lab
+
+An interactive 3D lesson about palm oil mill effluent (POME) for Form 2 students in Malaysian secondary schools. Made for SBV60104 Environmental Technology, Part B.
+
+**Open it:** https://wriizo212.github.io/pome-learning-lab/
+
+Every value in the simulator and the laboratory is invented for class. Nothing here is a plant measurement, a legal limit or proof of compliance.
+
+## How to use it
+
+| I want to | Do this |
+|---|---|
+| Teach the 40-minute lesson | Press **Start the 40-minute lesson**. The bar keeps the time and gives the quiz before and after. |
+| Give a demonstration | Press **Lecturer demo**, or open `?demo=5`, `?demo=8` or `?demo=10`. Nothing done in a demo is saved to a learner. |
+| Visit the laboratory | Choose UASB, then **Visit 3D lab**, or open `#lab`. Stations 07 to 14 are inside. |
+| Play | Open **Mill Arcade**. It has three jobs and five games. |
+| Collect the work | Press **Learning record**, then print it or save it as PDF or JSON. The JSON file has a learner number, not a name. |
+| Work without internet | Visit once with internet. **What works without internet**, at the bottom of the page, shows what is saved and can also save the voices. |
+
+If the picture is slow on a laptop with two graphics chips, open Windows **Settings > System > Display > Graphics**, add the browser and choose **High performance**.
+
+## Cara guna (BM)
+
+- **Mengajar:** tekan **Mula pelajaran 40 minit**.
+- **Demonstrasi:** tekan **Demo pensyarah** dan pilih 5, 8 atau 10 minit. Kerja dalam demo tidak disimpan kepada pelajar.
+- **Rekod:** tekan **Rekod pembelajaran**, kemudian cetak atau simpan sebagai PDF.
+- **Tanpa internet:** buka laman sekali dengan internet. Tekan **Apa yang berfungsi tanpa internet** untuk menyemak.
+
+## For whoever edits the site
+
+There is no build step for the pages. Edit the file, change its `?v=` wherever it is linked, then:
+
+```
+git add -- <each changed file>
+node tools/build-pwa.cjs
+git add -- sw.js offline-files.json
+node tools/check.cjs
+```
+
+`build-pwa.cjs` reads the files that Git will publish, so run `git add` first. Never edit `sw.js` by hand. Unit tests are the `process/*.test.mjs` files; run each one with `node`.
+
+To undo a release, revert its commits. Do not reset or force-push:
+
+```
+git revert --no-edit <last good commit>..HEAD
+node tools/build-pwa.cjs
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for the versions and [LICENSES.md](LICENSES.md) for the sources of code, models, voices and pictures.

@@ -11,6 +11,7 @@
 import {learnerReport,reportHTML,limits} from './report.mjs?v=lab59';
 import {goals,rubric} from './align.mjs?v=lab59';
 import {pick} from './words.mjs?v=lab55';
+import {parts,plans} from './demo-plan.mjs?v=lab59';
 import {chooseDemo} from './demo.mjs?v=lab59';
 import {learner,store,tab as brief,demo} from './learner.mjs?v=lab59';
 const $=id=>document.getElementById(id);
@@ -134,7 +135,12 @@ function drawFit(){
   <h3>${tx('Where Rubric B is answered','Tempat Rubrik B dijawab')}</h3><p class="muted">${tx('Criteria and marks are from the SBV60104 brief. The last column is our own description, not a mark.','Kriteria dan markah daripada taklimat SBV60104. Lajur terakhir ialah huraian kami, bukan markah.')}</p>
   <div class="guide-scroll"><table class="guide-table"><thead>${cells('th',[tx('Criterion','Kriteria'),tx('Marks','Markah'),tx('In this activity','Dalam aktiviti ini')])}</thead><tbody>${rubric.map(([n,m,h])=>cells('td',[pick(n),m,pick(h)])).join('')}</tbody></table></div>
   <h3>${tx('What the results cannot show','Perkara yang tidak boleh ditunjukkan')}</h3><ul>${limits.map(l=>`<li>${pick(l)}</li>`).join('')}</ul>`}
-drawFit();addEventListener('pome-lang',()=>{drawFit();if(rec.open)showRecord()});
+// The demonstration script is the same data as the lecturer demo, so the two never differ.
+const script=document.getElementById('demoScript');
+function drawScript(){if(!script)return;let t=0;const at=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+ script.innerHTML=`<h2>${tx('Demonstration script (8 minutes)','Skrip demonstrasi (8 minit)')}</h2><p>${tx('The lecturer demo opens each place for you and shows these notes. It also has 5 and 10 minute versions.','Demo pensyarah membuka setiap tempat dan memaparkan nota ini. Versi 5 dan 10 minit juga ada.')}</p><ol class="demo">${plans[8].map(([id,sec])=>{const li=`<li><b>${at(t)} · ${pick(parts[id].title)}.</b> ${pick(parts[id].say)} <i>${pick(parts[id].show)}</i></li>`;t+=sec;return li}).join('')}</ol><button type="button" class="primary">${tx('Open the lecturer demo','Buka demo pensyarah')}</button>`;
+ script.querySelector('button').onclick=e=>chooseDemo(e.currentTarget)}
+drawScript();drawFit();addEventListener('pome-lang',()=>{drawScript();drawFit();if(rec.open)showRecord()});
 document.querySelector('#learn .timeline')?.after(fit);
 // The old export button now opens the same complete record.
 const exp=$('export');if(exp)exp.onclick=showRecord;
