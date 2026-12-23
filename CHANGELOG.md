@@ -2,6 +2,12 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab61, 24 December
+- First visit: one short path (problem, prediction, lab, result). All other tools open after it, or at once with "Open all tools". "Easy path" in the lesson bar opens it again. If 3D cannot load, the same readings are shown on cards.
+- The five older Mill Arcade games now state the job and the goal, give free clues, say why a choice is wrong, allow a correction and list what to review. The clock is off unless a learner turns it on.
+- Less hidden graphics work: covered ground and sky are no longer painted first, and light on rough surfaces is worked out with nine numbers. High quality looks the same.
+- On phones, the closed hint boxes over the 3D view are no longer half empty.
+
 ## lab60, 24 December
 - Malay now covers stations 07 to 10, crew questions and answers, the Field Shift tablet, the signs inside the 3D views and all eight Mill Arcade games. Changing the language changes the signs too.
 - The 3D views are built in small pieces behind a progress bar, so the page keeps answering while they load.

@@ -1,0 +1,34 @@
+/* First visit: one path only. The rest of the page stays loaded but out of sight. */
+html.easy-wait main{animation:easy-show 0s 3s both}@keyframes easy-show{from{visibility:hidden}to{visibility:visible}}
+html.easy :is(.lesson-bar,header nav>[data-tab],header nav>a,.pwa-install,.brief,.field-cover,.tips3d,body>footer),html.easy main{display:none!important}
+html.easy[data-easy=lab] main{display:block!important;padding-top:0}
+html.easy main>:not(#studio),html.easy #studio>:not(.grid),html.easy #studio>.grid>aside,html.easy #studio>.grid>div>:not(.stage),html.easy .stage>:not(.reactor-view,.load3d,.g3-stop),html.easy .reactor-view>:not(.reactor-frame),html.easy .ponds-view{display:none!important}
+html.easy body{min-height:100vh}html.easy .pwa-banner:not(.pwa-off){display:none}html.easy header{display:flex;flex-wrap:nowrap}html.easy #studio>.grid{display:block}html.easy .stage{padding:0;border:0;background:none}
+html.easy .reactor-view:not(.ponds-view)>.reactor-frame>:is(.chem-legend,.reactor-label,.play-status,.play-prompt,.play-quests,.walkpad,.play-toast){visibility:hidden}
+.easy-path{width:min(960px,100%);margin:0 auto;padding:18px max(16px,3vw) 40px}
+html[data-easy=lab] .easy-path{padding-bottom:14px}
+.easy-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.easy-head ol{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex:1 1 420px}
+.easy-head li{flex:1}.easy-head li button{width:100%;display:flex;gap:9px;align-items:center;min-height:46px;padding:6px 12px;border-radius:12px;font-weight:650}
+.easy-head i{font-style:normal;display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#1d4a3d;font-weight:800;font-size:14px}
+.easy-head [aria-current]{border-color:var(--lime);background:#17392f}.easy-head [aria-current] i{background:var(--lime);color:#14342b}
+.easy-head button:disabled{opacity:.62;cursor:default}.easy-skip{min-height:46px;text-decoration:underline;text-underline-offset:4px;border-color:transparent}
+.easy-body{margin-top:26px}.easy-body h1{font-size:clamp(27px,4.4vw,44px);line-height:1.12;margin:0 0 14px;max-width:24ch;letter-spacing:-.8px;outline:0}
+.easy-body h2{font-size:21px;margin:26px 0 10px}.easy-body p{font-size:18px;line-height:1.6;max-width:62ch;margin:0 0 14px}.easy-body .easy-small{font-size:15px;color:var(--muted)}
+html[data-easy=lab] .easy-body{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:2px 20px;align-items:center}
+html[data-easy=lab] .easy-body h1{letter-spacing:0;font-size:23px;margin:0;max-width:none}html[data-easy=lab] .easy-body p{font-size:16px;margin:0}
+html[data-easy=lab] .easy-row{grid-column:2;grid-row:1/3}html[data-easy=lab] .easy-body .easy-pair{grid-column:1/-1;grid-row:3;margin-top:14px}
+.easy-cover{height:clamp(150px,30vh,260px);margin-bottom:22px;border-radius:18px;border:1px solid #53645a;background:url("../plant-model.webp") center 43%/cover}
+.easy-row{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.easy-row button{min-height:48px;padding:10px 20px;font-size:17px;border-radius:12px}
+.easy-row .primary{background:var(--lime);color:#14342b;border-color:var(--lime);font-weight:800}.easy-row .primary:disabled{opacity:.5;cursor:default}
+.easy-row [aria-pressed=true]{border-color:var(--lime);background:#1d4a3d;font-weight:700}.easy-why:empty{display:none}.easy-body .easy-why{padding:12px 16px;border-left:4px solid var(--lime);background:#12302a}
+.easy-pair{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:14px;margin:6px 0 14px}
+.easy-choice{padding:0;border-radius:18px;border:2px solid var(--line);background:#0f2a24}.easy-choice[aria-pressed=true]{border-color:var(--lime);background:#1a4034}
+.easy-bottle{margin:0;padding:16px;text-align:center;border-radius:18px}.easy-pair>.easy-bottle{border:1px solid var(--line);background:#0f2a24}
+.easy-glass{width:min(110px,60%);height:auto}.easy-bottle b,.easy-bottle span,.easy-bottle strong{display:block}.easy-bottle b{font-size:19px;margin-top:8px}.easy-bottle span{color:#c3d6cb;font-size:15px}.easy-bottle small{white-space:nowrap;font-size:15px}.easy-bottle strong{font-size:20px;color:var(--lime);margin-top:6px}
+.easy-bar{height:12px;border-radius:6px;margin-top:10px;background:linear-gradient(90deg,#ffd39b calc(var(--n)*100%),#0006 0)}
+.easy-path button:focus-visible{outline:3px solid #d5ef92;outline-offset:3px}
+@media(min-width:860px){html:is([data-easy=problem],[data-easy=predict]) .easy-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);column-gap:36px;align-content:start}
+html:is([data-easy=problem],[data-easy=predict]) .easy-body>*{grid-column:1}html:is([data-easy=problem],[data-easy=predict]) .easy-body>:is(.easy-cover,.easy-pair){grid-column:2;grid-row:1/9;margin:0;align-self:start}.easy-cover{height:360px;background-position:52% 43%}}
+@media(max-width:620px){.easy-cover{height:150px;margin-bottom:16px}.easy-head ol{flex-basis:100%;gap:4px}.easy-head li button{flex-direction:column;gap:3px;padding:6px 2px;font-size:13px}.easy-skip{width:100%}.easy-body{margin-top:18px}.easy-bottle{padding:12px 8px}.easy-row .primary{width:100%}html[data-easy=lab] .easy-body{display:block}html[data-easy=lab] .easy-row{margin-top:10px}}
+@media(min-width:861px){html.easy[data-easy=lab] .reactor-view:not(.ponds-view)>.reactor-frame>canvas{height:clamp(420px,60vh,620px)}}

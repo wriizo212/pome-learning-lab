@@ -106,7 +106,7 @@
     model(change){ model.update({mode: active.id, ...change}); },
     focus(id){ if (!sites[id]) return; stationPicker.value = id; el('inspect').textContent = sites[id]; model.update({mode: active.id, stage: id}); },
     sound,
-    feedback(text, tone){ const f = el('feedback'); f.textContent = text; f.className = 'result' + (tone ? ' ' + tone : ''); f.hidden = !text; },
+    feedback(text, tone){ const f = el('feedback'); f.replaceChildren(...[].concat(text || []).filter(Boolean).map(part => Object.assign(document.createElement('span'), {textContent: part + ' '}))); f.className = 'result' + (tone ? ' ' + tone : ''); f.hidden = !text; },
     progress(label, step, total){
       put(el('progress'), join(active.title, label));
       track.replaceChildren(...Array.from({length: total}, (_, index) => {
@@ -227,7 +227,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab60'),
+      import('./mill-gpu.mjs?v=lab61'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

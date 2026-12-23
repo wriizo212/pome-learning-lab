@@ -49,7 +49,7 @@ for(const [f] of app){if(!/\.(m?js|css|html)$/.test(f))continue;const s=fs.readF
  for(const m of s.matchAll(/["'`(]([\w.\/-]+\.(?:m?js|css))\?v=([\w${}-]+)/g)){const t=path.posix.join(path.posix.dirname(f),m[1]),v=m[2]==='${V}'?loaderV:m[2];if(!fs.existsSync(t))continue;if(!asked.has(t))asked.set(t,new Set());asked.get(t).add(v)}}
 for(const [f,v] of asked)if(v.size>1){console.error('One file, several versions: '+f+' '+[...v].join(', '));process.exitCode=1}
 const list=app.map(([f,id])=>['./'+f+(asked.has(f)?'?v='+[...asked.get(f)][0]:''),id.slice(0,12)]);
-const core=/^\.\/(index|arcade)\.html|^\.\/(icons|arcade)\.js|\.css|manifest|^\.\/icons\/|^\.\/process\/(i18n|poster|scenario|lesson|loader3d|decision|pwa|learner|words|demo|demo-plan|report|align|evidence|route-cases|skills|shift-cases|viva-state|settling-state|light-state|records-state|bag)\.mjs/;
+const core=/^\.\/(index|arcade)\.html|^\.\/(icons|arcade)\.js|\.css|manifest|^\.\/icons\/|^\.\/process\/(i18n|poster|scenario|lesson|loader3d|decision|pwa|learner|words|demo|demo-plan|first-path|first-path-state|report|align|evidence|route-cases|skills|shift-cases|viva-state|settling-state|light-state|records-state|bag)\.mjs/;
 const sum=l=>require('crypto').createHash('sha1').update(l.map(e=>e.join(' ')).join('\n')).digest('hex').slice(0,10);
 const sizes=l=>l.reduce((n,[f])=>n+fs.statSync(f).size,0),voices=media.filter(([f])=>f.endsWith('.mp3')),hands=media.filter(([f])=>!f.endsWith('.mp3')&&!/nosimd|face_landmarker/.test(f));
 // The hand camera needs only the files for this kind of browser. Mira's clips carry a ?v=.

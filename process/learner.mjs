@@ -5,7 +5,7 @@
 */
 export const SLOTS=4,SLOT='pome-learner-slot';
 // Progress that belongs to a learner. Sound, language and picture settings belong to the device.
-export const OWN=['pome.evidence.v1','pome.evidence.backup','pome.field-shift.v1','pome.route-case.v1','pome.skills.v1','pome-learner','pome-poster','pome-lesson','pome-learn-reactor','pome-learn-ponds','pome-learn-arcade'];
+export const OWN=['pome.evidence.v1','pome.evidence.backup','pome.field-shift.v1','pome.route-case.v1','pome.skills.v1','pome-learner','pome-poster','pome-lesson','pome-learn-reactor','pome-learn-ponds','pome-learn-arcade','pome-easy'];
 const valid=n=>Number.isInteger(+n)&&+n>=1&&+n<=SLOTS?+n:0;
 export function learners(local,session){
  const read=(s,k)=>{try{return s?.getItem(k)??null}catch{return null}},write=(s,k,v)=>{try{s?.setItem(k,v);return !!s}catch{return false}};

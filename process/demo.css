@@ -1,5 +1,5 @@
 /* Lecturer demonstration */
-.demo-start{border-radius:999px;padding:9px 16px}
+.demo-start,.easy-start{border-radius:999px;padding:9px 16px}
 .demo-bar{position:sticky;top:0;z-index:30;padding:8px max(16px,4vw) 10px;background:#0c211b;border-bottom:1px solid #2f5246;font-size:15px}
 .demo-bar button{padding:6px 12px;font-size:14px;min-height:36px}
 .demo-bar .primary,.demo-lengths button:hover{background:var(--lime);color:#14342b;border-color:var(--lime);font-weight:800}

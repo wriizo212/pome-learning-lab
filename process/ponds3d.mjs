@@ -1,26 +1,26 @@
-import {stopped} from './keep.mjs?v=lab59';
+import {stopped} from './keep.mjs?v=lab61';
 import * as T from './three.module.min.js';
 import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab60';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab61';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab60';
 import {builder} from './build-steps.mjs?v=lab60';
-import {populateInSteps} from './crew.mjs?v=lab60';
+import {populateInSteps} from './crew.mjs?v=lab61';
 import {explore} from './explore.mjs?v=lab60';
-import {pondsPlay} from './play.mjs?v=lab60';
-import {finishPlant} from './pond-detail.mjs?v=lab60';
+import {pondsPlay} from './play.mjs?v=lab61';
+import {finishPlant} from './pond-detail.mjs?v=lab61';
 import {pondSection} from './pond-section.mjs?v=lab59';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab60';
-import {pondSurface} from './pond-surface.mjs?v=lab60';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab61';
+import {pondSurface} from './pond-surface.mjs?v=lab61';
 import {pondClues} from './pond-clues.mjs?v=lab58';
-import {routeShift} from './route-shift.mjs?v=lab59';
-import {skillsButton} from './skills-panel.mjs?v=lab59';
+import {routeShift} from './route-shift.mjs?v=lab61';
+import {skillsButton} from './skills-panel.mjs?v=lab61';
 import {learnTools} from './toolbar.mjs?v=lab58';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab60';
+import {pondWater} from './pond-water.mjs?v=lab61';
 import {fieldWork} from './pond-work.mjs?v=lab56';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
@@ -170,7 +170,7 @@ async function mount(){
 
  /* ---------- ground, roads and river ---------- */
  await step(86);
- add(new T.PlaneGeometry(220,220),groundMat,0,0,0,scene,false).rotation.x=-Math.PI/2;
+ const field=add(new T.PlaneGeometry(220,220),groundMat,0,0,0,scene,false);field.rotation.x=-Math.PI/2;field.renderOrder=85;
  await step(87);
  const roadTex=texture(gravel(TS,'#a0764e'),{repeat:[30,1]}),road=mat(0xb07d52,.95,0,{map:roadTex,bumpMap:roadTex,bumpScale:.03});
  await step(88);

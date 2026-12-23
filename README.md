@@ -10,6 +10,7 @@ Every value in the simulator and the laboratory is invented for class. Nothing h
 
 | I want to | Do this |
 |---|---|
+| Start for the first time | Follow the four steps: problem, prediction, lab, result. **Open all tools** shows the full site at any time. **Easy path** in the top bar opens the steps again. |
 | Teach the 40-minute lesson | Press **Start the 40-minute lesson**. The bar keeps the time and gives the quiz before and after. |
 | Give a demonstration | Press **Lecturer demo**, or open `?demo=5`, `?demo=8` or `?demo=10`. Nothing done in a demo is saved to a learner. |
 | Visit the laboratory | Choose UASB, then **Visit 3D lab**, or open `#lab`. Stations 07 to 14 are inside. |
@@ -21,6 +22,7 @@ If the picture is slow on a laptop with two graphics chips, open Windows **Setti
 
 ## Cara guna (BM)
 
+- **Kali pertama:** ikut empat langkah: masalah, ramalan, makmal, keputusan. **Buka semua alat** memaparkan laman penuh. **Laluan mudah** membuka langkah itu semula.
 - **Mengajar:** tekan **Mula pelajaran 40 minit**.
 - **Demonstrasi:** tekan **Demo pensyarah** dan pilih 5, 8 atau 10 minit. Kerja dalam demo tidak disimpan kepada pelajar.
 - **Rekod:** tekan **Rekod pembelajaran**, kemudian cetak atau simpan sebagai PDF.

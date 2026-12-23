@@ -22,6 +22,7 @@
  header nav button,.lang-switch,.pwa-install,.lesson-test-btns button{min-height:44px;min-width:44px}
  :is(.guide,.pond-clues) :is(header button,nav button,.tabs button,.pick button,.key button){min-height:44px!important;min-width:44px}
  .play-talk .choices button,.play-talk .close,.play-card button,.play-quests summary,.chem-legend summary{min-height:44px;box-sizing:border-box}
+ .play-quests summary,.chem-legend summary{padding-block:11px}
  .play-talk .close,.play-card .close,.reactor-view .lab-chat button.lab-close{min-width:44px;min-height:44px}
  .reactor-view .lab-chat div button{min-height:44px;font-size:13.5px}
  .reactor-view .handover button:not(.ho-counter button,.ho-slots button){min-height:44px}

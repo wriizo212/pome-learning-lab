@@ -18,7 +18,7 @@ const D=new Map(Object.entries({
  "Mill games":"Permainan kilang",
  "Return to simulator":"Kembali ke simulator",
  "Mill scenario":"Saiz kilang",
- "Take charge of a palm oil mill. Survive a storm, build the plant, run the control room, manage the budget and race the quiz clock.":"Uruskan sebuah kilang sawit. Hadapi ribut, bina loji, kendalikan bilik kawalan, urus bajet dan lawan jam kuiz.",
+ "Take charge of a palm oil mill. Survive a storm, build the plant, run the control room, manage the budget and test what you know.":"Uruskan sebuah kilang sawit. Hadapi ribut, bina loji, kendalikan bilik kawalan, urus bajet dan uji pengetahuan anda.",
  "Choose a game":"Pilih permainan",
  "Choose a job":"Pilih tugas",
  "Mill grounds":"Kawasan kilang",

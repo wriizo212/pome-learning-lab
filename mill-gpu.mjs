@@ -1,13 +1,13 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
-import {stopped} from './process/keep.mjs?v=lab59';
-import {populateInSteps} from './process/crew.mjs?v=lab60';
+import {stopped} from './process/keep.mjs?v=lab61';
+import {populateInSteps} from './process/crew.mjs?v=lab61';
 import {explore} from './process/explore.mjs?v=lab60';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab60';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab61';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
-import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab60';
-import {arcadePlay} from './process/play.mjs?v=lab60';
+import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab61';
+import {arcadePlay} from './process/play.mjs?v=lab61';
 import {addWaves} from './process/molecules.mjs?v=lab59';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab60';
 import {frameBudget} from './process/frame-budget.mjs?v=lab59';
@@ -177,7 +177,7 @@ export async function mount(T, host, onPick) {
   line([[4.52,.39,-.35],[5.2,.39,-.35],[5.2,.39,4.05],[5.2,.19,4.05]],.09,steel);
   // Finite shadow-catching ground beneath the landscaped exhibit.
   await step(97);
-  currentUnit='';parent=scene;box(0,-.77,0,100,.1,100,solid(0x293c33,.99,0));
+  currentUnit='';parent=scene;box(0,-.77,0,100,.1,100,solid(0x293c33,.99,0)).renderOrder=90;
   await step(98);
   const marker=cyl(0,0,0,.11,0,.22,brass,8);
   // Batch fixed pieces by material so individual palm leaflets, pipe joints and rails

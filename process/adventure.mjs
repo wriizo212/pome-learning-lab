@@ -1,8 +1,8 @@
-import {tab} from './learner.mjs?v=lab59';
+import {tab} from './learner.mjs?v=lab61';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import * as T from './three.module.min.js';
-import {flightWorld} from './flight-world.mjs?v=lab60';
-import {skiff} from './skiff.mjs?v=lab60';
+import {flightWorld} from './flight-world.mjs?v=lab61';
+import {skiff} from './skiff.mjs?v=lab61';
 import {pilotConsole} from './pilot.mjs?v=lab60';
 import {route,samples,tests,launch,extraLines,recorded,recapStop} from './voyage.mjs?v=lab57';
 import {points,atoms,legs,startOf,most,MicroLog} from './micro.mjs?v=lab57';

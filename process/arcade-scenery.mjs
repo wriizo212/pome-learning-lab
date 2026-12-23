@@ -3,8 +3,8 @@ import {put,repaint,word} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab59';
-import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab60';
-import {fauna} from './fauna.mjs?v=lab60';
+import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab61';
+import {fauna} from './fauna.mjs?v=lab61';
 
 /*
  Extra life for the Mill Arcade diorama: the mill that produces the POME, the hot feed
@@ -279,11 +279,11 @@ export function arcadeWorld(scene,{steel,dark,concrete,riverMat},tier,{emit=()=>
  const o=new T.Object3D();
  // Ground beyond the board, at board level so the site joins the landscape.
  const grassMat=new T.MeshStandardMaterial({map:texture(grass(tier.texture),{repeat:[50,50]}),roughness:.95});
- const ground=add(new T.PlaneGeometry(160,160),grassMat,0,-.004,0,scene,false);ground.rotation.x=-Math.PI/2;
+ const ground=add(new T.PlaneGeometry(160,160),grassMat,0,-.004,0,scene,false);ground.rotation.x=-Math.PI/2;ground.renderOrder=70;
  // River continues past both edges of the board, with muddy banks.
  for(const s of [-1,1]){const w=add(new T.PlaneGeometry(52,1.9,208,8).rotateX(-Math.PI/2),riverMat,s*34,.09,4.75,scene,false);w.renderOrder=2;
   for(const z of [3.72,5.78]){const b=add(new T.PlaneGeometry(52,.28),mat(0x6b5a40,.95),s*34,.004,z,scene,false);b.rotation.x=-Math.PI/2}}
- const bed=add(new T.PlaneGeometry(120,1.86),mat(0x4f5a48,.95),0,.02,4.75,scene,false);bed.rotation.x=-Math.PI/2;
+ const bed=add(new T.PlaneGeometry(120,1.86),mat(0x4f5a48,.95),0,.02,4.75,scene,false);bed.rotation.x=-Math.PI/2;bed.renderOrder=60;
  // Footbridge across the river to the kampung.
  const plank=mat(0x8a6a48,.85),post=mat(0x5e4630,.9);
  box(-3,.24,4.75,.8,.06,2.5,plank);for(let k=0;k<12;k++)box(-3,.3,3.6+k*.21,.78,.008,.02,dark);
@@ -307,7 +307,7 @@ export function arcadeWorld(scene,{steel,dark,concrete,riverMat},tier,{emit=()=>
  const line=add(new T.CylinderGeometry(.004,.004,4.2,4),mat(0xdddddd,.5),-2.4,1.05,9.7,stat,false);line.rotation.z=Math.PI/2;line.rotation.y=-.18;
  for(let k=0;k<5;k++)box(-3.6+k*.55,.72,9.7+k*.09,.28,.3,.01,mat([0xd8473b,0x4f9fd8,0xf2c14e,0xf4f1e6,0x6fc06b][k],.9));
  // Back road with a tractor hauling empty fruit bunches to the palms (mulch).
- const road=add(new T.PlaneGeometry(160,1.6),new T.MeshStandardMaterial({map:texture(asphalt(tier.texture),{repeat:[40,1]}),roughness:.88}),0,.006,-9,scene,false);road.rotation.x=-Math.PI/2;
+ const road=add(new T.PlaneGeometry(160,1.6),new T.MeshStandardMaterial({map:texture(asphalt(tier.texture),{repeat:[40,1]}),roughness:.88}),0,.006,-9,scene,false);road.rotation.x=-Math.PI/2;road.renderOrder=60;
  const tractor=new T.Group();scene.add(tractor);tractor.userData.info='tractor';
  const red=mat(0xb8392a,.45,.3),tyre=mat(0x1b1d1d,.9);add(new T.BoxGeometry(.7,.35,.5),red,0,.45,0,tractor);add(new T.BoxGeometry(.32,.38,.46),mat(0x2a3338,.3,.3),-.12,.82,0,tractor);
  add(new T.CylinderGeometry(.03,.03,.35,8),dark,.25,.8,.12,tractor);const wheels=[];for(const [x,r] of [[-.2,.26],[.3,.15]])for(const s of [-1,1]){const w=add(new T.CylinderGeometry(r,r,.12,14),tyre,x,r,s*.3,tractor);w.rotation.x=Math.PI/2;wheels.push([w,r])}

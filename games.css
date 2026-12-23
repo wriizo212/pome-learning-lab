@@ -150,3 +150,13 @@ article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee
 @media print{.turns,.games-title{display:none}}
 
 @media(pointer:coarse){header a,footer a,main a,details>summary{padding-block:12px}.pwa-install{min-height:44px}a.back,header a,footer a{display:inline-block}}
+/* The five older games: clues, reasons and the review list */
+.g-hud .g-clue{margin-left:auto}
+.g-pace[aria-pressed=true]{border-color:#d7f88e;background:#1d4a3d}
+.result.clue{border-color:#9fdcf5}
+#feedback span{display:inline}
+.g-review{margin-top:16px;padding:16px 18px;border:1px solid #3f6458;border-radius:14px;background:#0f2a24}
+.g-review h3{margin:0 0 10px;font-size:18px}.g-review ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.g-review b,.g-review span{display:block}.g-review b{color:#e9fbb8}.g-review span{color:#cfdfd2;line-height:1.5}
+.arena-q:focus{outline:0}.arena-opt:disabled{opacity:1}.arena-opt[data-outcome=review]{opacity:.72}
+.mgr-undo:disabled{opacity:.5;cursor:default}
