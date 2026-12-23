@@ -1,0 +1,8 @@
+.trial-bar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 14px;padding:6px max(14px,4vw);background:#10291f;border-bottom:1px solid #6c8f5c;color:#eff5df;font-size:16px}
+.trial-bar>b,.trial-bar summary,.trial-bar>a{display:flex;align-items:center;min-height:44px}
+.trial-bar>b{color:#d7f88e}.trial-bar details.trial-list{flex:1 1 90px;min-width:0;margin:0;padding:0;border:0;background:none}.trial-bar .trial-list>summary{margin:0;padding:0;font-weight:500;cursor:pointer;width:max-content;max-width:100%;text-decoration:underline;text-underline-offset:4px}
+.trial-bar details.trial-list[open]{flex-basis:100%;order:3}.trial-bar ol{margin:2px 0 10px;padding-left:24px;line-height:1.5}
+.trial-bar>a{margin-left:auto;padding:0 16px;border-radius:12px;background:#d7f88e;color:#14342b;font-weight:800;text-decoration:none}
+.trial-bar :is(summary,a):focus-visible{outline:3px solid #fff;outline-offset:2px}
+html.trial-on .lesson-bar{display:none!important}html.easy .trial-bar{position:static}
+@media print{.trial-bar{display:none}}

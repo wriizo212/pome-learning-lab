@@ -4,7 +4,7 @@
  so "Open all tools" shows everything at once without loading again.
 */
 import {pick} from './words.mjs?v=lab55';
-import {store,demo,OWN} from './learner.mjs?v=lab61';
+import {store,demo,OWN} from './learner.mjs?v=lab62';
 import {recordCase} from './records-state.mjs?v=lab49';
 import {lightCase} from './light-state.mjs?v=lab49';
 import {scenarios} from './settling-state.mjs?v=lab49';

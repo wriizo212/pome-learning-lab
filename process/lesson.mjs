@@ -12,8 +12,9 @@ import {learnerReport,reportHTML,limits} from './report.mjs?v=lab59';
 import {goals,rubric} from './align.mjs?v=lab59';
 import {pick} from './words.mjs?v=lab55';
 import {parts,plans} from './demo-plan.mjs?v=lab59';
-import {chooseDemo} from './demo.mjs?v=lab61';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab61';
+import {QUESTIONS} from './quiz.mjs?v=lab62';
+import {chooseDemo} from './demo.mjs?v=lab62';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab62';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -28,13 +29,7 @@ const STEPS=[
  {en:'Decide',ms:'Putuskan',min:10,goEn:'Answer the mill manager with your partner: two reasons, one problem, one condition.',goMs:'Jawab pengurus kilang bersama rakan: dua sebab, satu masalah, satu syarat.',go(){tab('challenge')}},
  {en:'Reflect',ms:'Refleksi',min:7,goEn:'Take the final quiz, compare with your warm-up score, then save your learning record.',goMs:'Jawab kuiz akhir, bandingkan dengan skor pemanasan, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else showRecord()}}
 ];
-const QUESTIONS=[
- {en:'What is POME?',ms:'Apakah POME?',a:[['Wastewater from a palm oil mill','Air sisa dari kilang kelapa sawit'],['Palm oil sold in shops','Minyak sawit yang dijual di kedai'],['A type of fertiliser','Sejenis baja'],['Rainwater from the plantation','Air hujan dari ladang']]},
- {en:'Why is untreated POME harmful to a river?',ms:'Mengapa POME yang tidak dirawat berbahaya kepada sungai?',a:[['Bacteria breaking it down use up the oxygen fish need','Bakteria yang menguraikannya menggunakan oksigen yang diperlukan ikan'],['It makes the river colder','Ia menyejukkan sungai'],['It adds extra oxygen','Ia menambah oksigen'],['It has no effect','Ia tiada kesan']]},
- {en:'What escapes from an open (uncovered) pond?',ms:'Apakah yang terlepas dari kolam terbuka (tanpa penutup)?',a:[['Methane, a strong greenhouse gas','Metana, gas rumah hijau yang kuat'],['Pure oxygen','Oksigen tulen'],['Clean drinking water','Air minuman yang bersih'],['Nothing at all','Tiada apa-apa']]},
- {en:'Which system captures biogas to make electricity?',ms:'Sistem manakah yang menangkap biogas untuk menjana elektrik?',a:[['A closed digester such as a UASB','Pencerna tertutup seperti UASB'],['An open pond','Kolam terbuka'],['The river','Sungai'],['A fence around the mill','Pagar di sekeliling kilang']]},
- {en:'What can integrated resource recovery produce from POME?',ms:'Apakah yang boleh dihasilkan oleh pemulihan sumber bersepadu daripada POME?',a:[['Energy, reusable water and fertiliser','Tenaga, air guna semula dan baja'],['Only dirtier water','Hanya air yang lebih kotor'],['More palm oil','Lebih banyak minyak sawit'],['Nothing useful','Tiada yang berguna']]}
-];
+
 function tab(id){window.tab?.(id)}
 function scrollTo(sel){setTimeout(()=>document.querySelector(sel)?.scrollIntoView({behavior:'smooth',block:'start'}),120)}
 function openBrief(){const b=document.querySelector('.brief');if(b?.classList.contains('folded'))b.querySelector('.brief-fold')?.click();scrollTo('.brief')}
@@ -143,6 +138,10 @@ function drawScript(){if(!script)return;let t=0;const at=n=>Math.floor(n/60)+':'
  script.querySelector('button').onclick=e=>chooseDemo(e.currentTarget)}
 drawScript();drawFit();addEventListener('pome-lang',()=>{drawScript();drawFit();if(rec.open)showRecord()});
 document.querySelector('#learn .timeline')?.after(fit);
+// The way to a small trial with real learners.
+const trial=document.createElement('div');trial.className='panel section';trial.dataset.noi18n='';
+function drawTrial(){trial.innerHTML=`<h2>${tx('Trial with 3 to 5 learners','Percubaan dengan 3 hingga 5 murid')}</h2><p>${tx('A quiz before and after, five tasks, a short form and an observer sheet. No names are used and nothing leaves the device. The summary uses only real answers.','Kuiz sebelum dan selepas, lima tugasan, borang ringkas dan helaian pemerhati. Tiada nama digunakan dan tiada data keluar daripada peranti. Ringkasan hanya menggunakan jawapan sebenar.')}</p><a class="primary" href="trial.html#guru">${tx('Open the trial pack','Buka pek percubaan')}</a>`}
+drawTrial();addEventListener('pome-lang',drawTrial);fit.after(trial);
 // The old export button now opens the same complete record.
 const exp=$('export');if(exp)exp.onclick=showRecord;
 

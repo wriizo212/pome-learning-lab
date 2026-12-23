@@ -1,5 +1,5 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
-import {stopped} from './process/keep.mjs?v=lab61';
+import {stopped} from './process/keep.mjs?v=lab62';
 import {populateInSteps} from './process/crew.mjs?v=lab61';
 import {explore} from './process/explore.mjs?v=lab60';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
@@ -7,7 +7,7 @@ import {legend} from './process/molecules.mjs?v=lab59';
 import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab61';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
 import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab61';
-import {arcadePlay} from './process/play.mjs?v=lab61';
+import {arcadePlay} from './process/play.mjs?v=lab62';
 import {addWaves} from './process/molecules.mjs?v=lab59';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab60';
 import {frameBudget} from './process/frame-budget.mjs?v=lab59';

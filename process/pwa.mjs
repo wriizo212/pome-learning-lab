@@ -3,7 +3,7 @@
  the browser allows it, shows when the page is offline, and tells the user when a newer
  version has been downloaded so one reload picks it up.
 */
-import {reload,restore} from './keep.mjs?v=lab61';
+import {reload,restore} from './keep.mjs?v=lab62';
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
 const header=document.querySelector('header nav')||document.querySelector('header');
 const css=document.createElement('style');css.textContent=`.pwa-install{margin-left:8px;padding:6px 12px;border-radius:999px;background:var(--lime,#d7f88e);color:#14342b;border:0;font-weight:800}

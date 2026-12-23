@@ -6,7 +6,7 @@
  the right part of the simulator). Progress is remembered, the briefing can be folded
  away, and poster figures that still need a source are marked with *.
 */
-import {store} from './learner.mjs?v=lab61';
+import {store} from './learner.mjs?v=lab62';
 const STORE='pome-poster';
 let S;try{S=JSON.parse(store.getItem(STORE))}catch{}S=Object.assign({focus:{},prediction:null,step:0,folded:false},S||{});
 const save=()=>{try{store.setItem(STORE,JSON.stringify(S))}catch{}};

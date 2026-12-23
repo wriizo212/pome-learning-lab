@@ -2,6 +2,12 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab62, 24 December
+- New page `trial.html` for a small trial with real learners: the same five questions before and after, five tasks, a short form, an observer sheet and printed pages. A learner is a number from 1 to 12, never a name. Nothing is sent anywhere. The class learners saved on the same computer are not touched.
+- The teacher's part (`trial.html#guru`) adds up real answers only. Without answers it stays empty. It uses counts, says what a small trial cannot show, and saves a table (CSV).
+- A learner can stop at any time, which erases their answers.
+- Printed pages no longer have a dark margin.
+
 ## lab61, 24 December
 - First visit: one short path (problem, prediction, lab, result). All other tools open after it, or at once with "Open all tools". "Easy path" in the lesson bar opens it again. If 3D cannot load, the same readings are shown on cards.
 - The five older Mill Arcade games now state the job and the goal, give free clues, say why a choice is wrong, allow a correction and list what to review. The clock is off unless a learner turns it on.

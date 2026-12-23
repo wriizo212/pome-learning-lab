@@ -4,7 +4,7 @@ import * as T from './three.module.min.js';
 import {cases,tests,initial,resolve,next,simulate,assets} from './shift-cases.mjs?v=shift41';
 import {tablet} from './shift-tablet.mjs?v=lab58';
 
-import {learner,store} from './learner.mjs?v=lab61';
+import {learner,store} from './learner.mjs?v=lab62';
 import {progress} from './skills.mjs?v=lab58';
 
 const key='pome.field-shift.v1';

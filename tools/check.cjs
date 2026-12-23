@@ -19,7 +19,7 @@ for(const f of files.filter(f=>/\.(m?js|html)$/.test(f))){const s=fs.readFileSyn
  const m=s.match(/querySelector\(\s*['"]svg['"]\s*\)/g);if(m&&!/icons\.js$/.test(f))problems.push(`${f}: ${m.length}× querySelector('svg') — use a class or svg:not(.ico)`);}
 for(const f of files.filter(f=>/\.(css|html)$/.test(f))){const s=fs.readFileSync(f,'utf8');
  const m=s.match(/[^{}]*\bsvg\s*(?=\{)/g)||[];for(const sel of m){if(!/svg\.ico|svg:not\(\.ico\)|svg\.[\w-]|svg\[/.test(sel))problems.push(`${f}: CSS "${sel.trim().slice(-60)}" styles every svg (icons too)`)}}
-for(const page of ['index.html','arcade.html']){const s=fs.readFileSync(page,'utf8');
+for(const page of ['index.html','arcade.html','trial.html']){const s=fs.readFileSync(page,'utf8');
  const local=[...s.matchAll(/(?:src|href)="((?:process\/|\.\/)?[\w\/.-]+\.(?:m?js|css))(\?v=([\w]+))?"/g)].filter(m=>!m[1].includes('vendor'));
  for(const m of local)if(!m[2]&&!/camera-support|panel\.css/.test(m[1]))problems.push(`${page}: ${m[1]} has no ?v= version`);
  const vers=new Set(local.filter(m=>!m[1].startsWith('gesture/')).map(m=>m[3]).filter(v=>v&&/^shift/.test(v)));if(vers.size>1)problems.push(`${page}: mixed versions ${[...vers].join(', ')}`);}

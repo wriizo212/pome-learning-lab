@@ -1,4 +1,4 @@
-import {tab} from './learner.mjs?v=lab61';
+import {tab} from './learner.mjs?v=lab62';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab61';

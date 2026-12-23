@@ -41,10 +41,12 @@
 .print-sheet{display:none}
 @media print{
  @page{size:A4;margin:14mm}
+ :root:has(body.print-record){color-scheme:light;background:#fff!important}
  body.print-record{background:#fff!important}
  body.print-record>*:not(.print-sheet){display:none!important}
  body.print-record>.print-sheet{display:block;color:#000;background:#fff;font:10.5pt/1.4 system-ui,sans-serif}
  .print-sheet h1{font-size:17pt;margin:0;color:#000}.print-sheet header{all:unset;display:block;border-bottom:1.5pt solid #1c5a4a;padding-bottom:6pt;margin-bottom:8pt}.print-sheet header p{margin:3pt 0 0;color:#333}.print-sheet h1{letter-spacing:0;line-height:1.2}
+ .print-sheet .rp-none{color:#444}
  .print-sheet h3{font-size:12pt;margin:11pt 0 3pt;color:#14483b;break-after:avoid}
  .print-sheet table{width:100%;border-collapse:collapse}.print-sheet th,.print-sheet td{border:.6pt solid #9db3ab;padding:3pt 5pt;text-align:left;vertical-align:top;color:#000;background:none}
  .print-sheet th{background:#e8f1ec;font-weight:700}.print-sheet tr,.rp-limits li{break-inside:avoid}.print-sheet thead{display:table-header-group}

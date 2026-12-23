@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab61';
+import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab62';
 import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab58';
 
 /* My skills: what the learner has shown, why it earned points, what fixes a mistake, and
@@ -14,6 +14,7 @@ function draw(){
  const head=el('header'),shut=el('button',pick('Close|Tutup'));shut.dataset.close='';shut.onclick=()=>dlg.close();head.append(el('h2',pick('My skills|Kemahiran saya')),shut);
  const who=el('label',null,'sk-who'),list=document.createElement('select');who.hidden=!!demo;who.append(el('span',pick('Learner on this computer|Pelajar pada komputer ini')),list);
  for(let n=1;n<=SLOTS;n++){const o=el('option',learnerText(n)+(n===learner.slot?'':learner.used(n)?pick(' · has saved work| · ada kerja disimpan'):pick(' · empty| · kosong')));o.value=n;o.selected=n===learner.slot;list.append(o)}
+ if(learner.trial){const o=el('option',pick(`Trial participant ${learner.trial}|Peserta percubaan ${learner.trial}`));o.value=learner.slot;o.selected=true;list.prepend(o)}
  list.onchange=()=>{if(learner.choose(+list.value))restart()};
  const top=el('section',null,'sk-rank');top.append(el('small',pick('Rank|Pangkat')),el('strong',rankText(p.name)),el('span',pick(`${p.points} points|${p.points} mata`)));
  const next=el('div',null,'sk-next');

@@ -14,6 +14,7 @@ Every value in the simulator and the laboratory is invented for class. Nothing h
 | Teach the 40-minute lesson | Press **Start the 40-minute lesson**. The bar keeps the time and gives the quiz before and after. |
 | Give a demonstration | Press **Lecturer demo**, or open `?demo=5`, `?demo=8` or `?demo=10`. Nothing done in a demo is saved to a learner. |
 | Visit the laboratory | Choose UASB, then **Visit 3D lab**, or open `#lab`. Stations 07 to 14 are inside. |
+| Try it with 3 to 5 learners | Open `trial.html#guru`. It has the guide, the observer sheet, the printed forms and the summary. Learners use `trial.html` and a number, not a name. |
 | Play | Open **Mill Arcade**. It has three jobs and five games. |
 | Collect the work | Press **Learning record**, then print it or save it as PDF or JSON. The JSON file has a learner number, not a name. |
 | Work without internet | Visit once with internet. **What works without internet**, at the bottom of the page, shows what is saved and can also save the voices. |
