@@ -61,3 +61,5 @@ footer .pwa-what{display:block}
 .off-rows progress{grid-column:1/-1;width:100%;height:8px;accent-color:#d7f88e}.off-rows button,.off-panel>[data-close]{min-height:44px;padding:8px 16px;border-radius:999px;font-weight:700}
 .off-rows button{grid-column:2;grid-row:1/4;background:#d7f88e;color:#14342b;border:0}.off-note:empty{display:none}.off-note{color:#ffd39b}
 @media (max-width:480px){.pwa-banner{width:calc(100vw - 24px);justify-content:space-between}}
+@media (max-width:480px){.off-rows section{grid-template-columns:1fr}.off-rows button{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
+body>.pwa-banner{pointer-events:none}body>.pwa-banner button{pointer-events:auto;min-height:44px;padding:6px 16px}
