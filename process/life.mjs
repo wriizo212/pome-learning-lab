@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {put,repaint,word} from './board.mjs?v=lab60';
 
 /*
  Shared "alive scene" helpers: a global wind clock that sways foliage on the GPU,
@@ -28,7 +29,7 @@ export function windify(material,{strength=.012,base=0}={}){
  return material;
 }
 
-export function canvas(size,draw){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size);return c}
+export function canvas(size,draw){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true});draw(g,size);return c}
 export function texture(c,{repeat=[1,1],srgb=true,aniso=4}={}){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...repeat);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=aniso;return t}
 function speckle(g,s,n,light,dark,w=2){for(let i=0;i<n;i++){g.fillStyle=rnd()>.5?light:dark;const k=1+rnd()*w;g.fillRect(rnd()*s,rnd()*s,k,k)}}
 function blot(g,x,y,r,color){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}
@@ -67,25 +68,25 @@ export function corrugated(size,base='#8fa39b'){
 }
 // A safety sign: coloured header band, symbol and message lines.
 export function sign({title,lines=[],band='#d8352a',bg='#f4f1e6',fg='#1d2221',symbol='!'},w=512,h=320){
- const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
- g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=band;g.fillRect(0,0,w,h*.3);
- g.fillStyle='#fff';g.font=`bold ${h*.17}px Arial`;g.textAlign='center';g.fillText(title,w/2,h*.215);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
+ const draw=()=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=band;g.fillRect(0,0,w,h*.3);
+ g.fillStyle='#fff';g.font=`bold ${h*.17}px Arial`;g.textAlign='center';put(g,title,w/2,h*.215,w*.92);
  g.fillStyle=band;g.beginPath();g.moveTo(w*.14,h*.42);g.lineTo(w*.24,h*.85);g.lineTo(w*.04,h*.85);g.closePath();g.fill();
  g.fillStyle='#fff';g.font=`bold ${h*.25}px Arial`;g.fillText(symbol,w*.14,h*.8);
- g.fillStyle=fg;g.textAlign='left';g.font=`bold ${h*.105}px Arial`;lines.forEach((l,i)=>g.fillText(l,w*.3,h*(.5+i*.15)));
- g.strokeStyle='#1d2221';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
+ g.fillStyle=fg;g.textAlign='left';g.font=`bold ${h*.105}px Arial`;lines.forEach((l,i)=>put(g,l,w*.3,h*(.5+i*.15),w*.67));
+ g.strokeStyle='#1d2221';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6)};draw();
+ const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;
 }
 // Painted platform top: joints, stains, wet patches, walkway lines and hazard edging.
 export function platformDecal(px,{w=12.4,d=6.5,aisles=[[1.95,2.95]],keepouts=[]}={}){
- const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*d/w);const g=c.getContext('2d'),W=c.width,H=c.height,sx=W/w,sz=H/d;
+ const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*d/w);const g=c.getContext('2d',{willReadFrequently:true}),W=c.width,H=c.height,sx=W/w,sz=H/d;
  const X=x=>(x+w/2)*sx,Z=z=>(z+d/2)*sz;
  g.drawImage(concrete(512,{base:'#b8b2a3',streaks:false}),0,0,W,H);
  g.strokeStyle='rgba(60,54,44,.4)';g.lineWidth=Math.max(1,W/1200);for(let x=-6;x<=6;x+=1.55){g.beginPath();g.moveTo(X(x),0);g.lineTo(X(x),H);g.stroke()}for(let z=-3;z<=3;z+=1.6){g.beginPath();g.moveTo(0,Z(z));g.lineTo(W,Z(z));g.stroke()}
  for(let i=0;i<40;i++)blot(g,rnd()*W,rnd()*H,W*(.01+rnd()*.025),'rgba(55,45,30,.18)');
  for(const [x,z,r] of [[-4.55,1.9,.5],[1.6,1.85,.45],[4.75,1.55,.35],[3.2,-1.3,.5],[-1.4,1.45,.4]])blot(g,X(x),Z(z),r*sx,'rgba(40,46,44,.32)');
  for(const [a,b] of aisles){g.fillStyle='rgba(90,140,92,.22)';g.fillRect(0,Z(a),W,Z(b)-Z(a));g.fillStyle='#e8c440';const lw=.05*sz;g.fillRect(0,Z(a),W,lw);g.fillRect(0,Z(b)-lw,W,lw);
-  g.fillStyle='rgba(240,240,225,.8)';g.font=`bold ${.22*sz}px Arial`;g.textAlign='center';for(const x of [-3.6,.9,4.8]){g.fillText('◀  SAFE WALKWAY  ▶',X(x),Z((a+b)/2)+.08*sz)}}
+  g.fillStyle='rgba(240,240,225,.8)';g.font=`bold ${.22*sz}px Arial`;g.textAlign='center';for(const x of [-3.6,.9,4.8]){g.fillText(word('◀ SAFE WALKWAY ▶'),X(x),Z((a+b)/2)+.08*sz)}}
  const hz=.12*sz;for(let x=0;x<W;x+=hz*2){g.fillStyle='#e8c440';g.beginPath();g.moveTo(x,0);g.lineTo(x+hz,0);g.lineTo(x,hz);g.fill();g.beginPath();g.moveTo(x,H);g.lineTo(x+hz,H);g.lineTo(x,H-hz);g.fill()}
  g.fillStyle='#e8c440';g.fillRect(0,0,W,hz*.25);g.fillRect(0,H-hz*.25,W,hz*.25);
  for(const [x1,z1,x2,z2] of keepouts){g.strokeStyle='rgba(232,196,64,.85)';g.lineWidth=.04*sz;g.setLineDash([.12*sz,.08*sz]);g.strokeRect(X(x1),Z(z1),X(x2)-X(x1),Z(z2)-Z(z1));g.setLineDash([])}
@@ -195,7 +196,7 @@ export function environment(renderer,scene,{intensity=.55,zenith=0x4d7f99,horizo
 
 // Tileable ripple normal map (sum of waves) for moving water.
 export function rippleNormal(size=256){
- const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),img=g.createImageData(size,size);
+ const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d',{willReadFrequently:true}),img=g.createImageData(size,size);
  const waves=Array.from({length:7},(_,i)=>({kx:Math.round((rnd()-.5)*10)||1,ky:Math.round((rnd()-.5)*10)||2,a:.5/(i+1),p:rnd()*6.28}));
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let dx=0,dy=0;for(const w of waves){const ph=(w.kx*x+w.ky*y)/size*6.283+w.p,cs=Math.cos(ph)*w.a;dx+=cs*w.kx;dy+=cs*w.ky}
   const n=[-dx*.05,-dy*.05,1],l=Math.hypot(...n),i=(y*size+x)*4;img.data[i]=(n[0]/l*.5+.5)*255;img.data[i+1]=(n[1]/l*.5+.5)*255;img.data[i+2]=(n[2]/l*.5+.5)*255;img.data[i+3]=255}
@@ -209,7 +210,7 @@ export function rippleNormal(size=256){
 */
 const normalCache=new Map();
 export function normalFromImage(img,strength=2.2,max=512){
- const w=Math.min(max,img.width||max),h=Math.min(max,img.height||max),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,0,0,w,h);
+ const w=Math.min(max,img.width||max),h=Math.min(max,img.height||max),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);
  const src=g.getImageData(0,0,w,h).data,out=g.createImageData(w,h),L=new Float32Array(w*h);
  for(let i=0;i<w*h;i++)L[i]=(src[i*4]*.3+src[i*4+1]*.59+src[i*4+2]*.11)/255;
  const at=(x,y)=>L[((y+h)%h)*w+((x+w)%w)];

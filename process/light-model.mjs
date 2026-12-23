@@ -46,7 +46,7 @@ export function opticalMeter(desk,mats,finish,texture,panel,print,parts){
  const display=texture(576,120,()=>{});display.generateMipmaps=false;display.minFilter=T.LinearFilter;
  panel(root,0,.073,.149,.32,.067,display,0);
  function show(name,signal){
-  const c=display.image.getContext('2d');
+  const c=display.image.getContext('2d',{willReadFrequently:true});
   c.fillStyle='#031e25';c.fillRect(0,0,576,120);
   print(c,name,20,53,34,'#8cd9c8',700,'monospace');
   print(c,signal==null?'— —':String(signal),380,80,79,'#ebffa3',700,'monospace');
@@ -59,7 +59,7 @@ export function opticalMeter(desk,mats,finish,texture,panel,print,parts){
   const tint={REF:0xc1f4fb,A:0x994822,B:0xedc880,C:0xc2833a,D:0x713b29};
   ['REF',...task.samples.map(s=>s.name)].forEach((label,i)=>{
    fluids[i].material.color.setHex(tint[label]);
-   const c=tags[i].image.getContext('2d');
+   const c=tags[i].image.getContext('2d',{willReadFrequently:true});
    c.fillStyle=i===0?'#c8f6ea':i===1?'#aee7f1':'#ffdc9e';c.fillRect(0,0,144,72);
    c.textAlign='center';print(c,label,72,55,52,'#0c3137',800,'monospace');tags[i].needsUpdate=true
   });

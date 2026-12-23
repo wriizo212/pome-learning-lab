@@ -1,8 +1,10 @@
+import {whole,inParts} from './build-steps.mjs?v=lab60';
 import recordsMesh from './records-mesh.mjs?v=lab49';
 import lightMesh from './light-mesh.mjs?v=lab49';
-import {housing} from './light-model.mjs?v=lab49';
-import {receptionModel} from './reception-model.mjs?v=lab55';
+import {housing} from './light-model.mjs?v=lab60';
+import {receptionModel} from './reception-model.mjs?v=lab60';
 import * as T from './three.module.min.js';
+import {put,repaint,word} from './board.mjs?v=lab60';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
 import meterMesh from './instrument-mesh.mjs?v=lab42';
@@ -31,11 +33,12 @@ function instrument(mesh=meterMesh){
 function texture(w,h,draw){
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
  // Ordinary memory: a GPU canvas stalls a frame when it is copied into WebGL.
- draw(cv.getContext('2d',{willReadFrequently:true}),w,h);const tex=new T.CanvasTexture(cv);
+ const c=cv.getContext('2d',{willReadFrequently:true});draw(c,w,h);
+ const tex=repaint(new T.CanvasTexture(cv),()=>{c.save();draw(c,w,h);c.restore()});
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex
 }
 function print(ctx,text,x,y,size,col='#ffffff',weight=700,font='Arial'){
- ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=col;ctx.fillText(text,x,y)
+ ctx.font=weight+' '+size+'px '+font;ctx.fillStyle=col;put(ctx,text,x,y,ctx.textAlign==='center'?0:ctx.canvas?.width-x-14)
 }
 function panel(parent,x,y,z,w,h,tex,angle=Math.PI){
  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,toneMapped:false}));
@@ -100,25 +103,36 @@ function floorMap(){
   c.fillStyle='#216461';for(let y=125;y<590;y+=88){c.beginPath();c.moveTo(481,y);c.lineTo(512,y+30);c.lineTo(543,y);c.lineTo(543,y+14);c.lineTo(512,y+44);c.lineTo(481,y+14);c.fill()}
  })
 }
-export function labModel(scene,light=null){
+function* labModelParts(scene,light=null){
  const mats=[new T.MeshStandardMaterial({vertexColors:true,roughness:.64}),new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.28}),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),new T.MeshStandardMaterial({vertexColors:true,roughness:.14,transparent:true,opacity:.28,depthWrite:false,forceSinglePass:true})];
+ yield 2;
  const root=new T.Group();root.name='Water quality laboratory';root.position.set(X,Y,Z);scene.add(root);
+ yield 3;
  const group=()=>{const g=new T.Group();root.add(g);return g};
+ yield 4;
  const room=group(),shell=group(),doors=[group(),group()],probes=[],screens=[];
  // Outdoor walls keep the sky reflection. Everything indoors reflects the room.
+ yield 6;
  const skin=finish(shell,mats.map(m=>m.clone())),B=skin.box;
+ yield 7;
  if(light){
   Object.assign(mats[0],{envMap:light,envMapIntensity:.68,roughness:.38});
   Object.assign(mats[1],{envMap:light,envMapIntensity:.95,metalness:.86,roughness:.27});
   underRoof(mats[0]);underRoof(mats[1]);;
   Object.assign(mats[3],{envMap:light,envMapIntensity:1.25,roughness:.05})
  }
+ yield 13;
  const wall=0xa8bdb7;
  // Insulated outer envelope, weather seals, aluminium roof and horizontal rainscreen.
+ yield 15;
  B(slate,0,-.079,2.94,7.39,.15,6.08);
+ yield 16;
  B(white,0,2.52,2.94,7.59,.16,6.24);
+ yield 17;
  B(navy,0,2.6,2.94,7.63,.06,6.28);
+ yield 18;
  B(wall,0,1.22,5.9,7.27,2.44,.12);
+ yield 19;
  for(const side of [-1,1]){
   B(wall,side*3.6,1.22,2.94,.12,2.44,5.88);
   B(teal,side*2.28,1.22,0,2.68,2.44,.12);
@@ -142,29 +156,44 @@ export function labModel(scene,light=null){
   }
   leaf.bake()
  }
+ yield 42;
  B(teal,0,2.194,0,1.98,.51,.14);
+ yield 43;
  B(navy,0,1.954,0,2.1,.078,.26);
+ yield 44;
  B(0x72ffd9,0,1.965,-.141,.145,.021,.012,2);
+ yield 45;
  B(slate,0,2.441,-.36,5.5,.11,.91,1);B(cyan,0,2.376,-.72,4.65,.014,.042,2);
+ yield 46;
  B(0x6a817f,0,.003,-.916,2.46,.014,1.83);
+ yield 47;
  for(const s of [-1,1])B(amber,s*1.097,.012,-.86,.032,.006,1.74);
+ yield 48;
  for(let i=0;i<6;i++)B(white,0,.013,-2.05-.42*i,1.32,.012,.185);
+ yield 49;
  panel(shell,0,2.185,-.087,2.72,.335,texture(1024,128,c=>{
   c.fillStyle='#092e33';c.fillRect(0,0,1024,128);c.fillStyle='#acf1bb';c.fillRect(12,12,108,104);
   print(c,'01',28,89,66,'#0d393e');print(c,'WATER QUALITY LAB',158,91,76)
  }));
+ yield 53;
  panel(shell,-2.54,1.14,-.106,1.15,.69,texture(512,304,c=>{
   c.fillStyle='#f4f6e6';c.fillRect(0,0,512,304);print(c,'POME  /  LAB',30,64,44,'#105854');
   print(c,'Sample reception',30,149,47,'#17343d');print(c,'PPE required',30,226,41,'#375b59');
   c.fillStyle='#eeaf32';c.fillRect(0,278,512,26)
  }));
+ yield 58;
  skin.bake();
+ yield 59;
  const {box,cyl,add,bake}=finish(room,mats,true);
+ yield 60;
  const floor=panel(room,0,.008,2.95,7.1,5.89,floorMap(),Math.PI);
+ yield 61;
  floor.rotation.order='YXZ';floor.rotation.x=-Math.PI/2;floor.material.map.repeat.y=-1;floor.material.map.offset.y=1;
  // Polished tiles: the ceiling lights glide over them as the visitor walks.
+ yield 63;
  if(light)floor.material=underRoof(new T.MeshStandardMaterial({map:floor.material.map,color:0x9fa9a6,roughness:.24,metalness:.05,envMap:light,envMapIntensity:.8}),.3,0);
  // Shadow lines, resin splash guards and recessed luminaires.
+ yield 65;
  for(const side of [-1,1]){
   box(white,side*3.53,1.26,2.95,.045,2.45,5.8);
   box(teal,side*3.5,.52,2.95,.045,1.03,5.8);
@@ -177,33 +206,51 @@ export function labModel(scene,light=null){
    box(0xf5fff9,side*1.48,2.369,1+i*1.93,1.48,.021,.36,2)
   }
  }
+ yield 77;
  panel(room,0,2.153,.109,1.24,.29,texture(512,124,c=>{c.fillStyle='#008361';c.fillRect(0,0,512,124);print(c,'EXIT   /   PLANT',38,84,59)}),0);
+ yield 78;
  for(let i=0;i<=10;i++)box(steel,0,2.425,i*.57,7.05,.02,.016);
+ yield 79;
  for(let i=0;i<12;i++)box(steel,-3.31+i*.6,2.425,2.95,.016,.02,5.8);
+ yield 80;
  for(let i=0;i<3;i++){
   const x=(i-1)*.087;cyl([steel,teal,amber][i],x,2.29,2.95,.053,5.82,1,Math.PI/2)
  }
+ yield 83;
  for(let i=0;i<6;i++)box(navy,0,2.244,.5+i*.96,.39,.025,.064);
  // Back counter and three numbered instrument bays.
+ yield 85;
  box(ink,0,.263,5.49,6.94,.49,.598);
+ yield 86;
  box(navy,0,.557,5.47,6.99,.078,.703);
+ yield 87;
  box(steel,0,.596,5.124,6.99,.012,.018,1);
+ yield 88;
  for(let i=-5;i<=5;i++){
   box(i%3===0?teal:0xb9cfca,i*.61,.292,5.166,.597,.447,.039);
   box(steel,i*.61,.436,5.126,.224,.024,.043,1)
  }
+ yield 92;
  box(navy,0,1.657,5.792,7.06,1.625,.079);
+ yield 93;
  box(0xbfd6d4,0,1.037,5.736,7.06,.862,.05);
+ yield 94;
  for(let j=0;j<20;j++)box(steel,(j-9.5)*.35,1.03,5.702,.004,.846,.006);
+ yield 95;
  for(let j=0;j<5;j++)box(steel,0,.712+.17*j,5.702,7,.005,.006);
+ yield 96;
  box(teal,0,1.97,5.62,7.06,.938,.26);
+ yield 97;
  box(0xfaffec,0,1.482,5.57,6.71,.027,.099,2);
+ yield 98;
  panel(room,0,2.055,5.471,5.92,.38,texture(2048,128,c=>{
   c.fillStyle='#103e43';c.fillRect(0,0,2048,128);
   print(c,'WATER QUALITY',48,91,85);print(c,'/    ANALYTICAL  LABORATORY',852,86,52,'#9ce8d8');
   print(c,'L 01',1800,92,76,'#f4bc5a')
  }));
+ yield 103;
  const meter=instrument();
+ yield 104;
  function vial(x,y,z,h,d,tint){
   cyl(0xc8ffff,x,y+h*.46,z,d,h*.92,3);cyl(tint,x,y+h*.34,z,d*.91,h*.66);
   cyl(white,x,y+h*.55,z,d*1.02,h*.25);cyl(navy,x,y+h*.55,z,d*1.023,h*.051);
@@ -211,14 +258,18 @@ export function labModel(scene,light=null){
  }
  // Shadow falloff below the overhead cabinets, bonded rubber bench pads,
  // and a brushed steel kickplate catch the light around each instrument.
+ yield 111;
  const shadowTex=texture(128,256,(c,w,h)=>{
   const g=c.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'rgba(7,37,42,.55)');g.addColorStop(.35,'rgba(7,37,42,.045)');
   g.addColorStop(.8,'rgba(7,37,42,0)');g.addColorStop(1,'rgba(7,37,42,.33)');
   c.fillStyle=g;c.fillRect(0,0,w,h)
  });
+ yield 117;
  const shadow=panel(room,0,1.04,5.696,6.98,.884,shadowTex);
+ yield 118;
  shadow.material.transparent=true;shadow.material.depthWrite=false;
+ yield 119;
  for(let j=0;j<3;j++){
   const x=stations[j];
   box(0x1d3238,x,.602,5.375,1.57,.009,.454);
@@ -226,8 +277,11 @@ export function labModel(scene,light=null){
   for(let k=0;k<6;k++)box(0x759291,x-.745+k*.014,.611,5.36,.005,.001,.387);
   box(steel,x,.1,5.144,1.815,.036,.031,1)
  }
+ yield 126;
  const labels=['DISSOLVED OXYGEN','pH  /  ACIDITY','COD  /  ORGANIC LOAD'];
+ yield 127;
  const bands=[0x07867f,0xe7a035,0x256688];
+ yield 128;
  for(let i=0;i<3;i++){
   const x=stations[i],tone=bands[i],y=.612;
   panel(room,x,1.68,5.467,1.819,.299,texture(768,128,c=>{
@@ -238,12 +292,13 @@ export function labModel(scene,light=null){
   for(const [k,g] of meter)add(g,colors[k],x,y,5.351,1,1,1,k==='steel'?1:k==='light'?2:0);
   const tex=texture(384,192,()=>{});
   panel(room,x+.035,y+.148,5.187,.196,.105,tex);
-  const display=text=>{
+  let shown='';const display=text=>{
+   shown=text;
    const c=tex.image.getContext('2d');c.fillStyle='#071d23';c.fillRect(0,0,384,192);
    print(c,['DO   mg/L','pH','COD   mg/L'][i],21,48,33,'#93d9cc',600,'monospace');
    print(c,text,25,144,72,'#d8fc91',700,'monospace');tex.needsUpdate=true
   };
-  display('READY');screens.push(display);
+  display('READY');repaint(tex,()=>display(shown));screens.push(display);
   // Probes slide in a guide sleeve. The third station takes a sealed COD vial.
   const probe=group();root.remove(probe);room.add(probe);
   const mount=finish(probe,mats);probe.position.set(x+.33,1.093,5.347);
@@ -270,6 +325,7 @@ export function labModel(scene,light=null){
   for(const d of [-.16,0,.16]){box(white,x+d,1.222,5.643,.066,.065,.013);box(ink,x+d,1.222,5.63,.026,.027,.013)}
  }
  // Tall reagent cupboards, sink, pegboard, centrifuge and file station.
+ yield 171;
  for(const s of [-1,1]){
   box(ink,3.202*s,.257,2.994,.53,.48,4.262);
   box(slate,3.182*s,.558,2.983,.68,.078,4.315);
@@ -289,9 +345,13 @@ export function labModel(scene,light=null){
  }
  // Display the four practice columns on the bench beside the sink. These
  // share the room batches. Only the selected instrument animates in close-up.
+ yield 190;
  box(navy,3.12,.619,1.48,.385,.041,.941);
+ yield 191;
  box(teal,3.12,.642,1.48,.373,.009,.929);
+ yield 192;
  box(steel,3.278,.88,1.48,.028,.49,.923,1);
+ yield 193;
  for(const [j,ml] of [300,550,200,450].entries()){
   const z=1.18+j*.2,h=.34*ml/1000;
   cyl(ink,3.085,.662,z,.175,.031);
@@ -302,22 +362,32 @@ export function labModel(scene,light=null){
   box(white,3.085,.85,z+.084,.026,.36,.023);
   for(let k=0;k<11;k++)box(ink,3.069,.68+k*.034,z+.084,.006,.003,k%2?.019:.031)
  }
+ yield 203;
  panel(room,2.83,.53,1.48,.94,.136,texture(720,96,c=>{
   c.fillStyle='#153a40';c.fillRect(0,0,720,96);
   print(c,'08   /   SETTLING    •    J',33,64,43,'#ffdb89',700,'monospace')
  }),-Math.PI/2);
+ yield 207;
  box(steel,3.157,.61,2.55,.52,.065,.793,1);
+ yield 208;
  box(ink,3.156,.644,2.55,.441,.012,.701);cyl(steel,3.401,.826,2.55,.032,.469,1);
+ yield 209;
  cyl(steel,3.293,1.055,2.55,.031,.244,1,0,Math.PI/2);cyl(steel,3.174,1.028,2.55,.037,.077,1);
  // Running water and impact rings share the lamp material with the bench.
+ yield 211;
  const flow=new T.Group();room.add(flow);flow.position.set(3.174,.654,2.55);flow.visible=false;
+ yield 212;
  const stream=new T.Mesh(new T.CylinderGeometry(.011,.007,.343,10),new T.MeshBasicMaterial({color:0xa1ebff,transparent:true,opacity:.78}));
+ yield 213;
  stream.position.y=.171;flow.add(stream);
+ yield 214;
  const ripple=new T.RingGeometry(.91,1,32),rings=[];
+ yield 215;
  for(let j=0;j<3;j++){
   const ring=new T.Mesh(ripple,new T.MeshBasicMaterial({color:0xc3f4ef,transparent:true,depthWrite:false}));
   flow.add(ring);ring.rotation.x=-Math.PI/2;rings.push(ring)
  }
+ yield 219;
  function water(t){
   flow.visible=t>0&&t<3.6;
   if(!flow.visible)return;
@@ -328,13 +398,18 @@ export function labModel(scene,light=null){
    m.updateMatrix()
   }
  }
+ yield 229;
  cyl(steel,3.174,.652,2.55,.091,.003,1);
+ yield 230;
  for(let i=-2;i<=2;i++)box(ink,3.174+.012*i,.654,2.55,.006,.001,.059);
+ yield 231;
  panel(room,2.83,.53,2.55,.74,.136,texture(512,88,c=>{
   c.fillStyle='#22434a';c.fillRect(0,0,512,88);print(c,'05',14,63,53,'#dafa8b');
   print(c,'RINSE   /   G',120,60,43)
  }),-Math.PI/2);
+ yield 235;
  for(const k of [-1,1])cyl(k===1?teal:amber,3.406,.682,2.55+.16*k,.073,.08);
+ yield 236;
  for(const z of [1.52,3.65]){
   const x=2.538;cyl(ink,x,.051,z,.33,.029);
   cyl(steel,x,.253,z,.05,.39,1);cyl(teal,x,.426,z,.385,.082);
@@ -343,50 +418,75 @@ export function labModel(scene,light=null){
   add(hoop,steel,x,.195,z,1,1,1,1,Math.PI/2);hoop.dispose();
  }
  // Bench 04 faces the aisle. Blender export uses half size to fit signed coordinates.
+ yield 244;
  const scopeColors={case:white,trim:navy,accent:teal,light:cyan,brass:amber,steel};
+ yield 245;
  box(ink,3.123,.603,3.68,.52,.012,.884);
+ yield 246;
  for(const [k,g] of instrument(optics)){
   add(g,scopeColors[k],3.13,.609,3.65,2,2,2,k==='steel'||k==='brass'?1:k==='light'?2:0,0,Math.PI/2);
   g.dispose()
  }
+ yield 250;
  for(let i=0;i<7;i++){
   const z=3.955+i*.018;
   box(0x85cad2,3.075,.647,z,.156,.067,.006,3);
   box(i%2?amber:teal,3.075,.681,z,.053,.006,.007)
  }
+ yield 255;
  box(white,3.075,.623,4.01,.205,.035,.149);
+ yield 256;
  panel(room,2.83,.53,3.65,.815,.136,texture(512,88,c=>{
   c.fillStyle='#114441';c.fillRect(0,0,512,88);print(c,'04',14,63,53,'#dafa8b');
   print(c,'MICROSCOPY   /   M',101,59,36)
  }),-Math.PI/2);
+ yield 260;
  box(white,-3.1,.71,1.48,.39,.222,.685);box(teal,-2.9,.747,1.48,.022,.101,.626);
  // Bench 06. The rotor and the clear lid are independent of the cast housing.
+ yield 262;
  const axis=-3.1;
+ yield 263;
  cyl(steel,axis,.832,1.48,.413,.042,1);
+ yield 264;
  cyl(ink,axis,.848,1.48,.393,.027);
+ yield 265;
  for(let i=0;i<4;i++){
   const z=1.48+(i%2?.304:-.304);
   cyl(steel,axis+(i>1?1:-1)*.156,.823,z,.018,.009,1)
  }
+ yield 269;
  box(steel,axis-.197,.866,1.48,.044,.051,.171,1);
+ yield 270;
  box(teal,axis+.18,.861,1.48,.04,.027,.118);
+ yield 271;
  for(let j=0;j<9;j++)box(slate,axis,.825,1.214+j*.011,.239,.016,.005);
+ yield 272;
  panel(room,-2.88,.742,1.48,.6,.09,texture(512,88,c=>{
   c.fillStyle='#0c4349';c.fillRect(0,0,512,88);print(c,'06',18,62,53,'#dafa8b');print(c,'ROTOR',115,61,44);print(c,'C',433,61,45)
  }),Math.PI/2);
  // The status lamp is depressed by the analyst's right index finger.
+ yield 276;
  const lamp=new T.Mesh(new T.CylinderGeometry(.023,.023,.014,20),new T.MeshBasicMaterial({color:0x57e0c9}));
+ yield 277;
  lamp.position.set(-2.877,.745,1.35);lamp.rotation.z=Math.PI/2;room.add(lamp);
+ yield 278;
  box(steel,-2.9,.743,1.35,.027,.067,.067,1);
+ yield 279;
  const spinner=new T.Group();room.add(spinner);spinner.position.set(axis,.883,1.48);
+ yield 280;
  const spin=finish(spinner,mats);
+ yield 281;
  spin.cyl(slate,0,-.013,0,.361,.037);
+ yield 282;
  for(let j=0;j<48;j++){
   const a=j*Math.PI/24;
   spin.box(j%6?steel:amber,.17*Math.cos(a),.007,.17*Math.sin(a),j%6?.008:.016,.002,.002,2,0,-a)
  }
+ yield 286;
  spin.cyl(steel,0,.005,0,.132,.025,1);spin.cyl(navy,0,.018,0,.092,.02);
+ yield 287;
  spin.cyl(steel,0,.035,0,.051,.021,1);spin.cyl(ink,0,.047,0,.021,.005);
+ yield 288;
  for(let i=0;i<8;i++){
   const a=slotAngle(i),x=.129*Math.cos(a),z=.129*Math.sin(a);
   spin.cyl(steel,x,.006,z,.082,.014,1);
@@ -395,7 +495,9 @@ export function labModel(scene,light=null){
   const b=a+Math.PI/8;
   spin.box(ink,Math.cos(b)*.122,.008,Math.sin(b)*.122,.089,.004,.008,0,0,-b)
  }
+ yield 296;
  spin.bake();
+ yield 297;
  function carrier(tone){
   const g=new T.Group();spinner.add(g);
   const b=finish(g,mats);
@@ -403,45 +505,74 @@ export function labModel(scene,light=null){
   b.cyl(navy,0,.046,0,.039,.002);b.cyl(tone,0,.048,0,.028,.003,2);
   b.bake();return g
  }
+ yield 304;
  const loads=[carrier(amber),carrier(0x57f6dc)];
+ yield 305;
  function place(which,i){
   const load=loads[which];load.visible=i>=0;
   if(i>=0)load.position.set(.129*Math.cos(slotAngle(i)),0,.129*Math.sin(slotAngle(i)))
  }
+ yield 309;
  place(0,0);place(1,4);
+ yield 310;
  const cover=new T.Group();room.add(cover);cover.position.set(axis-.193,.959,1.48);
+ yield 311;
  const lid=finish(cover,mats);
+ yield 312;
  lid.cyl(0xa6e2e7,.193,0,0,.39,.012,3);
+ yield 313;
  const rim=new T.TorusGeometry(.193,.007,6,44);
+ yield 314;
  lid.add(rim,steel,.193,0,0,1,1,1,1,Math.PI/2);rim.dispose();
+ yield 315;
  lid.box(teal,.385,.002,0,.026,.031,.086);lid.bake();
+ yield 316;
  const rotor={place,cover,loads,lamp};
+ yield 317;
  const parts=instrument(lightMesh);
+ yield 318;
  const reception=receptionModel(room,mats,finish,texture,panel,print,parts,instrument(recordsMesh));
+ yield 319;
  const dock=new T.Group();room.add(dock);reception.dock=dock;
+ yield 320;
  const equipment=finish(dock,mats);
+ yield 321;
  housing(parts,equipment.add,-3.069,.599,2.46,Math.PI/2);
+ yield 322;
  for(let i=0;i<3;i++){
   equipment.box(0xa4e6df,-3.069,.798,2.46+(i-1)*.105,.062,.1,.062,3);
   equipment.box([teal,amber,navy][i],-3.069,.784,2.46+(i-1)*.105,.057,.069,.057)
  }
+ yield 326;
  equipment.bake();
+ yield 327;
  panel(dock,-2.83,.53,2.46,.82,.132,texture(660,96,c=>{
   c.fillStyle='#11373b';c.fillRect(0,0,660,96);
   print(c,'09   /   LIGHT    •    K',30,64,43,'#9eeaf2',700,'monospace')
  }),Math.PI/2);
  // Sample registration console and chain-of-custody labels.
+ yield 332;
  box(navy,-3.239,.969,3.44,.036,.401,.719);
+ yield 333;
  box(steel,-3.27,.765,3.44,.065,.33,.071,1);
+ yield 334;
  box(ink,-2.98,.612,3.44,.163,.02,.385);
+ yield 335;
  for(let i=0;i<4;i++)box(slate,-2.925-i*.036,.629,3.44,.018,.009,.347);
+ yield 336;
  const logTex=texture(640,330,()=>{});
+ yield 337;
  panel(room,-3.216,.974,3.44,.67,.352,logTex,Math.PI/2);
+ yield 338;
  panel(room,-2.831,.524,3.44,.754,.127,texture(512,88,c=>{
   c.fillStyle='#114441';c.fillRect(0,0,512,88);print(c,'07',14,63,53,'#dafa8b');
   print(c,'HANDOVER   /   H',98,60,39)
  }),Math.PI/2);
+ yield 342;
+ let logged=[];repaint(logTex,()=>reception.showLog(logged));
+ yield 343;
  reception.showLog=rows=>{
+  logged=rows;
   const c=logTex.image.getContext('2d');
   c.fillStyle='#102630';c.fillRect(0,0,640,330);print(c,'SAMPLE  /  REGISTER',26,52,33,'#abefce');
   if(!rows.length){
@@ -454,8 +585,11 @@ export function labModel(scene,light=null){
   });
   logTex.needsUpdate=true
  };
+ yield 357;
  reception.showLog([]);
+ yield 358;
  for(let i=0;i<6;i++)vial(-3.017,.59,4.07+i*.135,.179,.095,0xaa542b);
+ yield 359;
  for(const s of [-1,1]){
   box(slate,s*3.06,1.12,.423,.862,2.218,.536);
   for(let k=0;k<2;k++){
@@ -464,20 +598,28 @@ export function labModel(scene,light=null){
    box(steel,x+.116,1.13,.735,.053,.175,.026,1)
   }
  }
+ yield 367;
  bake();
  // Every instrument sits on the bench instead of floating over it.
+ yield 369;
  contacts(room,[...stations.flatMap(x=>[[x,.617,5.34,1.02,.44],[x+.33,.6175,5.35,.3,.28]]),
   [-3.08,.6,1.48,.62,.98],[-3.06,.6,2.46,.5,.6],[-3.2,.6,3.44,.4,.5],[-3.017,.6,4.41,.24,1.0],
   [3.1,.6,1.48,.58,1.18],[3.12,.613,3.64,.52,.62]],.46);
  // Draw opaque surfaces early so the GPU skips hidden plant fragments.
  // Keep normal transparent sorting for glass and contact shadows.
+ yield 374;
  function priority(group,order){
   group.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.renderOrder=order})
  }
+ yield 377;
  priority(room,-4);floor.renderOrder=-5;
+ yield 378;
  doors.forEach(d=>priority(d,-3));priority(shell,-2);
  // Layer 2 is also visible to a camera in the enclosed room.
+ yield 380;
  root.updateMatrixWorld(true);
+ yield 381;
  root.traverse(o=>{if(o.isMesh){o.layers.enable(2);o.updateMatrix();o.matrixAutoUpdate=false}});
  return {root,room,doors,screens,probes,spinner,water,rotor,reception}
 }
+export const labModel=(...a)=>whole(labModelParts(...a)),labModelInSteps=(step,...a)=>inParts(labModelParts(...a),step,'labModel');

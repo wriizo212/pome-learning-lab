@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {gestures} from './visitor-hands.mjs?v=lab57';
+import {gestures} from './visitor-hands.mjs?v=lab60';
 
 /*
  Walk the plant as one of the workers. Orbit, first-person and third-person views;
@@ -21,7 +21,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  function refreshBoard(){
   if(document.hidden||!boardVisible)return;
   world.status().forEach((st,i)=>{
-   if(cells[i].textContent!==st.label)cells[i].textContent=st.label;
+   if(cells[i].said!==st.label)cells[i].textContent=cells[i].said=st.label;
    if(rows[i].dataset.job!==st.job)rows[i].dataset.job=st.job
   })
  }

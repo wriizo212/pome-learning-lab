@@ -62,7 +62,7 @@ export function settlingLesson({evidence,contact,light,ui,operator,reception,pla
   panel.classList.toggle('dual',dual);
   if(!dual)pair=null
  }
- const title=ui.querySelector('.ho-counter>b'),original=title.textContent;
+ const title=ui.querySelector('.ho-counter>b'),original='07 \u00a0 / \u00a0 SAMPLE RECEPTION';
  const fingers={flat:[1,1],point:0,wrap:0},pose={grip:0,tilt:0,desk:fingers};
  let i=0,sample,time=0,line=0,mode='',playing=false,mark=700,point=0,gazeML=1000,response=0,affirm=false;
  function say(n){

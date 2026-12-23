@@ -252,7 +252,7 @@ export function fieldShift(env){
   }
   const label=s.stage==='sample'?'Basin':s.stage==='bench'?'Field bench':s.stage==='lab'?'Open lab':'Case file';
   const text=physical?(visitor.busy()?'Working…':near()?'G · '+(s.stage==='sample'?'Collect sample':'Log bottle'):label+' · '+distance().toFixed(1)+' m · G to face'):'G · '+label;
-  if(watch.textContent!==text)watch.textContent=text;
+  if(watch.said!==text)watch.textContent=watch.said=text;
   if(watch.hidden)watch.hidden=false
  }
  return {update,preview,setFacility(lab){facility=lab;lab.refreshLog()},

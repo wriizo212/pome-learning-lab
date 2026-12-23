@@ -1,3 +1,4 @@
+import {whole,inParts} from './build-steps.mjs?v=lab60';
 import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab54';
 import {buildFace,safetyLens} from './face.mjs?v=lab54';
 import {createExpression} from './expression.mjs?v=lab54';
@@ -6,7 +7,8 @@ import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_ST
 import {workOrder,visits,sharedSpots,turnTaking,shiftBoard,passing,givesWay} from './crew-work.mjs?v=lab56';
 import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
-import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=lab59';
+import {put,repaint,word} from './board.mjs?v=lab60';
+import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=lab60';
 
 // Each worker has a person behind the role (used for name tags and conversations).
 // At these jobs the worker faces the learner across a desk.
@@ -280,33 +282,57 @@ function inspectionRound(spec){
  }
 }
 
-export function populate(scene, materials, arcade=false){
+function* populateParts(scene, materials, arcade=false){
  const {steel,brass,cement,dark,base}=materials;
+ yield 2;
  const pond=arcade==='ponds',reactor=arcade===false,rig=reactor||pond;
+ yield 3;
  let integrated=false,returnGround=()=>.11;
+ yield 4;
  let terrain=null;
+ yield 5;
  const layout=typeof arcade==='string'?LAYOUTS[arcade]:arcade?LAYOUTS.arcade:LAYOUTS.reactor,Y0=layout.y0??.11;
+ yield 6;
  const mat=(color,roughness=.78,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
+ yield 7;
  const navy=mat(0x273e50),stripe=mat(0xe1ebad),boots=mat(0x342d29),leaf=materials.leaf||mat(0x506a43),bark=mat(0x79634a),roof=mat(0x688383);
+ yield 8;
  const wood=mat(0x9a7448,.85),rubber=mat(0x1d2222,.9),glove=mat(0xd9c46a,.85),paper=mat(0xf2efe2,.9),screen=new T.MeshStandardMaterial({color:0x5fd4e6,emissive:0x2b8fa8,emissiveIntensity:.9,roughness:.3});
+ yield 9;
  const cake=mat(0x5a3f2c,.97),screenings=mat(0x6f5a35,.95),sampleWater=new T.MeshStandardMaterial({color:0x8fbfa9,transparent:true,opacity:.75,roughness:.15});
+ yield 10;
  const vests=[0xe97835,0xe2c13a,0x4f9fd8,0x6fc06b,0xd8473b];
  // Repeating woven fabric remains visible in shoulder view.
- const cloth=document.createElement('canvas');cloth.width=cloth.height=128;const weave=cloth.getContext('2d');
+ yield 12;
+ const cloth=document.createElement('canvas');cloth.width=cloth.height=128;const weave=cloth.getContext('2d',{willReadFrequently:true});
+ yield 13;
  weave.fillStyle='#f3eada';weave.fillRect(0,0,128,128);
+ yield 14;
  for(let n=0;n<128;n+=3){weave.fillStyle='rgba(103,94,86,.13)';weave.fillRect(n,0,1,128);weave.fillStyle='rgba(255,255,255,.45)';weave.fillRect(0,n,128,1)}
+ yield 15;
  const textile=new T.CanvasTexture(cloth);textile.colorSpace=T.SRGBColorSpace;navy.map=textile;navy.roughness=.91;
+ yield 16;
  const kitDark=mat(0x2a3437,.6,.2),visorMat=mat(0x37525a,.25,.3);
+ yield 17;
  const eyeMat=new T.MeshBasicMaterial({color:0x1a1512}),mouthMat=new T.MeshBasicMaterial({color:0x5a2a24}),cuff=mat(0xb5a24f,.85);
+ yield 18;
  const cube=new T.BoxGeometry(),round=new T.SphereGeometry(1,10,7),tube=new T.CylinderGeometry(1,1,1,10);
+ yield 19;
  function part(parent,geo,m,x,y,z,w,h,d){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
+ yield 20;
  const box=(p,m,x,y,z,w,h,d)=>part(p,cube,m,x,y,z,w,h,d);
+ yield 21;
  const oval=(p,m,x,y,z,w,h,d)=>part(p,round,m,x,y,z,w,h,d);
+ yield 22;
  const rod=(p,m,x,y,z,r,l)=>part(p,tube,m,x,y,z,r,l,r);
+ yield 23;
  function pivot(p,x,y,z){const g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
  // Each rig joint's body parts merge into one vertex-coloured mesh: ~14 draw calls per worker.
+ yield 25;
  const skin=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.02});
+ yield 26;
  if(rig){skin.map=textile;textile.wrapS=textile.wrapT=T.RepeatWrapping}
+ yield 27;
  function mergeJoint(joint,woven=true){
   const parts=joint.children.filter(o=>o.isMesh);if(!parts.length)return null;
   const pos=[],nor=[],col=[],faces=[],fabric=[],c=new T.Color();
@@ -329,7 +355,9 @@ export function populate(scene, materials, arcade=false){
   const out=new T.Mesh(g,skin);out.castShadow=false;out.receiveShadow=true;joint.add(out);return out;
  }
 
+ yield 49;
  /* ---------- hand tools (built in the torso frame: forward is -z) ---------- */
+ yield 50;
  function rakeTool(parent){
   const g=pivot(parent,.02,.2,-.12),shaft=pivot(g,0,0,0);
   const h=rod(shaft,wood,0,0,-.55,.014,1.1);h.rotation.x=Math.PI/2;
@@ -338,6 +366,7 @@ export function populate(scene, materials, arcade=false){
   const load=oval(shaft,screenings,0,-.06,-1.07,.12,.05,.05);
   return {g,shaft,load};
  }
+ yield 58;
  function shovelTool(parent){
   const g=pivot(parent,.04,.16,-.1),shaft=pivot(g,0,0,0);
   const h=rod(shaft,wood,0,0,-.42,.016,.85);h.rotation.x=Math.PI/2;
@@ -346,30 +375,46 @@ export function populate(scene, materials, arcade=false){
   const load=oval(shaft,cake,0,.02,-.93,.09,.04,.1);
   return {g,shaft,load};
  }
+ yield 66;
  function dipperTool(parent){
   const g=pivot(parent,.08,.22,-.1),shaft=pivot(g,0,0,0);
   const h=rod(shaft,steel,0,0,-.65,.011,1.3);h.rotation.x=Math.PI/2;
   rod(shaft,steel,0,-.04,-1.3,.045,.08);const fill=rod(shaft,sampleWater,0,-.045,-1.3,.04,.05);
   return {g,shaft,fill};
  }
+ yield 72;
  function bottleProp(hand){const g=pivot(hand,0,-.02,-.02);rod(g,sampleWater,0,0,0,.026,.09);rod(g,navy,0,.055,0,.02,.025);return g}
+ yield 73;
  function tabletProp(hand){const g=pivot(hand,.02,-.02,-.05);box(g,dark,0,0,0,.2,.016,.14);const s=box(g,screen,0,.009,0,.18,.003,.12);g.rotation.x=.45;return {g,s}}
+ yield 74;
  function clipboardProp(hand){const g=pivot(hand,.02,-.03,-.05);box(g,wood,0,0,0,.16,.012,.22);box(g,paper,0,.008,.01,.14,.004,.18);box(g,steel,0,.012,-.1,.06,.01,.02);g.rotation.x=.55;return g}
+ yield 75;
  function wrenchProp(hand){const g=pivot(hand,0,-.04,-.01);box(g,steel,0,-.05,0,.018,.13,.012);box(g,steel,0,-.12,0,.045,.025,.015);return g}
+ yield 76;
  function detectorProp(hand){const g=pivot(hand,0,-.03,-.03);box(g,mat(0xe0b52a,.5),0,0,0,.06,.11,.035);const led=box(g,new T.MeshStandardMaterial({color:0x4cff7a,emissive:0x2bff66,emissiveIntensity:1.5}),0,.035,-.019,.035,.02,.004);rod(g,dark,0,.08,0,.006,.06);return {g,led}}
+ yield 77;
  function extinguisherProp(hand){const g=pivot(hand,0,-.06,-.02);const red=mat(0xc8291f,.35,.3);rod(g,red,0,-.05,0,.045,.2);rod(g,dark,0,.07,0,.02,.04);box(g,dark,.03,.09,0,.06,.012,.02);const hose=rod(g,dark,0,.06,-.07,.008,.14);hose.rotation.x=1.2;rod(g,dark,0,.03,-.14,.014,.04).rotation.x=Math.PI/2;return g}
  // Egrek: long aluminium harvesting pole with a curved sickle at the tip.
+ yield 79;
  function poleTool(parent){const g=pivot(parent,.03,.24,-.1),shaft=pivot(g,0,0,0);const h=rod(shaft,mat(0xc9d0d4,.35,.7),0,0,-1.35,.016,2.7);h.rotation.x=Math.PI/2;
   const blade=box(shaft,steel,0,-.04,-2.72,.012,.14,.03);blade.rotation.x=.5;const hook=box(shaft,steel,0,-.1,-2.64,.012,.03,.12);hook.rotation.x=-.3;return {g,shaft}}
+ yield 81;
  function rodTool(parent){const g=pivot(parent,.06,.2,-.1),shaft=pivot(g,0,0,0);const h=part(shaft,new T.CylinderGeometry(.004,.012,1.5,6),mat(0x2b2b2b,.4,.2),0,0,-.75,1,1,1);h.rotation.x=Math.PI/2;
   box(shaft,mat(0x9aa3a0,.4,.6),0,-.03,-.12,.03,.03,.04);const tip=pivot(shaft,0,0,-1.5);return {g,shaft,tip}}
+ yield 83;
  function ffbProp(parent){const g=pivot(parent,0,.06,-.2);const red=mat(0xb8411f,.7),dk=mat(0x2a1512,.7);for(let k=0;k<14;k++){const a=k*2.4,r=.05+.02*(k%3);oval(g,k%3?red:dk,Math.cos(a)*r,(k%4)*.025-.03,Math.sin(a)*r,.028,.028,.028)}return g}
+ yield 84;
  function slipProp(hand){const g=pivot(hand,0,-.055,-.03);box(g,paper,0,0,0,.075,.1,.006);box(g,stripe,0,.034,-.004,.075,.018,.003);return g}
+ yield 85;
  function radioProp(hand){const g=pivot(hand,0,-.05,-.03);box(g,dark,0,0,0,.034,.085,.022);rod(g,dark,.01,.075,0,.004,.07);box(g,screen,0,.018,-.012,.02,.014,.003);return g}
+ yield 86;
  function penProp(hand){const g=pivot(hand,0,-.02,-.02);rod(g,navy,0,0,0,.006,.08).rotation.x=.6;return g}
+ yield 87;
  function probeProp(hand){const g=pivot(hand,0,-.03,-.02);box(g,mat(0x31363a),0,0,0,.05,.09,.03);rod(g,steel,0,-.09,0,.006,.12);return g}
 
+ yield 89;
  /* ---------- worker rig ---------- */
+ yield 90;
  function worker(spec,index){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
   const dark=kitDark;
@@ -540,16 +585,17 @@ export function populate(scene, materials, arcade=false){
   if(reactor){tagTex.anisotropy=4}
   const tag=new T.Sprite(new T.SpriteMaterial({map:tagTex,depthWrite:false,transparent:true}));tag.position.set(0,1.32,0);tag.scale.set(.95,.238,1);tag.renderOrder=5;g.add(tag);
   let tagText='';
-  function setTag(text){if(text===tagText)return;tagText=text;const c=tagCanvas.getContext('2d');c.clearRect(0,0,512,128);
+  function setTag(label){if(label===tagText)return;tagText=label;const text=word(label),c=tagCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,512,128);
    c.fillStyle='rgba(16,36,33,.86)';c.beginPath();c.roundRect(6,10,500,96,18);c.fill();
    c.fillStyle='#'+(KIT_VEST[spec.kit]??vests[index%vests.length]).toString(16).padStart(6,'0');c.fillRect(6,10,14,96);
-   c.fillStyle='#e8f6c4';c.font='bold 34px system-ui,Arial';c.fillText((spec.person?spec.person+' · ':'')+spec.name,34,50,456);
+   c.fillStyle='#e8f6c4';c.font='bold 34px system-ui,Arial';c.fillText((spec.person?spec.person+' · ':'')+word(spec.name),34,50,456);
    c.fillStyle='#cfe1d6';c.font='26px system-ui,Arial';if(reactor&&c.measureText(text).width>456){
     c.font='22px system-ui,Arial';const words=text.split(' ');let line=words.shift();
     while(words.length&&c.measureText(line+' '+words[0]).width<450)line+=' '+words.shift();
     c.fillText(line,34,75,456);c.fillText(words.join(' '),34,100,456)
    }else c.fillText(text,34,88,456);
    tagTex.needsUpdate=true}
+  repaint(tagTex,()=>{const t=tagText;tagText='';setTag(t)});
 
   const props={},tools={};
   const plant=rig?plantedFeet({g,pelvis,legs,boots:footwear,toes}):null,grasp=rig?handContacts(arms,tools):null;
@@ -890,7 +936,8 @@ export function populate(scene, materials, arcade=false){
  }
 
  // Build the crew and their personal kit.
- const roles=layout.roles.map((spec,i)=>{
+ yield 611;
+ const hire=(spec,i)=>{
   spec.person=KIT_PEOPLE[spec.kit]||PEOPLE[i];
   const actor=worker(spec,i),{props,tools,hands,torso}=actor;
   const kit=spec.kit;
@@ -922,50 +969,82 @@ export function populate(scene, materials, arcade=false){
   }
   actor.heading=plan.steps[0].h1??0;
   return {name:spec.name,person:spec.person,actor,spec,...plan,offset:i*3.7,phase0:i*3.7,hold:null,visit:visits(),aside:0,shift:[0,0],state:{job:'',label:'',τ:0}};
- });
+ };
+ const roles=[];for(const [i,spec] of layout.roles.entries()){roles.push(hire(spec,i));yield 643}
+ yield 644;
  if(rig)sharedSpots(roles.map(r=>(r.rounds||[r]).flatMap(p=>p.steps)));
+ yield 645;
  const turns=turnTaking(),shiftNotes=shiftBoard(layout.board?.people||[]);
+ yield 646;
  const player=roles[0].actor;
 
+ yield 648;
  /* ---------- shared world props: skip, valve wheel, stile, barrow, compost heap ---------- */
+ yield 649;
  const skip=new T.Group();skip.position.set(layout.skip[0],Y0-.02,layout.skip[1]);scene.add(skip);
+ yield 650;
  box(skip,mat(0x2f6b5a,.6,.3),0,.2,0,.62,.4,.44);box(skip,dark,0,.41,0,.66,.03,.48);
+ yield 651;
  const skipFill=box(skip,screenings,0,.38,0,.56,.06,.38);for(let k=0;k<7;k++)oval(skip,screenings,-.22+k*.075,.43,(k%3-1)*.1,.05,.035,.04);
+ yield 652;
  const valve=new T.Group();valve.position.set(...layout.valve);scene.add(valve);
+ yield 653;
  rod(valve,steel,0,-.17,0,.035,.34);box(valve,dark,0,-.36,0,.12,.1,.12);
+ yield 654;
  const wheel=new T.Group();wheel.position.y=.02;valve.add(wheel);
+ yield 655;
  const rim=new T.Mesh(new T.TorusGeometry(.13,.014,8,28),mat(0xb8382c,.5,.2));rim.castShadow=true;wheel.add(rim);
+ yield 656;
  for(let k=0;k<3;k++){const sp=box(wheel,mat(0xb8382c,.5,.2),0,0,0,.25,.016,.016);sp.rotation.z=k*Math.PI/3}
+ yield 657;
  rod(wheel,steel,0,0,0,.02,.05).rotation.x=Math.PI/2;
+ yield 658;
  if(layout.stile){const [sx,sz]=layout.stile,stile=new T.Group();stile.position.set(sx,.09,sz);scene.add(stile);
   box(stile,mat(0x9aa7a0,.4,.6),0,.19,0,.42,.035,.46);for(const dz of [-.37,.37])box(stile,mat(0x9aa7a0,.4,.6),0,.09,dz,.42,.03,.2);
   for(const dx of [-.2,.2]){for(const dz of [-.18,.18])box(stile,steel,dx,.095,dz,.03,.2,.03);box(stile,brass,dx,.48,0,.025,.025,.5);for(const dz of [-.22,.22])box(stile,brass,dx,.34,dz,.025,.3,.025)}}
+ yield 661;
  const heap=new T.Group();heap.position.set(layout.heap[0],Y0-.02,layout.heap[1]);scene.add(heap);
+ yield 662;
  for(let k=0;k<9;k++){const a=k*2.3,r=k?.18+.06*(k%3):0;oval(heap,cake,Math.cos(a)*r,.06+(k?0:.08),Math.sin(a)*r,.24-r*.4,.13+(k?0:.05),.22-r*.3)}
+ yield 663;
  for(let k=0;k<3;k++)oval(heap,leaf,-.2+k*.18,.05,.28,.06,.03,.05);
+ yield 664;
  const barrow=new T.Group();scene.add(barrow);
+ yield 665;
  const axle=pivot(barrow,0,.14,-.33),tray=pivot(axle,0,-.14,.33),barrowPaint=mat(0x4f8db0,.5,.4);
+ yield 666;
  box(tray,barrowPaint,0,.34,0,.42,.04,.52);for(const s of [-1,1]){const side=box(tray,barrowPaint,s*.22,.42,0,.03,.17,.52);side.rotation.z=s*.25}
+ yield 667;
  box(tray,barrowPaint,0,.42,-.27,.44,.17,.03);box(tray,barrowPaint,0,.42,.27,.44,.17,.03);
+ yield 668;
  for(const s of [-1,1]){rod(tray,steel,s*.17,.34,.45,.014,.6).rotation.x=Math.PI/2;rod(tray,steel,s*.15,.2,.22,.012,.3)}
+ yield 669;
  const tyre=new T.Mesh(new T.TorusGeometry(.11,.035,8,18),rubber);tyre.rotation.y=Math.PI/2;tyre.position.set(0,.14,-.33);tyre.castShadow=true;tray.add(tyre);
+ yield 670;
  const barrowLoad=oval(tray,cake,0,.4,0,.17,.08,.22);
+ yield 671;
  tray.traverse(o=>{if(o.isMesh)o.castShadow=false});const barrowBlob=blobShadow(.42,.32);barrowBlob.position.set(0,.006,0);barrow.add(barrowBlob);
+ yield 672;
  if(reactor){
   for(const group of [tray,heap,skip,wheel,valve])mergeStatic(group,new Set([tyre,barrowLoad,skipFill]));
  }
+ yield 675;
  const parked=reactor?new T.Vector3(4.75,.09,-1.4):new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
+ yield 676;
  let barrowPos=new T.Vector3(layout.barrow[0],Y0-.02,layout.barrow[1]),barrowHeading=0;
 
+ yield 678;
  /* ---------- shift board: one pocket per colleague for handover notes ---------- */
+ yield 679;
  let board=null;
+ yield 680;
  if(layout.board&&rig){
   const [px,pz]=layout.board.at,face=pond||reactor?-1:1,g=new T.Group();g.position.set(px,Y0-.02,pz);scene.add(g);
   const frameMat=mat(0x2b5a4c,.55,.25),backMat=mat(0xe7e2cf,.85);
   for(const s of [-1,1]){box(g,steel,s*.33,.47,.03,.03,.94,.03);box(g,dark,s*.33,.015,0,.05,.03,.3)}
   box(g,frameMat,0,.72,.03,.72,.46,.022);box(g,backMat,0,.7,.016,.67,.37,.008);
   const art=document.createElement('canvas');art.width=512;art.height=96;const artTex=new T.CanvasTexture(art);artTex.colorSpace=T.SRGBColorSpace;artTex.anisotropy=4;
-  const c2=art.getContext('2d',{willReadFrequently:true});c2.fillStyle='#173b31';c2.fillRect(0,0,512,96);c2.fillStyle='#e8f6c4';c2.font='bold 44px Arial';c2.textAlign='center';c2.fillText('SHIFT BOARD · SYIF',256,63);
+  const c2=art.getContext('2d',{willReadFrequently:true}),drawTitle=()=>{c2.fillStyle='#173b31';c2.fillRect(0,0,512,96);c2.fillStyle='#e8f6c4';c2.font='bold 44px Arial';c2.textAlign='center';put(c2,'SHIFT BOARD',256,63,480)};drawTitle();repaint(artTex,drawTitle);
   const artMat=new T.MeshStandardMaterial({map:artTex,roughness:.7});
   for(const s of [-1,1]){const title=part(g,new T.PlaneGeometry(.68,.075),artMat,0,.9,s<0?.017:.043,1,1,1);if(s<0)title.rotation.y=Math.PI}
   const cards=layout.board.people.map((name,i)=>{
@@ -978,6 +1057,7 @@ export function populate(scene, materials, arcade=false){
   board={g,cards,pocket:i=>pocketAt.set(px+(1-i)*.21,Y0-.02+.735,pz-.03)}
  }
  // The right hand follows the real pocket. The note changes place while the hand is there.
+ yield 699;
  function handOver(r,step,τ){
   const people=layout.board.people,mine=people.indexOf(r.person),theirs=people.indexOf(step.give.to);
   if(τ>1.3&&r.visit.once('post'))shiftNotes.post(r.person,step.give.to,step.give.note);
@@ -986,28 +1066,45 @@ export function populate(scene, materials, arcade=false){
   return {press:board.pocket(give?theirs:mine),grip,took:!!r.note}
  }
 
+ yield 707;
  /* ---------- instanced backdrop: fence, shed, pipe rack, palms, bench, dial ---------- */
+ yield 708;
  const batches=new Map();
+ yield 709;
  function repeat(geo,m,x,y,z,w,h,d,rx=0,ry=0,rz=0){
   const key=geo.uuid+m.uuid;if(!batches.has(key))batches.set(key,{geo,m,list:[]});
   const o=new T.Object3D();o.position.set(x,y,z);o.scale.set(w,h,d);o.rotation.set(rx,ry,rz);o.updateMatrix();batches.get(key).list.push(o.matrix);
  }
+ yield 713;
  const po=new T.Object3D(),backdropTrees=[];
+ yield 714;
  if(layout.backdrop!==false){
  for(let i=-10;i<=10;i++){repeat(cube,steel,i,-.03+.66,-4.6,.048,1.4,.048);if(i<10)for(const y of [.35,.9])repeat(cube,steel,i+.5,y,-4.6,1,.03,.035)}
+ yield 716;
  for(let i=0;i<6;i++){repeat(cube,brass,-5.7+i*2.2,.112,2.91,.9,.011,.055)}
+ yield 717;
  box(scene,base,-6,.8,-7,4.6,1.9,2.35);for(let i=0;i<45;i++)repeat(cube,roof,-8.24+i*.102,.9,-5.81,.039,1.94,.04);
+ yield 718;
  for(const side of [-1,1])repeat(cube,steel,-6,2.03,-7+side*.64,4.94,.095,1.4,-side*.19);
+ yield 719;
  for(let i=0;i<4;i++){repeat(cube,dark,-7.55+i*.88,1.25,-5.77,.54,.46,.08);for(let k=0;k<5;k++)repeat(cube,steel,-7.55+i*.88,1.08+k*.076,-5.72,.51,.019,.035)}
+ yield 720;
  for(const z of [-5.9,-6.48]){repeat(cube,steel,1.52,.53,z,.09,1.1,.09);repeat(cube,steel,4.18,.53,z,.09,1.1,.09);repeat(cube,brass,2.85,.71,z,2.83,.055,.065)}
+ yield 721;
  for(let k=0;k<5;k++)repeat(tube,steel,2.85,.84,-5.88-k*.145,.07,3.4,.07,0,0,Math.PI/2);
  // Background oil palms (instanced, sway in the wind).
+ yield 723;
  const backPalms=new T.InstancedMesh(oilPalm({fronds:16,leaflets:9,height:2.9,seed:31,bunches:1,lod:1}),palmMaterial(.012),22);
+ yield 724;
  for(let i=0;i<22;i++){const x=-18+(i%11)*3.5,z=-11-Math.floor(i/11)*5-Math.sin(i*3)*1.3,h=2.8+.48*Math.sin(i*5.2);po.position.set(x,layout.harvest?.y??0,z);po.rotation.set(0,i*1.7,0);po.scale.setScalar(h/2.9);po.updateMatrix();backPalms.setMatrixAt(i,po.matrix)}
+ yield 725;
  backPalms.castShadow=true;backPalms.receiveShadow=true;backPalms.userData.info='palm';scene.add(backPalms);backdropTrees.push(backPalms);
  }
+ yield 727;
  /* ---------- harvest block: palms with ripe bunches, collection pile ---------- */
+ yield 728;
  let harvestPalms=null;const harvest=layout.harvest,harvestState=[];
+ yield 729;
  if(harvest){const hp=new T.InstancedMesh(oilPalm({estate:pond,fronds:pond?33:24,leaflets:pond?31:15,height:2.6,seed:61,bunches:pond?4:2,lod:pond?0:1}),palmMaterial(.02),harvest.palms.length);harvestPalms=hp;hp.userData.info=pond?'ponds:palm':'palm';
   harvest.palms.forEach(([x,z],k)=>{po.position.set(x,harvest.y,z);po.rotation.set(0,k*2.1,0);po.scale.setScalar(1);po.updateMatrix();hp.setMatrixAt(k,po.matrix)});hp.castShadow=hp.receiveShadow=true;scene.add(hp);
   const red=mat(0xc4461f,.7),dk=mat(0x2a1512,.7);
@@ -1018,46 +1115,76 @@ export function populate(scene, materials, arcade=false){
   // Where each bunch hangs (on the path side of the crown) and where it lands when cut.
   const hr=roles[harvest.worker];harvestState.forEach(h=>{const k=hr.steps.findIndex(s=>s.job==='harvest'&&s.face&&Math.hypot(s.face[0]-h.x,s.face[1]-h.z)<.01);h.hs=k;
    const sx=k>=0?hr.steps[k].at[0]:h.x+1,sz=k>=0?hr.steps[k].at[1]:h.z,d=Math.hypot(sx-h.x,sz-h.z)||1;h.cx=h.x+(sx-h.x)/d*.24;h.cz=h.z+(sz-h.z)/d*.24;h.gx=h.x+(sx-h.x)*.55;h.gz=h.z+(sz-h.z)*.55})}
+ yield 739;
  const fishing=layout.fishing;let line=null,bobber=null,fish=null;
+ yield 740;
  if(fishing){for(const [x,z] of fishing.spots){box(scene,wood,x,Y0,z+.05,.2,.18,.18);rod(scene,mat(0x3f6fa0,.5),x+.25,.07,z,.06,.14)}
   line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.7}));scene.add(line);
   bobber=new T.Group();oval(bobber,mat(0xd83a2a,.4),0,.015,0,.022,.022,.022);oval(bobber,mat(0xf4f1e6,.4),0,-.005,0,.02,.016,.02);scene.add(bobber);
   fish=new T.Group();oval(fish,mat(0xa9b8b8,.3,.6),0,0,0,.08,.03,.025);fish.visible=false;scene.add(fish)}
  // Sampling bench with capped vials, a pH meter with a live display and a wash bottle.
+ yield 745;
  const [bx,bz]=layout.bench;
+ yield 746;
  repeat(cube,steel,bx,.58,bz,.82,.055,.47);
+ yield 747;
  for(const dx of [-.32,.32])for(const dz of [-.16,.16])repeat(cube,dark,bx+dx,.31,bz+dz,.045,.54,.045);
+ yield 748;
  for(let k=0;k<4;k++){repeat(round,stripe,bx-.26+k*.10,.66,bz,.036,.08,.036);repeat(cube,navy,bx-.26+k*.1,.74,bz,.042,.025,.042)}
+ yield 749;
  box(scene,mat(0x31363a,.5),bx+.2,.66,bz-.05,.16,.1,.12);
+ yield 750;
  const meterCanvas=document.createElement('canvas');meterCanvas.width=128;meterCanvas.height=64;const meterTex=new T.CanvasTexture(meterCanvas);meterTex.colorSpace=T.SRGBColorSpace;
+ yield 751;
  const meterFace=part(scene,new T.PlaneGeometry(.13,.065),new T.MeshStandardMaterial({map:meterTex,emissive:0xffffff,emissiveMap:meterTex,emissiveIntensity:.7}),bx+.2,.672,bz+.012,1,1,1);meterFace.castShadow=false;
- let meterText='';function meter(text){if(text===meterText)return;meterText=text;const c=meterCanvas.getContext('2d');c.fillStyle='#16302a';c.fillRect(0,0,128,64);c.fillStyle='#9ff5b8';c.font='bold 30px monospace';c.textAlign='center';c.fillText(text,64,44);meterTex.needsUpdate=true}
+ yield 752;
+ let meterText='';function meter(text){if(text===meterText)return;meterText=text;const c=meterCanvas.getContext('2d',{willReadFrequently:true});c.fillStyle='#16302a';c.fillRect(0,0,128,64);c.fillStyle='#9ff5b8';c.font='bold 30px monospace';c.textAlign='center';c.fillText(text,64,44);meterTex.needsUpdate=true}
+ yield 753;
  meter('--.-');
+ yield 754;
  rod(scene,mat(0xe8eef0,.3),bx+.3,.67,bz+.12,.03,.12);
- const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');
+ yield 755;
+ const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d',{willReadFrequently:true});
+ yield 756;
  const dialTex=new T.CanvasTexture(c);dialTex.colorSpace=T.SRGBColorSpace;
- function drawDial(v){ctx.fillStyle='#dedcc8';ctx.fillRect(0,0,256,256);ctx.strokeStyle='#33403d';ctx.lineWidth=4;
+ yield 757;
+ let dial=.62;repaint(dialTex,()=>drawDial(dial));
+ yield 758;
+ function drawDial(v){dial=v;ctx.fillStyle='#dedcc8';ctx.fillRect(0,0,256,256);ctx.strokeStyle='#33403d';ctx.lineWidth=4;
   for(let k=0;k<=20;k++){const a=2.5+k*.223;ctx.beginPath();ctx.moveTo(128+Math.cos(a)*78,128+Math.sin(a)*78);ctx.lineTo(128+Math.cos(a)*91,128+Math.sin(a)*91);ctx.stroke()}
   if(!reactor){const a=2.5+v*4.46;ctx.strokeStyle='#a7412e';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(128,128);ctx.lineTo(128+Math.cos(a)*70,128+Math.sin(a)*70);ctx.stroke()}
-  ctx.fillStyle='#33403d';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('FLOW m³/h',128,182);dialTex.needsUpdate=true}
+  ctx.fillStyle='#33403d';ctx.font='bold 24px sans-serif';ctx.textAlign='center';put(ctx,'FLOW m³/h',128,182,150);dialTex.needsUpdate=true}
+ yield 762;
  drawDial(.62);
+ yield 763;
  const [ix,iz]=layout.dial;
+ yield 764;
  const dialArm=reactor?pivot(scene,ix,.92,iz+.051):null;
+ yield 765;
  if(dialArm)box(dialArm,mat(0xb92a16),.038,0,0,.077,.008,.004);
+ yield 766;
  repeat(cube,steel,ix,.48,iz,.055,.82,.055);repeat(cube,dark,ix,.92,iz,.31,.33,.085);
+ yield 767;
  part(scene,new T.PlaneGeometry(.28,.28),new T.MeshStandardMaterial({map:dialTex}),ix,.92,iz+.047,1,1,1);
+ yield 768;
  for(const {geo,m,list} of batches.values()){const o=new T.InstancedMesh(geo,m,list.length);list.forEach((matrix,i)=>o.setMatrixAt(i,matrix));o.castShadow=o.receiveShadow=true;scene.add(o)}
 
+ yield 770;
  /* ---------- shift scheduler ---------- */
+ yield 771;
  let controlled=null,tagsOn=true,lastDial=-1,playerPos=null,valveSpin=0,lastAnim=null,riverClean=()=>true;const events=[],memo={};const tipW=new T.Vector3();
+ yield 772;
  function pointAt(step,d){let seg=step.segs[0];for(const s of step.segs)if(d>=s.from)seg=s;const f=seg.l?Math.min(1,(d-seg.from)/seg.l):1;const p=[seg.a[0]+(seg.b[0]-seg.a[0])*f,seg.a[1]+(seg.b[1]-seg.a[1])*f,seg.a[2]+(seg.b[2]-seg.a[2])*f];return rig?roundRoute(step,d,p):p}
+ yield 773;
  function locate(r,t){
   const local=((t+r.offset)%r.total+r.total)%r.total;
   let step=r.steps[0];for(const s of r.steps)if(local>=s.start)step=s;
   return {step,τ:local-step.start};
  }
  // Keep walkers from passing through each other. Everybody moves to their own left.
+ yield 779;
  const sideOf=(r,i)=>({x:r.actor.g.position.x,z:r.actor.g.position.z,heading:r.actor.heading,walking:!!r.moving,order:i});
+ yield 780;
  function pass(r,i,step,left,dt){
   let want=0;
   if(rig&&left>.35){
@@ -1085,7 +1212,9 @@ export function populate(scene, materials, arcade=false){
   r.aside=shift[0]*px+shift[1]*pz;
   return shift
  }
+ yield 807;
  const pocketAt=new T.Vector3();
+ yield 808;
  function animate(t){
   const gdt=lastAnim===null?0:Math.max(0,Math.min(.2,t-lastAnim));lastAnim=t;
   for(const r of roles){
@@ -1228,6 +1357,7 @@ export function populate(scene, materials, arcade=false){
   const fill=ss.job==='shovel'?(rig?Math.min(1,(Math.floor(ss.τ/3.2)+T.MathUtils.smoothstep(ss.τ%3.2,2.41,2.81))/3):Math.min(1,ss.τ/ss.step.dur)):ss.job==='tip'?Math.max(0,1-ss.τ/1.8):(ss.step.opts?.full?1:0);
   barrowLoad.visible=fill>.05;barrowLoad.scale.set(.17,.03+.09*fill,.22);barrowLoad.position.y=.36+.05*fill;
  }
+ yield 950;
  animate(0);
  return {
   createAnalyst(){
@@ -1266,3 +1396,4 @@ export function populate(scene, materials, arcade=false){
   tags(on){tagsOn=on;for(const r of roles)r.actor.tag.visible=on&&r.actor!==controlled}
  };
 }
+export const populate=(...a)=>whole(populateParts(...a)),populateInSteps=(step,...a)=>inParts(populateParts(...a),step,'populate');

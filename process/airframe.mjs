@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js';
-import {mergeStatic} from './life.mjs?v=lab59';
+import {mergeStatic} from './life.mjs?v=lab60';
 
 // UV-wrapped maintenance panels, fasteners, inspection labels and faint abrasion.
 function coating(){
  const tile=document.createElement('canvas');tile.width=1024;tile.height=512;
- const g=tile.getContext('2d');let seed=16;
+ const g=tile.getContext('2d',{willReadFrequently:true});let seed=16;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  g.fillStyle='#ecf0eb';g.fillRect(0,0,1024,512);
  for(let i=0;i<8200;i++){g.fillStyle=i%3?'#25313e0a':'#ffffff44';g.fillRect(rand()*1024,rand()*512,rand()*25+.3,.86)}
@@ -45,7 +45,7 @@ function shell(sections,exponent=.7,n=24){
  geo.setIndex(index);geo.computeVertexNormals();return geo
 }
 function haloTexture(){
- const c=document.createElement('canvas');c.height=c.width=96;const g=c.getContext('2d'),f=g.createRadialGradient(48,48,1,48,48,48);
+ const c=document.createElement('canvas');c.height=c.width=96;const g=c.getContext('2d',{willReadFrequently:true}),f=g.createRadialGradient(48,48,1,48,48,48);
  f.addColorStop(0,'#fff');f.addColorStop(.22,'#58ffffb0');f.addColorStop(.55,'#19bcff44');f.addColorStop(1,'#038bf000');g.fillStyle=f;g.fillRect(0,0,96,96);return new T.CanvasTexture(c)
 }
 export function buildAirframe(ship){

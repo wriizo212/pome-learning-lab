@@ -1,3 +1,4 @@
+import {put,repaint} from './board.mjs?v=lab60';
 import * as T from './three.module.min.js';
 
 /*
@@ -45,7 +46,7 @@ export function hardware(scene,{rings=[],flanges=[],plates=[]}){
  bolts.count=i;group.add(bolts);
  const flangeGeo=new T.TorusGeometry(1,.28,6,18);const fl=new T.InstancedMesh(flangeGeo,steel,Math.max(1,flanges.length));
  flanges.forEach(([x,y,z,r,axis],k)=>{o.position.set(x,y,z);o.rotation.set(axis==='y'?Math.PI/2:0,axis==='x'?Math.PI/2:0,0);o.scale.setScalar(r);o.updateMatrix();fl.setMatrixAt(k,o.matrix)});group.add(fl);
- for(const p of plates){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle='#c9cfc9';g.fillRect(0,0,256,96);g.strokeStyle='#4a524f';g.lineWidth=5;g.strokeRect(4,4,248,88);g.fillStyle='#1d2422';g.font='bold 30px monospace';g.textAlign='center';g.fillText(p.title,128,42);g.font='20px monospace';g.fillText(p.sub||'',128,74);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(p.w||.3,(p.w||.3)*96/256),new T.MeshStandardMaterial({map:t,metalness:.4,roughness:.4}));m.position.set(...p.at);m.rotation.y=p.ry||0;group.add(m)}
+ for(const p of plates){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d',{willReadFrequently:true}),draw=()=>{g.fillStyle='#c9cfc9';g.fillRect(0,0,256,96);g.strokeStyle='#4a524f';g.lineWidth=5;g.strokeRect(4,4,248,88);g.fillStyle='#1d2422';g.font='bold 30px monospace';g.textAlign='center';put(g,p.title,128,42,236);g.font='20px monospace';put(g,p.sub||'',128,74,236)};draw();
+  const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(p.w||.3,(p.w||.3)*96/256),new T.MeshStandardMaterial({map:t,metalness:.4,roughness:.4}));m.position.set(...p.at);m.rotation.y=p.ry||0;group.add(m)}
  return group;
 }

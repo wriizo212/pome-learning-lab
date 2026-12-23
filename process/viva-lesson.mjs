@@ -1,4 +1,4 @@
-import {stationPanel} from './station.mjs?v=lab55';
+import {stationPanel} from './station.mjs?v=lab60';
 import {rowPoint} from './evidence-model.mjs?v=lab55';
 import {steps} from './evidence.mjs?v=lab55';
 import {createViva,pairs,topicNames} from './viva-state.mjs?v=lab55';

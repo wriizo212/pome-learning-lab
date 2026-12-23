@@ -8,14 +8,14 @@ export function gestures(button,video,status,act,handFrame,monitor){
  const stats={frames:0,send:0,copy:0,detect:0,wait:0,tile:0,paint:0,tiles:0};
  const note=(k,v)=>{stats[k]=stats[k]?stats[k]*.85+v*.15:v};
  const base=new URL('../gesture/',import.meta.url);
- const say=message=>{if(status.textContent!==message)status.textContent=message};
+ const say=message=>{if(status.said!==message)status.textContent=status.said=message};
  function stop(message='Camera off'){
   if(frameToken)video.cancelVideoFrameCallback?.(frameToken);frameToken=0;
   generation++;loading=false;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();worker=null;
   stream?.getTracks().forEach(track=>track.stop());stream=null;detector?.close();detector=null;
   video.srcObject=null;video.hidden=true;held='';fired=false;last=-1;inFlight=false;act('clear');act('hideAim');
   handFrame?.(null,performance.now());Object.assign(stats,{frames:0,send:0,copy:0,detect:0,wait:0,tile:0,paint:0,tiles:0});
-  button.textContent='Start gesture camera';button.setAttribute('aria-pressed','false');say(message);
+  button.dataset.state='';button.textContent='Start gesture camera';button.setAttribute('aria-pressed','false');say(message);
  }
  let blank=0,misses=0;
  function interpret(points,now){
@@ -93,7 +93,7 @@ export function gestures(button,video,status,act,handFrame,monitor){
    }else{if(monitor?.active())monitor.draw(null);result(id,detector.detectForVideo(video,lastSubmit).landmarks[0])}
   }catch{if(id===generation)stop('Tracking interrupted. Restart camera to retry.')}
  }
- function ready(id){if(id!==generation)return;loading=false;button.textContent='Stop gesture camera';button.setAttribute('aria-pressed','true');schedule(id)}
+ function ready(id){if(id!==generation)return;loading=false;button.dataset.state='';button.textContent='Stop gesture camera';button.setAttribute('aria-pressed','true');schedule(id)}
  async function fallback(id){
   if(id!==generation)return;worker?.terminate();worker=null;clearTimeout(deadline);inFlight=false;
   try{
@@ -106,7 +106,7 @@ export function gestures(button,video,status,act,handFrame,monitor){
  }
  button.onclick=async()=>{
   if(stream||loading){stop();return}const id=++generation;loading=true;
-  button.textContent='Cancel camera';say('Requesting camera…');
+  button.dataset.state='busy';button.textContent='Cancel camera';say('Requesting camera…');
   try{
    let s;
    try{

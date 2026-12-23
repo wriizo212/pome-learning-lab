@@ -1,4 +1,4 @@
-import {stationPanel} from './station.mjs?v=lab55';
+import {stationPanel} from './station.mjs?v=lab60';
 import {rowPoint} from './evidence-model.mjs?v=lab55';
 import {steps,units} from './evidence.mjs?v=lab55';
 import {pick,comments} from './words.mjs?v=lab55';

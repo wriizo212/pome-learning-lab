@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {housing} from './light-model.mjs?v=lab49';
+import {housing} from './light-model.mjs?v=lab60';
 
 export const keyX=[.103,.184],paperX=[-.242,-.05],base=.598,keyTop=.157;
 const accent=['#96e5ed','#ffd390'];
@@ -16,7 +16,7 @@ export function reportPrinter(desk,mats,finish,texture,panel,print,parts){
  });
  panel(root,.144,.076,.146,.137,.042,brand,0);
  function show(label,value){
-  const c=display.image.getContext('2d');
+  const c=display.image.getContext('2d',{willReadFrequently:true});
   c.fillStyle='#061e25';c.fillRect(0,0,768,112);
   print(c,label,16,71,48,'#90ecdb',700,'monospace');
   c.textAlign='right';print(c,value,748,73,55,'#e1ffa8',700,'monospace');c.textAlign='left';display.needsUpdate=true
@@ -62,7 +62,7 @@ export function reportPrinter(desk,mats,finish,texture,panel,print,parts){
   root.visible=true;show('COD ARCHIVE','READY');
   task.rows.forEach((r,i)=>{
    const {feed,paper,key}=channels[i];feed(0);key.position.y=keyTop;
-   const c=paper.image.getContext('2d');
+   const c=paper.image.getContext('2d',{willReadFrequently:true});
    c.fillStyle='#fffbed';c.fillRect(0,0,384,464);
    c.fillStyle=accent[i];c.fillRect(0,0,384,92);
    print(c,'SAMPLE '+r.name,22,67,57,'#102e36',800,'monospace');

@@ -2,6 +2,12 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab60, 24 December
+- Malay now covers stations 07 to 10, crew questions and answers, the Field Shift tablet, the signs inside the 3D views and all eight Mill Arcade games. Changing the language changes the signs too.
+- The 3D views are built in small pieces behind a progress bar, so the page keeps answering while they load.
+- The main picture is a view of our own 3D plant. Mira's English lines were made again with an openly licensed voice.
+- The field notebook has a readable title.
+
 ## lab59, 23 December
 - Lecturer demo of 5, 8 or 10 minutes: talking notes, part and total time, two sample pairs, summary. It never changes saved work.
 - Learning record shows lab results with units, predictions, wrong tries, incidents, skills and limits. It prints on A4.

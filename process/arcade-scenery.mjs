@@ -1,7 +1,10 @@
 import * as T from './three.module.min.js';
+import {put,repaint,word} from './board.mjs?v=lab60';
+import './words-lab.mjs?v=lab60';
+import './words-crew.mjs?v=lab60';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab59';
-import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab59';
-import {fauna} from './fauna.mjs?v=lab59';
+import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab60';
+import {fauna} from './fauna.mjs?v=lab60';
 
 /*
  Extra life for the Mill Arcade diorama: the mill that produces the POME, the hot feed
@@ -17,9 +20,9 @@ export function arcadeScenery(scene,{steel,brass,dark,concrete,teal,roof},{isPon
  function pipe(a,b,r,m,p){const s=new T.Vector3(...a),e=new T.Vector3(...b),d=e.clone().sub(s);const o=add(new T.CylinderGeometry(r,r,d.length(),12),m,...s.clone().lerp(e,.5).toArray(),p);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
  const line=(pts,r,m,p)=>pts.slice(1).forEach((q,i)=>pipe(pts[i],q,r,m,p));
  function label(text,x,y,z,w,color='#e3ead9'){
-  const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='rgba(23,45,43,.92)';g.beginPath();g.roundRect(4,4,504,88,14);g.fill();
-  g.fillStyle=color;g.font='bold 44px Arial';g.textAlign='center';g.fillText(text,256,63);
-  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false}));s.position.set(x,y,z);s.scale.set(w,w*96/512,1);s.userData.info=text.toLowerCase();scene.add(s);return s;
+  const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);const draw=()=>{g.clearRect(0,0,512,96);g.fillStyle='rgba(23,45,43,.92)';g.beginPath();g.roundRect(4,4,504,88,14);g.fill();
+  g.fillStyle=color;g.font='bold 44px Arial';g.textAlign='center';put(g,text,256,63,480)};draw();
+  const tex=repaint(new T.CanvasTexture(c),draw);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false}));s.position.set(x,y,z);s.scale.set(w,w*96/512,1);s.userData.info=text.toLowerCase();scene.add(s);return s;
  }
 
  /* ---- palm oil mill: press house, boiler chimney, FFB bin ---- */
@@ -168,7 +171,7 @@ export function arcadeExtras(scene,{steel,brass,dark,concrete,teal},tier){
  add(new T.PlaneGeometry(.32,.2),new T.MeshStandardMaterial({map:sign({title:'SAFETY SHOWER',band:'#2c9c5a',lines:['EYE WASH'],symbol:'+'})}),4.85,1.05,-2.27,scene,false).userData.info='safety shower';
  const lampHead=mat(0xfff6d8,.4,0,{emissive:0xfff1c4,emissiveIntensity:.6});for(const [x,z] of [[-4,-4.3],[0,-4.3],[4,-4.3],[-7.6,3.5],[7.6,3.5]]){cyl(x,0,z,.035,2.2,dark);box(x,2.1,z+.2,.05,.04,.4,dark);box(x,2.03,z+.38,.18,.05,.1,lampHead)}
  cyl(-7.6,0,-3.9,.025,2.6,mat(0xdfe5e0,.4,.4));const sock=new T.Group();sock.position.set(-7.6,2.62,-3.9);scene.add(sock);
- const sockTex=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d');for(let k=0;k<5;k++){g.fillStyle=k%2?'#f4f1e6':'#e8642c';g.fillRect(k*25.6,0,25.6,32)}return c})());
+ const sockTex=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const g=c.getContext('2d',{willReadFrequently:true});for(let k=0;k<5;k++){g.fillStyle=k%2?'#f4f1e6':'#e8642c';g.fillRect(k*25.6,0,25.6,32)}return c})());
  const sockBody=new T.Mesh(new T.CylinderGeometry(.06,.11,.6,12,4,true),new T.MeshStandardMaterial({map:sockTex,side:T.DoubleSide,roughness:.8}));sockBody.rotation.z=Math.PI/2;sockBody.position.x=.32;sock.add(sockBody);
  const flyMat=mat(0xf2b93a,.6,0,{side:T.DoubleSide}),wingGeo=new T.PlaneGeometry(.06,.05);wingGeo.translate(.03,0,0);
  const flies=Array.from({length:Math.round(6*Math.max(.4,q))},()=>{const g=new T.Group();const l=new T.Mesh(wingGeo,flyMat),r=new T.Mesh(wingGeo,flyMat);r.rotation.y=Math.PI;g.add(l,r);scene.add(g);return {g,l,r,cx:(rnd()-.5)*12,cz:3.2+rnd()*.4,ph:rnd()*9}});
@@ -210,7 +213,7 @@ export function arcadeDetails(scene,{steel,dark,concrete},tier,{isPolluted}){
  cyl(3.12,.18,-.35,.012,.4,steel);cyl(3.12,.12,-.35,.025,.08,dark);
  const doCanvas=document.createElement('canvas');doCanvas.width=256;doCanvas.height=128;const doTex=new T.CanvasTexture(doCanvas);doTex.colorSpace=T.SRGBColorSpace;
  box(3.19,.66,-.35,.03,.16,.24,mat(0xdfe3de,.5));const screen=add(new T.PlaneGeometry(.2,.1),new T.MeshStandardMaterial({map:doTex,emissive:0xffffff,emissiveMap:doTex,emissiveIntensity:.8}),3.206,.74,-.35,scene,false);screen.rotation.y=Math.PI/2;
- let doText='';function drawDO(t){const dirty=isPolluted(),v=(dirty?.6:2.1)+.08*Math.sin(t*.7);const text=`DO ${v.toFixed(1)} mg/L`;if(text===doText)return;doText=text;const g=doCanvas.getContext('2d');g.fillStyle='#10231f';g.fillRect(0,0,256,128);g.fillStyle=dirty?'#ff9b6b':'#9ff5b8';g.font='bold 44px monospace';g.textAlign='center';g.fillText(text,128,62);g.font='22px monospace';g.fillStyle='#cfe1d6';g.fillText(dirty?'LOW — check blowers':'aeration OK',128,100);doTex.needsUpdate=true}
+ let doText='';function drawDO(t){const dirty=isPolluted(),v=(dirty?.6:2.1)+.08*Math.sin(t*.7);const text=`DO ${v.toFixed(1)} mg/L`;const note=word(dirty?'LOW — check blowers':'aeration OK');if(text+note===doText)return;doText=text+note;const g=doCanvas.getContext('2d',{willReadFrequently:true});g.fillStyle='#10231f';g.fillRect(0,0,256,128);g.fillStyle=dirty?'#ff9b6b':'#9ff5b8';g.font='bold 44px monospace';g.textAlign='center';g.fillText(text,128,62);g.font='22px monospace';g.fillStyle='#cfe1d6';g.fillText(note,128,100,244);doTex.needsUpdate=true}
  hit('do probe',3.0,.65,-.35,.5,.4,2.3);
 
  /* River outfall: headwall, flap gate, rip-rap and a floating oil boom. */
@@ -287,7 +290,7 @@ export function arcadeWorld(scene,{steel,dark,concrete,riverMat},tier,{emit=()=>
  for(const sx of [-3.38,-2.62]){for(const z of [3.6,4.2,4.75,5.3,5.9])box(sx,-.05,z,.06,.85,.06,post);box(sx,.72,4.75,.04,.04,2.5,post);box(sx,.5,4.75,.03,.03,2.5,post)}
  hit('footbridge',-3,.5,4.75,.9,.6,2.6);
  // Kampung houses on stilts across the river.
- const plankTex=texture((()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#8f6b45';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=21){g.fillStyle=`rgba(${60+rnd()*40|0},${40+rnd()*30|0},20,.35)`;g.fillRect(0,y,256,2);for(let i=0;i<14;i++){g.fillStyle='rgba(40,25,10,.2)';g.fillRect(rnd()*256,y+3+rnd()*15,30+rnd()*60,1)}}return c})(),{repeat:[1,1]});
+ const plankTex=texture((()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#8f6b45';g.fillRect(0,0,256,256);for(let y=0;y<256;y+=21){g.fillStyle=`rgba(${60+rnd()*40|0},${40+rnd()*30|0},20,.35)`;g.fillRect(0,y,256,2);for(let i=0;i<14;i++){g.fillStyle='rgba(40,25,10,.2)';g.fillRect(rnd()*256,y+3+rnd()*15,30+rnd()*60,1)}}return c})(),{repeat:[1,1]});
  const wall=new T.MeshStandardMaterial({map:plankTex,roughness:.85}),zinc=new T.MeshStandardMaterial({map:texture(corrugated(tier.texture,'#9aa49f'),{repeat:[3,1]}),roughness:.5,metalness:.4,side:T.DoubleSide});
  const houses=[[-5.4,9.2,.15,0xc7d9c3],[.6,10.2,-.1,0xe6d2a6],[5.8,9.0,.2,0xbcd0e0]];
  for(const [x,z,ry,trim] of houses){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);g.userData.info='kampung house';

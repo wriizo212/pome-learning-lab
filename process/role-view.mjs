@@ -25,7 +25,7 @@ export function roleView(T,scene,camera,{viewport,targets}){
  const add=(parent,geo,mat,x=0,y=0,z=0,shadow=true)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=shadow;parent.add(m);return m};
 
  /* ---- numbered markers ---- */
- function disc(n){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ function disc(n){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});
   g.shadowColor='#0009';g.shadowBlur=16;g.shadowOffsetY=5;g.fillStyle='#fff';g.beginPath();g.arc(128,118,86,0,7);g.fill();g.beginPath();g.moveTo(92,188);g.lineTo(164,188);g.lineTo(128,238);g.fill();
   g.shadowColor='transparent';g.lineWidth=10;g.strokeStyle='#17342a';g.beginPath();g.arc(128,118,72,0,7);g.stroke();g.fillStyle='#10271f';g.font='800 104px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,128,124);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
@@ -39,7 +39,7 @@ export function roleView(T,scene,camera,{viewport,targets}){
  const top=add(depot,new T.CylinderGeometry(.62,.62,.05,48),white,HOME[0],.5,HOME[2]);add(depot,new T.CylinderGeometry(.09,.13,.48,20),metal,HOME[0],.25,HOME[2]);add(depot,new T.CylinderGeometry(.34,.38,.04,32),dark,HOME[0],.03,HOME[2]);
  const pad=add(depot,new T.TorusGeometry(.4,.018,8,48),lime,HOME[0]-.1,.53,HOME[2]-.05,false);pad.rotation.x=Math.PI/2;
  const rack=new T.Group();rack.position.set(HOME[0]+.02,.53,HOME[2]+.42);depot.add(rack);add(rack,new T.BoxGeometry(.72,.035,.17),dark,0,.02,0);add(rack,new T.BoxGeometry(.72,.02,.15),metal,0,.14,0);for(const x of [-.35,.35])add(rack,new T.BoxGeometry(.02,.15,.15),metal,x,.08,0);
- function paper(lines){const c=document.createElement('canvas');c.width=192;c.height=128;const g=c.getContext('2d');g.fillStyle='#fbfaf0';g.fillRect(0,0,192,128);g.fillStyle='#2f7fd0';g.fillRect(0,0,192,26);g.fillStyle='#50605a';for(let i=0;i<lines;i++)g.fillRect(16,44+i*24,i%2?112:160,9);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+ function paper(lines){const c=document.createElement('canvas');c.width=192;c.height=128;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fbfaf0';g.fillRect(0,0,192,128);g.fillStyle='#2f7fd0';g.fillRect(0,0,192,26);g.fillStyle='#50605a';for(let i=0;i<lines;i++)g.fillRect(16,44+i*24,i%2?112:160,9);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
  const tagMat=std(0xffffff,.8,0,{map:paper(3)});
  function bottle(){const g=new T.Group();
   const liquid=add(g,new T.CylinderGeometry(.045,.045,.15,20).translate(0,.075,0),std(0x5d3a1c,.25,.02),0,.012,0,false);
@@ -61,7 +61,7 @@ export function roleView(T,scene,camera,{viewport,targets}){
  const dropMat=new T.MeshStandardMaterial({color:0x67d3ee,emissive:0x67d3ee,emissiveIntensity:.75,roughness:.15}),haloMat=new T.MeshBasicMaterial({color:0x67d3ee,transparent:true,opacity:.22,depthWrite:false});
  const drop=new T.Group();flow.add(drop);add(drop,new T.SphereGeometry(.15,28,18),dropMat,0,0,0,false);const halo=add(drop,new T.SphereGeometry(.24,24,14),haloMat,0,0,0,false);
  // A soft glow that shows through tanks and pipes, so the drop is never lost behind a unit.
- const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,4,64,64,62);r.addColorStop(0,'#fff');r.addColorStop(.22,'#ffffffcc');r.addColorStop(.3,'#ffffff40');r.addColorStop(1,'#ffffff00');g.fillStyle=r;g.fillRect(0,0,128,128);g.lineWidth=5;g.strokeStyle='#ffffffd0';g.beginPath();g.arc(64,64,48,0,7);g.stroke();return new T.CanvasTexture(c)})();
+ const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d',{willReadFrequently:true}),r=g.createRadialGradient(64,64,4,64,64,62);r.addColorStop(0,'#fff');r.addColorStop(.22,'#ffffffcc');r.addColorStop(.3,'#ffffff40');r.addColorStop(1,'#ffffff00');g.fillStyle=r;g.fillRect(0,0,128,128);g.lineWidth=5;g.strokeStyle='#ffffffd0';g.beginPath();g.arc(64,64,48,0,7);g.stroke();return new T.CanvasTexture(c)})();
  const glow=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:0x67d3ee,depthTest:false,depthWrite:false,transparent:true}));glow.renderOrder=8;drop.add(glow);
  const beads=new T.InstancedMesh(new T.SphereGeometry(.12,14,10),dropMat,10),mat4=new T.Matrix4();beads.frustumCulled=false;flow.add(beads);
 

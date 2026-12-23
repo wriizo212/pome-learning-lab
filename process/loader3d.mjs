@@ -3,27 +3,40 @@
   - the UASB / integrated plant when the process model scrolls near the screen (or a
     recovery pathway is chosen);
   - the conventional ponds only when that pathway is chosen.
- While a scene loads, the flat diagram stays visible with a small "Loading 3D…" note.
+ While a scene loads, the flat diagram stays visible with a progress bar.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='lab59';
+const V='lab60';
 import {stopped} from './keep.mjs?v=lab59';
+import {progressCard} from './progress.mjs?v=lab60';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
-const note=document.createElement('p');note.className='load3d';note.hidden=true;stage?.querySelector(':scope>svg:not(.ico)')?.before(note);
+const progress=progressCard(),home=document.createComment('3D loading card');
+stage?.querySelector(':scope>svg:not(.ico)')?.before(home);home.after(progress.card);
+// Once the empty 3D view replaces the flat diagram, the card moves into it.
+addEventListener('pome-build',({detail:d})=>{
+ if(!d.stage||progress.card.hidden||progress.card.parentElement!==stage)return;
+ stage.querySelector('.reactor-view[aria-busy]:not([hidden])>.reactor-frame')?.append(progress.card)
+});
 let reactor=null,ponds=null;
-function busy(on){note.hidden=!on;note.textContent='⏳ '+T('Loading the 3D plant…','Memuatkan loji 3D…')}
+const loading=new Set();
+function busy(kind,on){
+ if(on)loading.add(kind);else if(kind)loading.delete(kind);
+ if(progress.card.parentElement!==stage)home.after(progress.card);
+ // Only the view the student is looking at gets a card.
+ const now=wanted();if(!loading.has(now))progress.stop();else if(progress.card.hidden||progress.kind!==now)progress.start(now)
+}
 function fail(e){console.info('3D view not loaded.',e?.message);if(stage)stopped(stage,'load',{0:'#ponds',2:'#recovery'}[document.querySelector('[data-option].active')?.dataset.option]||'#uasb')}
 function load(kind){
- if(kind==='reactor'&&!reactor){busy(true);reactor=import(`./reactor.mjs?v=${V}`).catch(fail).finally(()=>{busy(false);tips()})}
- if(kind==='ponds'&&!ponds){busy(true);ponds=import(`./ponds3d.mjs?v=${V}`).catch(fail).finally(()=>{busy(false);tips()})}
+ if(kind==='reactor'&&!reactor){busy(kind,true);reactor=import(`./reactor.mjs?v=${V}`).catch(fail).finally(()=>{busy(kind,false);tips()})}
+ if(kind==='ponds'&&!ponds){busy(kind,true);ponds=import(`./ponds3d.mjs?v=${V}`).catch(fail).finally(()=>{busy(kind,false);tips()})}
  return kind==='reactor'?reactor:ponds;
 }
 window.pomeLoad3D=load;
 const wanted=()=>opt(0)?.classList.contains('active')?'ponds':'reactor';
 if(stage){
  new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))load(wanted())},{rootMargin:'700px'}).observe(stage);
- opt(0)?.addEventListener('click',()=>load('ponds'));opt(1)?.addEventListener('click',()=>load('reactor'));opt(2)?.addEventListener('click',()=>load('reactor'));
+ for(const [i,kind] of ['ponds','reactor','reactor'].entries())opt(i)?.addEventListener('click',()=>{load(kind);busy()});
  // A choice made while the page was still loading would otherwise be lost.
  if(window.pomePick&&!location.hash&&!opt(window.pomePick)?.classList.contains('active'))opt(window.pomePick)?.click();
  // Jump to the mission, keeping its first sound behind a deliberate launch tap.

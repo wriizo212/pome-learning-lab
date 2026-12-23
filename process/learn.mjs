@@ -94,7 +94,7 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
   if((acc+=dt)<.12)return;acc=0;const p=visitor.position;
   // Direction pointer to the next checkpoint, relative to where the camera looks.
   if(marker.visible&&quizEl.hidden){const c=trail[S.step],dx=c.at[0]-p.x,dz=c.at[1]-p.z,d=Math.hypot(dx,dz);
-   if(d<.85){arrive();show(guide,false)}else{const v=new T.Vector3();camera.getWorldDirection(v);const rel=Math.atan2(dx,-dz)-Math.atan2(v.x,-v.z);show(guide,true);guideArrow.style.transform=`rotate(${rel*180/Math.PI-90}deg)`;const text=`Stop ${S.step+1}: ${c.title} · ${d.toFixed(1)} m`;if(guideText.textContent!==text)guideText.textContent=text}}
+   if(d<.85){arrive();show(guide,false)}else{const v=new T.Vector3();camera.getWorldDirection(v);const rel=Math.atan2(dx,-dz)-Math.atan2(v.x,-v.z);show(guide,true);guideArrow.style.transform=`rotate(${rel*180/Math.PI-90}deg)`;const text=`Stop ${S.step+1}: ${c.title} · ${d.toFixed(1)} m`;if(guideText.said!==text)guideText.textContent=guideText.said=text}}
   else show(guide,false);
   let best=-1,bd=2.6;stages.forEach((s,i)=>{if(!s.at)return;const d=Math.hypot(s.at[0]-p.x,s.at[1]-p.z);if(d<bd){bd=d;best=i}});
   if(best!==lastStage||Math.random()<.05){lastStage=best;renderStages(best)}

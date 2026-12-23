@@ -2,7 +2,7 @@ import {FlightCheck} from './flight-check.mjs?v=shift35';
 import * as T from './three.module.min.js';
 import {Flight} from './flight.mjs?v=lab57';
 import {flightAir} from './flight-air.mjs?v=lab57';
-import {gestures} from './visitor-hands.mjs?v=lab57';
+import {gestures} from './visitor-hands.mjs?v=lab60';
 
 const controls=new Set(['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','Space','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 const poses={idle:'Show hand|Tunjuk tangan',thrust:'Forward|Maju',reverse:'Reverse|Undur',turn:'Aim|Halakan',boost:'Boost|Pecut',brake:'Brake|Brek',view:'Switch view|Tukar pandangan',lock:'Align|Jajar'};
@@ -14,7 +14,8 @@ const notes={
  'Tracking interrupted. Restart camera to retry.':'Tracking interrupted. Start the camera again.|Penjejakan terganggu. Mulakan kamera semula.',
  'Tracking unavailable. Try another browser or use the movement controls.':'Tracking unavailable. Try another browser, or use keys and touch.|Penjejakan tidak tersedia. Cuba pelayar lain, atau guna kekunci dan sentuhan.'
 };
-const set=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+// Remember the words we wrote: the page may show them in Malay.
+const set=(el,text)=>{if(el.said!==text)el.textContent=el.said=text};
 const clip=T.MathUtils.clamp;
 
 export function pilotConsole({scene,camera,panel,sound,tr,command}){
@@ -87,7 +88,7 @@ export function pilotConsole({scene,camera,panel,sound,tr,command}){
   }
  },feed);
  function refresh(){
-  const on=proxy.getAttribute('aria-pressed')==='true',busy=proxy.textContent==='Cancel camera';
+  const on=proxy.getAttribute('aria-pressed')==='true',busy=proxy.dataset.state==='busy';
   if(cam.getAttribute('aria-pressed')!==String(on))cam.setAttribute('aria-pressed',String(on));
   set(cam,tr(on?'■ Camera|■ Kamera':busy?'Cancel|Batal':'Hands|Tangan'));
   const text=on?tr(poses[craft.hand.pose])+(craft.hand.progress?' '+Math.round(craft.hand.progress*100)+'%':'')+(rate?' · '+rate+' Hz':''):message.textContent;

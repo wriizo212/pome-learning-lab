@@ -143,7 +143,7 @@
       }
       if(units[state.stage]){
         const pos=units[state.stage].slice();pos[1]=state.stage==='digester'?2.75:1.65;
-        const [x,y]=project(pos), label=labels[state.stage];ctx.font='600 12px system-ui';const w=ctx.measureText(label).width+18;
+        const [x,y]=project(pos), label=window.pomeT?.(labels[state.stage])??labels[state.stage];ctx.font='600 12px system-ui';const w=ctx.measureText(label).width+18;
         ctx.fillStyle='#102f2a';ctx.fillRect(x-w/2,y-22,w,22);ctx.textAlign='center';ctx.fillStyle='#e4faa1';ctx.fillText(label,x,y-7);
       }
     }

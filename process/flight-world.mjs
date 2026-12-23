@@ -1,11 +1,11 @@
 import * as T from './three.module.min.js';
-import {blobShadow} from './life.mjs?v=lab59';
+import {blobShadow} from './life.mjs?v=lab60';
 
 // The far plantation is a set of crossed, alpha-tested fronds. The nearest palms
 // keep their individual 3D leaves. Each atlas tile is drawn once, never per frame.
 function plantation(){
  const c=document.createElement('canvas');c.width=1024;c.height=512;
- const g=c.getContext('2d');
+ const g=c.getContext('2d',{willReadFrequently:true});
  let seed=83;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  for(let v=0;v<2;v++){

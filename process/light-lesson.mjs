@@ -1,12 +1,12 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
 import {holds} from './hand-contact.mjs?v=lab55';
-import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab49';
+import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab60';
 import {lightCase,reference,nextReading,railPose,narration} from './light-state.mjs?v=lab49';
 
 const around=[.008,.06,.02];
 export function lightLesson({evidence,contact,reports,ui,operator,reception,play,quiet,exit,back,speak,hush}){
- const {meter}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
+ const {meter}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original='07 \u00a0 / \u00a0 SAMPLE RECEPTION';
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel';
  panel.innerHTML=`<small>09 / LIGHT BENCH</small><h3>Compare transmitted light</h3>
  <div class="lb-readings" aria-label="Simulated detector signals"></div>

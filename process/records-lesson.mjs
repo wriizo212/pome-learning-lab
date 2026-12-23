@@ -1,11 +1,11 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
-import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab49';
+import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab60';
 import {recordCase,recordCSV,prompts,pressPose} from './records-state.mjs?v=lab49';
 
 const over=[0,.04,0];
 export function recordsLesson({evidence,notebook,contact,ui,operator,reception,play,quiet,exit,back,speak,hush}){
- const {printer}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original=title.textContent;
+ const {printer}=reception,deck=ui.querySelector('.ho-counter'),title=deck.querySelector('b'),original='07 \u00a0 / \u00a0 SAMPLE RECEPTION';
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card light-panel records-panel';
  panel.innerHTML=`<small>10 / INDEPENDENT REPORTS</small><h3></h3>
  <div class="rp-data"></div><div class="ho-name"><b>Nadia · Analyst</b><button class="ho-voice">Listen</button></div>

@@ -33,7 +33,7 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
 .sh-dialog button:hover:not(:disabled){background:#e3f9bd;color:#16302e;transform:none}
 .sh-dialog button:disabled{opacity:.53;cursor:default}
 .sh-dialog :focus-visible,.shift-launch:focus-visible{outline:3px solid #e29b40;outline-offset:1px}
-.sh-dialog .sh-poster{isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(0deg,#062822f7,#072b2573 60%,#05292020),url('../mill-aerial.webp') center 55% /cover no-repeat;min-height:215px;border-radius:18px;padding:24px;color:#fff}
+.sh-dialog .sh-poster{isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(0deg,#062822f7,#072b2573 60%,#05292020),url('../plant-model.webp') center 55% /cover no-repeat;min-height:215px;border-radius:18px;padding:24px;color:#fff}
 .sh-poster small{color:var(--lime)}
 .sh-poster span{color:#e3f4e9;font-size:13px}
 .sh-dialog .sh-poster h2{margin:7px 0 9px;color:#fff;max-width:410px}
@@ -461,3 +461,7 @@ dialog.sh-dialog{--lime:#d0f487;--green:#103632;--ink:#13332e;--muted:#527267;po
  .st-panel .ho-choices{gap:5px}.reactor-view .st-panel .ho-choices button{padding:6px 9px;font-size:12.5px}
  .reactor-view .ck-row{padding:4px 8px;min-height:52px}
 }
+
+/* These two words are drawn by the stylesheet, so the page translator cannot reach them. */
+:lang(ms) .reactor-view .ho-slots .ho-pick:after{content:'Pilih'}
+:lang(ms) .reactor-view .ho-slots .ho-pick.miss:after{content:'Cuba lagi'}

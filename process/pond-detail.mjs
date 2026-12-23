@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas,texture,mergeStatic} from './life.mjs?v=lab59';
+import {canvas,texture,mergeStatic} from './life.mjs?v=lab60';
 
 // Rust, scale and water stains in local UVs. All fittings share material batches.
 export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake}){
@@ -34,7 +34,7 @@ export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,b
   }
  }),{repeat:[1.65,1]});
  brick.map=brickwork;brick.bumpMap=brickwork;brick.bumpScale=.019;
- const dust=roadTex.image.getContext('2d'),s=roadTex.image.width;
+ const dust=roadTex.image.getContext('2d',{willReadFrequently:true}),s=roadTex.image.width;
  for(const side of [.25,.75]){
   for(let i=0;i<36;i++){
    dust.fillStyle='#3e26133a';dust.fillRect(i*s/36,side*s-.045*s,.01*s,.09*s)

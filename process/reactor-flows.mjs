@@ -42,7 +42,7 @@ export function reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut
  // Treated water discharge pipe to the drain channel.
  pipe([5.38,.34,.7],[6.15,.34,.7],.07,teal);box(6.12,.06,.7,.18,.06,.5,cement);
  // Drying-bed cake surface with shrinkage cracks.
- const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#5b3e2b';g.fillRect(0,0,256,256);
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#5b3e2b';g.fillRect(0,0,256,256);
  let rs=91;const rr=()=>((rs=Math.imul(1664525,rs)+1013904223>>>0)/4294967296);
  for(let i=0;i<2600;i++){g.fillStyle=rr()>.5?'rgba(140,104,70,.25)':'rgba(30,20,12,.25)';g.fillRect(rr()*256,rr()*256,2,2)}
  g.strokeStyle='rgba(22,14,9,.85)';g.lineWidth=2.2;for(let i=0;i<34;i++){let px=rr()*256,py=rr()*256;g.beginPath();g.moveTo(px,py);for(let k=0;k<5;k++){px+=(rr()-.5)*60;py+=(rr()-.5)*60;g.lineTo(px,py)}g.stroke()}

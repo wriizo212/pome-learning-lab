@@ -227,9 +227,11 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab59')
-    ]).then(([three, assets]) => {
-      const enhanced=assets.mount(three,el('plant'),touch);
+      import('./mill-gpu.mjs?v=lab60'),
+      import('./process/progress.mjs?v=lab60')
+    ]).then(async ([three, assets, {progressCard}]) => {
+      const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');
+      const enhanced=await assets.mount(three,el('plant'),touch).finally(()=>loading.card.remove());
       renderer.destroy();renderer=enhanced;renderer.update(modelState);renderer.spin(autoOrbit);
     }).catch(error=>console.info('Using lightweight plant renderer.',error.message));
   }

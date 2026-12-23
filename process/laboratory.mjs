@@ -1,16 +1,16 @@
-import {receptionStation} from './handover.mjs?v=lab59';
+import {receptionStation} from './handover.mjs?v=lab60';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
 import {lines} from './lab-lines.mjs?v=lab42';
 import {pick} from './words.mjs?v=lab55';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab58';
+
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
-export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,adventure,light}){
- const {root,room,doors,spinner,probes,screens,water,rotor,reception}=labModel(scene,light);
+export function laboratory({model,view,canvas,scene,world,visitor,shift,play,camera,adventure}){
+ const {root,room,doors,spinner,probes,screens,water,rotor,reception}=model;
  const operator=world.createAnalyst();room.add(operator.g);
  operator.g.traverse(o=>o.layers.enable(2));
  scene.children.forEach(o=>{if(o.isLight)o.layers.enable(2)});
@@ -290,7 +290,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
     !within?'Walk forward · Automatic doors':byLight(p)?'K · Light bench':atDesk(p)?'G · Check ticket':byRotor(p)?'G · Balance rotor':byColumn(p)?'J · Read settling column':bySink(p)?(rinseTime<3.18?'G · Stop water':'G · Run tap'):byScope(p)?'G · Examine slides':p.x<X-1.42&&p.z<Z+4.12?'G · Ask Nadia':
     '01 DO    /    02 pH    /    03 COD   ·   G at bench';
    const text=clock<until&&!current&&(i<0||notice.includes("· "+names[i]))?notice:label;
-   if(action.textContent!==text)action.textContent=text
+   if(action.said!==text)action.textContent=action.said=text
   }
   // Only an opaque, closed room can occlude the entire exterior. Keep
   // environment lighting and the full-resolution player and equipment.

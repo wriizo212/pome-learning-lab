@@ -1,5 +1,5 @@
-import {reportPrinter} from './records-model.mjs?v=lab49';
-import {opticalMeter} from './light-model.mjs?v=lab49';
+import {reportPrinter} from './records-model.mjs?v=lab60';
+import {opticalMeter} from './light-model.mjs?v=lab60';
 import {columnModel} from './settling-model.mjs?v=lab49';
 import {evidenceModel} from './evidence-model.mjs?v=lab55';
 import {tuneModel} from './tune-model.mjs?v=lab55';
@@ -68,7 +68,7 @@ export function receptionModel(room,mats,finish,texture,panel,print,parts,record
   beam.visible=false;
   for(let i=0;i<3;i++){
    slots[i].position.set((i-1)*.253,.608,.005);slots[i].rotation.set(0,0,0);
-   const map=labels[i],c=map.image.getContext('2d');c.fillStyle='#faf9e8';c.fillRect(0,0,384,224);
+   const map=labels[i],c=map.image.getContext('2d',{willReadFrequently:true});c.fillStyle='#faf9e8';c.fillRect(0,0,384,224);
    c.fillStyle='#102d32';c.fillRect(0,0,384,47);
    print(c,'POME   /   QC',18,34,30,'#e3ffb9',700,'monospace');
    print(c,values[i],18,139,84,'#0b252a',800,'monospace');

@@ -6,7 +6,7 @@ import {pick,malay,lines,caption} from './words.mjs?v=lab55';
 // stations 11 to 14. Each lesson supplies only its own model and questions.
 const over=[0,.04,0],high=[0,.16,0],raised=[0,.02,0];
 export function stationPanel({ui,play,operator,contact,quiet,speak,hush},kind,title){
- const deck=ui.querySelector('.ho-counter'),head=deck.querySelector('b'),original=head.textContent,script=lines[kind];
+ const deck=ui.querySelector('.ho-counter'),head=deck.querySelector('b'),original='07 \u00a0 / \u00a0 SAMPLE RECEPTION',script=lines[kind];
  const panel=document.createElement('div');panel.hidden=true;panel.className='ho-card st-panel '+kind+'-panel';panel.dataset.noi18n='';
  panel.innerHTML='<small></small><h3></h3><div class="st-body"></div><div class="ho-name"><b></b><button class="ho-voice"></button></div><p aria-live="polite"></p><div class="ho-choices"></div><div class="ho-status" role="status"></div>';
  ui.append(panel);

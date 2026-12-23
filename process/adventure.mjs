@@ -1,9 +1,9 @@
 import {tab} from './learner.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import * as T from './three.module.min.js';
-import {flightWorld} from './flight-world.mjs?v=lab59';
-import {skiff} from './skiff.mjs?v=lab59';
-import {pilotConsole} from './pilot.mjs?v=lab57';
+import {flightWorld} from './flight-world.mjs?v=lab60';
+import {skiff} from './skiff.mjs?v=lab60';
+import {pilotConsole} from './pilot.mjs?v=lab60';
 import {route,samples,tests,launch,extraLines,recorded,recapStop} from './voyage.mjs?v=lab57';
 import {points,atoms,legs,startOf,most,MicroLog} from './micro.mjs?v=lab57';
 import {microView} from './micro-view.mjs?v=lab59';
@@ -57,7 +57,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(state==='fly'&&free&&pilot.running)return 'free';
   return ({fly:'fly',learn:'say',ask:'extra',scan:wrong?'hint':'ask',correct:'why'})[state]+idx
  }
- function voiceURL(key){return new URL('./mira/'+(language?'ms':'en')+'/'+key+'.mp3?v=shift34',import.meta.url)}
+ function voiceURL(key){return new URL('./mira/'+(language?'ms':'en')+'/'+key+'.mp3?v=lab60',import.meta.url)}
  function ahead(){
   if(micro)return [];
   if(state==='intro')return ['free','pre0'];

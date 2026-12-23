@@ -282,7 +282,7 @@
       ctx.strokeStyle = 'rgba(215,248,142,.7)'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(w, ty); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.beginPath();
       S.hist.forEach((p, i) => { const x = i / 119 * w, y = hh - clamp(p / 900, 0, 1) * hh; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
-      ctx.fillStyle = '#c3d6bf'; ctx.font = '11px system-ui'; ctx.fillText('target ' + TARGET + ' kW', 6, Math.max(12, ty - 4));
+      ctx.fillStyle = '#c3d6bf'; ctx.font = '11px system-ui'; ctx.fillText(window.pomeT?.('target ' + TARGET + ' kW') ?? 'target ' + TARGET + ' kW', 6, Math.max(12, ty - 4));
     }
     let tick = 0;
     const stop = loop(dt => {

@@ -1,5 +1,5 @@
-import {buildAirframe} from './airframe.mjs?v=lab59';
-import {mergeStatic} from './life.mjs?v=lab59';
+import {buildAirframe} from './airframe.mjs?v=lab60';
+import {mergeStatic} from './life.mjs?v=lab60';
 import * as T from './three.module.min.js';
 import {kit} from './molecules.mjs?v=lab59';
 
@@ -35,7 +35,7 @@ export function skiff(sky=null){
  const dash=instrument();
  function instrument(){
   const c=document.createElement('canvas');c.width=512;c.height=192;
-  const ctx=c.getContext('2d'),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.minFilter=T.LinearFilter;map.generateMipmaps=false;
+  const ctx=c.getContext('2d',{willReadFrequently:true}),map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.minFilter=T.LinearFilter;map.generateMipmaps=false;
   const face=new T.MeshBasicMaterial({map,toneMapped:false});
   for(const s of [-1,1]){
    const p=group(helm,1.65*s,.18,.57);p.rotation.z=.20*s;

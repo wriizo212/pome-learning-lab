@@ -3,13 +3,16 @@
  Walks the page's text (and placeholders, aria-labels, titles) and swaps every string found
  in the dictionary; a MutationObserver catches text that modules render later. Patterns
  handle strings with numbers. The original English is kept, so switching back is exact.
- Facilitator material (Learning guide body) and live 3D dialogue stay in English.
- Other modules can call window.pomeT(text) and listen for the "pome-lang" event.
+ The Learning guide body stays in English. Recorded crew voices are English; their captions follow
+ the switch. Longer word lists live in words-lab, words-crew and words-games and arrive through
+ window.pomeWords(rows), where {} marks a part that changes. Other modules can call
+ window.pomeT(text) and listen for the "pome-lang" event.
 */
+import './words-page.mjs?v=lab60';
 const KEY='pome-lang';
 let lang;try{lang=localStorage.getItem(KEY)||'ms'}catch{lang='ms'}
 const D=new Map(Object.entries({
- // Mill Arcade: page, game cards and controls. Text inside the five older games stays in English.
+ // Mill Arcade: page, game cards and controls. The text inside the older games is in words-games.mjs.
  "Three jobs and five games":"Tiga tugas dan lima permainan",
  "Take a job at the mill":"Pilih tugas di kilang",
  "Mill games":"Permainan kilang",
@@ -53,7 +56,7 @@ const D=new Map(Object.entries({
  // Hero
  'Palm oil effluent':'Efluen kilang','treatment lab':'kelapa sawit',
  'Test three treatment pathways for a Malaysian mill and trace what happens to its water, biogas and sludge.':'Uji tiga cara merawat sisa kilang sawit di Malaysia dan jejaki apa yang berlaku kepada air, biogas dan enap cemarnya.',
- 'Illustrated mill landscape':'Ilustrasi landskap kilang',
+ 'Our 3D model of the treatment plant':'Model 3D loji rawatan kami',
  // Scenario panel
  'Design your scenario':'Reka senario anda','Mill context':'Saiz kilang','Mill size':'Saiz kilang','Treatment pathway':'Cara rawatan',
  'Choose the mill and the treatment':'Pilih kilang dan cara rawatan','Change one thing at a time':'Ubah satu perkara pada satu masa',
@@ -224,17 +227,55 @@ const P=[
  [/^m³\/day · ≈ ([\d,]+) kWh\*$/,'m³/hari · ≈ $1 kWh*'],
  [/^Step (\d) of 4$/,'Langkah $1 daripada 4'],
  [/^([\d,]+) m³\/day$/,'$1 m³/hari'],
- [/^You changed (\d) things \((.*)\)\. Change one at a time so you know what caused the result\.$/,'Anda mengubah $1 perkara ($2). Ubah satu sahaja supaya anda tahu puncanya.'],
+ [/^You changed (\d) things \((.*)\)\. Change one at a time so you know what caused the result\.$/,(m,n,list)=>'Anda mengubah '+n+' perkara ('+list.split(', ').map(x=>find(x,1)??x).join(', ')+'). Ubah satu sahaja supaya anda tahu puncanya.'],
  [/^Mission progress:$/,'Kemajuan misi:'],
  [/^(\d)\/3 correct\. High BOD can increase oxygen demand\. Gas recovery does not prove effluent compliance\. Sludge recovery requires treatment, quality checks and suitability for use\. Revisit your answers and try again\.$/,'$1/3 betul. BOD yang tinggi boleh meningkatkan keperluan oksigen. Tangkapan gas tidak membuktikan air buangan mematuhi had. Pemulihan enap cemar perlukan rawatan, semakan mutu dan kesesuaian penggunaan. Semak semula jawapan anda dan cuba lagi.'],
  [/^Scenario (\d+) saved\. Open Compare to review your experiments\.$/,'Senario $1 disimpan. Buka Bandingkan untuk menyemak eksperimen anda.']
 ];
 // icons.js swaps emoji for SVG icons and leaves the words as separate text, so register the words alone too.
 const EMO=/(?:\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*)|[★☆✓✕]/u;
-for(const [en,ms] of [...D]){if(!EMO.test(en))continue;const re=new RegExp(EMO.source,'gu'),a2=en.split(re),b2=ms.split(re);if(a2.length!==b2.length)continue;a2.forEach((f,k)=>{const e=f.trim(),m=b2[k].trim();if(e&&m&&!D.has(e))D.set(e,m)})}
-const back=new Map();for(const [en,ms] of D)back.set(ms,en);
+const bare=new RegExp(EMO.source,'gu'),tidy=s=>s.replace(/[ \u00a0\t]+/g,' ').trim();
+function parts(en,ms,use){if(!EMO.test(en))return;const a2=en.split(bare),b2=ms.split(bare);if(a2.length!==b2.length)return;a2.forEach((f,k)=>{const e=tidy(f),m=b2[k].trim();if(e&&m&&/\p{L}/u.test(e))use(e,m)})}
+for(const [en,ms] of [...D]){D.set(tidy(en),ms);parts(en,ms,(e,m)=>{if(!D.has(e))D.set(e,m)})}
+/* ---------- rows with parts that change ---------- */
+const forms=new Map(),loose=[],inner=[],misses=new Set();
+const safe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function addForm(en,ms){
+ const nested=en.startsWith('~');if(nested)en=en.slice(1);
+ const kinds=[...en.matchAll(/\{n?\}/g)].map(m=>m[0]==='{n}');
+ const re=new RegExp('^'+en.split(/\{n?\}/).map(safe).reduce((a,b,i)=>a+(kinds[i-1]?'([\\d.,]+)':'([\\s\\S]+?)')+b)+'$','u');
+ const form={re,out:ms.split(/\{n?\}/),size:en.replace(/\{n?\}/g,'').length};
+ const first=en.match(/^[^\s{]+(?=\s)/)?.[0],list=nested?inner:first?forms.get(first)??(forms.set(first,[]),forms.get(first)):loose;
+ // The form with the most fixed words is the closest match.
+ list.push(form);list.sort((a,b)=>b.size-a.size)
+}
+function fill(core,depth,last=false){
+ const first=core.match(/^\S+/)?.[0];
+ for(const list of last?[inner]:[forms.get(first),loose])if(list)for(const f of list){const m=f.re.exec(core);if(!m)continue;
+  return f.out.reduce((a,b,i)=>a+(find(m[i],depth+1)??m[i])+b)}
+ return null
+}
+// Exact words first, then rows with gaps, then each line or segment by itself.
+function find(raw,depth=0){
+ const core=tidy(raw);if(!core||depth>4||!/\p{L}{2}/u.test(core))return null;
+ let hit=D.get(core);
+ if(hit===undefined&&misses.has(core))return null;
+ if(hit===undefined)for(const [re,rep] of P)if(re.test(core)){hit=core.replace(re,rep);break}
+ hit??=fill(core,depth);
+ if(hit==null){
+  const edge=core.match(/^((?:[+\d]*\d |[^\p{L}\p{N}(“"])+)?([\s\S]+?)(\s*[^\p{L}\p{N}\s.!?…)”"%:]+)?$/u);
+  if(edge&&(edge[1]||edge[3])){const mid=find(edge[2],depth+1);if(mid!=null)hit=(edge[1]||'')+mid+(edge[3]||'')}
+  if(hit==null)for(const cut of [/(\n)/,/( [·•] )/,/( \/ )/,/( — )/,/( → )/,/(?<=\?)( )/,/(: )/]){const bits=core.split(cut);if(bits.length<3)continue;
+   let any=false;const done=bits.map((b,i)=>{if(i%2)return b;const t=find(b,depth+1);if(t==null)return b;any=true;return t});if(any){hit=done.join('');break}}
+ }
+ if(hit==null&&depth&&core.length<80)hit=fill(core,depth,true);
+ // A name in the middle of a sentence starts with a small letter.
+ if(hit==null&&/^[a-z]/.test(core)){const up=D.get(core[0].toUpperCase()+core.slice(1));if(up)hit=up[0].toLowerCase()+up.slice(1)}
+ if(hit==null){if(misses.size>3000)misses.clear();misses.add(core);return null}
+ return hit
+}
 function translate(text,to){const lead=text.match(/^\s*/)[0],trail=text.match(/\s*$/)[0],core=text.trim();if(!core)return null;
- if(to==='ms'){const hit=D.get(core);if(hit!==undefined)return lead+hit+trail;for(const [re,rep] of P)if(re.test(core))return lead+core.replace(re,rep)+trail;return null}
+ if(to==='ms'){const hit=find(core);return hit==null?null:lead+hit+trail}
  return null}
 const originals=new WeakMap(),written=new WeakMap(),attrOrig=new WeakMap(),ATTRS=['placeholder','aria-label','title'];
 const skip=el=>el&&(el.closest?.('script,style,textarea,#learn .panel,[data-noi18n]'));
@@ -244,20 +285,27 @@ function apply(root=document.body){
  root.querySelectorAll?.('[placeholder],[aria-label],[title]').forEach(doAttrs);if(root.nodeType===1)doAttrs(root);
 }
 function doText(n){
- if(lang==='ms'){if(originals.has(n)&&n.nodeValue===translate(originals.get(n),'ms'))return;const t=translate(n.nodeValue,'ms');if(t!==null&&t!==n.nodeValue){originals.set(n,n.nodeValue);written.set(n,t);n.nodeValue=t}}
+ if(lang==='ms'){const mine=originals.has(n)&&written.get(n)===n.nodeValue,src=mine?originals.get(n):n.nodeValue,t=translate(src,'ms');if(t!==null&&t!==n.nodeValue){originals.set(n,src);written.set(n,t);n.nodeValue=t}}
  else if(originals.has(n)){const o=originals.get(n);originals.delete(n);written.set(n,o);if(n.nodeValue!==o)n.nodeValue=o}
 }
 function doAttrs(el){if(!el.getAttribute||el.closest?.('script,style,#learn .panel,[data-noi18n]'))return;let store=attrOrig.get(el);
  for(const a of ATTRS){const v=el.getAttribute(a);if(v==null)continue;
-  if(lang==='ms'){const t=translate(v,'ms');if(t!==null&&t!==v){store??=(attrOrig.set(el,{}),attrOrig.get(el));store[a]=v;el.setAttribute(a,t)}}
-  else if(store?.[a]!=null){el.setAttribute(a,store[a]);delete store[a]}}}
+  // store[a] = [the English, what we wrote]. A module may have set a new English value since.
+  const own=store?.[a]?.[1]===v;
+  if(lang==='ms'){const src=own?store[a][0]:v,t=translate(src,'ms');if(t!==null&&t!==v){store??=(attrOrig.set(el,{}),attrOrig.get(el));store[a]=[src,t];el.setAttribute(a,t)}}
+  else if(store?.[a]){const o=store[a][0];delete store[a];if(own)el.setAttribute(a,o)}}}
 let busy=false;
-const mo=new MutationObserver(list=>{if(busy)return;busy=true;try{for(const m of list){if(m.type==='characterData'){const n=m.target;if(written.get(n)===n.nodeValue)continue;if(!skip(n.parentElement)){originals.delete(n);doText(n)}}else for(const node of m.addedNodes){if(node.nodeType===3){if(!skip(node.parentElement))doText(node)}else if(node.nodeType===1&&!skip(node))apply(node)}}}finally{busy=false}});
+const mo=new MutationObserver(list=>{if(busy)return;busy=true;try{for(const m of list){if(m.type==='attributes'){if(attrOrig.get(m.target)?.[m.attributeName]?.[1]!==m.target.getAttribute(m.attributeName))doAttrs(m.target);continue}if(m.type==='characterData'){const n=m.target;if(written.get(n)===n.nodeValue)continue;if(!skip(n.parentElement)){originals.delete(n);doText(n)}}else for(const node of m.addedNodes){if(node.nodeType===3){if(!skip(node.parentElement))doText(node)}else if(node.nodeType===1&&!skip(node))apply(node)}}}finally{busy=false}});
+window.pomeWords=rows=>{
+ for(const [en,ms] of rows){if(/\{n?\}/.test(en)){addForm(en,ms)}else{const key=tidy(en);if(!D.has(key))D.set(key,ms);parts(en,ms,(e,m)=>{if(!D.has(e))D.set(e,m)})}}
+ misses.clear();if(lang==='ms'){busy=true;apply();busy=false}
+};
+for(const rows of window.pomeWordsWaiting||[])window.pomeWords(rows);
 function setLang(next){lang=next;try{localStorage.setItem(KEY,lang)}catch{}document.documentElement.lang=lang==='ms'?'ms':'en';busy=true;apply();busy=false;btn.textContent=lang==='ms'?'EN':'BM';btn.title=lang==='ms'?'Switch to English':'Tukar ke Bahasa Melayu';window.dispatchEvent(new CustomEvent('pome-lang',{detail:lang}))}
 window.pomeLang=()=>lang;
 window.pomeT=(en,ms)=>lang==='ms'?(ms??translate(en,'ms')?.trim()??en):en;
 // Switch button in the header.
 const btn=document.createElement('button');btn.className='lang-switch';btn.type='button';btn.onclick=()=>setLang(lang==='ms'?'en':'ms');
 (document.querySelector('header nav')||document.querySelector('header'))?.append(btn);
-mo.observe(document.body,{subtree:true,childList:true,characterData:true});
+mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 setLang(lang);

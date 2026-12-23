@@ -1,26 +1,31 @@
 import {stopped} from './keep.mjs?v=lab59';
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab59';
+import {laboratory} from './laboratory.mjs?v=lab60';
+import {labModelInSteps} from './lab-model.mjs?v=lab60';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
-import {fieldShift} from './field-shift.mjs?v=lab59';
-import {createAdventure} from './adventure.mjs?v=lab59';
+import {fieldShift} from './field-shift.mjs?v=lab60';
+import {createAdventure} from './adventure.mjs?v=lab60';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {processDetail} from './reactor-detail.mjs?v=lab59';
-import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab50';
+import {processDetail} from './reactor-detail.mjs?v=lab60';
+import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab60';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
-import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab59';
+import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab60';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {reactorScenery} from './reactor-scenery.mjs?v=lab59';
-import {hdZoom,hardware} from './hd.mjs?v=lab59';
-import {reactorPlay} from './play.mjs?v=lab59';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab60';
+import {hdZoom,hardware} from './hd.mjs?v=lab60';
+import {reactorPlay} from './play.mjs?v=lab60';
 import * as T from './three.module.min.js';
+import {put,repaint} from './board.mjs?v=lab60';
+import {builder} from './build-steps.mjs?v=lab60';
+import './words-lab.mjs?v=lab60';
+import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab59';
-import {explore} from './explore.mjs?v=lab59';
-import {reactorProcess} from './reactor-flows.mjs?v=lab59';
+import {populateInSteps} from './crew.mjs?v=lab60';
+import {explore} from './explore.mjs?v=lab60';
+import {reactorProcess} from './reactor-flows.mjs?v=lab60';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
 import {stageTour} from './stage-tour.mjs?v=lab58';
@@ -41,7 +46,8 @@ let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove()}
 if(renderer)await build();
 async function build(){
- const scene=new T.Scene(), camera=new T.PerspectiveCamera(37,1,.1,170);
+ const step=builder('reactor',493);view.hidden=true;await step('renderer');
+ const scene=new T.Scene(), camera=new T.PerspectiveCamera(37,1,.1,170);scene.userData.build='reactor';
  scene.background=new T.Color(0x203535);scene.fog=new T.FogExp2(0x203535,.028);
  renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
@@ -51,7 +57,7 @@ async function build(){
  const rim=new T.DirectionalLight(0x9adbe9,2);rim.position.set(5,4,-8);scene.add(rim);
  let seed=47;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  function finish(base,metal,rough,grain){
-  const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');
+  const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d',{willReadFrequently:true});
   ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
   for(let i=0;i<8500;i++){ctx.fillStyle=rand()>.48?'rgba(245,244,220,.13)':'rgba(37,29,21,.16)';ctx.fillRect(rand()*256,rand()*256,grain?1+rand()*22:1+rand()*3,grain?.65:1.6)}
   if(grain){
@@ -62,8 +68,10 @@ async function build(){
   const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,2);tex.colorSpace=T.SRGBColorSpace;
   return new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:grain?.012:.04,metalness:metal,roughness:rough,side:T.DoubleSide});
  }
+ await step('light');
  const cementTex=texture(concrete(tier.texture,{base:'#b4aea0'}),{repeat:[1.5,1.5]});
  const steel=finish('#adbcbe',.65,.36,true), shell=finish('#65958b',.53,.4,true), cement=new T.MeshStandardMaterial({map:cementTex,bumpMap:cementTex,bumpScale:.025,roughness:.88,metalness:.03,side:T.DoubleSide}), base=finish('#53615d',.1,.8), sludge=finish('#614437',0,.98), brass=finish('#d99a45',.42,.45,true);
+ await step('finishes');
  const color=(c,m=0,r=.55)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,side:T.DoubleSide});
  const dark=color(0x263c40,.45), teal=color(0x429997,.33), water=color(0x498f84,.25,.19), foam=color(0xacddd2,.08,.23), amber=color(0xeebb65,.2), brown=color(0x88694c);
  let group=scene;
@@ -80,8 +88,9 @@ async function build(){
  const occluders=tankView();
  function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid===water?cement:liquid)}
  function label(text,x,y,z,w){
-  const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d');ctx.scale(2,2);ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';ctx.fillText(text,256,64);
-  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+  const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.scale(2,2);
+  const draw=()=>{ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';put(ctx,text,256,64,480)};draw();
+  const tex=repaint(new T.CanvasTexture(c),draw);tex.colorSpace=T.SRGBColorSpace;
   const sprite=new T.Sprite(new T.SpriteMaterial({map:tex}));sprite.position.set(x,y,z);sprite.scale.set(w,w*96/512,1);sprite.userData.info=text.toLowerCase();group.add(sprite);
  }
  // Pipe runs carry tapered bands of light that point the way the contents move.
@@ -94,6 +103,7 @@ async function build(){
  box(0,-.41,0,200,.24,200,base).renderOrder=85;box(0,-.12,0,12.4,.42,6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
  group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
+ await step('inlet');
  group=groups[1];const x=-1.4;
  cyl(x,.22,0,1.52,.3,cement);
  const start=Math.PI*.45,arc=Math.PI*1.26;
@@ -108,10 +118,12 @@ async function build(){
  for(const s of [-1,1])pipe([x-1.27,.4,.24+s*.17],[x-1.27,3.97,.24+s*.17],.031,steel);
  for(let i=0;i<15;i++)pipe([x-1.27,.49+i*.23,.07],[x-1.27,.49+i*.23,.41],.026,brass);
  label('UASB',x,4.56,0,1.5);
+ await step('uasb');
  group=groups[2];tank(1.8,.5,2.65,2.3,1.05,water);
  for(const z of [-.42,.46,1.35]){pipe([.64,1.07,z],[2.95,1.07,z],.042,steel);for(let j=0;j<6;j++)cyl(.85+j*.36,1.04,z,.095,.055,dark)}
  for(const xx of [.51,3.09]){for(const z of [-.7,.5,1.7])pipe([xx,1.05,z],[xx,1.52,z],.027,brass);pipe([xx,1.51,-.7],[xx,1.51,1.7],.027,brass)}
  label('AERATION',1.8,2.12,.5,1.85);
+ await step('aeration');
  group=groups[3];box(-.4,.14,-2.18,1.86,.18,.94,dark);box(-.4,.54,-2.63,1.86,.83,.07,shell);solids.push(box(-.4,.98,-2.18,1.86,.08,.94,shell),box(-.4,.55,-1.73,1.86,.82,.07,shell));for(let j=0;j<13;j++)solids.push(box(-1.19+j*.13,.58,-1.67,.057,.52,.045,steel));
  const axle=pipe([-1.14,.48,-2.16],[.31,.48,-2.16],.08,steel);for(let j=0;j<4;j++){cyl(-1+j*.2,.55,-2.2,.105,.43,teal);cyl(-1+j*.2,.79,-2.2,.113,.06,steel)}
  const rotor=cyl(.1,.5,-2.19,.25,.46,brass);rotor.rotation.z=Math.PI/2;for(let j=0;j<8;j++){const a=j*Math.PI/4;pipe([-.14,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],[.32,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],.024,dark)}
@@ -126,6 +138,7 @@ async function build(){
  group=groups[2];for(let j=0;j<3;j++){const z=-.28+j*.68;pipe([.69,.47,z],[2.94,.47,z],.048,teal);for(let k=0;k<7;k++)cyl(.85+k*.31,.52,z,.073,.055,dark)}
  group=groups[4];for(let j=0;j<3;j++)box(3.2,.24+j*.087,-1.95,1.9,.075,.96,[base,cement,sludge][j]);
  pipe([2.32,.17,-1.64],[4.18,.17,-1.64],.051,teal);
+ await step('units');
  batchStations(groups,pickables,solids,movers);
  // The merged station shells never change local transforms. Rotors remain live.
  scene.matrixAutoUpdate=false;
@@ -135,27 +148,38 @@ async function build(){
    mesh.updateMatrix();mesh.matrixAutoUpdate=false
   }
  }
+ await step('batch');
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
- const world=populate(scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
+ const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
+ await step('crew');
  const flows=reactorProcess(scene,{x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
- const scenery=reactorScenery(scene,{steel,brass,dark,cement,teal,tier,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ await step('flows');
+ const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ await step('scenery');
  const weather=shiftWeather(scene,sun,rim,scenery,flows);dynamic.push(weather.update);
+ await step('weather');
  dynamic.push(processDetail(scene,scenery.recovery,world,{steel,brass,dark,teal}));
 
+ await step('detail');
  environment(renderer,scene,{intensity:.45});
+ await step('sky');
  // Premium finish: normal-mapped relief, sharper texture filtering, contact shadows under equipment.
  premiumSurfaces(scene,tier,renderer);
+ await step('surfaces');
  contacts(scene,[[-4.55,.094,.9,2.9,2.4],[-1.4,.094,0,3.6,3.6],[1.8,.094,.5,3.3,3],[-.4,.094,-2.18,2.6,1.6],[3.2,.094,-1.95,2.7,1.7],[4.75,.094,.7,2.1,2.1],
   [-8.55,-.27,-.4,3.4,2],[7.55,-.27,-1.75,2.9,2.2],[8.45,-.27,1.75,2.4,2.4]],.42);
  // Splashes around the screen, the sampling points and the outlet mirror the sky.
  if(tier.detail>=.7)damp(scene,[[-4.7,.096,2.25,1.5,.7,.1],[-3.35,.096,1.9,.9,.6,-.4],[1.5,.096,2.42,1.9,.6,.05],[4.75,.096,2.15,1.2,.7,.2],[-.3,.096,2.05,.8,.5,.5]],.55);
+ await step('contacts');
  // Fine hardware that appears only when zoomed in: bolt rings, pipe flanges, name plates.
  const flanges=[];for(const [a,b,r] of pipeSegs){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d);if(len<.45||r<.04)continue;const axis=Math.abs(d[1])>Math.abs(d[0])&&Math.abs(d[1])>Math.abs(d[2])?'y':Math.abs(d[0])>Math.abs(d[2])?'x':'z';for(const k of [.08,.92])flanges.push([a[0]+d[0]*k,a[1]+d[1]*k,a[2]+d[2]*k,r*1.45,axis])}
  const details=hardware(scene,{
   rings:[...[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})),{x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018}],
   flanges,
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,.45,.7],ry:Math.PI/2,w:.3}]});
+ await step('hardware');
  const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
+ await step('visibility');
  for(const obj of scene.children)if(obj.material?.uniforms?.zen)obj.renderOrder=99;
  stream(scenery.airMain,.055,0xe9f6ff);stream(plantLines.out.path,.07,0x9fe3d6);
  for(const [k,c] of [['hotFeed',0xffa36a],['coolFeed',0xc98a55],['gasStore',0xffc94a],['gasClean',0xffc94a],['gasEngine',0xffe27a],['gasFuel',0xffe27a],['oil',0xffb040],['polish',0x9fe3d6],['permeate',0xbfeaff],['reject',0xa7b79a]])stream(plantLines[k].path,plantLines[k].r,c,undefined,2);
@@ -173,6 +197,7 @@ async function build(){
   }
   matrices.needsUpdate=true
  });
+ await step('pipes');
  const molecules=view.querySelector('[data-command=molecules]');legend(view.querySelector('.reactor-frame'),{open:false});
  const descriptions=[
   'Inlet and bar screen · Hot raw POME (about 80 °C, COD typically around 50,000 mg/L) pours in from the mill. The bars catch fibre and shell, and the operator rakes them into the skip. Oil floats as droplets, while water, dissolved organics (COD) and ammonium flow on to the reactor.',
@@ -209,12 +234,15 @@ async function build(){
  function pick(u,v){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit)inspect(hit.object.parent.userData.id)}
  const orbit=(dx,dy)=>{yaw-=dx;pitch=T.MathUtils.clamp(pitch+dy,.11,1.4)};
  const visitor=explore(view,canvas,camera,world,orbit,pick,()=>toggle.click(),zoom);
+ await step('controls');
  // Play as a worker: tools, talking crew, clickable labels, sound.
  const play=reactorPlay({scene,camera,canvas,viewport:view.querySelector('.reactor-frame'),world,visitor,flows,scenery,isIntegrated:()=>mode.integrated});
+ await step('play');
  const UNIT_INFO=['inlet','uasb','aeration','biogas engine','drying bed','outlet'];
  updateMotion();view.querySelector('.reactor-controls').onclick=e=>{switch(e.target.dataset.command){case 'home':home();break;case 'in':zoom(-1);break;case 'out':zoom(1);break;case 'motion':paused=!paused;updateMotion();break;case 'molecules':{const on=molecules.getAttribute('aria-pressed')!=='true';molecules.setAttribute('aria-pressed',String(on));flows.chem.show(on);view.querySelector('.chem-legend').hidden=!on;break}case 'section':budget.refreshShadows();cut=!cut;solids.forEach(m=>m.visible=!cut);toggle.setAttribute('aria-pressed',String(cut));break}};
  solids.forEach(m=>m.visible=false);
  const trail=trails(scene,camera),glow=partGlow(scene),shiftView=viewShift(camera);
+ await step('glow');
  // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
  const signs=[];scene.traverse(o=>{if(o.isSprite&&o.userData.info&&o.userData.npc===undefined&&o.scale.x>.4&&o.material.map?.image?.width>400){o.matrixAutoUpdate=true;signs.push({o,w:o.scale.x,ratio:o.scale.y/o.scale.x,at:new T.Vector3(),shown:true})}});
  let signsOn=true,signClock=0;const sp=new T.Vector3();
@@ -237,7 +265,9 @@ async function build(){
    s.o.material.visible=on
   }
  }
+ await step('signs');
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
+ await step('adventure');
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}};
  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.009,dy*.007);drag.x=e.clientX;drag.y=e.clientY};
  canvas.onpointercancel=()=>drag=null;canvas.onpointerup=e=>{if(drag&&drag.moved<6&&document.pointerLockElement!==canvas){const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
@@ -249,11 +279,17 @@ async function build(){
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
+ await step('shift');
  const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;signClock=0},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ await step('tour');
  const recovery=recoveryTrail({view,trail,glow,visitor,play,home,integrated:()=>mode.integrated,values:()=>window.values(),labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ await step('recovery');
  const incident=routeShift({view,scene,world,visitor,play,home,route:()=>mode.integrated?'recovery':'uasb',labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ await step('incident');
  learnTools(view.querySelector('.reactor-controls'),[tour.button,recovery.button,incident.button,skillsButton()]);incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
- const lab=laboratory({light:roomLight(renderer),scene,world,view,canvas,camera,visitor,play,shift,adventure});
+ await step('glow2');
+ const lit=roomLight(renderer);await step('light');const lab=laboratory({model:await labModelInSteps(step,scene,lit),scene,world,view,canvas,camera,visitor,play,shift,adventure});
+ await step('lab');
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();recovery.sync(active&&integrated);if(!active)incident.close(false);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
@@ -266,6 +302,7 @@ async function build(){
  new IntersectionObserver(es=>{vis=es.at(-1).isIntersecting;if(!vis&&!view.getBoundingClientRect().height)visitor.stop()}).observe(canvas);
  let w=0,h=0;
  const meter=document.createElement('small');meter.style.cssText='display:inline-block;min-width:8ch;font-variant-numeric:tabular-nums';meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);
+ await step('sync');
  const qualitySelect=view.querySelector('[data-quality]');qualitySelect.value=savedChoice();
  function applyTier(name){tierName=name;tier=TIERS[name];const shadowType=tier.cheapShadows?T.PCFShadowMap:T.PCFSoftShadowMap,recompile=renderer.shadowMap.enabled!==tier.shadows||renderer.shadowMap.type!==shadowType;renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=shadowType;sun.castShadow=tier.shadows;flows.chem.setDensity(tier.molecules);budget.setCap(tier.pixels);budget.refreshShadows();
   if(recompile){scene.traverse(m=>{if(m.material)m.material.needsUpdate=true});if(ready)warmShaders(renderer,scene,camera)}qualitySelect.options[0].textContent=savedChoice()==='auto'?'Auto ('+tier.label+')':'Auto'}
@@ -273,8 +310,10 @@ async function build(){
  // Keep the selected tier, full particle paths and native pixel budget during play.
  const budget=frameBudget(renderer,fps=>{const value=fps+' FPS';if(meter.textContent!==value)meter.textContent=value},{cap:tier.pixels});
  qualitySelect.onchange=()=>{saveChoice(qualitySelect.value);applyTier(resolveTier(qualitySelect.value));hd.refresh()};applyTier(tierName);
+ await step('tier');
  const hdBadge=document.createElement('span');hdBadge.className='hd-badge';hdBadge.textContent='HD';hdBadge.hidden=true;view.querySelector('.reactor-frame').append(hdBadge);
  const hd=hdZoom({refit:2.5,budget,chem:flows.chem,sun,flows,details,getTier:()=>tier,near:8.2,far:10.5,onChange:on=>{hdBadge.hidden=!on}});
+ await step('hd');
  // A cold #recovery entry requests shadow invalidation on the first sync.
  sync();
  // Prepare HD geometry and hidden unit shaders ahead of the first walk.
@@ -289,11 +328,11 @@ async function build(){
  view.setAttribute('aria-busy','true');view.inert=true;
  try{
   dynamic.forEach(fn=>fn(0));
-  const loading=preparePlant(renderer,scene,camera,flows,tier);
-  // Panels link while the plant's shaders do: neither needs the other.
-  const frame=view.querySelector('.reactor-frame'),painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.recovery-trail','.route-case'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e));
+  const frame=view.querySelector('.reactor-frame');
+  // Panels link while the plant’s shaders do: neither needs the other.
+  let painted;
+  await preparePlant(renderer,scene,camera,flows,tier,()=>{painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.recovery-trail','.route-case'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e))});
   play.sound.prime();
-  await loading;
   // Submit the actual overview and its shadow map before enabling movement.
   if(view.isConnected&&!view.hidden&&fitCanvas()){
    orbitCamera();await rehearsePlant(renderer,scene,camera).catch(e=>console.warn('Plant rehearsal skipped',e));

@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {createSound} from './sound.mjs?v=lab58';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
-import {createLearning} from './learn.mjs?v=lab59';
+import {createLearning} from './learn.mjs?v=lab60';
 import {levelPanel} from './sound-levels.mjs?v=lab58';
 
 /*
@@ -146,9 +146,12 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  viewport.append(hud);
  const $=s=>hud.querySelector(s),toast=$('.play-toast'),prompt=$('.play-prompt'),status=$('.play-status'),staminaBar=$('.play-stamina i'),heldEl=$('.play-held'),card=$('.play-card'),talkEl=$('.play-talk'),questEl=$('.play-quests'),tip=$('.play-tip'),cross=$('.play-cross'),actions=$('.play-actions');
  let toastTimer=0;function say(msg,ms=3200){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),ms)}
- function showCard(key,custom,found){const d=custom||info[key];if(!d)return false;if(found||key)learn?.discover(found||key,d[0],d[1]);card.querySelector('h4').textContent=d[0];card.querySelector('p').textContent=d[1];card.hidden=false;sound.fx.ui();sound.prepareLine(d[0]+'. '+d[1]);return true}
+ let shownCard=['',''];
+ function showCard(key,custom,found){const d=custom||info[key];if(!d)return false;if(found||key)learn?.discover(found||key,d[0],d[1]);shownCard=d;card.querySelector('h4').textContent=d[0];card.querySelector('p').textContent=d[1];card.hidden=false;sound.fx.ui();sound.prepareLine(d[0]+'. '+d[1]);return true}
  card.querySelector('.close').onclick=()=>{card.hidden=true;sound.hush();canvas.focus({preventScroll:true})};
- card.querySelector('.speak').onclick=()=>{if(!sound.enabled)setSound(true);sound.say(card.querySelector('h4').textContent+'. '+card.querySelector('p').textContent,{pitch:1,rate:1})};
+ card.querySelector('.speak').onclick=()=>{if(!sound.enabled)setSound(true);const text=shownCard.join('. '),using=malay()?sound.deviceVoice('ms','id'):null;
+  // The device's own Malay voice reads the Malay text; otherwise the English recording plays.
+  sound.say(using?shownCard.map(t=>window.pomeT?.(t)??t).join('. '):text,{using})};
  function renderQuests(){const list=Object.values(quests);const ol=questEl.querySelector('ol');ol.replaceChildren(...list.filter(q=>q.on||q.done).map(q=>{const li=document.createElement('li');li.className=q.done?'done':'';li.innerHTML=`<b></b><small></small>`;li.querySelector('b').textContent=q.title;li.querySelector('small').textContent=q.done?'Done':q.hint;return li}));
   questEl.querySelector('summary b').textContent=list.filter(q=>q.done).length+'/'+list.length;}
  function complete(id){const q=quests[id];if(!q||q.done)return;q.done=true;q.on=true;renderQuests();sound.fx.success();say('Job done: '+q.title+' ✓ (+30 XP)',4200);learn?.award(30,'job');if(Object.values(quests).every(x=>x.done))learn?.badge('jobs')}

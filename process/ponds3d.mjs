@@ -1,22 +1,26 @@
 import {stopped} from './keep.mjs?v=lab59';
 import * as T from './three.module.min.js';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab59';
+import {put,repaint} from './board.mjs?v=lab60';
+import './words-lab.mjs?v=lab60';
+import './words-crew.mjs?v=lab60';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab60';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {warmShaders} from './warmup.mjs?v=lab59';
-import {populate} from './crew.mjs?v=lab59';
-import {explore} from './explore.mjs?v=lab59';
-import {pondsPlay} from './play.mjs?v=lab59';
-import {finishPlant} from './pond-detail.mjs?v=lab59';
+import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab60';
+import {builder} from './build-steps.mjs?v=lab60';
+import {populateInSteps} from './crew.mjs?v=lab60';
+import {explore} from './explore.mjs?v=lab60';
+import {pondsPlay} from './play.mjs?v=lab60';
+import {finishPlant} from './pond-detail.mjs?v=lab60';
 import {pondSection} from './pond-section.mjs?v=lab59';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab59';
-import {pondSurface} from './pond-surface.mjs?v=lab59';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab60';
+import {pondSurface} from './pond-surface.mjs?v=lab60';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab59';
 import {skillsButton} from './skills-panel.mjs?v=lab59';
 import {learnTools} from './toolbar.mjs?v=lab58';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab59';
+import {pondWater} from './pond-water.mjs?v=lab60';
 import {fieldWork} from './pond-work.mjs?v=lab56';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
@@ -38,9 +42,10 @@ import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
  the ponds overflow into the river ("Storm test").
 */
 const panel=document.querySelector('.stage'),diagram=panel?.querySelector(':scope>svg:not(.ico)'),option=document.querySelector('[data-option="0"]');
-if(panel&&diagram&&option)mount();
+if(panel&&diagram&&option)await mount();
 
-function mount(){
+async function mount(){
+ const step=builder('ponds',330);
  const STAGES=[
   {name:'Mill and oil trap',at:[-9.4,.6,-.2],d:9,text:'Mill and oil trap · Hot POME (about 80–90 °C) leaves the mill. In the oil trap the oil floats and is skimmed off, and the POME cools as it flows on to the ponds.'},
   {name:'Anaerobic pond',at:[-4.2,.4,0],d:10,text:'Anaerobic pond · A deep pond with no cover. Bacteria that live without air break the waste down and make biogas, but the methane (CH₄) bubbles straight into the air. The rotten-egg smell (H₂S) drifts towards homes, and sludge builds up until it is dug out.'},
@@ -49,48 +54,82 @@ function mount(){
   {name:'River discharge',at:[10.2,.2,1.4],d:8,text:'River discharge · Treated water runs down a stepped channel, over a V-notch weir where it is sampled, and into the river. It must meet the DOE BOD limit. In a heavy storm the ponds can overflow into the river.'},
   {name:'Desludging yard',at:[-2.4,.2,-5.4],d:9,text:'Desludging yard · Sludge settles at the bottom of the anaerobic pond. Every so often an excavator digs it out and spreads it on drying beds. It still needs safe handling before any use.'}
  ];
+ await step(9);
  const tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65;
+ await step(10);
  const view=document.createElement('div');view.className='reactor-view ponds-view';view.hidden=true;
+ await step(11);
  view.innerHTML='<div class="reactor-frame"><canvas tabindex="0" aria-label="Conventional ponding system in 3D. Drag to orbit, scroll to zoom, click a pond to learn about it."></canvas><span class="reactor-caption">Conventional ponds · open to the air</span><span class="ponds-alert" hidden>⚠ Overflow! Untreated POME is reaching the river</span><span class="hd-badge" hidden>HD</span></div><div class="reactor-controls"><label>Inspect <select aria-label="Inspect a pond"><option value="">Pond overview</option></select></label><button data-act="storm" aria-pressed="false">🌧️ Storm test</button><button data-act="gas" aria-pressed="true">CH₄ bubbles</button><button data-act="mol" aria-pressed="false">Molecules</button><button data-act="out" aria-label="Zoom out">−</button><button data-act="in" aria-label="Zoom in">+</button><button data-act="home">Reset view</button><small class="fps-meter"></small></div>';
+ await step(12);
  diagram.before(view);
+ await step(13);
  const canvasEl=view.querySelector('canvas'),caption=view.querySelector('.reactor-caption'),alert=view.querySelector('.ponds-alert'),select=view.querySelector('select'),fps=view.querySelector('.fps-meter'),hdBadge=view.querySelector('.hd-badge');
+ await step(14);
  STAGES.forEach((s,i)=>select.add(new Option(s.name,i)));
+ await step(15);
  let renderer;
+ await step(16);
  try{renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove();return}
+ await step(17);
  panel.dataset.ponds3d='1';
+ await step(18);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ await step(19);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=tierName==='lite'?T.BasicShadowMap:T.PCFSoftShadowMap;
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,2,.1,240);
+ await step(20);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,2,.1,240);scene.userData.build='ponds';
+ await step(21);
  scene.fog=new T.FogExp2(0xb3c5bd,.011);
+ await step(22);
  const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8),horizon:0xd9ebe9,zenith:0x6ba1d0});environment(renderer,scene,{intensity:.55});
+ await step(23);
  const hemi=new T.HemisphereLight(0xe5f0fa,0x948762,1.02);scene.add(hemi);
+ await step(24);
  const sun=new T.DirectionalLight(0xfff1d6,2.2);sun.position.set(-10,16,9);sun.castShadow=true;const SS=tier.shadowSize;sun.shadow.mapSize.set(SS,SS);
+ await step(25);
  const WIDE={left:-17,right:17,top:12,bottom:-12};Object.assign(sun.shadow.camera,WIDE,{near:1,far:60});sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
+ await step(26);
  let seed=31;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ await step(27);
  const mat=(color,r=.8,m=0,extra={})=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
+ await step(28);
  const stat=new T.Group();scene.add(stat);
  function add(geo,m,x,y,z,parent=stat,shadow=true){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
+ await step(30);
  const box=(x,y,z,w,h,d,m,p)=>add(new T.BoxGeometry(w,h,d),m,x,y+h/2,z,p);
+ await step(31);
  const cyl=(x,y,z,r,h,m,p,r2=r,n=16)=>add(new T.CylinderGeometry(r,r2,h,n),m,x,y+h/2,z,p);
  function pipe(a,b,r,m,p){const s=new T.Vector3(...a),e=new T.Vector3(...b),d=e.clone().sub(s);const o=add(new T.CylinderGeometry(r,r,d.length(),14),m,...s.clone().lerp(e,.5).toArray(),p);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
+ await step(33);
  const run=(pts,r,m,p)=>pts.slice(1).forEach((q,i)=>pipe(pts[i],q,r,m,p));
+ await step(34);
  const pickables=[],extraInfo=[],labels=[];
- function label(text,x,y,z,w,key,color='#e3ead9'){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#092b2bef';g.beginPath();g.roundRect(3,4,506,88,23);g.fill();g.strokeStyle=color;g.lineWidth=2;g.stroke();g.fillStyle=color;g.beginPath();g.arc(45,48,22,0,7);g.fill();g.font='bold 31px Arial';g.textAlign='center';g.fillStyle='#14312c';g.fillText('i',45,59);g.fillStyle='#f4fff9';g.font='bold 42px Arial';g.fillText(text,278,62,395);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.renderOrder=3;labels.push(s);w*=1.47;s.scale.set(w,w*96/512,1);s.userData.stage=key;s.userData.info='ponds:'+text.toLowerCase();scene.add(s);return s}
+ function label(text,x,y,z,w,key,color='#e3ead9'){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);const draw=()=>{g.clearRect(0,0,512,96);g.fillStyle='#092b2bef';g.beginPath();g.roundRect(3,4,506,88,23);g.fill();g.strokeStyle=color;g.lineWidth=2;g.stroke();g.fillStyle=color;g.beginPath();g.arc(45,48,22,0,7);g.fill();g.font='bold 31px Arial';g.textAlign='center';g.fillStyle='#14312c';g.fillText('i',45,59);g.fillStyle='#f4fff9';g.font='bold 42px Arial';put(g,text,278,62,395)};draw();const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.renderOrder=3;labels.push(s);w*=1.47;s.scale.set(w,w*96/512,1);s.userData.stage=key;s.userData.info='ponds:'+text.toLowerCase();scene.add(s);return s}
 
  /* ---------- materials and textures ---------- */
+ await step(38);
  const TS=tier.texture;
+ await step(39);
  const grassTex=texture(grass(TS),{repeat:[70,70]});
+ await step(40);
  const groundMat=new T.MeshLambertMaterial({color:0xe9f0cf,map:grassTex});
+ await step(41);
  const bankGrassTex=texture(grass(TS),{repeat:[18,1.2]}),bankGrass=new T.MeshLambertMaterial({color:0xe6eebd,map:bankGrassTex});
+ await step(42);
  const gravelTex=texture(gravel(TS,'#9a8f7d'),{repeat:[40,.6]}),crestMat=mat(0xb9ad97,.95,0,{map:gravelTex,bumpMap:gravelTex,bumpScale:.03});
+ await step(43);
  const steel=mat(0x8f9a98,.4,.6),dark=mat(0x2f3534,.6,.4),yellow=mat(0xe2b03a,.5,.2),cementMat=mat(0xa49e89,.85,0,{map:texture(concrete(TS,{base:'#aaa38f',joints:4}),{repeat:[2,2]})});
+ await step(44);
  cementMat.bumpMap=cementMat.map;cementMat.bumpScale=.02;
  // Inner slope: dry laterite above, a dark wet band at the waterline, slimy below.
+ await step(46);
  const slopeTex=texture(drawCanvas(256,(g,s)=>{const gr=g.createLinearGradient(0,0,0,s);gr.addColorStop(0,'#b27a4b');gr.addColorStop(.16,'#9d6a40');gr.addColorStop(.2,'#4a3322');gr.addColorStop(.26,'#3a2a1c');gr.addColorStop(1,'#2b2218');g.fillStyle=gr;g.fillRect(0,0,s,s);
   for(let i=0;i<1800;i++){g.fillStyle=rnd()>.5?'rgba(255,230,190,.12)':'rgba(30,20,10,.18)';g.fillRect(rnd()*s,rnd()*s*.2,1+rnd()*2,1+rnd()*2)}
   for(let i=0;i<40;i++){g.strokeStyle='rgba(60,40,25,.35)';g.beginPath();const x=rnd()*s;g.moveTo(x,0);g.lineTo(x+(rnd()-.5)*10,s*.18);g.stroke()}
   g.fillStyle='rgba(90,120,60,.35)';for(let i=0;i<60;i++)g.fillRect(rnd()*s,s*.17+rnd()*6,2+rnd()*4,2)}),{repeat:[14,1]});
+ await step(50);
  const slopeMat=mat(0xffffff,.92,0,{map:slopeTex,bumpMap:slopeTex,bumpScale:.03,side:T.DoubleSide});
+ await step(51);
  const ripple=rippleNormal(256);ripple.repeat.set(5,5);
  // Tileable floating mats, broken scum and suspended algae from five scales of noise.
  function waterTex(base,film,seed){
@@ -116,9 +155,13 @@ function mount(){
    g.putImageData(img,0,0)
   }))
  }
+ await step(76);
  const scumTex=waterTex([54,35,24],[140,103,65],75);
+ await step(77);
  const facultTex=waterTex([54,75,49],[146,139,65],63);
+ await step(78);
  const aerobicTex=waterTex([23,85,75],[106,154,68],21);
+ await step(79);
  const waterMats={
   anaerobic:mat(0xffffff,.42,.05,{map:scumTex,normalMap:ripple,normalScale:new T.Vector2(.12,.12)}),
   facult:mat(0xffffff,.16,.08,{map:facultTex,normalMap:ripple,normalScale:new T.Vector2(.3,.3)}),
@@ -126,35 +169,57 @@ function mount(){
  };
 
  /* ---------- ground, roads and river ---------- */
+ await step(86);
  add(new T.PlaneGeometry(220,220),groundMat,0,0,0,scene,false).rotation.x=-Math.PI/2;
+ await step(87);
  const roadTex=texture(gravel(TS,'#a0764e'),{repeat:[30,1]}),road=mat(0xb07d52,.95,0,{map:roadTex,bumpMap:roadTex,bumpScale:.03});
+ await step(88);
  add(new T.PlaneGeometry(24,1.3),road,-.3,.012,4.95,stat,false).rotation.x=-Math.PI/2;
+ await step(89);
  add(new T.PlaneGeometry(1.3,8),road,-10.3,.013,1.4,stat,false).rotation.x=-Math.PI/2;
+ await step(90);
  add(new T.PlaneGeometry(14,1.3),road,-1.6,.012,-7.1,stat,false).rotation.x=-Math.PI/2;
+ await step(91);
  const rippleRiver=rippleNormal(256);rippleRiver.repeat.set(4,28);
+ await step(92);
  const riverMat=mat(0x3f7f86,.1,.15,{normalMap:rippleRiver,normalScale:new T.Vector2(.45,.45),transparent:true,opacity:.92});
+ await step(93);
  const riverClean=new T.Color(0x3f7f86),riverDirty=new T.Color(0x6b5a35);
+ await step(94);
  add(new T.PlaneGeometry(3.6,70),riverMat,11.4,.03,0,scene,false).rotation.x=-Math.PI/2;
+ await step(95);
  const mudTex=texture(drawCanvas(256,(g,s)=>{g.fillStyle='#6b5a3c';g.fillRect(0,0,s,s);for(let i=0;i<2000;i++){g.fillStyle=rnd()>.5?'rgba(140,120,80,.4)':'rgba(40,30,20,.4)';g.fillRect(rnd()*s,rnd()*s,2,2)}}),{repeat:[1,30]});
+ await step(96);
  for(const sd of [-1,1]){const b=add(new T.PlaneGeometry(1.1,70),mat(0xffffff,.95,0,{map:mudTex}),11.4+sd*2.3,.02,0,stat,false);b.rotation.x=-Math.PI/2}
+ await step(97);
  const riverHit=add(new T.BoxGeometry(3.6,.3,20),new T.MeshBasicMaterial({visible:false}),11.4,.1,2.5,scene,false);riverHit.userData.stage=4;pickables.push(riverHit);
+ await step(98);
  label('RIVER',11.4,1.7,-3,1.4,4,'#bfe8f0');
  // River stones and reeds.
+ await step(100);
  const stoneGeo=new T.IcosahedronGeometry(1,2),stoneTex=texture(drawCanvas(128,(g,s)=>{g.fillStyle='#cfc9ba';g.fillRect(0,0,s,s);for(let i=0;i<46;i++){const r=9+(i*37%17),x=i*61%s,y=i*97%s;for(const dx of [-s,0,s]){const b=g.createRadialGradient(x+dx,y,0,x+dx,y,r);b.addColorStop(0,['#8f897b4a','#f4efe240','#6f7a5a3a'][i%3]);b.addColorStop(1,'#cfc9ba00');g.fillStyle=b;g.fillRect(x+dx-r,y-r,r*2,r*2)}}}),{repeat:[1,1]}),stoneMat=mat(0xa39c8a,.92,0,{map:stoneTex});
  // Worn boulders: broad flat faces with rounded edges.
+ await step(102);
  {const p=stoneGeo.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let r=1;for(const [x,y,z,c] of [[.6,.7,.3,.8],[-.8,.4,.4,.76],[.2,-.5,.84,.82],[-.3,.5,-.8,.78],[.85,-.2,-.48,.8]])r=Math.min(r,c/Math.max(.01,v.x*x+v.y*y+v.z*z));p.setXYZ(i,v.x*r,v.y*r,v.z*r)}
   const n=new T.Vector3(),q=new T.Vector3(),flat=stoneGeo.attributes.normal,sum={};stoneGeo.computeVertexNormals();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();(sum[k]??=new T.Vector3()).add(q.fromBufferAttribute(flat,i))}
   for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();n.copy(sum[k]).normalize();flat.setXYZ(i,n.x,n.y,n.z)}}
+ await step(105);
  const river=new T.InstancedMesh(stoneGeo,stoneMat,70),o=new T.Object3D();
+ await step(106);
  for(let i=0;i<70;i++){const sd=i%2?1:-1;o.position.set(11.4+sd*(1.75+rnd()*.3),.02,-30+rnd()*60);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.12+rnd()*.15,.06+rnd()*.06,.1+rnd()*.15);o.updateMatrix();river.setMatrixAt(i,o.matrix)}river.receiveShadow=true;scene.add(river);
 
  /* ---------- grass tufts and reeds (crossed planes, alpha-tested) ---------- */
+ await step(109);
  const bladeTex=new T.CanvasTexture(drawCanvas(128,(g,s)=>{for(let i=0;i<26;i++){const x=s*(.2+rnd()*.6),h=s*(.45+rnd()*.55),lean=(rnd()-.5)*s*.3;g.strokeStyle=`rgb(${70+rnd()*60|0},${110+rnd()*60|0},${40+rnd()*30|0})`;g.lineWidth=2+rnd()*2;g.beginPath();g.moveTo(x,s);g.quadraticCurveTo(x+lean*.3,s-h*.6,x+lean,s-h);g.stroke()}}));bladeTex.colorSpace=T.SRGBColorSpace;
+ await step(110);
  const tuftGeo=(()=>{const a=new T.PlaneGeometry(.5,.38);a.translate(0,.19,0);const b=a.clone().rotateY(Math.PI/2);const g=new T.BufferGeometry();const merge=[a,b];const pos=[],uv=[],nor=[],idx=[];let base=0;for(const q of merge){pos.push(...q.attributes.position.array);uv.push(...q.attributes.uv.array);nor.push(...q.attributes.normal.array);idx.push(...[...q.index.array].map(i=>i+base));base+=q.attributes.position.count}g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setIndex(idx);return g})();
+ await step(111);
  const tuftMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide});
+ await step(112);
  const tufts=[];const reeds=[];
 
  /* ---------- embanked ponds swept along a rounded outline ---------- */
+ await step(115);
  const CREST=.7,FLOOR=.02,WATER=.56;
  function outline(w,d,r,n=10){const pts=[];const hw=w/2-r,hd=d/2-r;const corners=[[hw,hd,0],[-hw,hd,Math.PI/2],[-hw,-hd,Math.PI],[hw,-hd,Math.PI*1.5]];
   for(const [cx,cz,a0] of corners)for(let k=0;k<=n;k++){const a=a0+k/n*Math.PI/2;pts.push({x:cx+Math.cos(a)*r,z:cz+Math.sin(a)*r,nx:Math.cos(a),nz:Math.sin(a)})}return pts}
@@ -164,6 +229,7 @@ function mount(){
   for(let i=0;i<n;i++){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const mesh=add(g,m,0,0,0,stageKey===undefined?stat:scene);if(stageKey!==undefined){mesh.userData.stage=stageKey;pickables.push(mesh)}return mesh}
+ await step(124);
  const ponds=[];
  function pond(cx,w,d,water,key){
   const pts=outline(w,d,.9);
@@ -182,149 +248,250 @@ function mount(){
    ponds.stones=(ponds.stones||[]);ponds.stones.push([cx+p.x+p.nx*off,WATER+.02,p.z+p.nz*off])}
   const P={cx,w,d,surf,pts};ponds.push(P);return P;
  }
+ await step(142);
  const P1=pond(-4.2,5.2,4.4,waterMats.anaerobic,1),P2=pond(1.4,4.6,4.4,waterMats.facult,2),P3=pond(6.4,3.8,4.4,waterMats.aerobic,3);
+ await step(143);
  const riprap=new T.InstancedMesh(stoneGeo,stoneMat,ponds.stones.length);ponds.stones.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.09+rnd()*.08,.05+rnd()*.05,.08+rnd()*.08);o.updateMatrix();riprap.setMatrixAt(i,o.matrix)});riprap.castShadow=true;riprap.receiveShadow=true;scene.add(riprap);
+ await step(144);
  label('ANAEROBIC POND',-4.2,2.3,0,2,1,'#ffd39b');label('FACULTATIVE POND',1.4,2.3,0,2.1,2,'#e8f0a0');label('AEROBIC POND',6.4,2.3,0,1.8,3,'#bff5c8');
  // Floating scum rafts on the anaerobic pond (drift slowly), algae mats on the others.
+ await step(146);
  const crustShape=new T.Shape();
  // A torn mat with bays and tongues, not a star.
+ await step(148);
  for(let i=0;i<64;i++){const a=i*Math.PI/32,r=.74+.13*Math.sin(a*3+.6)+.09*Math.sin(a*5+2)+.05*Math.sin(a*11)+(rnd()-.5)*.05;crustShape[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+ await step(149);
  const crust=new T.InstancedMesh(new T.ShapeGeometry(crustShape),mat(0xddc8a9,.88,0,{map:scumTex,bumpMap:scumTex,bumpScale:.03}),37);
+ await step(150);
  for(let i=0;i<crust.count;i++){o.position.set(-4.2,-1,0);o.scale.setScalar(.0001);o.updateMatrix();crust.setMatrixAt(i,o.matrix)}scene.add(crust);
 
  /* ---------- mill, oil trap and pump house ---------- */
+ await step(153);
  const clad=mat(0xffffff,.55,.35,{map:texture(corrugated(TS,'#9fb2b0'),{repeat:[3,1]})}),roofM=mat(0xffffff,.5,.45,{map:texture(corrugated(TS,'#6f8186'),{repeat:[4,1]})});
+ await step(154);
  box(-12.6,0,-.6,3.4,2.7,3.6,clad);const rf=box(-12.6,2.7,-.6,3.8,.12,4,roofM);rf.rotation.z=.08;
+ await step(155);
  box(-12.6,0,-3.6,2.6,2.0,2.2,clad);box(-12.6,2.0,-3.6,2.9,.1,2.5,roofM);
+ await step(156);
  cyl(-11.4,0,-2.1,.24,4.8,mat(0x9a9a92,.6,.3),stat,.3);for(let k=0;k<3;k++)cyl(-11.4,1.2+k*1.3,-2.1,.27,.06,dark);
+ await step(157);
  for(let k=0;k<3;k++){const t=pipe([-14.6,.55,.6-k*.75],[-13.2,.55,.6-k*.75],.3,mat(0x8d9896,.45,.55));for(const e of [-14.6,-13.2])cyl(e,.25,.6-k*.75,.33,.6,dark)}
+ await step(158);
  label('MILL',-12.6,3.8,-.6,1.3,0);label('STERILISERS',-14,1.4,-.2,1.6,0,'#ffd39b');
  // Oil trap: concrete tank with baffles, grating walkway and yellow handrails.
+ await step(160);
  box(-8.9,0,-.2,2.2,.22,1.6,cementMat);
+ await step(161);
  for(const sign of [-1,1]){
   box(-8.9,.22,-.2+sign*.75,2.2,.38,.10,cementMat);
   box(-8.9+sign*1.05,.22,-.2,.1,.38,1.41,cementMat)
  }
+ await step(165);
  extraInfo.push(['ponds:oil trap',[-8.9,.47,-.2],[2.1,.15,1.5]]);const trapTop=add(new T.PlaneGeometry(2,1.4),mat(0x7a4f22,.15,.25,{normalMap:ripple,normalScale:new T.Vector2(.15,.15)}),-8.9,.55,-.2,scene,false);trapTop.rotation.x=-Math.PI/2;
+ await step(166);
  const trapHit=add(new T.BoxGeometry(2.3,.7,1.7),new T.MeshBasicMaterial({visible:false}),-8.9,.35,-.2,scene,false);trapHit.userData.stage=0;pickables.push(trapHit);
+ await step(167);
  for(const dx of [-.4,.35])box(-8.9+dx,.3,-.2,.06,.35,1.5,cementMat);
+ await step(168);
  const grating=mat(0x6b7472,.5,.6,{map:texture(drawCanvas(64,(g,s)=>{g.fillStyle='#4b5452';g.fillRect(0,0,s,s);g.strokeStyle='#9aa6a3';g.lineWidth=3;for(let i=0;i<s;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,s);g.stroke()}}),{repeat:[6,1]})});
+ await step(169);
  box(-8.9,.6,.72,2.3,.04,.42,grating);for(const x of [-10,-8.9,-7.8]){cyl(x,.62,.92,.02,.55,yellow)}pipe([-10,1.15,.92],[-7.8,1.15,.92],.022,yellow);pipe([-10,.88,.92],[-7.8,.88,.92],.018,yellow);
+ await step(170);
  label('OIL TRAP',-8.9,1.55,-.2,1.25,0);
+ await step(171);
  const brownPipe=mat(0x6e4a2a,.5,.3);run([[-10.9,1.0,-.2],[-10.1,1.0,-.2],[-10.1,.65,-.2]],.09,brownPipe);run([[-7.8,.35,-.2],[-7.2,.35,-.2],[-7.2,.82,.8],[-6.2,.82,.8]],.09,brownPipe);
+ await step(172);
  for(const p of [[-10.5,1.0,-.2],[-7.5,.35,-.2]]){const f=add(new T.TorusGeometry(.11,.025,8,16),steel,...p);f.rotation.y=Math.PI/2}
+ await step(173);
  cyl(-8.3,0,1.15,.03,.72,steel);
  // Pump house with transformer.
+ await step(175);
  const brick=mat(0xffffff,.85,0,{map:texture(drawCanvas(128,(g,s)=>{g.fillStyle='#9c5a3c';g.fillRect(0,0,s,s);g.fillStyle='#c9b9a3';for(let y=0;y<s;y+=16){g.fillRect(0,y,s,2);for(let x=(y/16%2)*16;x<s;x+=32)g.fillRect(x,y,2,16)}}),{repeat:[3,2]})});
+ await step(176);
  box(-9.6,0,-3,1.6,1.2,1.4,brick);box(-9.6,1.2,-3,1.9,.08,1.7,roofM);box(-8.79,0,-3,.02,.8,.5,mat(0x3f5a64,.5,.4));label('PUMP HOUSE',-9.6,1.8,-3,1.4,0);
+ await step(177);
  box(-8.4,0,-3.6,.6,.7,.45,mat(0x7c8a86,.5,.5));for(let k=0;k<3;k++)cyl(-8.55+k*.15,.7,-3.6,.03,.18,mat(0xd9d4c4,.4));
+ await step(178);
  contactShadow(scene,-12.6,.015,-.6,4.4,4.4,.45);contactShadow(scene,-8.9,.015,-.2,2.8,2.2,.35);contactShadow(scene,-9.6,.015,-3,2.2,2,.35);
 
  /* ---------- transfer chambers between ponds ---------- */
+ await step(181);
  const pipeGrey=mat(0x7b8a86,.45,.45);
+ await step(182);
  for(const [a,b] of [[-1.55,-.95],[3.65,4.55]]){box(a,0,.8,.5,CREST+.05,.5,cementMat);box(b,0,.8,.5,CREST+.05,.5,cementMat);pipe([a,CREST-.05,.8],[b,CREST-.05,.8],.08,pipeGrey);
   for(const x of [a,b]){const lid=box(x,CREST+.05,.8,.46,.03,.46,grating);lid.castShadow=false}}
 
  /* ---------- stepped discharge channel, V-notch weir, sampling point ---------- */
+ await step(186);
  box(8.65,0,1.6,.6,CREST+.05,.6,cementMat);
+ await step(187);
  const chanWater=mat(0x6f9a8e,.08,.1,{normalMap:ripple,normalScale:new T.Vector2(.5,.5),transparent:true,opacity:.85});
+ await step(188);
  for(let k=0;k<4;k++){const x=9.0+k*.22,h=CREST-.08-k*.17;box(x,0,1.6,.24,h,.5,cementMat);const w=add(new T.PlaneGeometry(.22,.4),chanWater,x,h+.02,1.6,scene,false);w.rotation.x=-Math.PI/2}
+ await step(189);
  const vplate=add(new T.ShapeGeometry(new T.Shape([new T.Vector2(-.25,0),new T.Vector2(-.04,0),new T.Vector2(0,-.08),new T.Vector2(.04,0),new T.Vector2(.25,0),new T.Vector2(.25,-.3),new T.Vector2(-.25,-.3)])),mat(0xb8c2c0,.35,.6,{side:T.DoubleSide}),9.1,CREST-.004,1.6);vplate.rotation.y=Math.PI/2;
+ await step(190);
  const kiosk=box(8.7,0,2.55,.5,.9,.4,mat(0xe9eae3,.5,.1));box(8.7,.9,2.55,.62,.05,.52,roofM);cyl(8.95,0,2.3,.02,1,yellow);
+ await step(191);
  const sp=new T.Mesh(new T.PlaneGeometry(.5,.32),new T.MeshStandardMaterial({map:sign({title:'SAMPLING',lines:['Final discharge','BOD · COD · pH'],band:'#1f6fb2',symbol:'i'}),roughness:.6}));sp.position.set(8.44,.62,2.55);sp.userData.info='ponds:sampling point';sp.rotation.y=-Math.PI/2;stat.add(sp);
+ await step(192);
  label('SAMPLING POINT',8.7,1.5,2.55,1.5,4,'#bfe8f0');
 
  /* ---------- fence, gate, signs and lifebuoys ---------- */
+ await step(195);
  const postGeo=new T.CylinderGeometry(.03,.03,.95,6),posts=[];for(let x=-7.6;x<=9.2;x+=.9)posts.push([x,4.35]);
+ await step(196);
  const postMesh=new T.InstancedMesh(postGeo,steel,posts.length);posts.forEach(([x,z],i)=>{o.position.set(x,.47,z);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();postMesh.setMatrixAt(i,o.matrix)});postMesh.castShadow=true;scene.add(postMesh);
+ await step(197);
  for(const y of [.3,.6,.88]){pipe([-7.6,y,4.35],[-.6,y,4.35],.008,steel);pipe([.8,y,4.35],[9.2,y,4.35],.008,steel)}
  function signPost(spec,x,z,face=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;stat.add(g);add(new T.CylinderGeometry(.025,.025,1,8),steel,0,.5,0,g);const p=add(new T.PlaneGeometry(.6,.38),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,.95,.02,g);p.userData.info='ponds:'+spec.title.toLowerCase();p.castShadow=false;add(new T.BoxGeometry(.62,.4,.02),dark,0,.95,0,g)}
+ await step(199);
  signPost({title:'DANGER',lines:['Deep water','No swimming'],symbol:'!'},-3,4.45);signPost({title:'NOTICE',lines:['Effluent ponds','Authorised only'],band:'#1f6fb2',symbol:'i'},.1,4.45);signPost({title:'CAUTION',lines:['Biogas & H₂S','No naked flames'],band:'#e2b03a',symbol:'!'},-6.6,4.45);
+ await step(200);
  const buoyMat=new T.MeshStandardMaterial({map:texture(drawCanvas(64,(g,s)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4f1e6':'#e8541e';g.fillRect(i*s/8,0,s/8,s)}}),{repeat:[1,1]}),roughness:.5});
+ await step(201);
  for(const [x,z] of [[-5.42,2.66],[2.53,2.66],[5.34,2.66]]){cyl(x,CREST,z,.025,.7,steel);const b=add(new T.TorusGeometry(.16,.05,10,20),buoyMat,x,CREST+.5,z+.04);b.castShadow=true}
 
  /* ---------- desludging yard: drying beds, excavator, tipper ---------- */
+ await step(204);
  const cakeTex=texture(drawCanvas(256,(g,s)=>{g.fillStyle='#4d3a26';g.fillRect(0,0,s,s);g.strokeStyle='rgba(25,18,10,.8)';g.lineWidth=2;for(let i=0;i<60;i++){g.beginPath();let x=rnd()*s,y=rnd()*s;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(rnd()-.5)*50;y+=(rnd()-.5)*50;g.lineTo(x,y)}g.stroke()}for(let i=0;i<800;i++){g.fillStyle='rgba(140,110,70,.3)';g.fillRect(rnd()*s,rnd()*s,2,2)}}),{repeat:[2,1]});
+ await step(205);
  const cake=mat(0xffffff,.97,0,{map:cakeTex,bumpMap:cakeTex,bumpScale:.04});
+ await step(206);
  for(const x of [-2.6,.4]){box(x,0,-5.6,2.6,.28,1.6,cementMat);const c=add(new T.PlaneGeometry(2.4,1.4),cake,x,.285,-5.6);c.rotation.x=-Math.PI/2}
+ await step(207);
  label('DRYING BEDS',-1.1,1.3,-5.6,1.5,5,'#ffd39b');
+ await step(208);
  const yel=mat(0xe2a92a,.5,.3),ex=new T.Group();ex.position.set(-5.2,0,-4.1);ex.rotation.y=-.35;scene.add(ex);
+ await step(209);
  const track=mat(0x2b2d2c,.8,.3);for(const z of [-.32,.32]){box(0,0,z,1.3,.26,.24,track,ex);for(let k=0;k<5;k++)cyl(-.5+k*.25,.13,z,.09,.25,dark,ex).rotation.x=Math.PI/2}
+ await step(210);
  const upper=new T.Group();upper.position.y=.3;ex.add(upper);box(-.1,0,0,1.0,.42,.82,yel,upper);box(.2,.42,.25,.42,.48,.36,mat(0x9ec6d0,.1,.3,{transparent:true,opacity:.6}),upper);box(-.45,.42,0,.3,.22,.7,yel,upper);cyl(-.4,.64,-.25,.04,.25,dark,upper);
+ await step(211);
  const arm=new T.Group();arm.position.set(.45,.35,-.1);upper.add(arm);box(.7,-.06,0,1.4,.14,.16,yel,arm);const fore=new T.Group();fore.position.set(1.38,0,0);arm.add(fore);box(0,-.7,0,.12,.72,.12,yel,fore);const bucket=add(new T.BoxGeometry(.3,.2,.32),mat(0x3b3b36,.6,.5),.08,-.78,0,fore);
+ await step(212);
  cyl(.6,.15,-.1,.05,.5,steel,arm).rotation.z=Math.PI/2;
+ await step(213);
  const tip=new T.Group();tip.position.set(3,0,-7.1);tip.rotation.y=Math.PI/2;scene.add(tip);
+ await step(214);
  for(const [x,z] of [[-.6,-.35],[-.6,.35],[.5,-.35],[.5,.35]])cyl(x,.17,z,.17,.12,track,tip).rotation.x=Math.PI/2;
+ await step(215);
  box(.75,.2,0,.55,.6,.72,mat(0x2f6fa6,.5,.3),tip);box(.75,.55,.0,.5,.22,.68,mat(0x9ec6d0,.1,.3,{transparent:true,opacity:.6}),tip);
+ await step(216);
  const bed=new T.Group();bed.position.set(-.35,.42,0);tip.add(bed);box(0,0,0,1.25,.42,.78,mat(0xc9b06a,.6,.4),bed);add(new T.SphereGeometry(.42,12,8,0,Math.PI*2,0,Math.PI/2),cake,0,.4,0,bed).scale.set(1.3,.4,.8);
+ await step(217);
  contactShadow(scene,-5.2,.016,-4.1,1.8,1.4,.4);contactShadow(scene,3,.016,-7.1,1.2,2,.35);
+ await step(218);
  label('DESLUDGING',-5.6,2.1,-4.2,1.5,5,'#ffd39b');
+ await step(219);
  label('Ponds need a lot of land',1.4,1.4,-3.5,2.4,2,'#ffe3a3');
 
  /* ---------- grass tufts, reeds, palms ---------- */
+ await step(222);
  for(let i=0;i<(hi?320:160);i++){const a=rnd()*6.28,r=6+rnd()*14;const x=-1+Math.cos(a)*r*1.3,z=Math.sin(a)*r*.7;if(x>9&&x<14)continue;tufts.push([x,0,z,.6+rnd()*.7])}
+ await step(223);
  const tuftMesh=new T.InstancedMesh(tuftGeo,tuftMat,tufts.length);tufts.forEach(([x,y,z,s],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.setScalar(s);o.updateMatrix();tuftMesh.setMatrixAt(i,o.matrix)});tuftMesh.receiveShadow=true;scene.add(tuftMesh);
+ await step(224);
  for(let i=0;i<90;i++){const sd=i%2?1:-1;reeds.push([11.4+sd*(1.65+rnd()*.4),0,-28+rnd()*56])}
+ await step(225);
  const reedMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,color:0xb8c890});
+ await step(226);
  const reedMesh=new T.InstancedMesh(tuftGeo,reedMat,reeds.length);reeds.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.set(.8,1.6+rnd()*.8,.8);o.updateMatrix();reedMesh.setMatrixAt(i,o.matrix)});scene.add(reedMesh);
+ await step(227);
  const palms=[];
+ await step(228);
  for(let i=0;i<(hi?110:80);i++){const a=rnd()*6.28,rr=16+rnd()*20;const x=Math.cos(a)*rr*1.1,z=Math.sin(a)*rr*.8;if(x>8&&x<15)continue;palms.push([x,z])}
+ await step(229);
  const nearPalms=[[-15.2,2.6],[-13.1,3.8],[-16.5,4.3],[15.1,-5],[14.6,-1.3],[15.4,2.8],[14.8,6.5]];for(let x=-14;x<=8;x+=2.6)nearPalms.push([x+(rnd()-.5)*.6,-9.4+(rnd()-.5)*.6]);
+ await step(230);
  const nearGeo=oilPalm({estate:hi,fronds:hi?31:24,leaflets:hi?31:16,height:2.7,seed:13,bunches:3,lod:0}),nearMesh=new T.InstancedMesh(nearGeo,palmMaterial(.022),nearPalms.length);
+ await step(231);
  nearPalms.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.95+rnd()*.25);o.updateMatrix();nearMesh.setMatrixAt(i,o.matrix)});nearMesh.castShadow=nearMesh.receiveShadow=true;nearMesh.userData.info='ponds:palm';scene.add(nearMesh);
+ await step(232);
  const palmMatrices=palms.map(([x,z])=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.85+rnd()*.35);o.updateMatrix();return o.matrix.clone()});
+ await step(233);
  outerGrove(scene,palmMatrices);
 
  /* ---------- moving things: aerators, egrets, people, flows, gas, rain, fish ---------- */
+ await step(236);
  const puffTex=new T.CanvasTexture(drawCanvas(64,(g,s)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}));
+ await step(237);
  const sprite=(opts)=>{const s=new T.Sprite(new T.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,opacity:0,...opts}));scene.add(s);return s};
+ await step(238);
  const smoke=Array.from({length:8},(_,i)=>{const s=sprite({});s.userData.o=i/8;return s});
+ await step(239);
  const egretMat=mat(0xf6f4ee,.6),legMat=mat(0x2b2b28,.6);
+ await step(240);
  const egrets=[[5.3,1.3],[7.4,-1.2],[6.2,1.8]].map(([x,z],i)=>{const g=new T.Group();g.position.set(x,WATER-.05,z);g.rotation.y=i*2;g.scale.setScalar(.7);scene.add(g);const body=add(new T.SphereGeometry(.09,12,8),egretMat,0,.28,0,g);body.userData.info='ponds:egret';body.scale.set(1.6,1,1);const neck=new T.Group();neck.position.set(.11,.32,0);g.add(neck);add(new T.CylinderGeometry(.018,.022,.2,8),egretMat,0,.1,0,neck);add(new T.SphereGeometry(.03,10,8),egretMat,0,.21,0,neck);add(new T.ConeGeometry(.012,.09,6),mat(0xe6b33a,.5),.05,.21,0,neck).rotation.z=-Math.PI/2;for(const z of [-.03,.03])add(new T.CylinderGeometry(.007,.007,.24,5),legMat,0,.12,z,g);return {g,neck,o:i*1.3}});
+ await step(241);
  const live=[];
  // Methane: bubbles swell and pop leaving ripple rings, then drift up as CH4 (and a little H2S).
+ await step(243);
  const bubbles=new T.InstancedMesh(new T.SphereGeometry(1,18,8,0,Math.PI*2,0,Math.PI/2),mat(0xb79a72,.07,.05,{transparent:true,opacity:.46,envMapIntensity:1.6,depthWrite:false}),60);bubbles.renderOrder=2;{const z=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<60;i++)bubbles.setMatrixAt(i,z)}scene.add(bubbles);
+ await step(244);
  const bub=Array.from({length:60},()=>({x:-4.2+(rnd()-.5)*4.2,z:(rnd()-.5)*3.4,ph:rnd(),sp:.4+rnd()*.6}));
+ await step(245);
  const ringGeo=new T.RingGeometry(.7,1,20);ringGeo.rotateX(-Math.PI/2);const rings=new T.InstancedMesh(ringGeo,new T.MeshBasicMaterial({color:0xd8d2bf,transparent:true,opacity:.35,depthWrite:false}),60);rings.frustumCulled=false;scene.add(rings);
- function textTex(t,color){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d');g.font='bold 38px Arial';g.textAlign='center';g.fillStyle='rgba(0,0,0,.45)';g.fillText(t,66,46);g.fillStyle=color;g.fillText(t,64,44);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
+ function textTex(t,color){const c=document.createElement('canvas');c.width=128;c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.font='bold 38px Arial';g.textAlign='center';g.fillStyle='rgba(0,0,0,.45)';g.fillText(t,66,46);g.fillStyle=color;g.fillText(t,64,44);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
+ await step(247);
  const gasTex=textTex('CH₄','#ffe27a'),smellTex=textTex('H₂S','#c9f59a');
+ await step(248);
  const gas=Array.from({length:10},(_,i)=>{const s=new T.Sprite(new T.SpriteMaterial({map:i%4===3?smellTex:gasTex,transparent:true,depthWrite:false,opacity:0}));s.renderOrder=2;s.userData={info:i%4===3?'ponds:h2s':'ponds:ch4',o:i/10,x:-4.2+(rnd()-.5)*3.6,z:(rnd()-.5)*3};scene.add(s);return s});
+ await step(249);
  const RN=hi?870:480,rp=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=(rnd()-.5)*32,y=rnd()*12,z=(rnd()-.5)*18;rp.set([x,y,z,x+.05,y-.45,z],i*6)}const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rp,3));
+ await step(250);
  const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xcfe3ea,transparent:true,opacity:.45}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
+ await step(251);
  const spill=add(new T.PlaneGeometry(1.2,1.6),mat(0x5a4426,.3,0,{transparent:true,opacity:0}),9.2,.06,-.4,scene,false);spill.rotation.x=-Math.PI/2;
+ await step(252);
  const fish=[0,1,2].map(i=>{const f=add(new T.SphereGeometry(.1,10,8),mat(0x9fb3b8,.3,.4),11.4,-1,-4+i*4,scene,false);f.scale.set(2.2,.8,.8);f.userData.o=i*1.7;return f});
+ await step(253);
  const birds=Array.from({length:5},(_,i)=>{const g=new T.Group();scene.add(g);const w1=add(new T.BoxGeometry(.3,.01,.08),mat(0x2b2b28,.7),.15,0,0,g,false),w2=add(new T.BoxGeometry(.3,.01,.08),mat(0x2b2b28,.7),-.15,0,0,g,false);return {g,w1,w2,a:i*1.25,r:9+i*1.6,h:5+i*.5}});
 
  /* ---------- embankment ground model: crest height, slopes and the water you cannot walk into ---------- */
  function sdPond(P,x,z){const r=.9,qx=Math.abs(x-P.cx)-(P.w/2-r),qz=Math.abs(z)-(P.d/2-r);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-r}
  function bankHeight(sd){if(sd>=1.35)return 0;if(sd>=.55)return CREST*(1.35-sd)/.8;if(sd>=0)return CREST;if(sd>=-.8)return CREST+(FLOOR-CREST)*(-sd/.8);return FLOOR}
  function groundAt(x,z){let h=0;for(const p of ponds)h=Math.max(h,bankHeight(sdPond(p,x,z)));return h}
+ await step(259);
  const edge=(x,z)=>ponds.findIndex(P=>{const d=sdPond(P,x,z);return d>-.12&&d<.62});
+ await step(260);
  const blocked=(x,z)=>ponds.some(P=>sdPond(P,x,z)<-.14);
  /* ---------- the crew: every worker has a shift of real jobs around the ponds ---------- */
- const world=populate(scene,{steel,brass:mat(0xc9a23f,.4,.6),cement:cementMat,dark,base:mat(0x6f7f60,.9),leaf:mat(0x506a43,.78)},'ponds');
+ await step(262);
+ const world=await populateInSteps(step,scene,{steel,brass:mat(0xc9a23f,.4,.6),cement:cementMat,dark,base:mat(0x6f7f60,.9),leaf:mat(0x506a43,.78)},'ponds');
  /* ---------- molecules: what happens inside each pond (toggle "Molecules") ---------- */
  // Mill service frontage and louvers. All static pieces share material batches.
+ await step(265);
  const panes=mat(0x426674,.16,.46),trim=mat(0xe6dfc8,.7),rust=mat(0x994727,.65);
+ await step(266);
  for(let j=0;j<6;j++){
   const x=-14.05+.575*j;
   box(x,1.56,1.214,.49,.63,.045,panes);box(x,1.85,1.24,.52,.026,.035,trim);
   box(x,1.56,1.24,.018,.63,.035,steel);box(x-.274,.02,1.245,.047,2.59,.048,steel)
  }
+ await step(271);
  for(const z of [-1.46,-.77,-.08,.61]){
   box(-10.88,1.64,z,.04,.56,.58,dark);
   for(let j=0;j<6;j++)box(-10.838,1.64+j*.096,z,.067,.029,.57,steel).rotation.z=-.28
  }
+ await step(275);
  box(-12.55,.01,1.23,1.68,1.37,.09,dark);
+ await step(276);
  for(let j=0;j<14;j++)box(-12.55,.04+j*.093,1.285,1.58,.074,.04,steel);
+ await step(277);
  box(-12.55,1.36,1.41,2.1,.073,.53,rust);
+ await step(278);
  for(const x of [-13.48,-11.62]){cyl(x,0,1.52,.046,.62,yellow);cyl(x,.38,1.52,.048,.09,dark)}
+ await step(279);
  for(let j=0;j<4;j++)cyl(-11.4,3.52+j*.31,-2.1,.263,.158,rust);
+ await step(280);
  for(let j=0;j<5;j++)box(-9.63,.51+j*.12,-2.278,.82,.046,.079,steel).rotation.x=-.24;
+ await step(281);
  for(let i=0;i<2;i++){
   const x=-8.3+i*.45;box(x,.02,-3.6,.026,.66,.024,steel)
  }
  // Layered distant ridges keep the horizon continuous at eye height.
+ await step(285);
  for(let layer=0;layer<3;layer++){
   const geo=new T.CylinderGeometry(38+layer*13,33+layer*13,1,192,1,true);
   const p=geo.attributes.position;
@@ -334,6 +501,7 @@ function mount(){
   }
   add(geo,new T.MeshBasicMaterial({color:[0x294e3b,0x44675c,0x728e81][layer],side:T.BackSide}),0,0,0,scene,false)
  }
+ await step(294);
  for(const x of [-13.4,-15.6])for(const z of [6,8.2,10.4]){
   contactShadow(scene,x,.018,z,1.55,1.5,.46);
   for(let j=0;j<13;j++){
@@ -341,15 +509,24 @@ function mount(){
    add(new T.IcosahedronGeometry(.033,0),j%3?rust:dark,x+Math.cos(a)*r,.031,z+Math.sin(a)*r).scale.y=.78
   }
  }
+ await step(301);
  const palmsMid=oilPalm({fronds:20,leaflets:13,lod:1,bunches:2,height:2.7});
+ await step(302);
  const updateGrove=crownLOD(scene,nearMesh,palmsMid);
+ await step(303);
  const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid);
+ await step(304);
  const water=pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
+ await step(305);
  const surface=pondSurface({scene,ponds,crust,bubbles,rings,sites:bub,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,palmRows:[...nearPalms.filter(p=>p[1]<-8).map(([x,z])=>[x+1.3,z-.1]),[-14.2,5],[15.1,.8],[15,4.7]]});
+ await step(306);
  const works=fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water});
+ await step(307);
  const lift=finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake});
+ await step(308);
  premiumSurfaces(scene,tier,renderer);mergeStatic(stat);
  // Only fine close textures benefit from high anisotropic filtering.
+ await step(310);
  scene.traverse(o=>{
   const m=o.material;
   if(!m?.map||o.isSprite)return;
@@ -357,47 +534,77 @@ function mount(){
  });
 
  /* ---------- camera, picking, controls ---------- */
+ await step(317);
  const goal=new T.Vector3(-1,.53,0),look=goal.clone();let yaw=.23,pitch=.69,dist=22.6,sy=yaw,sp2=pitch,sd=dist;
  // On a narrow screen step back until every pond fits.
  function home(){goal.set(-1,.53,0);yaw=.23;pitch=.69;dist=Math.max(22.6,Math.min(34,27*canvasEl.clientHeight/Math.max(1,canvasEl.clientWidth)));select.value='';caption.textContent='Conventional ponds · open to the air';}
  function inspect(i,focus=false){const s=STAGES[i];if(!s)return home();select.value=String(i);goal.set(...s.at);dist=focus?s.d*.74:s.d;pitch=focus?.95:.71;yaw=.25;caption.textContent=s.text;budget.refreshShadows()}
+ await step(321);
  select.onchange=()=>select.value===''?home():inspect(+select.value);
+ await step(322);
  let drag=null,moved=0;const ray=new T.Raycaster();
+ await step(323);
  const orbit=(dx,dy)=>{yaw-=dx;pitch=Math.max(.12,Math.min(1.35,pitch+dy))};
  function pick(u,v){if(incident.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);incident.tap(ray);return}if(clues.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)clues.tap(hit.object.userData.stage);return}if(play.handleClick(u,v))return;ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit)inspect(hit.object.userData.stage)}
+ await step(325);
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
+ await step(326);
  let stormT=0,quiet=false,lift2=0,slide=0,foul=0;
+ await step(327);
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
   const a=world.roles[i].actor;goal.copy(a.g.position);goal.y+=.735;dist=2.22;pitch=.18;
   yaw=i===0&&a.g.position.z<2?.15:i===2?1.37:a.heading+Math.PI+.42;
   a.radioHeading=yaw-Math.PI;
   caption.textContent=world.roles[i].person+' · '+world.roles[i].name;
  },flows:works.flows,pondTalk,notes:fieldNotes,extraInfo,isPond:()=>true,isPolluted:()=>stormT>.7,groundAt,edge,blocked,palmSpots:nearPalms});
+ await step(333);
  world.setRiverHealth?.(()=>stormT<.7);
+ await step(334);
  const lens=chemistryLens({scene,view,ponds,works,tier,inspect,walking:visitor.isWalking});
+ await step(335);
  const labelsButton=document.createElement('button');labelsButton.textContent='Labels';labelsButton.setAttribute('aria-pressed','true');
+ await step(336);
  labelsButton.onclick=()=>{const on=labelsButton.getAttribute('aria-pressed')!=='true';labelsButton.setAttribute('aria-pressed',on);labels.forEach(s=>s.visible=on)};
+ await step(337);
  view.querySelector('[data-act=mol]').after(labelsButton);
+ await step(338);
  const flowButton=document.createElement('button');flowButton.dataset.noi18n='';flowButton.setAttribute('aria-pressed','false');
+ await step(339);
  const nameFlow=()=>flowButton.textContent=words('Flow path|Laluan air');addEventListener('pome-lang',nameFlow);nameFlow();
+ await step(340);
  flowButton.onclick=()=>{const on=!surface.flow;surface.showFlow(on);flowButton.setAttribute('aria-pressed',on);if(on){home();caption.dataset.noi18n='';caption.textContent=words('Follow the arrows: mill → oil trap → anaerobic → facultative → aerobic → river|Ikut anak panah: kilang → perangkap minyak → anaerobik → fakultatif → aerobik → sungai')}else home()};
+ await step(341);
  labelsButton.after(flowButton);
+ await step(342);
  const clues=pondClues({view,surface,home,visitor,play,labels:on=>{quiet=!on},inspect:key=>{
   const s={trap:0,anaerobic:1,facultative:2,aerobic:3,outlet:4}[key];inspect(s);
   if(key==='outlet'){goal.set(9.5,.3,1.6);dist=6}
  }});
+ await step(346);
  const incident=routeShift({view,scene,world,visitor,play,home,ground:groundAt,route:()=>'ponds',labels:on=>{quiet=!on},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ await step(347);
  learnTools(view.querySelector('.reactor-controls'),[view.querySelector('[data-clues]'),incident.button,skillsButton()]);incident.prepare(['ponds']);
+ await step(348);
  visitor.on('mode',mode=>{caption.hidden=mode!=='orbit'});
+ await step(349);
  const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
+ await step(350);
  const chat=view.querySelector('.play-talk');
+ await step(351);
  canvasEl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;canvasEl.setPointerCapture(e.pointerId)});
+ await step(352);
  canvasEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.006,dy*.005);drag={x:e.clientX,y:e.clientY}});
+ await step(353);
  canvasEl.addEventListener('pointerup',e=>{if(drag&&moved<6&&document.pointerLockElement!==canvasEl){const r=canvasEl.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;if(visitor.isWalking())play.handleClick(u,v);else pick(u,v)}drag=null});
+ await step(354);
  canvasEl.addEventListener('pointercancel',()=>drag=null);
+ await step(355);
  canvasEl.addEventListener('wheel',e=>{if(visitor.isWalking()||document.activeElement!==canvasEl&&!document.fullscreenElement)return;e.preventDefault();dist=Math.max(3.5,Math.min(34,dist*(e.deltaY>0?1.1:.9)))},{passive:false});
+ await step(356);
  canvasEl.addEventListener('keydown',e=>{if(visitor.isWalking())return;const k={ArrowLeft:()=>yaw+=.12,ArrowRight:()=>yaw-=.12,ArrowUp:()=>pitch=Math.min(1.35,pitch+.08),ArrowDown:()=>pitch=Math.max(.12,pitch-.08)}[e.key];if(k){k();e.preventDefault()}});
+ await step(357);
  let storm=false;
+ await step(358);
  view.querySelector('.reactor-controls').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.act;if(!a)return;
   if(a==='storm'){storm=!storm;e.target.setAttribute('aria-pressed',String(storm));rain.visible=storm;caption.textContent=storm?'Storm test · heavy rain fills the open ponds. Watch the last pond and the river.':'Conventional ponds · open to the air';if(storm){goal.set(5,0,0);dist=18}}
   if(a==='gas'){const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',String(on));bubbles.visible=rings.visible=on;gas.forEach(s=>s.visible=on)}
@@ -405,8 +612,11 @@ function mount(){
   if(a==='in')dist=Math.max(3.5,dist*.85);if(a==='out')dist=Math.min(34,dist*1.18);if(a==='home')home()});
 
  /* ---------- loop ---------- */
+ await step(365);
  let reduced=tierName==='lite',heavy=0,light=0;
+ await step(366);
  const auto=savedChoice()==='auto';
+ await step(367);
  const budget=frameBudget(renderer,(f,stats)=>{
   fps.textContent=f+' FPS';
   if(!auto||section.active)return;
@@ -417,8 +627,10 @@ function mount(){
   if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}
  },{cap:tier.pixels});
 
+ await step(377);
  if(auto&&reduced)budget.flight(true,false);
- warmShaders(renderer,scene,camera);
+ await step(378);
+ await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting}).observe(view);
  
  function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(new T.Vector3(-10,16,9))}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.set(-10,16,9)}cam.updateProjectionMatrix();budget.refreshShadows()}

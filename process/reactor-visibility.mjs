@@ -1,3 +1,4 @@
+import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab60';
 import {doorView} from './door-view.mjs?v=lab43';
 import * as T from './three.module.min.js';
 
@@ -81,32 +82,14 @@ export function plantVisibility(flows,instances,sun,tanks,cut){
  return {update,restore}
 }
 
-// Link the programs while the audio device and textures are prepared. Upload
-// each map once, including the close-up nameplates, before the first walk.
-export async function preparePlant(renderer,scene,camera,flows,tier){
+// Upload each map once, including the close-up nameplates, before the first walk. Nothing
+// else may use the graphics card meanwhile: an upload waits for whatever is in its queue.
+export async function preparePlant(renderer,scene,camera,flows,tier,meanwhile){
  flows.chem.setDetail(2);
  flows.chem.setDetail(tier.detail);
- const hidden=[],pending=new Set();
- scene.traverse(o=>{
-  if(!o.visible){hidden.push(o);o.visible=true}
-  for(const texture of [o.material?.map,o.material?.normalMap,o.material?.emissiveMap]){
-   if(texture?.image&&!texture.isRenderTargetTexture)pending.add(texture)
-  }
- });
- let linked;
- try{
-  if(renderer.compileAsync)linked=renderer.compileAsync(scene,camera).catch(e=>console.warn('Plant shaders',e));
-  else renderer.compile(scene,camera)
- }finally{for(const o of hidden)o.visible=false}
- const yieldUI=()=>globalThis.scheduler?.yield?.()??new Promise(resolve=>setTimeout(resolve,0));
- await yieldUI();
- let limit=performance.now()+5;
- for(const map of pending){
-  if(!renderer.domElement.isConnected||renderer.getContext().isContextLost())return;
-  renderer.initTexture(map);
-  if(performance.now()>limit){await yieldUI();limit=performance.now()+5}
- }
- await linked
+ await uploadMaps(renderer,scene);
+ meanwhile?.();
+ await linkInParts(renderer,scene,camera)
 }
 
 // Three.js shares one depth material between all shadow casters, so which variant it
@@ -148,29 +131,9 @@ export async function rehearsePlant(renderer,scene,camera){
   if(performance.now()>limit){await yieldUI();limit=performance.now()+5}
  }
  if(lost())return;
- // One complete draw into an 8 x 8 corner: every object, hidden units and shadow
- // casters included, at almost no fill cost. The caller redraws the real view next,
- // in the same task, so this is never presented.
- const hidden=[],culled=[];
- try{
-  renderer.setScissor(0,0,8,8);renderer.setScissorTest(true);
-  // Three.js draws shadows before it registers the lights, so shadow programs made on
-  // the very first render are keyed to an unlit scene and built again on the second.
-  // Register the lights once without shadows, then rehearse with the lasting key.
-  renderer.shadowMap.needsUpdate=false;renderer.render(scene,camera);
-  scene.traverse(o=>{
-   if(!o.visible){hidden.push(o);o.visible=true}
-   if(o.frustumCulled){culled.push(o);o.frustumCulled=false}
-  });
-  renderer.shadowMap.needsUpdate=true;
-  renderer.render(scene,camera)
- }finally{
-  renderer.setScissorTest(false);
-  for(const o of hidden)o.visible=false;
-  for(const o of culled)o.frustumCulled=true;
-  // The shadow map now holds hidden casters: rebuild it with the real view.
-  renderer.shadowMap.needsUpdate=true
- }
+ // Then draw every object once, hidden units and shadow casters included, at almost no
+ // fill cost. The caller redraws the real view next, so this is never presented.
+ await drawInParts(renderer,scene,camera)
 }
 
 // WebGLRenderer invokes the scene hook after world matrices update, before it
