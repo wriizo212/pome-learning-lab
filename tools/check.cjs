@@ -6,6 +6,7 @@
   - CSS that styles every svg in an area (it would resize the icons);
   - a page asset linked without a ?v= version (browsers would keep the old file);
   - mixed ?v= versions on one page;
+  - an import of a file that does not exist;
   - sw.js older than the files it caches (run tools/build-pwa.cjs).
  Exits with code 1 when something needs fixing.
 */
@@ -22,6 +23,8 @@ for(const page of ['index.html','arcade.html']){const s=fs.readFileSync(page,'ut
  const local=[...s.matchAll(/(?:src|href)="((?:process\/|\.\/)?[\w\/.-]+\.(?:m?js|css))(\?v=([\w]+))?"/g)].filter(m=>!m[1].includes('vendor'));
  for(const m of local)if(!m[2]&&!/camera-support|panel\.css/.test(m[1]))problems.push(`${page}: ${m[1]} has no ?v= version`);
  const vers=new Set(local.filter(m=>!m[1].startsWith('gesture/')).map(m=>m[3]).filter(v=>v&&/^shift/.test(v)));if(vers.size>1)problems.push(`${page}: mixed versions ${[...vers].join(', ')}`);}
+for(const f of files.filter(f=>/\.(m?js)$/.test(f)&&f!=='sw.js')){const s=fs.readFileSync(f,'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+ for(const m of s.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*(['"`])(\.\.?\/[^'"`]+)\1/g)){const t=path.join(path.dirname(f),m[2].split('?')[0]);if(!fs.existsSync(t))problems.push(f+': imports '+m[2]+', which does not exist')}}
 const sw=fs.statSync('sw.js').mtimeMs;const newer=files.filter(f=>!/^(sw\.js|tools\/|README)/.test(f)&&fs.existsSync(f)&&fs.statSync(f).mtimeMs>sw+1000);
 if(newer.length)problems.push(`sw.js is older than ${newer.length} file(s), e.g. ${newer.slice(0,3).join(', ')} — run node tools/build-pwa.cjs`);
 if(problems.length){console.log('✖ '+problems.length+' problem(s):\n - '+problems.join('\n - '));process.exit(1)}

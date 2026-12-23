@@ -50,3 +50,14 @@
  .print-sheet th{background:#e8f1ec;font-weight:700}.print-sheet tr,.rp-limits li{break-inside:avoid}.print-sheet thead{display:table-header-group}
  .print-sheet ul{margin:3pt 0;padding-left:14pt}
 }
+/* 3D view stopped, and what works without internet */
+.g3-stop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px;padding:12px 16px;border:1px solid #ffd39b;border-radius:14px;background:#2a2416;color:#fff3df}.g3-stop p{margin:0;flex:1 1 260px}
+.pwa-what{display:inline-block;margin:10px 0 0;min-height:44px;padding:8px 16px;border-radius:999px;background:transparent;border:1px solid #476b58;color:inherit;font:inherit}
+footer .pwa-what{display:block}
+.off-panel{width:min(560px,94vw);max-height:92dvh;overflow:auto;padding:22px;border:1px solid #476b58;border-radius:20px;background:#0f2620;color:#eff5df}.off-panel::backdrop{background:#04100dcc}
+.off-panel h2{margin:0 0 4px;font-size:24px}.off-now{margin:0 0 12px;color:#b9cbbf}
+.off-rows section{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:12px 0;border-top:1px solid #2f5244}
+.off-rows h3{margin:0;font-size:17px}.off-rows p{grid-column:1;margin:0;color:#b9cbbf;font-size:15px}.off-rows b{grid-column:1;font-size:15px}.off-rows .ok b{color:#d7f88e}
+.off-rows progress{grid-column:1/-1;width:100%;height:8px;accent-color:#d7f88e}.off-rows button,.off-panel>[data-close]{min-height:44px;padding:8px 16px;border-radius:999px;font-weight:700}
+.off-rows button{grid-column:2;grid-row:1/4;background:#d7f88e;color:#14342b;border:0}.off-note:empty{display:none}.off-note{color:#ffd39b}
+@media (max-width:480px){.pwa-banner{width:calc(100vw - 24px);justify-content:space-between}}

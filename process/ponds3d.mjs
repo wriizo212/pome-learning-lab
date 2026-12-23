@@ -1,23 +1,24 @@
+import {stopped} from './keep.mjs?v=lab59';
 import * as T from './three.module.min.js';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab58';
-import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=shift26';
-import {frameBudget} from './frame-budget.mjs?v=shift34';
-import {warmShaders} from './warmup.mjs?v=shift26';
-import {populate} from './crew.mjs?v=lab58';
-import {explore} from './explore.mjs?v=lab58';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab59';
+import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
+import {frameBudget} from './frame-budget.mjs?v=lab59';
+import {warmShaders} from './warmup.mjs?v=lab59';
+import {populate} from './crew.mjs?v=lab59';
+import {explore} from './explore.mjs?v=lab59';
 import {pondsPlay} from './play.mjs?v=lab59';
-import {finishPlant} from './pond-detail.mjs?v=lab58';
-import {pondSection} from './pond-section.mjs?v=pond38';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab58';
-import {pondSurface} from './pond-surface.mjs?v=lab58';
+import {finishPlant} from './pond-detail.mjs?v=lab59';
+import {pondSection} from './pond-section.mjs?v=lab59';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab59';
+import {pondSurface} from './pond-surface.mjs?v=lab59';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab59';
 import {skillsButton} from './skills-panel.mjs?v=lab59';
 import {learnTools} from './toolbar.mjs?v=lab58';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab58';
+import {pondWater} from './pond-water.mjs?v=lab59';
 import {fieldWork} from './pond-work.mjs?v=lab56';
-import {chemistryLens} from './pond-chemistry.mjs?v=pond38';
+import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
 /*
@@ -467,6 +468,6 @@ function mount(){
  requestAnimationFrame(frame);
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
- canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display=''});
+ canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display='';stopped(panel,'lost','#ponds')});
  if(new URLSearchParams(location.search).has('debug'))window.__ponds={surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }

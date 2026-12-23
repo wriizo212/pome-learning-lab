@@ -1,5 +1,5 @@
-import {classifyHand,HAND_EDGES,HandNextTracker,FaceController,HoldGate,faceMetrics,clamp,distance} from './gesture-math.mjs?v=20261020-answerdelay1';
-import {FireAim,QUIZ_POWERS} from './quiz-controls.mjs?v=20261020-answerdelay1';
+import {classifyHand,HAND_EDGES,HandNextTracker,FaceController,HoldGate,faceMetrics,clamp,distance} from './gesture-math.mjs';
+import {FireAim,QUIZ_POWERS} from './quiz-controls.mjs';
 import {cameraSettings,validProfile,mapPointer,AdaptivePointer,StableTracking,HandCalibration,AdaptivePerformance} from './gesture-engine.mjs?v=20261020-answerdelay1';
 
 const byId=id=>document.getElementById(id);

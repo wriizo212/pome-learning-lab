@@ -7,14 +7,16 @@
  The first time a 3D view appears, a short how-to card explains the controls.
 */
 const V='lab59';
+import {stopped} from './keep.mjs?v=lab59';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
 const note=document.createElement('p');note.className='load3d';note.hidden=true;stage?.querySelector(':scope>svg:not(.ico)')?.before(note);
 let reactor=null,ponds=null;
 function busy(on){note.hidden=!on;note.textContent='⏳ '+T('Loading the 3D plant…','Memuatkan loji 3D…')}
+function fail(e){console.info('3D view not loaded.',e?.message);if(stage)stopped(stage,'load',{0:'#ponds',2:'#recovery'}[document.querySelector('[data-option].active')?.dataset.option]||'#uasb')}
 function load(kind){
- if(kind==='reactor'&&!reactor){busy(true);reactor=import(`./reactor.mjs?v=${V}`).finally(()=>{busy(false);tips()})}
- if(kind==='ponds'&&!ponds){busy(true);ponds=import(`./ponds3d.mjs?v=${V}`).finally(()=>{busy(false);tips()})}
+ if(kind==='reactor'&&!reactor){busy(true);reactor=import(`./reactor.mjs?v=${V}`).catch(fail).finally(()=>{busy(false);tips()})}
+ if(kind==='ponds'&&!ponds){busy(true);ponds=import(`./ponds3d.mjs?v=${V}`).catch(fail).finally(()=>{busy(false);tips()})}
  return kind==='reactor'?reactor:ponds;
 }
 window.pomeLoad3D=load;

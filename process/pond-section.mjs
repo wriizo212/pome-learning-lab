@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {chemistry,seeds} from './molecules.mjs?v=shift26';
+import {chemistry,seeds} from './molecules.mjs?v=lab59';
 import {layers} from './pond-layers.mjs?v=pond37';
 
 // A small separate scene reuses the WebGL renderer. The full mill is not drawn behind it.

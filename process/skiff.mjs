@@ -1,7 +1,7 @@
-import {buildAirframe} from './airframe.mjs?v=lab58';
-import {mergeStatic} from './life.mjs?v=lab58';
+import {buildAirframe} from './airframe.mjs?v=lab59';
+import {mergeStatic} from './life.mjs?v=lab59';
 import * as T from './three.module.min.js';
-import {kit} from './molecules.mjs?v=shift29';
+import {kit} from './molecules.mjs?v=lab59';
 
 // The instrument layer has its own depth buffer so the cockpit stays in front of cutaway walls.
 export function skiff(sky=null){

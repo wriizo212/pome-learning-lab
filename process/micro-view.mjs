@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {kit} from './molecules.mjs?v=shift29';
+import {kit} from './molecules.mjs?v=lab59';
 import {points} from './micro.mjs?v=lab57';
 
 // The parts of the micro mission that live in the plant: the drops that show which

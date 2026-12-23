@@ -1,17 +1,18 @@
-import {populate} from './process/crew.mjs?v=lab54';
-import {explore} from './process/explore.mjs?v=lab52';
-import {arcadeProcess} from './process/arcade-flows.mjs?v=shift26';
-import {legend} from './process/molecules.mjs?v=shift26';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab58';
-import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=shift26';
-import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab58';
+import {stopped} from './process/keep.mjs?v=lab59';
+import {populate} from './process/crew.mjs?v=lab59';
+import {explore} from './process/explore.mjs?v=lab59';
+import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
+import {legend} from './process/molecules.mjs?v=lab59';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab59';
+import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
+import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab59';
 import {arcadePlay} from './process/play.mjs?v=lab59';
-import {addWaves} from './process/molecules.mjs?v=shift26';
-import {hdZoom,hardware} from './process/hd.mjs?v=shift26';
-import {frameBudget} from './process/frame-budget.mjs?v=shift34';
-import {warmShaders,densityKnob} from './process/warmup.mjs?v=shift26';
-import {roleView} from './process/role-view.mjs?v=lab57';
-import {arcadeWeather} from './process/arcade-weather.mjs?v=shift26';
+import {addWaves} from './process/molecules.mjs?v=lab59';
+import {hdZoom,hardware} from './process/hd.mjs?v=lab59';
+import {frameBudget} from './process/frame-budget.mjs?v=lab59';
+import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
+import {roleView} from './process/role-view.mjs?v=lab59';
+import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export function mount(T, host, onPick) {
   let tierName=resolveTier(),tier=TIERS[tierName];
@@ -223,5 +224,6 @@ export function mount(T, host, onPick) {
   }
   renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera)});
   host.replaceWith(wrapper);frame=requestAnimationFrame(draw);
+  canvas.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(frame);visitor.stop();stopped(wrapper,'lost','#arcade')});
   return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset,zoom,spin(s){spin=s;},rotate(delta,tilt=0){yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
 }

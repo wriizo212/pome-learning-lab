@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas,texture,mergeStatic} from './life.mjs?v=lab58';
+import {canvas,texture,mergeStatic} from './life.mjs?v=lab59';
 
 // Rust, scale and water stains in local UVs. All fittings share material batches.
 export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake}){
