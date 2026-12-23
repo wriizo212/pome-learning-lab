@@ -2,6 +2,7 @@ import {recordsLesson} from './records-lesson.mjs?v=lab58';
 import {lightLesson} from './light-lesson.mjs?v=lab55';
 import {scenarios} from './settling-state.mjs?v=lab49';
 import {settlingLesson} from './settling.mjs?v=lab55';
+import {store} from './learner.mjs?v=lab58';
 import {evidenceBook} from './evidence.mjs?v=lab55';
 import {evidenceLesson} from './evidence-lesson.mjs?v=lab55';
 import {tuneLesson} from './tune-lesson.mjs?v=lab55';
@@ -30,7 +31,7 @@ export function receptionStation({frame,canvas,play,shift,operator,visitor,recep
  frame.append(ui);
  const find=s=>ui.querySelector(s),stage=find('.ho-counter'),card=find('.ho-card'),menu=find('.ho-choices'),slotBar=find('.ho-slots');
  const contact=deskHands(operator,{X,Y,Z});
- let storage=null;try{storage=localStorage}catch{}
+ const storage=store;
  const evidence=evidenceBook({storage});evidence.open();
  const light=lightLesson({evidence,contact,reports,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});
  const records=recordsLesson({evidence,notebook:()=>enter('book'),contact,ui,operator,reception,play,quiet,exit:close,back:()=>settling(true),speak,hush});

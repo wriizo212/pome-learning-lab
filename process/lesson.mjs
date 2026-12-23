@@ -8,12 +8,13 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
+import {learner,store} from './learner.mjs?v=lab58';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
 const KEY='pome-lesson';
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}S=Object.assign({on:false,step:0,left:null,running:false,pre:null,post:null,started:null},S||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let S;try{S=JSON.parse(store.getItem(KEY))}catch{}S=Object.assign({on:false,step:0,left:null,running:false,pre:null,post:null,started:null},S||{});
+const save=()=>{try{store.setItem(KEY,JSON.stringify(S))}catch{}};
 
 const STEPS=[
  {en:'Investigate',ms:'Siasat',min:5,goEn:'Warm-up quiz, then read the Start-here briefing and make a prediction.',goMs:'Kuiz pemanasan, kemudian baca taklimat Mula di sini dan buat ramalan.',go(){tab('studio');if(S.pre===null)openTest('pre');openBrief();}},
@@ -83,14 +84,14 @@ const rec=document.createElement('dialog');rec.className='lesson-test lesson-rec
 function gather(){
  let adventure=null;
  try{adventure=JSON.parse(sessionStorage.getItem('pome-voyage'))}catch{}
- let poster={};try{poster=JSON.parse(localStorage.getItem('pome-poster'))||{}}catch{}
+ let poster={};try{poster=JSON.parse(store.getItem('pome-poster'))||{}}catch{}
  const choice=document.querySelector('[data-choice].active')?.textContent||'';
  return {adventure,prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,
   runs:(typeof runs!=='undefined'?runs:[]).map(v=>({mill:v.scenario,pathway:v.pathway,flow:v.flow,cod:v.cod,residualCOD:Math.round(v.residual),methane:Math.round(v.gas),waterReused:Math.round(v.water)})),
   choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,lessonStep:S.on?STEPS[S.step].en:'not started'};
 }
 function showRecord(){
- const r=gather(),gain=r.pre!==null&&r.post!==null?r.post-r.pre:null;const name=localStorage.getItem('pome-learner')||'';
+ const r=gather(),gain=r.pre!==null&&r.post!==null?r.post-r.pre:null;const name=store.getItem('pome-learner')||'';
  rec.innerHTML=`<form method="dialog"><h2>📄 ${tx('Learning record','Rekod pembelajaran')}</h2>
   <label>${tx('Name','Nama')} <input id="lr-name" value="${name.replace(/"/g,'&quot;')}" placeholder="${tx('Your name','Nama anda')}"></label>
   <table><tbody>
@@ -102,11 +103,12 @@ function showRecord(){
   <tr><th>${tx('Quizzes','Kuiz')}</th><td>${tx('Warm-up','Pemanasan')} ${r.pre??'–'} / 5 → ${tx('Final','Akhir')} ${r.post??'–'} / 5${gain!==null?` <b>(${gain>0?'+':''}${gain})</b>`:''}${r.quizScore!=null?` · ${tx('Concept check','Semakan konsep')} ${r.quizScore} / 3`:''}</td></tr>
   ${r.adventure?`<tr><th>Adventure · Aqua One</th><td>${+r.adventure.pre}/3 → ${+r.adventure.post}/3 · ${tx('First scans','Imbasan pertama')} ${+r.adventure.first}/${+r.adventure.total}</td></tr>`:''}
   </tbody></table>
+  <p class="lesson-sub">${tx('Your name is only for the printed page. The JSON file has a learner number instead.','Nama anda hanya untuk halaman bercetak. Fail JSON menggunakan nombor pelajar.')}</p>
   <p class="lesson-sub">${tx('Illustrative educational model: values are not plant measurements.','Model pendidikan: nilai hanyalah anggaran, bukan ukuran loji sebenar.')}</p>
   <div class="lesson-test-btns"><button value="close" class="ghost">${tx('Close','Tutup')}</button><button type="button" data-dl>${tx('Download (JSON)','Muat turun (JSON)')}</button><button type="button" class="primary" data-print>🖨 ${tx('Print / save as PDF','Cetak / simpan PDF')}</button></div></form>`;
- rec.querySelector('#lr-name').oninput=e=>{try{localStorage.setItem('pome-learner',e.target.value)}catch{}};
+ rec.querySelector('#lr-name').oninput=e=>{try{store.setItem('pome-learner',e.target.value)}catch{}};
  rec.querySelector('[data-print]').onclick=()=>{document.body.classList.add('print-record');window.print();setTimeout(()=>document.body.classList.remove('print-record'),500)};
- rec.querySelector('[data-dl]').onclick=()=>{const blob=new Blob([JSON.stringify({title:'POME Lab learning record',learner:rec.querySelector('#lr-name').value,...gather(),assumptions:'Illustrative educational model; not plant predictions or compliance evidence.'},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='pome-learning-record.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+ rec.querySelector('[data-dl]').onclick=()=>{const blob=new Blob([JSON.stringify({title:'POME Lab learning record',learner:'Learner '+learner.slot,...gather(),assumptions:'Illustrative educational model; not plant predictions or compliance evidence.'},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='pome-learning-record.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
  if(!rec.open)rec.showModal();
 }
 // The old export button now opens the same complete record.

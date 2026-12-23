@@ -19,7 +19,7 @@ const micro=[
 const progress=['Collect','Bench','Readings','Evidence','Decision','Review'];
 export const stages=['sample','bench','lab','detect','respond','debrief'];
 export function tablet(s,u,env){
- const c=cases[s.index],n=s.history.length,rank=ranks[Math.min(n,ranks.length-1)],xp=n*150+s.scan.length*25+s.plans.length*50;
+ const c=cases[s.index],n=s.history.length,grade=u.skills||{rank:Math.min(n,ranks.length-1),next:null},rank=ranks[grade.rank],xp=n*150+s.scan.length*25+s.plans.length*50;
  const step=stages.indexOf(s.stage),id='AB–'+pad(s.stage==='debrief'?n:n+1);
  const readings=()=>values(metrics.map(([m,unit],i)=>[m+(unit?' · '+unit:''),s.lab.includes(i)?c.readings[i]:'—']));
  const trail=()=>`<div class="sh-steps">${progress.map((l,i)=>`<div class="${i===step?'now':i<step?'done':''}"><i>${i<step?'✓':i+1}</i>${l}</div>`).join('')}</div>`;
@@ -42,7 +42,7 @@ export function tablet(s,u,env){
     ['Shift complete',c.why]
    ];
    const call=step<0? s.pre.length<tests.length?b('pre','Start entry check →','primary'):b('start','Start field round →','primary'):step<2?field:step===2?b('tab1','Open field lab →','primary'):step<5?b('tab5','Open case file →','primary'):b('next','Next case →','primary')+(s.post.length<5?b('post','Take exit check'):b('tab6','Review record'));
-   const profile=`<small>Employee card · Level ${Math.min(7,n+1)}</small><h3>${rank}</h3><label>Call sign <input maxlength="24" placeholder="Your name" autocomplete="off" value="${esc(s.name)}"></label><progress value="${Math.min(6,n)}" max="6"></progress>${hint(n<6?'Next rank · '+ranks[n+1]:'Senior rank achieved')}`;
+   const profile=`<small>Employee card · Level ${grade.rank+1}</small><h3>${rank}</h3><label>Call sign <input maxlength="24" placeholder="Your name" autocomplete="off" value="${esc(s.name)}"></label><progress value="${grade.rank}" max="6"></progress>${hint(grade.next?'Next rank · '+grade.next.name+' · needs '+grade.next.need.map(x=>({units:'reading units',evidence:'checking evidence',uncertainty:'explaining uncertainty',any:'any skill'})[x.skill]+' '+x.have+'/'+x.of).join(', '):grade.rank>5?'Senior rank achieved':'')}`;
    const brief=`<div class="sh-poster"><small>FIELD SHIFT &nbsp; / &nbsp; CASE ${pad(s.index+1)} OF 08</small><h2>${c.title}</h2><span>${env.mode.integrated?'Resource recovery':'UASB + aerobic'} &nbsp; · &nbsp; ${['Daylight','Monsoon','Dusk'][['day','rain','dusk'].indexOf(c.sky)]}</span></div>`;
    return panel(brief+trail()+`<small>${step<0?'MIRA  /  DISPATCH':'OBJECTIVE  /  '+id}</small><h3>${step<0?'Your assignment':actions[step][0]}</h3><p>${step<0?c.brief:actions[step][1]}</p><div class="sh-row">${call}${step<5?b("voice0","▷ Mira’s briefing"):""}</div>`,profile+
     '<small>Weather preview</small>'+pills(['Day','Rain','Dusk'],['day','rain','dusk'].indexOf(env.weather.mode),'sky')+hint('Preview changes lighting and rainfall. Recorded case readings stay fixed.')+b('visit','Visit 3D lab ↗','primary')+b('back','Return to the plant ↗')+hint('Press T in the 3D view to reopen your tablet.'))
@@ -89,11 +89,11 @@ export function tablet(s,u,env){
    chart+'<div class="sh-row">'+badges.filter(x=>x[1]).map(([badge])=>'<span class="sh-badge">✓ '+badge+'</span>').join('')+'</div>'+
    (n&&done?'<div class="sh-note"><small>Certificate of participation · POME Lab</small><h3>'+esc(s.name||'Guest')+'</h3>Completed '+n+' simulated field case(s) and both assessments.</div>':'')+
    '<div class="sh-row">'+(!done&&n?b('post','Take exit check','primary'):'')+b('print','Print / PDF')+b('csv','Export CSV')+'</div>'+
-   hint('Local learner record on this browser. No names or results are sent to a server.')+
+   hint('XP: 150 for a solved case, 25 for a scan, 50 for a saved layout. Rank comes from the skills you show, listed under My skills. This record stays on this browser. The CSV has a learner number and no name.')+
    s.history.map(h=>'<p class="sh-note">'+h.date+' · '+cases[h.id].title+' · '+h.errors+(h.errors===1?' retry':' retries')+'<br>'+cases[h.id].why+'</p>').join('')+
    s.plans.map((p,i)=>'<p>Layout '+(i+1)+' · '+p.map(j=>assets[j][0]).join(' → ')+' · COD out '+simulate(p).cod+' mg/L</p>').join('')+
    (done?tests.map(([q,a,,,why],i)=>'<p><b>'+q+'</b><br>Entry '+(s.pre[i]?'✓':'×')+' · Exit '+(s.post[i]?'✓':'×')+' · '+a+'. '+why+'</p>').join(''):'')+
-   (u.reset?b('confirm','Erase local record & start again')+b('cancel','Cancel'):b('new','New learner'))
+   (u.reset?b('confirm','Erase local record & start again')+b('cancel','Cancel'):b('new','Erase this shift record'))
  }
  return `<header><strong><i>◈</i> POME LAB</strong><span>${rank} &nbsp; / &nbsp; ${xp} XP</span>${b('back','Close ×')}</header><div class="sh-layout">${nav}<main>${page()}<output role="status">${esc(u.msg)}</output></main></div>`
 }

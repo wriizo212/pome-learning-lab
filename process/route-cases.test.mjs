@@ -15,13 +15,13 @@ for(const [id,c] of Object.entries(cases)){
   assert.equal(g.conclude(id,wrong(c.causes)),'wrong');assert.equal(g.conclude(id,right(c.causes)),'right');assert.equal(g.sure(id,0),false);assert.equal(g.sure(id,1),true);
   assert.equal(g.run(id).ending,'corrected');assert.equal(g.ask(id,0),null,'closed cases do not change');
   // Closing the tab and opening it again gives the same record.
-  const again=routeCases(s);assert.deepEqual(again.data,g.data);again.again(id);assert.equal(again.run(id).got.length,0);assert.equal(again.run(id).best,'corrected');
+  const again=routeCases(s);assert.deepEqual(JSON.parse(JSON.stringify(again.data)),JSON.parse(JSON.stringify(g.data)));again.again(id);assert.equal(again.run(id).got.length,0);assert.equal(again.run(id).best,'corrected');
   again.ask(id,right(c.witness.ask));again.look(id,right(c.field.spots));again.slip(id,right(c.lab.slips));again.unit(id,right(c.lab.units));again.conclude(id,right(c.causes));again.sure(id,1);
   assert.equal(again.run(id).ending,'solid');assert.equal(again.run(id).best,'solid');assert.equal(again.run(id).runs,2);assert.equal(again.rows().length,1)
  }}
 // Switching route part way keeps both cases apart.
 {const g=routeCases(store()),[a,b]=Object.keys(cases);g.ask(a,cases[a].witness.ask.findIndex(x=>x[1]));g.look(b,cases[b].field.spots.findIndex(x=>x[1]));assert.deepEqual(g.run(a).got,['witness']);assert.deepEqual(g.run(b).got,['field'])}
 // Damaged storage.
-assert.deepEqual(clean(null),{v:1,runs:{}});assert.deepEqual(clean({runs:{nope:{got:['lab']},'uasb-less-gas':{got:['lab','x'],cause:true,ending:'solid',slips:{ask:-2,unit:'9'}}}}).runs['uasb-less-gas'],{got:['lab'],slips:{ask:0,field:0,lab:0,unit:0,cause:0,sure:0},slip:false,cause:false,ending:null,guesses:0,runs:0});
+assert.deepEqual(clean(null),{v:1,runs:{}});assert.deepEqual(clean({runs:{nope:{got:['lab']},'uasb-less-gas':{got:['lab','x'],cause:true,ending:'solid',slips:{ask:-2,unit:'9'}}}}).runs['uasb-less-gas'],{got:['lab'],slips:{ask:0,field:0,lab:0,unit:0,cause:0,sure:0},slip:false,cause:false,ending:null,guesses:0,shown:{},runs:0});
 {const s={getItem(){throw 1},setItem(){throw 1}},g=routeCases(s);g.ask('uasb-less-gas',0);assert.equal(g.saved,false)}
 Object.values(endings).concat(SURE).forEach(two);console.log('route cases ok');

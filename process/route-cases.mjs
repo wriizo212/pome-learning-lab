@@ -87,7 +87,7 @@ export const endings={
  waiting:'You waited for more evidence|Anda menunggu bukti lanjut',
  guess:'Sent back: not enough evidence|Dikembalikan: bukti belum cukup'
 };
-const KEY='pome.route-case.v1',fresh=()=>({got:[],slips:{ask:0,field:0,lab:0,unit:0,cause:0,sure:0},slip:false,cause:false,ending:null,guesses:0});
+const KEY='pome.route-case.v1',fresh=()=>({got:[],slips:{ask:0,field:0,lab:0,unit:0,cause:0,sure:0},slip:false,cause:false,ending:null,guesses:0,shown:{}});
 const count=v=>Number.isInteger(v)&&v>=0?Math.min(v,99):0;
 // Rebuild a saved record. Unknown cases and impossible combinations are dropped, never guessed.
 export function clean(raw){
@@ -97,30 +97,34 @@ export function clean(raw){
   for(const k in n.slips)n.slips[k]=count(r.slips?.[k]);
   n.slip=r.slip===true&&!n.got.includes('lab');n.guesses=count(r.guesses);
   n.cause=r.cause===true&&n.got.length===3;n.ending=n.cause&&['solid','corrected'].includes(r.ending)?r.ending:null;
-  const best=['solid','corrected'].includes(r.best)?r.best:n.ending;if(best)n.best=best;n.runs=count(r.runs);if(n.ending&&!n.runs)n.runs=1;
+  const best=['solid','corrected'].includes(r.best)?r.best:n.ending;if(best)n.best=best;
+  // What the learner has shown stays shown when a case is played again.
+  n.shown={};for(const k of ['unit','evidence','sure'])if(['first','later'].includes(r.shown?.[k]))n.shown[k]=r.shown[k];
+  n.runs=count(r.runs);if(n.ending&&!n.runs)n.runs=1;
   out.runs[id]=n}
  return out
 }
 export function routeCases(storage){
  let data=clean((()=>{try{return JSON.parse(storage?.getItem(KEY)||'null')}catch{return null}})()),saved=true;
  const keep=()=>{try{storage?.setItem(KEY,JSON.stringify(data));saved=!!storage}catch{saved=false}},run=id=>data.runs[id]??=fresh();
+ const show=(r,k,wrong)=>{if(r.shown[k]!=='first')r.shown[k]=wrong?'later':'first'};
  const missing=id=>EVIDENCE.filter(e=>!run(id).got.includes(e));
- const got=(id,e)=>{const r=run(id);if(!r.got.includes(e))r.got=EVIDENCE.filter(x=>x===e||r.got.includes(x))};
+ const got=(id,e)=>{const r=run(id);if(!r.got.includes(e))r.got=EVIDENCE.filter(x=>x===e||r.got.includes(x));if(r.got.length===3)show(r,'evidence',r.slips.ask+r.slips.field+r.slips.lab)};
  return {
   get saved(){return saved},get data(){return data},run,missing,
   started:id=>!!data.runs[id],
   ask(id,n){const a=cases[id].witness.ask[n];if(!a||run(id).ending)return null;if(a[1])got(id,'witness');else run(id).slips.ask++;keep();return a[1]},
   look(id,n){const s=cases[id].field.spots[n];if(!s||run(id).ending)return null;if(s[1])got(id,'field');else run(id).slips.field++;keep();return s[1]},
   slip(id,n){const s=cases[id].lab.slips[n];if(!s||run(id).ending)return null;if(s[1])run(id).slip=!run(id).got.includes('lab');else run(id).slips.lab++;keep();return s[1]},
-  unit(id,n){const r=run(id),u=cases[id].lab.units[n];if(!u||!r.slip)return null;if(u[1]){r.slip=false;got(id,'lab')}else r.slips.unit++;keep();return u[1]},
+  unit(id,n){const r=run(id),u=cases[id].lab.units[n];if(!u||!r.slip)return null;if(u[1]){r.slip=false;show(r,'unit',r.slips.unit);got(id,'lab')}else r.slips.unit++;keep();return u[1]},
   // A cause named before the evidence is complete never closes the case, even when it is right.
   conclude(id,n){const r=run(id),c=cases[id].causes[n];if(!c||r.ending)return null;
    if(missing(id).length){r.guesses++;keep();return 'guess'}
    if(c[1]){r.cause=true;keep();return 'right'}r.slips.cause++;keep();return 'wrong'},
   wait(id){return missing(id).length?'waiting':'ready'},
   sure(id,n){const r=run(id);if(!r.cause||r.ending)return null;if(n!==1){r.slips.sure++;keep();return false}
-   const s=r.slips;r.ending=s.cause||s.sure?'corrected':'solid';r.runs=count((r.runs||0)+1);if(r.best!=='solid')r.best=r.ending;keep();return true},
-  again(id){const {best,runs}=run(id);data.runs[id]={...fresh(),...(best?{best}:{}),runs:runs||0};keep()},
+   const s=r.slips;show(r,'sure',s.sure+r.guesses);r.ending=s.cause||s.sure?'corrected':'solid';r.runs=count((r.runs||0)+1);if(r.best!=='solid')r.best=r.ending;keep();return true},
+  again(id){const {best,runs,shown}=run(id);data.runs[id]={...fresh(),shown,...(best?{best}:{}),runs:runs||0};keep()},
   clear(){data={v:1,runs:{}};try{storage?.removeItem(KEY)}catch{}},
   rows(){return Object.entries(data.runs).filter(([,r])=>r.runs).map(([id,r])=>({id,best:r.best,runs:r.runs,slips:Object.values(r.slips).reduce((a,b)=>a+b,0)}))}
  }

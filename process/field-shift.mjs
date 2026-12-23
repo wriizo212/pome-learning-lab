@@ -2,12 +2,15 @@ import {shiftTicket,saveHandover,displayReading} from './handover-state.mjs?v=la
 import {voiceURL} from './voice-index.mjs?v=lab56';
 import * as T from './three.module.min.js';
 import {cases,tests,initial,resolve,next,simulate,assets} from './shift-cases.mjs?v=shift41';
-import {tablet} from './shift-tablet.mjs?v=lab49';
+import {tablet} from './shift-tablet.mjs?v=lab58';
+
+import {learner,store} from './learner.mjs?v=lab58';
+import {progress} from './skills.mjs?v=lab58';
 
 const key='pome.field-shift.v1';
 function read(){
  try{
-  const s=JSON.parse(localStorage.getItem(key));
+  const s=JSON.parse(store.getItem(key));
   if(s&&cases[s.index]&&Object.keys(initial()).every(k=>Array.isArray(initial()[k])?Array.isArray(s[k]):typeof s[k]===typeof initial()[k]))return s
  }catch{}
  return initial()
@@ -49,12 +52,12 @@ export function fieldShift(env){
  }
  function persist(){
   facility?.refreshLog();
-  try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
+  try{store.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
  }
  function paint(msg=''){
   stopVoice();const gen=++version;
   u.measuring=false;u.msg=msg||(!saved?'Storage unavailable. Export your results before leaving.':'');
-  studio?.clear();panel.innerHTML=tablet(s,u,env);
+  studio?.clear();u.skills=progress(store);panel.innerHTML=tablet(s,u,env);
   const host=panel.querySelector('.sh-mount');
   if(!host)return;
   import('./shift-studio.mjs?v=shift41').then(({studio:make})=>{
@@ -151,11 +154,11 @@ export function fieldShift(env){
   return true
  });
  function report(){
-  const rows=[['Learner','Activity','Result','Notes']];
-  tests.forEach(([q],i)=>rows.push([s.name,q,s.pre[i]===undefined?'':+s.pre[i],s.post[i]===undefined?'':'Exit '+Number(s.post[i])]));
-  for(const h of s.history)rows.push([s.name,cases[h.id].title,h.errors+(h.errors===1?' retry':' retries'),h.date]);
-  for(const r of s.signoffs||[])rows.push([s.name,'Sample handover',r.id,displayReading(r.metric,r.value)]);
-  for(const p of s.plans)rows.push([s.name,'Design',simulate(p).cod+' mg/L',p.map(i=>assets[i][0]).join(' -> ')]);
+  const rows=[['Learner','Activity','Result','Notes']],who='Learner '+learner.slot;
+  tests.forEach(([q],i)=>rows.push([who,q,s.pre[i]===undefined?'':+s.pre[i],s.post[i]===undefined?'':'Exit '+Number(s.post[i])]));
+  for(const h of s.history)rows.push([who,cases[h.id].title,h.errors+(h.errors===1?' retry':' retries'),h.date]);
+  for(const r of s.signoffs||[])rows.push([who,'Sample handover',r.id,displayReading(r.metric,r.value)]);
+  for(const p of s.plans)rows.push([who,'Design',simulate(p).cod+' mg/L',p.map(i=>assets[i][0]).join(' -> ')]);
   const text=rows.map(row=>row.map(v=>'"'+String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'}));a.download='POME-shift.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }

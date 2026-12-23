@@ -10,8 +10,9 @@ import {finishPlant} from './pond-detail.mjs?v=lab58';
 import {pondSection} from './pond-section.mjs?v=pond38';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab58';
 import {pondSurface} from './pond-surface.mjs?v=lab58';
-import {pondClues} from './pond-clues.mjs?v=lab56';
+import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab58';
+import {skillsButton} from './skills-panel.mjs?v=lab58';
 import {pick as words} from './words.mjs?v=lab55';
 import {pondWater} from './pond-water.mjs?v=lab58';
 import {fieldWork} from './pond-work.mjs?v=lab56';
@@ -384,7 +385,7 @@ function mount(){
   if(key==='outlet'){goal.set(9.5,.3,1.6);dist=6}
  }});
  const incident=routeShift({view,scene,world,visitor,play,home,ground:groundAt,route:()=>'ponds',labels:on=>{quiet=!on},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
- view.querySelector('[data-clues]').after(incident.button);incident.prepare(['ponds']);
+ view.querySelector('[data-clues]').after(incident.button,skillsButton());incident.prepare(['ponds']);
  visitor.on('mode',mode=>{caption.hidden=mode!=='orbit'});
  const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
  const chat=view.querySelector('.play-talk');

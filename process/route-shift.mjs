@@ -1,6 +1,9 @@
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab55';
-import {panelCover,clearView} from './guide-kit.mjs?v=lab56';
+import {panelCover,clearView} from './guide-kit.mjs?v=lab58';
+import {store as learnerStore} from './learner.mjs?v=lab58';
+import {openSkills} from './skills-panel.mjs?v=lab58';
+import {skills} from './skills.mjs?v=lab58';
 import {cases,caseFor,routeCases,EVIDENCE,SURE,endings} from './route-cases.mjs?v=lab58';
 
 /*
@@ -9,7 +12,7 @@ import {cases,caseFor,routeCases,EVIDENCE,SURE,endings} from './route-cases.mjs?
  be. Leaving, changing route or closing the tab keeps the case where it was.
 */
 let store=null;
-export const sharedCases=()=>store||=routeCases((()=>{try{return localStorage}catch{return null}})());
+export const sharedCases=()=>store||=routeCases(learnerStore);
 
 // Where things are, in scene metres. pins: the three places. view: camera per place.
 const PLACES={
@@ -23,7 +26,7 @@ function numberFace(n){
  g.fillStyle='#10271f';g.font='800 58px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.fillText(n,64,77);
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
 }
-export function routeShift({view,scene,visitor,play,world,camera,home,labels,route,onSkill=()=>{},ground=()=>0}){
+export function routeShift({view,scene,visitor,play,world,camera,home,labels,route,ground=()=>0}){
  const book=sharedCases(),frame=view.querySelector('.reactor-frame'),ui=document.createElement('section'),button=document.createElement('button');
  button.dataset.noi18n='';button.dataset.route='';button.setAttribute('aria-pressed','false');
  ui.className='guide route-case';ui.hidden=true;ui.dataset.noi18n='';ui.setAttribute('role','group');
@@ -121,7 +124,8 @@ export function routeShift({view,scene,visitor,play,world,camera,home,labels,rou
   if(page==='sure'){lead.textContent=pick(c.causes.find(x=>x[1])[0])+'.';ask.textContent=pick('How sure are we?|Sejauh mana kita pasti?');SURE.forEach((t,n)=>add(t,()=>sure(n),'',{n}))}
   if(page==='end'){
    lead.textContent=pick(endings[r.ending])+'. '+pick(c.sureWhy);found.hidden=false;ask.textContent=pick('Next step: |Langkah seterusnya: ')+pick(c.next);
-   add('Do it again|Ulang kes',()=>{book.again(id());order={};page='board';note='';good=null;fx.ui();view3();show();focus()},'',{again:''});add('Finish|Selesai',()=>close(),'go')
+   note='You showed: |Anda menunjukkan: '.split('|').map((t,i)=>t+Object.values(skills).map(s=>s.name.split('|')[i].toLowerCase()).join(', ')+'.').join('|');good=true;
+   add('My skills|Kemahiran saya',e=>openSkills(e.currentTarget),'',{skills:''});add('Do it again|Ulang kes',()=>{book.again(id());order={};page='board';note='';good=null;fx.ui();view3();show();focus()},'',{again:''});add('Finish|Selesai',()=>close(),'go')
   }
   if(!['board','end'].includes(page))add('Back|Kembali',()=>{page='board';note='';good=null;fx.ui();hush();view3();show();focus()},'back',{back:''});
   q('.say').textContent=note?pick(note):'';if(good===null)delete q('.say').dataset.good;else q('.say').dataset.good=good;
@@ -130,7 +134,7 @@ export function routeShift({view,scene,visitor,play,world,camera,home,labels,rou
  }
  const focus=()=>(nav.querySelector('.go')||nav.querySelector('button')||q('.body')).focus({preventScroll:true});
  function hush(){play.sound.hush();if(speaker){speaker.talk(false);speaker=null}}
- function result(ok,text,skill,why){good=ok;note=text;if(ok)fx.success();else fx.drop();if(skill)onSkill(skill,ok,{id:id(),why})}
+ function result(ok,text){good=ok;note=text;if(ok)fx.success();else fx.drop();}
  async function view3(){
   if(page==='witness'){if(held!==null)return;const a=actorOf(),p=a.g.position,at=[p.x,p.y+.6,p.z],turn=held=seat();world.hold(held,'talk');const v=await clearView(scene,a.g,at,3.2,(a.heading??0)+Math.PI+.3,.14,world.roles.map(r=>r.actor.g));
    if(held!==turn||page!=='witness'||ui.hidden)return;a.radioHeading=v.yaw-Math.PI;camera({at,dist:3.2,yaw:v.yaw,pitch:v.pitch});return}
@@ -141,25 +145,25 @@ export function routeShift({view,scene,visitor,play,world,camera,home,labels,rou
  function go(p){page=p;note='';good=null;fx.ui();hush();view3();show();focus()}
  function question(n){
   const ok=book.ask(id(),n),line=C().witness.ask[n][2];if(ok===null)return;
-  hush();result(ok,line,'evidence','witness');if(ok)page='board';speak(line);show();if(ok)focus();else q('.say').scrollIntoView({block:'nearest'})
+  hush();result(ok,line);if(ok)page='board';speak(line);show();if(ok)focus();else q('.say').scrollIntoView({block:'nearest'})
  }
  // Only a voice that is stored on this device. Otherwise the caption carries the line.
  function speak(line){
   if(!play.sound.enabled)return;const ms=pick('0|1')==='1',using=ms?play.sound.deviceVoice('ms','id'):play.sound.deviceVoice('en');if(!using)return;
   const a=actorOf();speaker=a;play.sound.say(pick(line),{using,onstart:()=>a.talk(true),onend:()=>{a.talk(false);if(speaker===a)speaker=null}})
  }
- function spot(n){const ok=book.look(id(),n);if(ok===null)return;result(ok,C().field.spots[n][2],'evidence','field');if(ok){camera(place().close);page='board'}show();if(ok)focus()}
- function slip(n){const ok=book.slip(id(),n),s=C().lab.slips[n];if(ok===null)return;fx.paper();result(ok,ok?'':s[3],'evidence','slip');show();if(ok)focus()}
- function unit(n){const ok=book.unit(id(),n);if(ok===null)return;result(ok,ok?C().lab.unitWhy:'That unit measures something else. Look at what was tested.|Unit itu mengukur perkara lain. Lihat apa yang diuji.','units','unit');if(ok)page='board';show();if(ok)focus()}
+ function spot(n){const ok=book.look(id(),n);if(ok===null)return;result(ok,C().field.spots[n][2]);if(ok){camera(place().close);page='board'}show();if(ok)focus()}
+ function slip(n){const ok=book.slip(id(),n),s=C().lab.slips[n];if(ok===null)return;fx.paper();result(ok,ok?'':s[3]);show();if(ok)focus()}
+ function unit(n){const ok=book.unit(id(),n);if(ok===null)return;result(ok,ok?C().lab.unitWhy:'That unit measures something else. Look at what was tested.|Unit itu mengukur perkara lain. Lihat apa yang diuji.');if(ok)page='board';show();if(ok)focus()}
  function cause(n){
   const r=book.conclude(id(),n),c=C().causes[n];if(r===null)return;
-  if(r==='guess'){result(false,'That is a guess for now. Find the missing evidence first.|Buat masa ini, itu tekaan. Cari dahulu bukti yang belum ada.','uncertainty','guess')}
-  else if(r==='right'){result(true,'','evidence','cause');page='sure'}
-  else result(false,c[3],'evidence','cause');
+  if(r==='guess'){result(false,'That is a guess for now. Find the missing evidence first.|Buat masa ini, itu tekaan. Cari dahulu bukti yang belum ada.')}
+  else if(r==='right'){result(true,'');page='sure'}
+  else result(false,c[3]);
   show();if(r==='right')focus()
  }
- function wait(){page='board';result(true,'Good decision. A careful scientist waits for enough evidence.|Keputusan yang baik. Saintis yang teliti menunggu bukti yang cukup.','uncertainty','wait');show();focus()}
- function sure(n){const ok=book.sure(id(),n);if(ok===null)return;result(ok,ok?'':n===0?'One lab result can still be wrong. What would make us more certain?|Satu keputusan makmal masih boleh silap. Apakah yang boleh menambah keyakinan kita?':'We have three pieces of evidence, so it is more than a guess.|Kita ada tiga bukti, jadi ini lebih daripada tekaan.','uncertainty','sure');if(ok){page='end';view3()}show();if(ok)focus()}
+ function wait(){page='board';result(true,'Good decision. A careful scientist waits for enough evidence.|Keputusan yang baik. Saintis yang teliti menunggu bukti yang cukup.');show();focus()}
+ function sure(n){const ok=book.sure(id(),n);if(ok===null)return;result(ok,ok?'':n===0?'One lab result can still be wrong. What would make us more certain?|Satu keputusan makmal masih boleh silap. Apakah yang boleh menambah keyakinan kita?':'We have three pieces of evidence, so it is more than a guess.|Kita ada tiga bukti, jadi ini lebih daripada tekaan.');if(ok){page='end';view3()}show();if(ok)focus()}
  function open(){
   if(!C())return;if(visitor.isWalking())visitor.setMode('orbit');
   view.dispatchEvent(new CustomEvent('guide-open',{detail:'route'}));

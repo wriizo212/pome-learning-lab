@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {panelCover} from './guide-kit.mjs?v=lab56';
+import {panelCover} from './guide-kit.mjs?v=lab58';
 import {lines,rising,gasRise,airRise,settle,spiral} from './plant-route.mjs?v=lab56';
 
 /*
