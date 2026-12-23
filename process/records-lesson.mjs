@@ -14,6 +14,7 @@ export function recordsLesson({evidence,notebook,contact,ui,operator,reception,p
  const find=s=>panel.querySelector(s),menu=find('.ho-choices'),message=find('.ho-status'),voice=find('.ho-voice');
  const cards=[],keys=[],project=new T.Vector3(),motion={},fingers={flat:[1,1],point:0,wrap:0};
  const pose={grip:0,aim:0,lift:0,desk:fingers};
+ const hum=play.sound.ambient('hum',{x:0,z:0},{gain:.055,freq:74,radius:1,indoor:true});hum.on=false;
  let task,phase='',elapsed=0,mask=0,slot=0,line=0,prediction,printed=false,clicked=false,response=0,right=false;
  const letter=i=>task.rows[i].name,names=()=>task.rows.map(r=>r.name);
  for(let i=0;i<2;i++){
@@ -115,15 +116,17 @@ export function recordsLesson({evidence,notebook,contact,ui,operator,reception,p
   reception.settling(true);reception.column.stand.visible=false;reset()
  }
  function close(){
+  hum.on=false;if(hum.out)play.sound.level(hum);
   if(phase==='printing')printer.move(slot,pressPose(0,motion));
   elapsed=0;hush();phase='';panel.hidden=true;printer.root.visible=false;keys.forEach(b=>b.hidden=true);
   title.textContent=original;operator.gazeX=operator.gazeY=null;reception.settling(false);ui.setAttribute('aria-label','Sample handover')
  }
  function update(dt,clock){
+  hum.on=phase==='printing'&&motion.feed>0&&motion.feed<1;if(hum.out)play.sound.level(hum);
   if(phase==='printing'){
    elapsed+=dt*(quiet.matches?2:1);pressPose(elapsed,motion);printer.move(slot,motion);
    if(!clicked&&elapsed>=.82){clicked=true;play.sound.fx.click()}
-   if(!printed&&motion.feed>0){printed=true;printer.show('SAMPLE '+letter(slot),'PRINTING')}
+   if(!printed&&motion.feed>0){printed=true;play.sound.fx.paper();printer.show('SAMPLE '+letter(slot),'PRINTING')}
    if(motion.done)finish()
   }else pressPose(0,motion);
   const {look,reach,drop,feed}=motion;

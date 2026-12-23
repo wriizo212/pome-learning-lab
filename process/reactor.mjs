@@ -1,7 +1,7 @@
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab58';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
-import {fieldShift} from './field-shift.mjs?v=lab56';
+import {fieldShift} from './field-shift.mjs?v=lab58';
 import {createAdventure} from './adventure.mjs?v=lab58';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
 import {processDetail} from './reactor-detail.mjs?v=lab58';
@@ -13,7 +13,7 @@ import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
 import {reactorScenery} from './reactor-scenery.mjs?v=lab58';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
-import {reactorPlay} from './play.mjs?v=lab57';
+import {reactorPlay} from './play.mjs?v=lab58';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';

@@ -1,4 +1,4 @@
-import {receptionStation} from './handover.mjs?v=lab55';
+import {receptionStation} from './handover.mjs?v=lab58';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
@@ -94,6 +94,10 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   finishTalk();machine.open()
  }
  spinBtn.onclick=balance;
+ // Heard only in the room: the ventilation and the centrifuge on bench 06.
+ play.sound.ambient('roar',{x:X,z:Z+3},{gain:.05,radius:30,indoor:true});
+ const whirr=play.sound.ambient('hum',{x:X-3.1,z:Z+1.48},{gain:.05,freq:92,radius:6.5,indoor:true});whirr.on=false;
+ let moving=0;
  let anchor=null,opening=0,insideLast=false,current=null,notice='',until=0,clock=0,isolated=false;
  let activated=false,nearby=false;
  const position=()=>visitor.position;
@@ -229,6 +233,7 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
   const pushed=ease((time-.4)/.32)*ease((1.12-time)/.38);
   rotor.lamp.position.x=-2.877-.007*pushed;rotor.lamp.updateMatrix();
   rotor.lamp.material.color.setHex(time<.7||time>20?0xffae41:0x53ffe0);
+  whirr.on=time>.9&&time<20;
   if(!quiet.matches&&!talking)spinner.rotation.y+=dt*12*ease(time-.88)*ease(20-time)
  }
  world.equip(operator,'bottle');
@@ -261,7 +266,10 @@ export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,ad
    if(Math.abs(q.x-X)<1.53)gap=Math.min(gap,Math.abs(q.z-Z))
   }
   const open=gap<1.37||(walking&&doorwayActive(p.x,p.z,camera.position.x,camera.position.z));
+  const swing=open&&opening<1?1:!open&&opening>0?-1:0;
+  if(swing&&swing!==moving)play.sound.at('door',X,Z,9);moving=swing;
   opening=T.MathUtils.clamp(opening+(open?dt*3.05:-dt*1.8),0,1);
+  play.sound.room(within?1-.55*opening:0);
   const slide=ease(opening);
   doors[0].position.x=-(.475+slide*.97);doors[1].position.x=.475+slide*.97;
   room.visible=within||opening>0||inside(camera.position.x,camera.position.z);

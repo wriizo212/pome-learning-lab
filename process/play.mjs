@@ -1,8 +1,9 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=lab57';
+import {createSound} from './sound.mjs?v=lab58';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
 import {createLearning} from './learn.mjs?v=lab50';
+import {levelPanel} from './sound-levels.mjs?v=lab58';
 
 /*
  Interactive play layer shared by the Mill Arcade and the main UASB simulator: walk as a
@@ -156,8 +157,11 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  /* ---------- controls bar: play and sound ---------- */
  const bar=document.createElement('div');bar.className='play-bar';bar.innerHTML='<button class="primary play-go">▶ Play as a worker</button> <button class="play-sound" aria-pressed="false">Sound off</button> <span class="play-keys">W A S D move · Shift run · Space jump · E interact / talk · F use item · Q drop · click a label to learn more</span>';
  visitor.controls.prepend(bar);const soundBtn=bar.querySelector('.play-sound');
- function setSound(on){sound.enable(on);soundBtn.setAttribute('aria-pressed',String(on));soundBtn.textContent=on?'Sound on':'Sound off'}
+ function setSound(on){sound.enable(on);soundBtn.setAttribute('aria-pressed',String(on));soundBtn.textContent=on?'Sound on':'Sound off';mixer.paint()}
  soundBtn.onclick=()=>setSound(!sound.enabled);
+ const mixer=levelPanel({sound,setSound});soundBtn.after(mixer.button);bar.append(mixer.panel);
+ // Buttons without their own effect get one quiet tick, a moment later so a real effect wins.
+ viewport.parentElement.addEventListener('click',e=>{if(e.target.closest('button,summary'))setTimeout(sound.tap,24)});
  bar.querySelector('.play-go').onclick=()=>{setSound(true);visitor.setMode('third');say('You are '+who()+'. Walk up to a worker and press E to talk.',5200)};
  const who=()=>{const r=world.roles[visitor.roleIndex()];return r.person+', '+r.name.toLowerCase()};
  learn=createLearning({viewport,bar,sound,scene,camera,visitor,key:cfg.key,trail:cfg.trail,stages:cfg.stages,say});
@@ -308,7 +312,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   if(code==='KeyQ'){drop();return}
  }
  visitor.on('key',key);
- visitor.on('step',({run,x,z})=>sound.fx.step(cfg.surface(x,z),run));
+ visitor.on('step',({run,x,z})=>sound.fx.step(sound.indoors>.4?'tile':cfg.surface(x,z),run));
  visitor.on('jump',()=>sound.fx.jump());visitor.on('land',v=>sound.fx.land(v/4));
 
  /* ---------- clickable labels, signs and objects ---------- */

@@ -227,7 +227,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab57')
+      import('./mill-gpu.mjs?v=lab58')
     ]).then(([three, assets]) => {
       const enhanced=assets.mount(three,el('plant'),touch);
       renderer.destroy();renderer=enhanced;renderer.update(modelState);renderer.spin(autoOrbit);

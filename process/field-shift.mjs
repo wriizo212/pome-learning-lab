@@ -30,21 +30,22 @@ export function fieldShift(env){
  const isField=()=>s.stage==='sample'||s.stage==='bench';
  const incident=()=>!['brief','debrief'].includes(s.stage);
  const climate=sky=>weather.set(sky,incident(),incident()&&s.index===0);
- const speech=new Audio();
- let voiceBtn=null;
+ let voiceBtn=null,speaking=false;
+ const clip=index=>voiceURL([cases[s.index].brief,cases[s.index].log,cases[s.index].meter][index].split(' • ').at(-1));
  function stopVoice(){
-  speech.pause();
+  if(speaking){speaking=false;play.sound.hush()}
   if(voiceBtn?.isConnected)voiceBtn.textContent=voiceBtn.dataset.label;
   voiceBtn=null
  }
  function listen(index,btn){
   const same=voiceBtn&&voiceBtn===btn;stopVoice();if(same)return;
-  const c=cases[s.index],text=[c.brief,c.log,c.meter][index].split(' • ').at(-1);
-  const url=voiceURL(text);if(!url)return;
-  play.sound.hush();speech.src=url.href;
+  const url=clip(index);if(!url)return;
+  if(!play.sound.enabled)play.setSound(true);
   if(btn){voiceBtn=btn;btn.dataset.label=btn.textContent;btn.textContent='Ⅱ Stop audio'}
-  speech.onended=stopVoice;
-  speech.play().catch(err=>{if(err.name!=='AbortError'){stopVoice();const o=panel.querySelector('output');if(o)o.textContent='Audio unavailable. The transcript is shown on your tablet.'}})
+  // Same path as every other voice: one speaker at a time, one level, and the next report is ready.
+  speaking=true;
+  play.sound.narrate(url,on=>{if(!on&&speaking){speaking=false;stopVoice()}},()=>{speaking=false;stopVoice();const o=panel.querySelector('output');if(o)o.textContent='Audio unavailable. The transcript is shown on your tablet.'});
+  if(index<2)play.sound.warm(clip(index+1))
  }
  function persist(){
   facility?.refreshLog();

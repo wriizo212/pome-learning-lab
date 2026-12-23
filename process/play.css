@@ -92,3 +92,10 @@
 .reactor-frame.touch:has(:is(.play-talk,.play-card):not([hidden])) .walkpad,.reactor-frame.touch:is(.using-rotor,.using-handover,:has(.optics:not([hidden]))) .walkpad{display:none!important}
 @media(max-width:620px){.reactor-frame.touch .play-actions{right:8px;bottom:8px;display:grid;gap:5px}.reactor-frame.touch .play-actions[hidden]{display:none}.reactor-frame.touch .play-actions button{min-width:54px;min-height:46px;padding:6px 9px;border-radius:14px}}
 .reactor-frame.touch:has(.walkpad:not([hidden])) .play-toast{top:98px}
+/* Loudness of voices, surroundings and actions */
+.sound-levels{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;align-items:end;padding:10px 14px;border:1px solid #3b6157;border-radius:12px;background:#102a26}
+.sound-levels[hidden]{display:none}
+.sound-levels label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px;color:#dcebe2}
+.sound-levels input{grid-column:1/-1;width:100%;height:28px;margin:0;accent-color:#c9ee84;cursor:pointer}
+.sound-levels output{font-variant-numeric:tabular-nums;color:#bfe58a}
+.sound-levels button{min-height:36px}

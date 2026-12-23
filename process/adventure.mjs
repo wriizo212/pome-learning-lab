@@ -275,7 +275,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   camera.near=.023;camera.fov=60;camera.updateProjectionMatrix();
   canvas.before(anchor);canvas.tabIndex=-1;el('view').prepend(canvas);
   (document.fullscreenElement||document.body).append(panel);
-  panel.showModal();sound.enable(!muted);sound.fx.pickup();restart();
+  panel.showModal();sound.enable(!muted);sound.room(0);sound.fx.pickup();restart();
   hud.prepare(renderer,camera,scene);pilot.prepare(renderer)
  }
  function close(){
