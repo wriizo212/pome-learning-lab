@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {mergeStatic} from './life.mjs?v=shift26';
+import {mergeStatic} from './life.mjs?v=lab58';
 
 // All coordinates are in the plant frame. One static batch per finish per pathway.
 export function processDetail(scene,recovery,world,{steel,brass,dark,teal}){

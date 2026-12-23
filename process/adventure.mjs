@@ -1,7 +1,7 @@
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import * as T from './three.module.min.js';
-import {flightWorld} from './flight-world.mjs?v=lab57';
-import {skiff} from './skiff.mjs?v=lab57';
+import {flightWorld} from './flight-world.mjs?v=lab58';
+import {skiff} from './skiff.mjs?v=lab58';
 import {pilotConsole} from './pilot.mjs?v=lab57';
 import {route,samples,tests,launch,extraLines,recorded,recapStop} from './voyage.mjs?v=lab57';
 import {points,atoms,legs,startOf,most,MicroLog} from './micro.mjs?v=lab57';
@@ -252,7 +252,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  // Built once behind the plant's loading screen, so opening the voyage and every
  // later change of view or sample finds its shaders ready.
  function build(){
-  hud??=skiff();pilot??=pilotConsole({scene,camera,panel,sound,tr,command:id=>panel.querySelector('[data-voy='+id+']')?.click()});
+  hud??=skiff(scene.environment);pilot??=pilotConsole({scene,camera,panel,sound,tr,command:id=>panel.querySelector('[data-voy='+id+']')?.click()});
   view3??=microView(scene,camera,el('models'));
   world??=flightWorld(scene,renderer,environment())
  }

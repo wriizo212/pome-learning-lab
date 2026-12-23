@@ -117,9 +117,11 @@ export function mergeStatic(group,keep=new Set()){
 export function sky(scene,{zenith=0x4d7f99,horizon=0xb7c9c0,ground=0x55624f,sunDir=new T.Vector3(-.45,.75,.5)}={}){
  const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{zen:{value:new T.Color(zenith)},hor:{value:new T.Color(horizon)},gnd:{value:new T.Color(ground)},sun:{value:sunDir.clone().normalize()}},
   vertexShader:'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform vec3 zen;uniform vec3 hor;uniform vec3 gnd;uniform vec3 sun;varying vec3 vDir;void main(){float h=vDir.y;vec3 c=h>0.?mix(hor,zen,pow(h,.55)):mix(hor,gnd,pow(-h,.4));float s=max(0.,dot(vDir,sun));c+=vec3(1.,.86,.62)*(pow(s,320.)*1.6+pow(s,8.)*.16);gl_FragColor=vec4(c,1.);}'});
+  fragmentShader:'uniform vec3 zen;uniform vec3 hor;uniform vec3 gnd;uniform vec3 sun;varying vec3 vDir;void main(){float h=vDir.y;vec3 c=h>0.?mix(hor,zen,pow(h,.55)):mix(hor,gnd,pow(-h,.4));float s=max(0.,dot(vDir,sun));c+=vec3(1.,.86,.62)*(pow(s,320.)*1.6+pow(s,8.)*.16);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'});
  const dome=new T.Mesh(new T.SphereGeometry(95,32,16),mat);dome.renderOrder=-10;dome.frustumCulled=false;scene.add(dome);
- const cloudTex=new T.CanvasTexture(canvas(128,(g,s)=>{for(let i=0;i<14;i++){const x=s*(.2+rnd()*.6),y=s*(.4+rnd()*.25),r=s*(.12+rnd()*.16);blot(g,x,y,r,'rgba(255,255,255,.55)')}}));
+ const cloudTex=new T.CanvasTexture(canvas(128,(g,s)=>{for(let i=0;i<14;i++){const x=s*(.2+rnd()*.6),y=s*(.4+rnd()*.25),r=s*(.12+rnd()*.16);blot(g,x,y,r,'rgba(255,255,255,.55)')}
+  // Keep the soft edge white. Otherwise each cloud gets a grey rim against a bright sky.
+  g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,s,s)}));
  const clouds=Array.from({length:9},(_,i)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:cloudTex,transparent:true,opacity:.75,depthWrite:false,fog:false}));const s=14+rnd()*16;sp.scale.set(s,s*.42,1);sp.userData={a:rnd()*6.28,r:55+rnd()*25,y:20+rnd()*16,sp:.004+rnd()*.004};scene.add(sp);return sp});
  return {dome,update(t){for(const c of clouds){const a=c.userData.a+t*c.userData.sp;c.position.set(Math.cos(a)*c.userData.r,c.userData.y,Math.sin(a)*c.userData.r)}}};
 }

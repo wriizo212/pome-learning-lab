@@ -5,12 +5,12 @@ import {opticalBench} from './optical-bench.mjs?v=lab51';
 import {lines} from './lab-lines.mjs?v=lab42';
 import {pick} from './words.mjs?v=lab55';
 import * as T from './three.module.min.js';
-import {labModel} from './lab-model.mjs?v=lab55';
+import {labModel} from './lab-model.mjs?v=lab58';
 import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
-export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,adventure}){
- const {root,room,doors,spinner,probes,screens,water,rotor,reception}=labModel(scene);
+export function laboratory({view,canvas,scene,world,visitor,shift,play,camera,adventure,light}){
+ const {root,room,doors,spinner,probes,screens,water,rotor,reception}=labModel(scene,light);
  const operator=world.createAnalyst();room.add(operator.g);
  operator.g.traverse(o=>o.layers.enable(2));
  scene.children.forEach(o=>{if(o.isLight)o.layers.enable(2)});

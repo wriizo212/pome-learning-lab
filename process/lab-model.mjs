@@ -7,6 +7,7 @@ import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
 import meterMesh from './instrument-mesh.mjs?v=lab42';
 import {stations,names,X,Y,Z,doorway} from './lab-plan.mjs?v=lab42';
+import {underRoof,roomShade,shadedBox,contacts} from './surfaces.mjs?v=lab58';
 
 // Batch by surface finish and room, not by object. Only doors, operator,
 // sample probes, status displays and the centrifuge rotor need live transforms.
@@ -54,12 +55,12 @@ function finish(parent,materials,partition=false){
   for(let i=0;i<position.count;i++){
    p.fromBufferAttribute(position,i).applyMatrix4(xform.matrix);ps.push(p.x,p.y,p.z);
    n.fromBufferAttribute(nrm,i).applyNormalMatrix(normal);ns.push(n.x,n.y,n.z);
-   const shade=m===2?1:1-.16*Math.max(0,-n.y)-.15*Math.max(0,1-p.y*2);
+   const shade=m===2?1:(1-.16*Math.max(0,-n.y)-.15*Math.max(0,1-p.y*2))*(partition?roomShade(p.x,p.y,p.z):1);
    cs.push(color.r*shade,color.g*shade,color.b*shade)
   }
   for(const j of geo.index.array)idx.push(j+start)
  }
- const box=(...args)=>add(unitBox,...args);
+ const box=(...args)=>add(partition&&args[7]!==2&&shadedBox(args[4],args[5],args[6])||unitBox,...args);
  const cyl=(c,x,y,z,d,h,m,rx,rz)=>add(d>=.35?precisionRing:unitCyl,c,x,y,z,d,h,d,m,rx,0,rz);
  function bake(){
   for(const [id,bin] of Object.entries(bins)){
@@ -85,6 +86,12 @@ function floorMap(){
    g.addColorStop(0,'#0a272dfc');g.addColorStop(.57,'#0a272d90');g.addColorStop(1,'#0a272d00');
    c.fillStyle=g;c.fillRect(0,0,w,h)
   }
+  // Shadows where the two stools stand (2.538, 1.52 and 3.65 in room metres).
+  for(const z of [1.52,3.65]){
+   const x=512-2.538/7.1*1024,y=512+(z-2.95)/5.89*1024;
+   const g=c.createRadialGradient(x,y,6,x,y,46);g.addColorStop(0,'#0a272de0');g.addColorStop(.45,'#0a272d88');g.addColorStop(1,'#0a272d00');
+   c.fillStyle=g;c.fillRect(x-50,y-50,100,100)
+  }
   for(let i=0;i<3;i++){
    const x=512+(i-1)*279;
    c.strokeStyle=['#167871','#946224','#175b70'][i];c.lineWidth=6;c.beginPath();c.roundRect(x-107,704,214,135,11);c.stroke();
@@ -93,12 +100,19 @@ function floorMap(){
   c.fillStyle='#216461';for(let y=125;y<590;y+=88){c.beginPath();c.moveTo(481,y);c.lineTo(512,y+30);c.lineTo(543,y);c.lineTo(543,y+14);c.lineTo(512,y+44);c.lineTo(481,y+14);c.fill()}
  })
 }
-export function labModel(scene){
+export function labModel(scene,light=null){
  const mats=[new T.MeshStandardMaterial({vertexColors:true,roughness:.64}),new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.28}),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),new T.MeshStandardMaterial({vertexColors:true,roughness:.14,transparent:true,opacity:.28,depthWrite:false,forceSinglePass:true})];
  const root=new T.Group();root.name='Water quality laboratory';root.position.set(X,Y,Z);scene.add(root);
  const group=()=>{const g=new T.Group();root.add(g);return g};
  const room=group(),shell=group(),doors=[group(),group()],probes=[],screens=[];
- const skin=finish(shell,mats),B=skin.box;
+ // Outdoor walls keep the sky reflection. Everything indoors reflects the room.
+ const skin=finish(shell,mats.map(m=>m.clone())),B=skin.box;
+ if(light){
+  Object.assign(mats[0],{envMap:light,envMapIntensity:.68,roughness:.38});
+  Object.assign(mats[1],{envMap:light,envMapIntensity:.95,metalness:.86,roughness:.27});
+  underRoof(mats[0]);underRoof(mats[1]);;
+  Object.assign(mats[3],{envMap:light,envMapIntensity:1.25,roughness:.05})
+ }
  const wall=0xa8bdb7;
  // Insulated outer envelope, weather seals, aluminium roof and horizontal rainscreen.
  B(slate,0,-.079,2.94,7.39,.15,6.08);
@@ -148,6 +162,8 @@ export function labModel(scene){
  const {box,cyl,add,bake}=finish(room,mats,true);
  const floor=panel(room,0,.008,2.95,7.1,5.89,floorMap(),Math.PI);
  floor.rotation.order='YXZ';floor.rotation.x=-Math.PI/2;floor.material.map.repeat.y=-1;floor.material.map.offset.y=1;
+ // Polished tiles: the ceiling lights glide over them as the visitor walks.
+ if(light)floor.material=underRoof(new T.MeshStandardMaterial({map:floor.material.map,color:0x9fa9a6,roughness:.24,metalness:.05,envMap:light,envMapIntensity:.8}),.3,0);
  // Shadow lines, resin splash guards and recessed luminaires.
  for(const side of [-1,1]){
   box(white,side*3.53,1.26,2.95,.045,2.45,5.8);
@@ -449,6 +465,10 @@ export function labModel(scene){
   }
  }
  bake();
+ // Every instrument sits on the bench instead of floating over it.
+ contacts(room,[...stations.flatMap(x=>[[x,.617,5.34,1.02,.44],[x+.33,.6175,5.35,.3,.28]]),
+  [-3.08,.6,1.48,.62,.98],[-3.06,.6,2.46,.5,.6],[-3.2,.6,3.44,.4,.5],[-3.017,.6,4.41,.24,1.0],
+  [3.1,.6,1.48,.58,1.18],[3.12,.613,3.64,.52,.62]],.46);
  // Draw opaque surfaces early so the GPU skips hidden plant fragments.
  // Keep normal transparent sorting for glass and contact shadows.
  function priority(group,order){

@@ -1,22 +1,23 @@
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab56';
-import {shiftWeather} from './shift-weather.mjs?v=lab42';
+import {laboratory} from './laboratory.mjs?v=lab58';
+import {shiftWeather} from './shift-weather.mjs?v=lab58';
 import {fieldShift} from './field-shift.mjs?v=lab56';
-import {createAdventure} from './adventure.mjs?v=lab57';
+import {createAdventure} from './adventure.mjs?v=lab58';
 import {frameBudget} from './frame-budget.mjs?v=shift35';
-import {processDetail} from './reactor-detail.mjs?v=mill39';
+import {processDetail} from './reactor-detail.mjs?v=lab58';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab50';
 import {warmShaders} from './warmup.mjs?v=shift26';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=shift26';
-import {windify,concrete,texture,environment,premiumSurfaces,contactShadow} from './life.mjs?v=shift26';
-import {reactorScenery} from './reactor-scenery.mjs?v=lab56';
+import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab58';
+import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
+import {reactorScenery} from './reactor-scenery.mjs?v=lab58';
 import {hdZoom,hardware} from './hd.mjs?v=mill39';
 import {reactorPlay} from './play.mjs?v=lab57';
 import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
-import {populate} from './crew.mjs?v=lab56';
+import {populate} from './crew.mjs?v=lab58';
 import {explore} from './explore.mjs?v=lab57';
 import {reactorProcess} from './reactor-flows.mjs?v=lab56';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -140,8 +141,10 @@ async function build(){
  environment(renderer,scene,{intensity:.45});
  // Premium finish: normal-mapped relief, sharper texture filtering, contact shadows under equipment.
  premiumSurfaces(scene,tier,renderer);
- for(const [cx,cz,w,d] of [[-4.55,.9,2.9,2.4],[-1.4,0,3.6,3.6],[1.8,.5,3.3,3.0],[-.4,-2.18,2.6,1.6],[3.2,-1.95,2.7,1.7],[4.75,.7,2.1,2.1]])contactShadow(scene,cx,.094,cz,w,d,.38);
- for(const [cx,cz,w,d] of [[-8.55,-.4,3.4,2],[7.55,-1.75,2.9,2.2],[8.45,1.75,2.4,2.4]])contactShadow(scene,cx,-.27,cz,w,d,.4);
+ contacts(scene,[[-4.55,.094,.9,2.9,2.4],[-1.4,.094,0,3.6,3.6],[1.8,.094,.5,3.3,3],[-.4,.094,-2.18,2.6,1.6],[3.2,.094,-1.95,2.7,1.7],[4.75,.094,.7,2.1,2.1],
+  [-8.55,-.27,-.4,3.4,2],[7.55,-.27,-1.75,2.9,2.2],[8.45,-.27,1.75,2.4,2.4]],.42);
+ // Splashes around the screen, the sampling points and the outlet mirror the sky.
+ if(tier.detail>=.7)damp(scene,[[-4.7,.096,2.25,1.5,.7,.1],[-3.35,.096,1.9,.9,.6,-.4],[1.5,.096,2.42,1.9,.6,.05],[4.75,.096,2.15,1.2,.7,.2],[-.3,.096,2.05,.8,.5,.5]],.55);
  // Fine hardware that appears only when zoomed in: bolt rings, pipe flanges, name plates.
  const flanges=[];for(const [a,b,r] of pipeSegs){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d);if(len<.45||r<.04)continue;const axis=Math.abs(d[1])>Math.abs(d[0])&&Math.abs(d[1])>Math.abs(d[2])?'y':Math.abs(d[0])>Math.abs(d[2])?'x':'z';for(const k of [.08,.92])flanges.push([a[0]+d[0]*k,a[1]+d[1]*k,a[2]+d[2]*k,r*1.45,axis])}
  const details=hardware(scene,{
@@ -243,7 +246,7 @@ async function build(){
  const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;signClock=0},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  const recovery=recoveryTrail({view,trail,glow,visitor,play,home,integrated:()=>mode.integrated,values:()=>window.values(),labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  view.querySelector('[data-command=motion]').after(tour.button,recovery.button);glow.prepare([...tour.glowList,...recovery.glowList]);
- const lab=laboratory({scene,world,view,canvas,camera,visitor,play,shift,adventure});
+ const lab=laboratory({light:roomLight(renderer),scene,world,view,canvas,camera,visitor,play,shift,adventure});
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();recovery.sync(active&&integrated);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));

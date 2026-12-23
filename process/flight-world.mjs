@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {blobShadow} from './life.mjs?v=shift26';
+import {blobShadow} from './life.mjs?v=lab58';
 
 // The far plantation is a set of crossed, alpha-tested fronds. The nearest palms
 // keep their individual 3D leaves. Each atlas tile is drawn once, never per frame.
@@ -161,7 +161,7 @@ export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details
  function enter(){
   Object.assign(old,{hemi:hemi.intensity,key:sun.intensity,rim:rim.intensity,sky:sky?.zen.value.clone(),hor:sky?.hor.value.clone(),exposure:renderer.toneMappingExposure,details:details.visible,world:scene.matrixWorldAutoUpdate});
   if(far){old.geo=far.geometry;old.mat=far.material;far.geometry=trees.geometry;far.material=trees.material}
-  if(sky){sky.zen.value.setHex(0x72b9e3);sky.hor.value.setHex(0xe2eeeb)}
+  if(sky){sky.zen.value.setHex(0x72b9e3).convertSRGBToLinear();sky.hor.value.setHex(0xe2eeeb).convertSRGBToLinear()}
   hemi.intensity=1.54;sun.intensity=3.75;rim.intensity=1.19;renderer.toneMappingExposure=1.07;
   peaks.visible=true;pool.active(true);close=tracking=false;
   budget.flight(true,false);density()

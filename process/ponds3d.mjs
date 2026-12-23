@@ -1,18 +1,18 @@
 import * as T from './three.module.min.js';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=pond38';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab58';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=shift26';
 import {frameBudget} from './frame-budget.mjs?v=shift34';
 import {warmShaders} from './warmup.mjs?v=shift26';
-import {populate} from './crew.mjs?v=lab56';
+import {populate} from './crew.mjs?v=lab58';
 import {explore} from './explore.mjs?v=lab57';
 import {pondsPlay} from './play.mjs?v=lab57';
-import {finishPlant} from './pond-detail.mjs?v=pond38';
+import {finishPlant} from './pond-detail.mjs?v=lab58';
 import {pondSection} from './pond-section.mjs?v=pond38';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=pond38';
-import {pondSurface} from './pond-surface.mjs?v=lab56';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab58';
+import {pondSurface} from './pond-surface.mjs?v=lab58';
 import {pondClues} from './pond-clues.mjs?v=lab56';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab56';
+import {pondWater} from './pond-water.mjs?v=lab58';
 import {fieldWork} from './pond-work.mjs?v=lab56';
 import {chemistryLens} from './pond-chemistry.mjs?v=pond38';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
@@ -76,8 +76,8 @@ function mount(){
  /* ---------- materials and textures ---------- */
  const TS=tier.texture;
  const grassTex=texture(grass(TS),{repeat:[70,70]});
- const groundMat=new T.MeshLambertMaterial({color:0x9baf7e,map:grassTex});
- const bankGrassTex=texture(grass(TS),{repeat:[18,1.2]}),bankGrass=new T.MeshLambertMaterial({color:0xa1b675,map:bankGrassTex});
+ const groundMat=new T.MeshLambertMaterial({color:0xe9f0cf,map:grassTex});
+ const bankGrassTex=texture(grass(TS),{repeat:[18,1.2]}),bankGrass=new T.MeshLambertMaterial({color:0xe6eebd,map:bankGrassTex});
  const gravelTex=texture(gravel(TS,'#9a8f7d'),{repeat:[40,.6]}),crestMat=mat(0xb9ad97,.95,0,{map:gravelTex,bumpMap:gravelTex,bumpScale:.03});
  const steel=mat(0x8f9a98,.4,.6),dark=mat(0x2f3534,.6,.4),yellow=mat(0xe2b03a,.5,.2),cementMat=mat(0xa49e89,.85,0,{map:texture(concrete(TS,{base:'#aaa38f',joints:4}),{repeat:[2,2]})});
  cementMat.bumpMap=cementMat.map;cementMat.bumpScale=.02;

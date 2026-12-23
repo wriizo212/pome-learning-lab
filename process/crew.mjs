@@ -6,7 +6,7 @@ import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_ST
 import {workOrder,visits,sharedSpots,turnTaking,shiftBoard,passing,givesWay} from './crew-work.mjs?v=lab56';
 import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
-import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=pond36';
+import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=lab58';
 
 // Each worker has a person behind the role (used for name tags and conversations).
 // At these jobs the worker faces the learner across a desk.

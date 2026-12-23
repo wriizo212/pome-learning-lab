@@ -1,12 +1,14 @@
-import {buildAirframe} from './airframe.mjs?v=shift29';
-import {mergeStatic} from './life.mjs?v=shift26';
+import {buildAirframe} from './airframe.mjs?v=lab58';
+import {mergeStatic} from './life.mjs?v=lab58';
 import * as T from './three.module.min.js';
 import {kit} from './molecules.mjs?v=shift29';
 
 // The instrument layer has its own depth buffer so the cockpit stays in front of cutaway walls.
-export function skiff(){
+export function skiff(sky=null){
  const deck=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,.1,2000);
  lens.position.z=1000;
+ // Paint, canopy and metal pick up the same sky as the plant below.
+ if(sky){deck.environment=sky;deck.environmentIntensity=.5}
  deck.add(new T.HemisphereLight(0xf2ffff,0x8293b1,1.85));
  const sun=new T.DirectionalLight(0xfff6d4,3);sun.position.set(-4,7,4);deck.add(sun);
  const rim=new T.DirectionalLight(0x56ffff,4);rim.position.set(4,2,-4);deck.add(rim);
