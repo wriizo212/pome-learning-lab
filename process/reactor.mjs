@@ -18,7 +18,7 @@ import * as T from './three.module.min.js';
 
 import {batchStations} from './batch.mjs';
 import {populate} from './crew.mjs?v=lab58';
-import {explore} from './explore.mjs?v=lab57';
+import {explore} from './explore.mjs?v=lab58';
 import {reactorProcess} from './reactor-flows.mjs?v=lab56';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
@@ -26,6 +26,7 @@ import {stageTour} from './stage-tour.mjs?v=lab58';
 import {recoveryTrail} from './recovery-trail.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab58';
 import {skillsButton} from './skills-panel.mjs?v=lab58';
+import {learnTools} from './toolbar.mjs?v=lab58';
 import {legend} from './molecules.mjs?v=shift41';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
@@ -242,14 +243,15 @@ async function build(){
   if(incident.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);incident.tap(ray)}
   else if(tour.active||recovery.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit)(tour.active?tour:recovery).tap(hit.object.parent.userData.id)}
   else if(!play.handleClick(u,v)){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit){const id=hit.object.parent.userData.id;if(visitor.isWalking())play.showInfo(UNIT_INFO[id]);else inspect(id)}}}drag=null};
- canvas.onwheel=e=>{e.preventDefault();zoom(Math.sign(e.deltaY)*.6)};
+ // The wheel scrolls the page until the model has been selected, so nobody gets stuck on it.
+ canvas.onwheel=e=>{if(document.activeElement!==canvas&&!document.fullscreenElement)return;e.preventDefault();zoom(Math.sign(e.deltaY)*.6)};
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
  const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;signClock=0},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  const recovery=recoveryTrail({view,trail,glow,visitor,play,home,integrated:()=>mode.integrated,values:()=>window.values(),labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  const incident=routeShift({view,scene,world,visitor,play,home,route:()=>mode.integrated?'recovery':'uasb',labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
- view.querySelector('[data-command=motion]').after(tour.button,recovery.button,incident.button,skillsButton());incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
+ learnTools(view.querySelector('.reactor-controls'),[tour.button,recovery.button,incident.button,skillsButton()]);incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
  const lab=laboratory({light:roomLight(renderer),scene,world,view,canvas,camera,visitor,play,shift,adventure});
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();recovery.sync(active&&integrated);if(!active)incident.close(false);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
