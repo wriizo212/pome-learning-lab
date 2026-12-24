@@ -3,3 +3,5 @@ tools/plant/bake/
 __pycache__/
 tools/nature/bake/
 tools/crew/bake/
+tools/scenes/dump/
+tools/scenes/out/

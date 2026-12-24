@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab67, 25 December
+- New cover pictures, drawn in Blender (Cycles) from the site's own 3D worlds with real sunlight, mist, grass and lens blur: the plant in the morning, the plant at dusk, and the crew at the sampling point. They replace the older main picture, which still showed the earlier palms and crew.
+- The full page, the easy path, Mill Arcade and the shift cases each use the picture that fits. Cases at dusk show the plant at dusk.
+- Phones download a smaller copy.
+- The pictures are illustrations, not photographs. Signs that stood in front of the crew were left out of that picture.
+- The 3D worlds are unchanged. Scripts that make the pictures are in `tools/scenes/`.
+
 ## lab66, 24 December
 - The crew is now modelled in Blender: work trousers and shirt with real folds from a cloth simulation, hi-vis vest with zip and reflective tape, collar, laced safety boots, helmet with vents and visor, ear muffs, radio, photo pass, belt pouch, and heads with a nose, ears and skin texture. The angler wears a sun hat.
 - Same skeleton as before, so walking, hands on tools, talking and blinking work as they did.
