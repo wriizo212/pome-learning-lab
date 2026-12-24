@@ -1,5 +1,5 @@
-import {buildAirframe} from './airframe.mjs?v=lab63';
-import {mergeStatic} from './life.mjs?v=lab63';
+import {buildAirframe} from './airframe.mjs?v=lab64';
+import {mergeStatic} from './life.mjs?v=lab64';
 import * as T from './three.module.min.js';
 import {kit} from './molecules.mjs?v=lab59';
 

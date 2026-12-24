@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
-import {mergeStatic} from './life.mjs?v=lab63';
+import {mergeStatic} from './life.mjs?v=lab64';
 
 // All coordinates are in the plant frame. One static batch per finish per pathway.
-export function processDetail(scene,recovery,world,{steel,brass,dark,teal,bare=true}){
+export function processDetail(scene,recovery,world,{steel,brass,dark,teal,bare=true,plain=true}){
  const base=new T.Group(),extra=new T.Group();scene.add(base);recovery.add(extra);
  const up=new T.Vector3(0,1,0),cube=new T.BoxGeometry(),rodGeo=new T.CylinderGeometry(1,1,1,12);
  const paint=new T.MeshStandardMaterial({color:0xd1992e,roughness:.52,metalness:.35});
@@ -24,14 +24,14 @@ export function processDetail(scene,recovery,world,{steel,brass,dark,teal,bare=t
   for(let j=0;j<n;j++)bar(g,j%5?steel:paint,x-.012,y+j*spacing,z+.012,j%5?.035:.069,.009,.009)
  }
  // Stainless screen teeth, stiffening crossbars and a floating oil baffle.
- for(let i=0;i<14;i++){
+ if(plain){for(let i=0;i<14;i++){
   const x=-5.38+i*.13;
   pipe(base,brass,[x,1.102,.93],[x,1.137,.93],.017);
   bar(base,dark,x,1.045,.89,.057,.014,.108).rotation.x=-.17
  }
  for(const z of [.22,.94])bar(base,steel,-4.53,.93+(z-.22)*.17,z,1.91,.047,.049);
  bar(base,teal,-3.685,.858,.91,.023,.245,1.58);
- ticks(base,-5.62,.47,1.81,11,.05);
+ ticks(base,-5.62,.47,1.81,11,.05)}
  // Sight tube on the front jamb, split inlet manifold and gas hood collars. The Blender model has its own.
  if(bare){
  for(const x of [-2.37,-.43]){
@@ -52,6 +52,7 @@ export function processDetail(scene,recovery,world,{steel,brass,dark,teal,bare=t
  pipe(base,teal,[-2.4,.57,.91],[-2.4,.57,1.39],.051);
  ring(base,steel,-2.4,.57,1.32,.073,.016,'z');
  // Air header, diffuser unions, grille and effluent tank hoops.
+ if(plain){
  pipe(base,teal,[.69,.47,-.28],[.69,.47,1.08],.041);
  pipe(base,steel,[.69,.47,-.28],[.69,1.08,-.28],.039);
  pipe(base,steel,[.69,1.08,-.28],[.69,1.08,-.42],.04);
@@ -96,15 +97,16 @@ export function processDetail(scene,recovery,world,{steel,brass,dark,teal,bare=t
   bar(extra,paint,x,.12,.506,.085,.019,.044)
  }
  pipe(extra,teal,[6.55,.34,.506],[7.25,.34,.506],.028);
- pipe(extra,teal,[7.25,.34,.506],[7.25,.34,.7],.027);
+ pipe(extra,teal,[7.25,.34,.506],[7.25,.34,.7],.027)
+ }
  // Exposed helical flight in the inspection cut-out. Feed moves to the right.
  const points=[];
  for(let i=0;i<=120;i++){
   const f=i/120,a=f*10*Math.PI;points.push(new T.Vector3((f-.5)*.74,.118*Math.cos(a),.118*Math.sin(a)))
  }
  const auger=piece(recovery,brass,5.55,.18,-3.7,new T.TubeGeometry(new T.CatmullRomCurve3(points),120,.018,5,false));
- for(const x of [5.17,5.93])ring(extra,dark,x,.18,-3.7,.143,.024,'x');
- bar(extra,teal,6.085,-.002,-3.7,.43,.036,.29).rotation.z=-.46;
+ if(plain){for(const x of [5.17,5.93])ring(extra,dark,x,.18,-3.7,.143,.024,'x');
+ bar(extra,teal,6.085,-.002,-3.7,.43,.036,.29).rotation.z=-.46}else auger.scale.set(1,.94,.94);
  const crumbs=new T.InstancedMesh(new T.DodecahedronGeometry(.034),new T.MeshStandardMaterial({color:0x754429,roughness:.98}),14);
  crumbs.frustumCulled=false;recovery.add(crumbs);
  // The operator's strokes appear as falling material only during the dump.

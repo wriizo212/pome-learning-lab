@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab64, 24 December
+- The rest of the plant is now modelled in Blender too: inlet channel with bar screen, aeration basin with diffusers and air pipes, biogas engine with an opened generator, drying bed, clarifier, blowers, storage tank, control cabin, lookout tower, guard booth and the mill behind. The integrated route has a new plate exchanger, cooling tower, oil separator, gas dome, scrubber, gas cylinders, membrane skid, sludge press and compost row.
+- Concrete, sheet steel, paint, rust and corner shading are baked into textures. Red marks a cut edge, as on the reactor.
+- Positions and sizes are unchanged, so water, molecules, tours and missions still line up. If the model cannot be downloaded, the earlier plain shapes are used.
+- The models are illustrations for learning, not engineering drawings.
+- To pay for the detail on small graphics chips: soft shadows take four reads per pixel instead of up to sixteen with the same result (all 3D pages), and each model packs its three texture maps into two.
+- The main picture was taken again.
+- Scripts that make the plant are in `tools/plant/`.
+
 ## lab63, 24 December
 - The UASB reactor is now a model made in Blender: welded plates, stiffening rings, flanges with bolts, ladder with a safety cage, guard rail, gas dome, relief valve, sampling taps, gate valve, gas hoods with rolled edges and an overflow weir. Its paint, rust, stains, steel and concrete are baked into textures. The cut edges are red, as in a workshop section model, and a clear panel shows where the water stands.
 - Sizes are unchanged, so the water, molecules, tours and missions still line up. If the model cannot be downloaded, the earlier plain shapes are used.

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {mergeStatic} from './life.mjs?v=lab63';
+import {mergeStatic} from './life.mjs?v=lab64';
 
 // UV-wrapped maintenance panels, fasteners, inspection labels and faint abrasion.
 function coating(){

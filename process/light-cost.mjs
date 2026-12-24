@@ -8,8 +8,8 @@ import * as T from './three.module.min.js';
   - the shadow is not looked up on the side facing away from the sun, which is dark anyway.
  A pixel whose surroundings are all lit or all shaded skips the rest of the shadow samples.
  The lighter tiers use the plain filter and look at five places first. High uses the soft
- filter and looks at half of its sixteen texels, set like the black squares of a chessboard,
- so that even a thin rail is met. Where any of them differ, all sixteen count as before.
+ filter: sixteen texels with set weights. The graphics chip can compare and blend four texels
+ in one read, so four reads placed between the texels give the same sum (see deepShadow).
 */
 const C=T.ShaderChunk,ROUGH='.8';
 const swap=(chunk,from,to)=>{if(!C[chunk].includes(from))return false;C[chunk]=C[chunk].replace(from,()=>to);return true};
@@ -38,19 +38,50 @@ swap('lights_fragment_begin','receiveShadow ) ? getShadow( directionalShadowMap'
  if(at>=0&&end>at)C.shadowmap_pars_fragment=chunk.slice(0,at)+chunk.slice(at,end).replace('shadow = (',()=>`float near = ${tap('dx0','dy0')} + ${tap('dx1','dy0')} + ${tap('dx0','dy1')} + ${tap('dx1','dy1')} + ${tap('0.0','0.0')};
 			if ( near < 0.5 || near > 4.5 ) shadow = near * 0.2; else shadow = (`)+chunk.slice(end)
 }
+// The soft filter for the sun, read from the depth picture itself. Weights along one axis are 1-f, 1, 1, f:
+// one read between the first pair and one between the second, in both directions.
+const softSun=`
+	#if NUM_DIR_LIGHT_SHADOWS > 0 && defined( SHADOWMAP_TYPE_PCF_SOFT )
+	float getShadow( highp sampler2DShadow shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+		vec3 at = shadowCoord.xyz / shadowCoord.w;
+		at.z += shadowBias;
+		if ( at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0 || at.z > 1.0 ) return 1.0;
+		vec2 texel = 1.0 / shadowMapSize, f = fract( at.xy * shadowMapSize + 0.5 ), base = at.xy - f * texel;
+		vec2 w0 = 2.0 - f, w1 = 1.0 + f, p0 = base + ( 1.0 / w0 - 1.0 ) * texel, p1 = base + ( f / w1 + 1.0 ) * texel;
+		float shadow = w0.x * w0.y * textureLod( shadowMap, vec3( p0, at.z ), 0.0 ) + w1.x * w0.y * textureLod( shadowMap, vec3( p1.x, p0.y, at.z ), 0.0 )
+			+ w0.x * w1.y * textureLod( shadowMap, vec3( p0.x, p1.y, at.z ), 0.0 ) + w1.x * w1.y * textureLod( shadowMap, vec3( p1, at.z ), 0.0 );
+		return mix( 1.0, shadow * ( 1.0 / 9.0 ), shadowIntensity );
+	}
+	#endif
+`;
+let deep=false;
 {
- // Named by column and row: a is one texel before, b and c are the middle two, d is one after.
- const chunk=C.shadowmap_pars_fragment,at=chunk.indexOf('shadow = (',chunk.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )')),end=chunk.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )');
- const X={a:'-dx',b:'0.0',c:'dx',d:'2.0 * dx'},Y={a:'-dy',b:'0.0',c:'dy',d:'2.0 * dy'};
- const read=list=>list.split(' ').map(n=>`float ${n} = texture2DCompare( shadowMap, uv + vec2( ${X[n[0]]}, ${Y[n[1]]} ), shadowCoord.z );`).join('\n');
- if(at>0&&end>at&&chunk.slice(at,end).split('texture2DCompare').length===17)C.shadowmap_pars_fragment=chunk.slice(0,at)+`
-${read('aa ca bb db ac cc bd dd')}
-float seen = aa + ca + bb + db + ac + cc + bd + dd;
-if ( seen < 0.5 || seen > 7.5 ) shadow = seen * 0.125; else {
-${read('ba da ab cb bc dc ad cd')}
-shadow = ( bb + cb + bc + cc + mix( ab, db, f.x ) + mix( ac, dc, f.x ) + mix( ba, bd, f.y ) + mix( ca, cd, f.y ) + mix( mix( aa, da, f.x ), mix( ad, dd, f.x ), f.y ) ) * ( 1.0 / 9.0 );
+ const own='uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];',from='float getShadow( sampler2D shadowMap',chunk=C.shadowmap_pars_fragment;
+ if(chunk.includes(own)&&chunk.includes(from)){
+  swap('shadowmap_pars_fragment',own,`#ifdef SHADOWMAP_TYPE_PCF_SOFT
+		uniform highp sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
+		#else
+		${own}
+		#endif`);
+  deep=swap('shadowmap_pars_fragment',from,softSun+from)
+ }
 }
-`+chunk.slice(end)
+// Three.js draws the shadow into a colour picture and hands that one to the shaders. The sun's
+// shadow also keeps its depth picture here, and the shaders get that one while the soft filter is on.
+// Every renderer with shadows calls deepShadow once, before its first frame.
+let drawing=false,soft=false;
+Object.defineProperty(new T.DirectionalLight().shadow.constructor.prototype,'map',{configurable:true,
+ get(){return this.kept?drawing?this.kept:this.shown:null},
+ set(target){
+  this.kept=target;if(!target)return;
+  const depth=target.depthTexture=new T.DepthTexture(target.width,target.height,T.UnsignedIntType);
+  depth.compareFunction=T.LessEqualCompare;depth.minFilter=depth.magFilter=T.LinearFilter;
+  this.shown=Object.create(target,{texture:{get:()=>soft?depth:target.texture},dispose:{value:()=>target.dispose()}})
+ }});
+export function deepShadow(renderer){
+ const map=renderer.shadowMap,draw=map.render;
+ map.render=function(...all){drawing=true;soft=deep&&map.type===T.PCFSoftShadowMap;try{return draw.apply(this,all)}finally{drawing=false}};
+ return renderer
 }
 // The shadow picture has one size only. Saying so lets the graphics chip really skip the reads above.
 swap('shadowmap_pars_fragment','unpackRGBAToDepth( texture2D( depths, uv ) )','unpackRGBAToDepth( textureLod( depths, uv, 0.0 ) )');

@@ -1,12 +1,13 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab62';
-import {populateInSteps} from './process/crew.mjs?v=lab63';
+import {populateInSteps} from './process/crew.mjs?v=lab64';
 import {explore} from './process/explore.mjs?v=lab60';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab63';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
-import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab63';
+import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab64';
+import {deepShadow} from './process/light-cost.mjs?v=lab64';
 import {arcadePlay} from './process/play.mjs?v=lab62';
 import {addWaves} from './process/molecules.mjs?v=lab59';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab60';
@@ -25,7 +26,7 @@ export async function mount(T, host, onPick) {
   await step(4);
   renderer.shadowMap.enabled=tier.shadows;
   await step(5);
-  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;deepShadow(renderer);
   await step(6);
   renderer.toneMapping=T.ACESFilmicToneMapping;
   await step(7);

@@ -14,7 +14,7 @@ import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidCl
   drying    water drains through sand and gravel to the underdrain or evaporates.
   outlet    clear water spirals to the draw-off strainer while the last flocs settle.
 */
-export function reactorProcess(scene,{bare=true,x,steel,brass,dark,teal,cement,world,isCut,tier={molecules:1,detail:1}}){
+export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,teal,cement,world,isCut,tier={molecules:1,detail:1}}){
  // Thin entire reaction paths by a repeatable slot number. Filtering by
  // output order made unrelated particles flicker when a reaction changed species.
  const C=chemistry(scene,{},1.3,{detail:tier.detail});
@@ -28,26 +28,26 @@ export function reactorProcess(scene,{bare=true,x,steel,brass,dark,teal,cement,w
 
  /* ---- extra plant hardware that the processes need ---- */
  // Hot raw POME feed from the mill clarification station.
- pipe([-6.2,1.28,1.45],[-5.45,1.28,1.45],.07,steel);pipe([-5.45,1.28,1.45],[-5.45,1.04,1.45],.07,steel);
+ if(plain){pipe([-6.2,1.28,1.45],[-5.45,1.28,1.45],.07,steel);pipe([-5.45,1.28,1.45],[-5.45,1.04,1.45],.07,steel);
  for(const px of [-6.05])pipe([px,.09,1.45],[px,1.24,1.45],.025,dark);
- add(new T.TorusGeometry(.075,.018,6,16),brass,-5.45,1.05,1.45).rotation.x=Math.PI/2;
+ add(new T.TorusGeometry(.075,.018,6,16),brass,-5.45,1.05,1.45).rotation.x=Math.PI/2}
  // Engine exhaust stack, air filter and pushrod covers.
- pipe([-1.05,1.0,-2.45],[-1.05,1.8,-2.45],.05,dark);add(new T.ConeGeometry(.09,.07,12),dark,-1.05,1.86,-2.45);
- box(-1.47,.72,-1.95,.13,.18,.22,mat(0x3d5552));for(let k=0;k<5;k++)box(-1.54,.65+k*.032,-1.95,.01,.012,.19,steel);
+ if(plain){pipe([-1.05,1.0,-2.45],[-1.05,1.8,-2.45],.05,dark);add(new T.ConeGeometry(.09,.07,12),dark,-1.05,1.86,-2.45);
+ box(-1.47,.72,-1.95,.13,.18,.22,mat(0x3d5552));for(let k=0;k<5;k++)box(-1.54,.65+k*.032,-1.95,.01,.012,.19,steel)}
  const rockers=[0,1,2,3].map(j=>box(-1+j*.2,.84,-2.2,.12,.035,.16,steel));
  // Generator cable to the mill grid pole.
  const cable=[[.42,.62,-2.42],[.62,.62,-2.95],[.62,1.42,-2.98],[.62,1.42,-3.4]];
- for(let i=1;i<cable.length;i++)pipe(cable[i-1],cable[i],.014,mat(0x161b1b,.8,0));
- pipe([.62,.09,-3.02],[.62,1.55,-3.02],.035,mat(0x7b6a52,.9,0));box(.62,1.47,-3.02,.06,.04,.42,dark);
+ if(plain){for(let i=1;i<cable.length;i++)pipe(cable[i-1],cable[i],.014,mat(0x161b1b,.8,0));
+ pipe([.62,.09,-3.02],[.62,1.55,-3.02],.035,mat(0x7b6a52,.9,0));box(.62,1.47,-3.02,.06,.04,.42,dark)}
  // Treated water discharge pipe to the drain channel.
- pipe([5.38,.34,.7],[6.15,.34,.7],.07,teal);box(6.12,.06,.7,.18,.06,.5,cement);
+ if(plain){pipe([5.38,.34,.7],[6.15,.34,.7],.07,teal);box(6.12,.06,.7,.18,.06,.5,cement)}
  // Drying-bed cake surface with shrinkage cracks.
- const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#5b3e2b';g.fillRect(0,0,256,256);
+ if(plain){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#5b3e2b';g.fillRect(0,0,256,256);
  let rs=91;const rr=()=>((rs=Math.imul(1664525,rs)+1013904223>>>0)/4294967296);
  for(let i=0;i<2600;i++){g.fillStyle=rr()>.5?'rgba(140,104,70,.25)':'rgba(30,20,12,.25)';g.fillRect(rr()*256,rr()*256,2,2)}
  g.strokeStyle='rgba(22,14,9,.85)';g.lineWidth=2.2;for(let i=0;i<34;i++){let px=rr()*256,py=rr()*256;g.beginPath();g.moveTo(px,py);for(let k=0;k<5;k++){px+=(rr()-.5)*60;py+=(rr()-.5)*60;g.lineTo(px,py)}g.stroke()}
  const crackTex=new T.CanvasTexture(cv);crackTex.colorSpace=T.SRGBColorSpace;crackTex.wrapS=crackTex.wrapT=T.RepeatWrapping;crackTex.repeat.set(2,1);
- const cakeTop=add(new T.PlaneGeometry(1.88,.9),new T.MeshStandardMaterial({map:crackTex,bumpMap:crackTex,bumpScale:.03,roughness:.97}),3.2,.458,-1.95);cakeTop.rotation.x=-Math.PI/2;
+ const cakeTop=add(new T.PlaneGeometry(1.88,.9),new T.MeshStandardMaterial({map:crackTex,bumpMap:crackTex,bumpScale:.03,roughness:.97}),3.2,.458,-1.95);cakeTop.rotation.x=-Math.PI/2}
 
  /* ---- inside the reactor: gas deflectors and the overflow gutter ---- */
  if(bare){
@@ -66,7 +66,7 @@ export function reactorProcess(scene,{bare=true,x,steel,brass,dark,teal,cement,w
   liquidSurface(scene,{x:-4.55,y:.915,z:.9,w:2.1,d:1.6,color:0x7b5a33,opacity:.9,spot:[-5.45,1.45,.45,1]}),
   liquidSurface(scene,{x,y:3.38,z:0,r:1.2,color:0x4c4a30,opacity:.78}),
   liquidSurface(scene,{x:1.8,y:.965,z:.5,w:2.55,d:2.2,color:0x7c8c5c,opacity:.85,calm:.6,rows:diffuserRows.map(r=>r)}),
-  liquidSurface(scene,{x:4.75,y:1.048,z:.7,r:.732,color:0x6fb6ab,opacity:.62,rough:.08})
+  liquidSurface(scene,{x:4.75,y:plain?1.048:1.042,z:.7,r:plain?.732:.674,color:0x6fb6ab,opacity:.62,rough:.08})
  ];
  for(const s of surfaces)s.base=s.mat.opacity;
  const volumes=[
@@ -76,7 +76,7 @@ export function reactorProcess(scene,{bare=true,x,steel,brass,dark,teal,cement,w
   liquidVolume(scene,{x,y:1.2,z:0,r:1.16,h:.62,color:0x3a2415,opacity:.34}),
   liquidVolume(scene,{x,y:1.62,z:0,r:1.15,h:.5,color:0x4a3220,opacity:.2}),
   liquidVolume(scene,{x:1.8,y:.64,z:.5,w:2.55,h:.64,d:2.2,color:0x6e7f50,opacity:.22}),
-  liquidVolume(scene,{x:4.75,y:.65,z:.7,r:.68,h:.94,color:0x78c0b5,opacity:.14})
+  liquidVolume(scene,{x:4.75,y:plain?.65:.69,z:.7,r:plain?.68:.67,h:plain?.94:.69,color:0x78c0b5,opacity:.14})
  ];
 
  /* ---- slot tables ---- */

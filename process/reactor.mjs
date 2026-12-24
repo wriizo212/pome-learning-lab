@@ -4,17 +4,18 @@ import {laboratory} from './laboratory.mjs?v=lab62';
 import {labModelInSteps} from './lab-model.mjs?v=lab60';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
 import {fieldShift} from './field-shift.mjs?v=lab62';
-import {createAdventure} from './adventure.mjs?v=lab63';
+import {createAdventure} from './adventure.mjs?v=lab64';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {processDetail} from './reactor-detail.mjs?v=lab63';
+import {processDetail} from './reactor-detail.mjs?v=lab64';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab63';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
-import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab63';
+import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab64';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab63';
-import {loadModel,finish as baked,clearPanel} from './asset.mjs?v=lab63';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab64';
+import {deepShadow} from './light-cost.mjs?v=lab64';
+import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab64';
 import {hdZoom,hardware} from './hd.mjs?v=lab60';
 import {reactorPlay} from './play.mjs?v=lab62';
 import * as T from './three.module.min.js';
@@ -24,9 +25,9 @@ import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab63';
+import {populateInSteps} from './crew.mjs?v=lab64';
 import {explore} from './explore.mjs?v=lab60';
-import {reactorProcess} from './reactor-flows.mjs?v=lab63';
+import {reactorProcess} from './reactor-flows.mjs?v=lab64';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
 import {stageTour} from './stage-tour.mjs?v=lab58';
@@ -47,13 +48,15 @@ let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove()}
 // The reactor itself is a Blender model. It downloads while the rest is built; without it the
 // plain shapes below stand in.
+// The units around it, the yard and the recovery units come as a second model.
+const plantModel=renderer?inTime(loadModel('plant1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Plant model skipped',e);return null}):null;
 const reactorModel=renderer?loadModel('uasb1',['a','b'],tierName==='high').catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
 if(renderer)await build();
 async function build(){
  const step=builder('reactor',493);view.hidden=true;await step('renderer');
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(37,1,.1,170);scene.userData.build='reactor';
  scene.background=new T.Color(0x203535);scene.fog=new T.FogExp2(0x203535,.028);
- renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;deepShadow(renderer);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
  scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,1.8));
  const sun=new T.DirectionalLight(0xffe3b5,3.4);sun.position.set(-6,11,8);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);
@@ -90,7 +93,7 @@ async function build(){
  function pipe(a,b,r,mat){pipeSegs.push([a,b,r]);const start=v(...a),end=v(...b),dir=end.clone().sub(start);const m=mesh(new T.CylinderGeometry(r,r,dir.length(),12),mat,...start.lerp(end,.5).toArray());m.quaternion.setFromUnitVectors(v(0,1,0),dir.normalize());return m}
  function run(points,r,mat){points.slice(1).forEach((p,i)=>pipe(points[i],p,r,mat))}
  const occluders=tankView();
- function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid===water?cement:liquid)}
+ function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);if(kit)return;box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid===water?cement:liquid)}
  function label(text,x,y,z,w){
   const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.scale(2,2);
   const draw=()=>{ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';put(ctx,text,256,64,480)};draw();
@@ -104,11 +107,12 @@ async function build(){
   n??=Math.max(3,Math.round(length*1.25));for(let k=0;k<n;k++)parcels.push({legs,length,r,tint:new T.Color(tint),k:k/n,speed:.5/Math.max(1,length),only})
  }
  function route(points,mat,r,tint=0xacddd2,only=0){run(points,r,mat);stream(points,r,tint,undefined,only)}
- box(0,-.41,0,200,.24,200,base).renderOrder=85;box(0,-.12,0,12.4,.42,6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
- group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
+ const plantParts=await plantModel;if(plantParts)await packMaps(renderer,plantParts.maps);const kit=plantParts&&modelKit(plantParts);
+ box(0,-.41,0,200,.24,200,base).renderOrder=85;box(0,-.12,0,kit?12.24:12.4,.42,kit?6.34:6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
+ group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);if(!kit)for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
  await step('inlet');
- group=groups[1];const x=-1.4,made=await reactorModel;
+ group=groups[1];const x=-1.4,made=await reactorModel;if(made)await packMaps(renderer,made.maps);
  const start=Math.PI*.45,arc=Math.PI*1.26;
  function jacket(y,r,h,angle,sweep,mat){return mesh(new T.CylinderGeometry(r,r,h,80,1,true,angle,sweep),mat,x,y,0)}
  if(!made){
@@ -129,27 +133,29 @@ async function build(){
  label('UASB',x,4.56,0,1.5);
  await step('uasb');
  group=groups[2];tank(1.8,.5,2.65,2.3,1.05,water);
- for(const z of [-.42,.46,1.35]){pipe([.64,1.07,z],[2.95,1.07,z],.042,steel);for(let j=0;j<6;j++)cyl(.85+j*.36,1.04,z,.095,.055,dark)}
- for(const xx of [.51,3.09]){for(const z of [-.7,.5,1.7])pipe([xx,1.05,z],[xx,1.52,z],.027,brass);pipe([xx,1.51,-.7],[xx,1.51,1.7],.027,brass)}
+ if(!kit)for(const z of [-.42,.46,1.35]){pipe([.64,1.07,z],[2.95,1.07,z],.042,steel);for(let j=0;j<6;j++)cyl(.85+j*.36,1.04,z,.095,.055,dark)}
+ if(!kit)for(const xx of [.51,3.09]){for(const z of [-.7,.5,1.7])pipe([xx,1.05,z],[xx,1.52,z],.027,brass);pipe([xx,1.51,-.7],[xx,1.51,1.7],.027,brass)}
  label('AERATION',1.8,2.12,.5,1.85);
  await step('aeration');
- group=groups[3];box(-.4,.14,-2.18,1.86,.18,.94,dark);box(-.4,.54,-2.63,1.86,.83,.07,shell);solids.push(box(-.4,.98,-2.18,1.86,.08,.94,shell),box(-.4,.55,-1.73,1.86,.82,.07,shell));for(let j=0;j<13;j++)solids.push(box(-1.19+j*.13,.58,-1.67,.057,.52,.045,steel));
- const axle=pipe([-1.14,.48,-2.16],[.31,.48,-2.16],.08,steel);for(let j=0;j<4;j++){cyl(-1+j*.2,.55,-2.2,.105,.43,teal);cyl(-1+j*.2,.79,-2.2,.113,.06,steel)}
- const rotor=cyl(.1,.5,-2.19,.25,.46,brass);rotor.rotation.z=Math.PI/2;for(let j=0;j<8;j++){const a=j*Math.PI/4;pipe([-.14,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],[.32,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],.024,dark)}
- movers.add(rotor);movers.add(axle);dynamic.push(t=>{rotor.rotation.x=t*2;axle.rotation.x=t*2});
+ group=groups[3];let rotor,axle;if(!kit){box(-.4,.14,-2.18,1.86,.18,.94,dark);box(-.4,.54,-2.63,1.86,.83,.07,shell);solids.push(box(-.4,.98,-2.18,1.86,.08,.94,shell),box(-.4,.55,-1.73,1.86,.82,.07,shell));for(let j=0;j<13;j++)solids.push(box(-1.19+j*.13,.58,-1.67,.057,.52,.045,steel));
+ axle=pipe([-1.14,.48,-2.16],[.31,.48,-2.16],.08,steel);for(let j=0;j<4;j++){cyl(-1+j*.2,.55,-2.2,.105,.43,teal);cyl(-1+j*.2,.79,-2.2,.113,.06,steel)}
+ rotor=cyl(.1,.5,-2.19,.25,.46,brass);rotor.rotation.z=Math.PI/2;for(let j=0;j<8;j++){const a=j*Math.PI/4;pipe([-.14,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],[.32,.50+Math.cos(a)*.24,-2.19+Math.sin(a)*.24],.024,dark)}
+ movers.add(rotor);movers.add(axle)}
+ else{rotor=kit.turn('rotor-D',groups[3],[-.165,.5,-2.19]);rotor.position.set(-.165,.5,-2.19);axle=rotor;movers.add(rotor)}
+ dynamic.push(t=>{rotor.rotation.x=t*2;axle.rotation.x=t*2});
  (made?stream(plantLines.gas.path,.077,0xffc94a,undefined,1):route(plantLines.gas.path,brass,.077,0xffc94a,1));label('BIOGAS ENGINE',-.4,1.62,-2.18,1.9);
- group=groups[4];tank(3.2,-1.95,2,1.03,.58,sludge);label('DRYING BED',3.2,1.1,-1.95,1.6);run([[2.95,.5,-.5],[3.1,.5,-.98],[3.1,.7,-1.95]],.07,dark);
- group=groups[5];mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7));cyl(4.75,.22,.7,.69,.16,cement);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route(plantLines.toOutlet.path,teal,.095,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
+ group=groups[4];tank(3.2,-1.95,2,1.03,.58,sludge);label('DRYING BED',3.2,1.1,-1.95,1.6);if(!kit)run([[2.95,.5,-.5],[3.1,.5,-.98],[3.1,.7,-1.95]],.07,dark);
+ group=groups[5];if(!kit){mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start,arc),cement,4.75,.58,.7);solids.push(mesh(new T.CylinderGeometry(.74,.74,1,60,1,true,start+arc,2*Math.PI-arc),cement,4.75,.58,.7));cyl(4.75,.22,.7,.69,.16,cement);pipe([4.74,.39,.7],[4.74,.94,.7],.085,teal);for(let j=0;j<6;j++)cyl(4.74,.43+j*.074,.7,.12,.026,steel);route(plantLines.toOutlet.path,teal,.095,0x9fe3d6)}else stream(plantLines.toOutlet.path,.085,0x9fe3d6);label('OUTLET',4.75,1.7,.7,1.1);
  group=groups[0];made?stream(plantLines.feed.path,.085,0x9a6a38):route(plantLines.feed.path,teal,.085,0x9a6a38);
  group=groups[1];made?stream(plantLines.overflow.path,.105,0x8f9a58):route(plantLines.overflow.path,teal,.105,0x8f9a58);
  group=groups[0];
- for(let j=0;j<11;j++){const bar=box(-5.33+j*.153,.66,1.07,.043,.69,.045,steel);bar.rotation.x=-.32}
- group=groups[2];for(let j=0;j<3;j++){const z=-.28+j*.68;pipe([.69,.47,z],[2.94,.47,z],.048,teal);for(let k=0;k<7;k++)cyl(.85+k*.31,.52,z,.073,.055,dark)}
- group=groups[4];for(let j=0;j<3;j++)box(3.2,.24+j*.087,-1.95,1.9,.075,.96,[base,cement,sludge][j]);
- pipe([2.32,.17,-1.64],[4.18,.17,-1.64],.051,teal);
+ if(!kit)for(let j=0;j<11;j++){const bar=box(-5.33+j*.153,.66,1.07,.043,.69,.045,steel);bar.rotation.x=-.32}
+ group=groups[2];if(!kit)for(let j=0;j<3;j++){const z=-.28+j*.68;pipe([.69,.47,z],[2.94,.47,z],.048,teal);for(let k=0;k<7;k++)cyl(.85+k*.31,.52,z,.073,.055,dark)}
+ group=groups[4];if(!kit)for(let j=0;j<3;j++)box(3.2,.24+j*.087,-1.95,1.9,.075,.96,[base,cement,sludge][j]);
+ if(!kit)pipe([2.32,.17,-1.64],[4.18,.17,-1.64],.051,teal);
  await step('units');
  batchStations(groups,pickables,solids,movers);
- const opened=[];if(made)fitReactor();
+ const opened=[];if(made)fitReactor();if(kit)fitPlant();
  // The merged station shells never change local transforms. Rotors remain live.
  scene.matrixAutoUpdate=false;
  for(const group of groups){
@@ -175,16 +181,23 @@ async function build(){
    if(name==='glass-glass')m.renderOrder=3;else pickables.push(m)
   }
  }
+ // The walls that come off, the red cut edges and the clear panels follow the section button.
+ function fitPlant(){
+  for(const [name,unit] of [['u0-C',0],['u0-D',0],['u2-C',2],['u2-D',2],['u3-C',3],['u3-D',3],['u4-C',4],['u4-D',4],['u5-C',5],['u5-D',5],['f0-C',0],['f2-C',2],['f3-C',3],['f3-D',3],['f4-C',4],['f5-C',5],['f5-D',5]]){
+   const m=kit.part(name,groups[unit]);pickables.push(m);if(name[0]==='f')solids.push(m)
+  }
+  for(const n of ['cut-C','cut-D'])opened.push(kit.part(n,scene));const g=kit.part('glass-glass',scene);g.castShadow=g.receiveShadow=false;g.renderOrder=3;opened.push(g)
+ }
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
  const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
  await step('crew');
- const flows=reactorProcess(scene,{bare:!made,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
+ const flows=reactorProcess(scene,{bare:!made,plain:!kit,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
  await step('flows');
- const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,kit,emit:e=>world.emit(e)});dynamic.push(scenery.update);
  await step('scenery');
  const weather=shiftWeather(scene,sun,rim,scenery,flows);dynamic.push(weather.update);
  await step('weather');
- dynamic.push(processDetail(scene,scenery.recovery,world,{bare:!made,steel,brass,dark,teal}));
+ dynamic.push(processDetail(scene,scenery.recovery,world,{bare:!made,plain:!kit,steel,brass,dark,teal}));
 
  await step('detail');
  environment(renderer,scene,{intensity:.62});
@@ -200,9 +213,9 @@ async function build(){
  // Fine hardware that appears only when zoomed in: bolt rings, pipe flanges, name plates.
  const flanges=[];for(const [a,b,r] of pipeSegs){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d);if(len<.45||r<.04)continue;const axis=Math.abs(d[1])>Math.abs(d[0])&&Math.abs(d[1])>Math.abs(d[2])?'y':Math.abs(d[0])>Math.abs(d[2])?'x':'z';for(const k of [.08,.92])flanges.push([a[0]+d[0]*k,a[1]+d[1]*k,a[2]+d[2]*k,r*1.45,axis])}
  const details=hardware(scene,{
-  rings:[...(made?[]:[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})).concat({x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018})),{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013}],
+  rings:[...(made?[]:[.43,1.5,2.6,3.68].map(y=>({x,y,z:0,r:1.3,n:56,a0:start,sweep:arc})).concat({x,y:4.15,z:0,r:.42,n:16,vertical:true,s:.014},{x,y:.38,z:0,r:1.5,n:40,vertical:true,s:.018})),...(kit?[]:[{x:4.75,y:1.09,z:.7,r:.75,n:26,a0:start,sweep:arc,vertical:true,s:.013}])],
   flanges,
-  plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,.45,.7],ry:Math.PI/2,w:.3}]});
+  plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:kit?[.2,.15,-1.757]:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,kit?.66:.45,.7],ry:Math.PI/2,w:.3}]});
  await step('hardware');
  const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
  await step('visibility');

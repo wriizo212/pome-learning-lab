@@ -1,1 +1,3 @@
 tools/uasb/bake/
+tools/plant/bake/
+__pycache__/

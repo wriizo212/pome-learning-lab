@@ -54,6 +54,54 @@ export async function loadModel(base,sets,sharp){
  return {shapes,maps:Object.fromEntries(sets.map((s,i)=>[s,maps[i]]))}
 }
 
+/*
+ Every pixel of a model reads its maps, and on a small graphics chip each read counts. The colour
+ map has a free fourth channel and a slope needs only two, so three maps fit in two without losing
+ a value: colour + roughness, and slope + shading + metal. The graphics chip copies them once while
+ the scene is built. If that fails, the three maps stay as they are.
+*/
+export async function packMaps(renderer,maps){
+ const draw=new T.ShaderMaterial({glslVersion:T.GLSL3,blending:T.NoBlending,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{a:{value:null},b:{value:null},slope:{value:false}},
+  vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'uniform sampler2D a,b;uniform bool slope;out vec4 to;void main(){ivec2 at=ivec2(gl_FragCoord.xy);vec4 p=texelFetch(a,at,0),q=texelFetch(b,at,0);to=slope?vec4(p.rg,q.r,q.b):vec4(p.rgb,q.g);}'});
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),draw),camera=new T.Camera(),pause=()=>new Promise(r=>setTimeout(r));quad.frustumCulled=false;
+ for(const set of Object.values(maps)){
+  const from=[set.color,set.normal,set.rm],{width:w,height:h}=set.color.image,made=[];
+  if(from.some(t=>t.image.width!==w||t.image.height!==h))continue;
+  try{
+   for(const t of from){t.generateMipmaps=false;t.minFilter=T.LinearFilter;renderer.initTexture(t);await pause()}
+   for(const slope of [false,true]){
+    const target=new T.WebGLRenderTarget(w,h,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:slope?1:set.color.anisotropy,colorSpace:slope?T.NoColorSpace:T.SRGBColorSpace});made.push(target);
+    draw.uniforms.a.value=slope?set.normal:set.color;draw.uniforms.b.value=set.rm;draw.uniforms.slope.value=slope;
+    const before=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(quad,camera);renderer.setRenderTarget(before);await pause()
+   }
+   for(const t of from){t.dispose();t.image.close?.()}
+   Object.assign(set,{color:made[0].texture,normal:made[1].texture,rm:null})
+  }catch(e){
+   console.warn('Maps kept apart',e);made.forEach(t=>t.dispose());
+   for(const t of from){t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true}
+  }
+ }
+ quad.geometry.dispose();draw.dispose()
+}
+
+// Gives up on a model that takes too long, so a slow connection still gets a plant.
+export const inTime=(work,ms)=>Promise.race([work,new Promise((_,no)=>setTimeout(()=>no(Error('too slow')),ms))]);
+
+// Hands out the parts of the plant model. part: a mesh where it stands. turn: the same for a
+// part that moves, with its shape measured from the point it moves about.
+export function modelKit({shapes,maps}){
+ const of={C:finish(maps.c,{repeat:37}),D:finish(maps.d,{repeat:31}),glass:clearPanel()};
+ function part(name,parent){
+  const m=new T.Mesh(shapes[name],of[name.split('-')[1]]);m.name=name;m.castShadow=m.receiveShadow=true;parent.add(m);return m
+ }
+ function turn(name,parent,[x,y,z]){
+  const g=shapes[name];if(!g.userData.moved){g.translate(-x,-y,-z);g.computeBoundingSphere();g.userData.moved=true}
+  return part(name,parent)
+ }
+ return {part,turn}
+}
+
 // Fine grain that repeats across a surface, so paint and steel stay crisp when the camera is
 // closer than the maps are sharp. rg: slope, b: roughness, a: brightness.
 let grain;
@@ -75,22 +123,29 @@ export function grainMap(size=256){
 // Shading, roughness and metal share one picture, so it is read once and not three times.
 const once=f=>f.replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*texelRoughness.b;')
  .replace('#include <aomap_fragment>',T.ShaderChunk.aomap_fragment.replace('texture2D( aoMap, vAoMapUv ).r','texelRoughness.r'));
+const packed=f=>f.replace('#include <map_fragment>','#include <map_fragment>\nvec4 second=texture2D(normalMap,vNormalMapUv);')
+ .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*sampledDiffuseColor.a;')
+ .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*second.a;')
+ .replace('#include <normal_fragment_maps>','vec2 slope=second.xy*2.-1.;normal=normalize(tbn*vec3(slope,sqrt(max(0.,1.-dot(slope,slope)))));')
+ .replace('#include <aomap_fragment>',T.ShaderChunk.aomap_fragment.replace('USE_AOMAP','USE_MAP').replace(/float ambientOcclusion = [^;]+;/,'float ambientOcclusion = second.b;'));
 export function finish(maps,{fine=true,repeat=26,metalness=.55}={}){
- const m=new T.MeshStandardMaterial({map:maps.color,normalMap:maps.normal,roughnessMap:maps.rm,metalnessMap:maps.rm,aoMap:maps.rm,roughness:1,metalness});
- m.onBeforeCompile=s=>{s.fragmentShader=once(s.fragmentShader)};m.customProgramCacheKey=()=>'once';
+ const two=!maps.rm,read=two?packed:once;
+ const m=new T.MeshStandardMaterial({map:maps.color,normalMap:maps.normal,...two?{}:{roughnessMap:maps.rm,metalnessMap:maps.rm,aoMap:maps.rm},roughness:1,metalness});
+ m.onBeforeCompile=s=>{s.fragmentShader=read(s.fragmentShader)};m.customProgramCacheKey=()=>two?'packed':'once';
  if(fine){
   const tile={value:grainMap()};
   m.onBeforeCompile=s=>{
    s.uniforms.grainMap=tile;
-   s.fragmentShader=once(s.fragmentShader).replace('#include <common>','#include <common>\nuniform sampler2D grainMap;')
+   s.fragmentShader=read(s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D grainMap;')
     .replace('#include <map_fragment>',`#include <map_fragment>
-     vec4 grain=texture2D(grainMap,vMapUv*${repeat.toFixed(1)})*2.-1.;grain*=1.-smoothstep(3.,8.5,length(vViewPosition));
+     vec2 fine=vMapUv*${repeat.toFixed(1)},fineX=dFdx(fine),fineY=dFdy(fine);float close=1.-smoothstep(3.,8.5,length(vViewPosition));
+     vec4 grain=vec4(0.);if(close>0.)grain=(textureGrad(grainMap,fine,fineX,fineY)*2.-1.)*close;
      diffuseColor.rgb*=1.+grain.a*.16;`)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+grain.b*.12,.04,1.);')
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-     normal=normalize(normal+tbn*vec3(grain.rg*.2,0.));`)
+     normal=normalize(normal+tbn*vec3(grain.rg*.2,0.));`))
   };
-  m.customProgramCacheKey=()=>'grain'+repeat
+  m.customProgramCacheKey=()=>'grain'+repeat+(two?'packed':'')
  }
  return m
 }
