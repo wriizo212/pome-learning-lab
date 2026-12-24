@@ -45,7 +45,9 @@ export function pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,
     float px=length(fwidth(p));
     #if REACH==4
      vec2 vel=vec2(.09*sin(p.y*1.3),-1.);
-     float sd=abs(p.x-bank.x)-bank.z;
+     // The water has cut its own edge: bays, points and small bites.
+     float side=sign(p.x-bank.x)*3.1;
+     float sd=abs(p.x-bank.x)-bank.z+.05+.42*ns(vec2(side,p.y*.55)).x+.16*ns(vec2(side+5.,p.y*1.9)).x+.05*ns(p*7.).x;
     #else
      vec2 a=p-ports.xy,b=p-ports.zw;
      vec2 vel=a/(dot(a,a)+.06)-b/(dot(b,b)+.06);
@@ -137,6 +139,17 @@ export function pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,
     float foam=smoothstep(.5,.78,turbulence*.5+cells*.72-.07)*min(1.,turbulence*2.2);
     foam=max(foam,shoreFoam*.86);
     diffuseColor.rgb=mix(diffuseColor.rgb,froth*(.6+.5*speck),foam*.88);
+    #if REACH==4
+     // Above the waterline lies wet mud with grit in it.
+     float dry=smoothstep(-.05,.03,sd);
+     vec3 beach=mix(vec3(.105,.066,.036),vec3(.21,.135,.078),smoothstep(.02,.34,sd))*(.72+.5*ns(p*23.).x);
+     diffuseColor.rgb=mix(diffuseColor.rgb,beach,dry);diffuseColor.a=mix(diffuseColor.a,1.,dry);foam*=1.-dry;
+    #else
+     const float dry=0.;
+    #endif
+    // Foam close up is made of bubbles: bright rims, thin middles.
+    if(foam>.04&&px<.03){vec2 bp=(mixer<.5?pa:pb)*17.,bi=floor(bp),bf=fract(bp);float near=9.,next=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 o=vec2(i,j),c=o+.5+.42*sin(6.283*vec2(hs(bi+o),hs(bi+o+9.7)))-bf;float r=dot(c,c);if(r<near){next=near;near=r;}else next=min(next,r);}
+     float rim=1.-smoothstep(.02,.20,sqrt(next)-sqrt(near));diffuseColor.rgb*=mix(1.,.80+.42*rim,foam*(1.-smoothstep(.015,.03,px)));}
     vec2 cell=p*3.6;
     float ring=0.;
     if(rainStrength>.001){
@@ -148,17 +161,17 @@ export function pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,
      diffuseColor.rgb+=ring*.09;
     }
     vec2 tilt=slope*(roughen*(1.-.55*film*(REACH==1?1.:.5))+turbulence*.35+rainStrength*.3)*.17+local*.13;
-    tilt*=1.-.75*foam;
+    tilt*=(1.-.75*foam)*(1.-dry);
    `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-    roughnessFactor=mix(roughnessFactor+(REACH==1?.38:.12)*film,.86,max(foam,shallow*.35));
+    roughnessFactor=mix(roughnessFactor+(REACH==1?.38:.12)*film,.86,max(max(foam,shallow*.35),dry*.62));
    `).replace('#include <normal_fragment_maps>',`
     vec3 up=normalize(vec3(-tilt.x,1.,-tilt.y)+vec3(fract(cell).x-.5,0.,fract(cell).y-.5)*ring);
     normal=normalize(mat3(viewMatrix)*up);
     float facing=clamp(1.-dot(normalize(vViewPosition),normal),.0,1.);
     float skyward=facing*facing*facing;
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.57,.64),skyward*(REACH==1?.26:.5)*(1.-foam)*(1.-.5*shallow));`);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.57,.64),skyward*(REACH==1?.26:.5)*(1.-foam)*(1.-dry)*(1.-.5*shallow));`);
   };
-  m.customProgramCacheKey=()=>'pond-current-3-'+stage;
+  m.customProgramCacheKey=()=>'pond-current-4-'+stage;
  }
  for(const [i,p] of ponds.entries()){current(p.surf.material,i+1);p.surf.renderOrder=1}
  current(riverMat,4);current(trapTop.material,0);

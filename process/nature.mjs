@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {windify} from './life.mjs?v=lab64';
-import {readGlb,picture} from './asset.mjs?v=lab66';
+import {readGlb,picture} from './asset.mjs?v=lab70';
 
 /*
  Living things and ground, modelled and rendered in Blender, shared by the ponds, the UASB plant
@@ -83,7 +83,7 @@ function palm(shapes,level,{height=TALL,seed=3,bunches=4}={}){
   const m=new T.Matrix4(),e=new T.Euler();pieces.push(placed(shapes.trunk,m.makeScale(1,k,1),1));
   for(let b=0;b<bunches;b++){const a=b*2*Math.PI/bunches+.5,z=1.12+rnd()*.3;m.compose(new T.Vector3(Math.sin(a)*.27,height-.17-rnd()*.05,Math.cos(a)*.27),new T.Quaternion().setFromEuler(e.set(.5*Math.cos(a),rnd()*6,-.5*Math.sin(a))),new T.Vector3(z,z,z));pieces.push(placed(shapes[b%3===1?'unripe':'ripe'],m,2,[.9,.9,.9]))}
  }
- return join(pieces)
+ const made=join(pieces);made.boundingSphere.radius+=1.9;/* room for the tall ones */return made
 }
 
 /*
@@ -100,7 +100,30 @@ function clump(name,w,h,cards=2){
 
 // Leaves: the edge of a small copy is rescued by raising its cover with the mip level; light from
 // behind shines through; ground light replaces the reflections a leaf hardly shows.
-function leafMaterial(map,{strength=.02,base=1.2,cut=.42,tone=1}={}){
+/*
+ No two palms alike, at no cost: the vertex shader reads where a palm stands and from that gives it a
+ height (young, grown or old), a slightly different crown and its own green. Works for every level
+ of detail and for the shadow picture. TALL is the height the shape was modelled at.
+*/
+const GROW=`
+ #ifdef USE_INSTANCING
+ {
+  float who=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453),other=fract(who*17.31+.37);
+  float more=who<.17?-1.72+.5*other:who>.80?.75+1.05*other:-.32+.85*other;
+  float crown=who<.17?.80:who>.80?.94+.1*other:.9+.18*other,ends=max(smoothstep(0.,1.55,position.y),smoothstep(.42,.6,length(position.xz)));
+  transformed.xz*=mix(1.,crown,smoothstep(.42,.9,length(position.xz)));
+  transformed.y=max(.03,transformed.y+more*ends);
+ }
+ #endif`;
+const TINT=`
+ #ifdef USE_INSTANCING
+ {float who=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453),hue=fract(who*31.7);vColor.rgb*=mix(vec3(1.13,1.03,.80),vec3(.84,.98,1.03),hue)*(.90+.18*fract(who*7.3));}
+ #endif`;
+const differ=(m,leaves)=>{const before=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+GROW);if(leaves)s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>'+TINT)};m.customProgramCacheKey=()=>key+'|differ';return m};
+// The same change for the shadow: only leaves are cut out, a trunk is solid.
+function shade(map){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.42,side:T.DoubleSide});
+ m.onBeforeCompile=s=>{s.vertexShader='varying float trunk;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntrunk=step(length(position.xz),.42)*step(position.y,2.2);'+GROW);s.fragmentShader='varying float trunk;\n'+s.fragmentShader.replace('#include <map_fragment>','if(trunk<.5){\n#include <map_fragment>\n}')};m.customProgramCacheKey=()=>'palm-shade';return m}
+function leafMaterial(map,{strength=.02,base=1.2,cut=.42,tone=1,vary=false}={}){
  const m=windify(new T.MeshLambertMaterial({map,color:new T.Color(tone,tone,tone),side:T.DoubleSide,alphaTest:cut,vertexColors:true}),{strength,base}),sway=m.onBeforeCompile;
  m.onBeforeCompile=s=>{sway(s);
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`vec4 leafColor=texture2D(map,vMapUv);
@@ -114,7 +137,7 @@ function leafMaterial(map,{strength=.02,base=1.2,cut=.42,tone=1}={}){
    outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.12,.135,.045)*(.35+behind);
   #endif
   #include <opaque_fragment>`)};
- m.customProgramCacheKey=()=>'leaf'+strength+'_'+base;return m
+ m.customProgramCacheKey=()=>'leaf'+strength+'_'+base;if(vary){differ(m,true);m.userData.depth=shade(map)}return m
 }
 
 function kit({shapes,leaf,colour,slope,view,soil,sharp}){
@@ -123,9 +146,9 @@ function kit({shapes,leaf,colour,slope,view,soil,sharp}){
  const foliage=(o={})=>{const k=JSON.stringify(o);if(!leaves.has(k))leaves.set(k,leafMaterial(leaf,o));return leaves.get(k)};
  const shape=name=>{if(!plain[name]){const s=shapes[name],g=plain[name]=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(s.position,3));g.setAttribute('normal',new T.BufferAttribute(s.normal,3));g.setAttribute('uv',new T.BufferAttribute(s.uv,2));g.setIndex(new T.BufferAttribute(s.index,1));g.computeBoundingSphere()}return plain[name]};
  const once=(key,make)=>{if(!geometry.has(key))geometry.set(key,make());return geometry.get(key)};
- return {sharp,shape,solid,leaf,
+ const own={};return {sharp,shape,solid,leaf,
   palm:(level,o)=>once('palm'+level+JSON.stringify(o||{}),()=>palm(shapes,level,o)),
-  palmMaterial:(level,o)=>level?foliage(o):[foliage(o),solid,fruit],
+  palmMaterial:(level,o)=>{if(level)return foliage(o);if(!o?.vary)return [foliage(o),solid,fruit];own.solid??=differ(solid.clone());own.fruit??=differ(fruit.clone());return [foliage(o),own.solid,own.fruit]},
   clump:(name,w,h,cards)=>once([name,w,h,cards].join(),()=>clump(name,w,h,cards)),
   foliage,
   // Sunlit soil is brighter than its picture, which was taken under an even sky.

@@ -13,12 +13,14 @@ import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
 import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab64';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {loadNature} from './nature.mjs?v=lab66';
-import {loadPeople,peopleKit} from './people.mjs?v=lab66';
-import {crownLOD} from './pond-grove.mjs?v=lab65';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab65';
+import {loadNature} from './nature.mjs?v=lab70';
+import {loadPeople,peopleKit} from './people.mjs?v=lab70';
+import {signs} from './signs.mjs?v=lab70';
+import {aged,damp as soaked} from './surface.mjs?v=lab70';
+import {crownLOD} from './pond-grove.mjs?v=lab70';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
-import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab66';
+import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
 import {hdZoom,hardware} from './hd.mjs?v=lab60';
 import {reactorPlay} from './play.mjs?v=lab62';
 import * as T from './three.module.min.js';
@@ -28,7 +30,7 @@ import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab66';
+import {populateInSteps} from './crew.mjs?v=lab70';
 import {explore} from './explore.mjs?v=lab60';
 import {reactorProcess} from './reactor-flows.mjs?v=lab64';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -291,27 +293,8 @@ async function build(){
  const trail=trails(scene,camera),glow=partGlow(scene),shiftView=viewShift(camera);
  await step('glow');
  // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
- const signs=[];scene.traverse(o=>{if(o.isSprite&&o.userData.info&&o.userData.npc===undefined&&o.scale.x>.4&&o.material.map?.image?.width>400){o.matrixAutoUpdate=true;signs.push({o,w:o.scale.x,ratio:o.scale.y/o.scale.x,at:new T.Vector3(),shown:true})}});
- let signsOn=true,signClock=0;const sp=new T.Vector3();
- function readSigns(dt,walking){
-  signClock-=dt;const check=signClock<=0;if(check)signClock=.18;
-  const taken=[],unit=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,h);
-  for(const s of signs){s.o.getWorldPosition(s.at);s.d=s.at.distanceTo(camera.position)}
-  if(check)signs.sort((a,b)=>a.d-b.d);
-  for(const s of signs){
-   // 22 px of sign height keeps the lettering at about 10 px or more.
-   const want=Math.min(s.w*(walking?1:3.4),Math.max(22*unit*s.d/s.ratio,Math.min(s.w,s.d*.2)));
-   s.o.scale.set(want,want*s.ratio,1);
-   if(!check)continue;
-   let on=signsOn;
-   if(on&&!walking){
-    sp.copy(s.at).project(camera);const px=want/unit/s.d,py=px*s.ratio,cx=(sp.x+1)/2*w,cy=(1-sp.y)/2*h;
-    const r=[cx-px/2,cy-py/2,cx+px/2,cy+py/2];
-    on=!taken.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);if(on)taken.push(r)
-   }
-   s.o.material.visible=on
-  }
- }
+ const board=signs({scene,camera});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn,walking});
+ {const old={floor:-.28,dirt:.42,moss:.3,runs:.55};if(kit)kit.finishes.forEach(m=>aged(m,{...old,rust:.42,pools:.3}));aged(cement,{...old,pools:.3});aged(steel,{...old,rust:.6});aged(shell,{...old,rust:.5})}
  await step('signs');
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
  await step('adventure');
@@ -327,11 +310,11 @@ async function build(){
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});
  await step('shift');
- const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;signClock=0},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ const tour=stageTour({view,trail,glow,visitor,play,chem:flows.chem,integrated:()=>mode.integrated,home,labels:on=>{signsOn=on;board.soon()},isPaused:()=>paused,setPaused(v){paused=v;updateMotion()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  await step('tour');
- const recovery=recoveryTrail({view,trail,glow,visitor,play,home,integrated:()=>mode.integrated,values:()=>window.values(),labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ const recovery=recoveryTrail({view,trail,glow,visitor,play,home,integrated:()=>mode.integrated,values:()=>window.values(),labels:on=>{signsOn=on;board.soon()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  await step('recovery');
- const incident=routeShift({view,scene,world,visitor,play,home,route:()=>mode.integrated?'recovery':'uasb',labels:on=>{signsOn=on;signClock=0},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ const incident=routeShift({view,scene,world,visitor,play,home,route:()=>mode.integrated?'recovery':'uasb',labels:on=>{signsOn=on;board.soon()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  await step('incident');
  learnTools(view.querySelector('.reactor-controls'),[tour.button,recovery.button,incident.button,skillsButton()]);incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
  await step('glow2');
@@ -437,7 +420,7 @@ async function build(){
  focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
- const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover||incident.cover,w,h,dt);incident.step(t,camera);if(!lab.isolated)readSigns(dt,walking);trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
+ const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover||incident.cover,w,h,dt);incident.step(t,camera);if(!lab.isolated)readSigns(dt,walking);soaked.value=0;trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
@@ -445,5 +428,5 @@ async function build(){
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false;stopped(panel,'lost',document.querySelector('[data-option="2"]')?.classList.contains('active')?'#recovery':'#uasb')});requestAnimationFrame(frame);
  window.pomeStage={station:lab.station};
- if(new URLSearchParams(location.search).has('debug'))window.__pome={adventure,tour,recovery,incident,trail,glow,signs,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={adventure,tour,recovery,incident,trail,glow,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

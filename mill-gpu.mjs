@@ -1,19 +1,22 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab62';
-import {populateInSteps} from './process/crew.mjs?v=lab66';
+import {populateInSteps} from './process/crew.mjs?v=lab70';
 import {explore} from './process/explore.mjs?v=lab60';
 import {tidyTools} from './process/toolbar.mjs?v=lab68';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab65';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab70';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
 import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab64';
-import {loadNature} from './process/nature.mjs?v=lab66';
-import {loadPeople,peopleKit} from './process/people.mjs?v=lab66';
-import {crownLOD} from './process/pond-grove.mjs?v=lab65';
-import {inTime} from './process/asset.mjs?v=lab66';
+import {loadNature} from './process/nature.mjs?v=lab70';
+import {loadPeople,peopleKit} from './process/people.mjs?v=lab70';
+import {crownLOD} from './process/pond-grove.mjs?v=lab70';
+import {inTime} from './process/asset.mjs?v=lab70';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
 import {arcadePlay} from './process/play.mjs?v=lab62';
+import {river,wakes} from './process/river.mjs?v=lab70';
+import {signs} from './process/signs.mjs?v=lab70';
+import {aged,weather} from './process/surface.mjs?v=lab70';
 import {addWaves} from './process/molecules.mjs?v=lab59';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab60';
 import {frameBudget} from './process/frame-budget.mjs?v=lab59';
@@ -21,7 +24,7 @@ import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab63
 import {builder} from './process/build-steps.mjs?v=lab60';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
-import {gameView} from './process/game-view.mjs?v=lab69';
+import {gameView} from './process/game-view.mjs?v=lab70';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {
@@ -111,7 +114,7 @@ export async function mount(T, host, onPick) {
   box(0,-.65,0,16,.65,12,soil);box(0,.009,1.25,15,.024,.86,gravel);box(-5.7,.009,-1,.8,.026,5.4,gravel);
   // Realistic oil palms along the back of the board (instanced, sway in the wind).
   await step(59);
-  const palmRow=N?new T.InstancedMesh(N.palm(0,{height:3,seed:5}),N.palmMaterial(0,{tone:.8}),13):new T.InstancedMesh(oilPalm({fronds:30,leaflets:22,height:2.3,seed:5,bunches:3}),palmMaterial(.022),13),pr=new T.Object3D();
+  const palmRow=N?new T.InstancedMesh(N.palm(0,{height:3,seed:5}),N.palmMaterial(0,{tone:.8,vary:true}),13):new T.InstancedMesh(oilPalm({fronds:30,leaflets:22,height:2.3,seed:5,bunches:3}),palmMaterial(.022),13),pr=new T.Object3D();
   await step(60);
   for(let i=0;i<13;i++){pr.position.set(-7+i*1.16,0,-5.1+random()*.45);pr.rotation.set((random()-.5)*.05,random()*6.28,(random()-.5)*.05);pr.scale.setScalar((.85+random()*.35)*(N?.72:1));pr.updateMatrix();palmRow.setMatrixAt(i,pr.matrix)}
   await step(61);
@@ -179,7 +182,7 @@ export async function mount(T, host, onPick) {
   await step(93);
   for(let i=0;i<4;i++){const m=mesh(new T.SphereGeometry(.45,16,9),compost,-3.8+i*.8,.22,2.55);m.scale.set(1,.64,1.3);}
   await step(94);
-  unit('river',2,.24,4.75);covers.add(water(0,.09,4.75,15.9,1.9,0x436e64));box(0,.024,4.75,15.9,.034,1.86,gravel);for(let i=0;i<23;i++){const rock=cyl(-7+i*.64,.048,4.38+random()*.8,.1,.15,.07,concrete,7);rock.rotation.y=random()*6}
+  const stones=[];unit('river',2,.24,4.75);covers.add(water(0,.09,4.75,15.9,1.9,0x436e64));box(0,.024,4.75,15.9,.034,1.86,gravel);for(let i=0;i<23;i++){const rock=cyl(-7+i*.64,.048,4.38+random()*.8,.1,.15,.07,concrete,7);rock.rotation.y=random()*6;stones.push([rock.position.x,.104,rock.position.z,.155])}
   await step(95);
   line([[4.52,.39,-.35],[5.2,.39,-.35],[5.2,.39,4.05],[5.2,.19,4.05]],.09,steel);
   // Finite shadow-catching ground beneath the landscaped exhibit.
@@ -247,9 +250,9 @@ export async function mount(T, host, onPick) {
   const switchSection=()=>{cut=!cut;for(const m of covers)m.visible=!cut;section.setAttribute('aria-pressed',String(cut));budget.refreshShadows()};section.onclick=switchSection;
   await step(142);
   const world=await populateInSteps(step,scene,{steel,brass,cement:concrete,dark,base:gravel,nature:N,people:await peopleKit(renderer,coming)},true);
-  const groves=N?[crownLOD(scene,palmRow,N.palm(1,{height:3,seed:5}),N.palmMaterial(1,{tone:.8}),true),...(world.harvestPalms?[crownLOD(scene,world.harvestPalms,N.palm(1,{height:2.6,seed:5}),N.palmMaterial(1,{tone:.78}),true)]:[])]:[];
+  const groves=N?[crownLOD(scene,palmRow,N.palm(1,{height:3,seed:5}),N.palmMaterial(1,{tone:.8,vary:true}),true),...(world.harvestPalms?[crownLOD(scene,world.harvestPalms,N.palm(1,{height:2.6,seed:5}),N.palmMaterial(1,{tone:.78}),true)]:[])]:[];
   await step(143);
-  let polluted=false;
+  let polluted=false,foul=0;
   await step(144);
   const flows=arcadeProcess(scene,{world,isCut:()=>cut,isPond:()=>pond.visible,isPolluted:()=>polluted,tier});
   await step(145);
@@ -273,9 +276,11 @@ export async function mount(T, host, onPick) {
   const ripples=rippleNormal(256);ripples.repeat.set(4,4);
   await step(156);
   for(const m of waters){m.material.normalMap=ripples;m.material.normalScale=new T.Vector2(.35,.35);m.material.roughness=.08;m.material.metalness=.05;m.material.needsUpdate=true}
+  const stream=river(waters.at(-1).material,{middle:4.75,half:.95,pace:.42,scale:.62,posts:[[-3.38,4.2,.07],[-2.62,4.2,.07],[-3.38,5.3,.07],[-2.62,5.3,.07]]});wakes(scene,stones,stream);
+  {const old={dirt:.55,moss:.35,runs:.6};aged(concrete,{...old,pools:.6});aged(steel,{...old,rust:.75});aged(teal,{...old,rust:.7});aged(roof,{...old,rust:.9,floor:1});aged(gravel,{dirt:.3,moss:.2,runs:0,pools:.8})}
   // Water ripples run on the GPU (no per-frame CPU work).
   await step(158);
-  waters.forEach((m,i)=>addWaves(m.material,i===0?{spot:[-4.85,-.1,.6,1],calm:.2}:m.position.z>4?{amp:.7,calm:.2}:Math.abs(m.position.x-3)<.1?{calm:.5,rows:[-.91,-.35,.19]}:{calm:.3}));
+  waters.slice(0,-1).forEach((m,i)=>addWaves(m.material,i===0?{spot:[-4.85,-.1,.6,1],calm:.2}:Math.abs(m.position.x-3)<.1?{calm:.5,rows:[-.91,-.35,.19]}:{calm:.3}));
   await step(159);
   const flanges=[];for(const [a,b,r] of pipeSegs){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],len=Math.hypot(...d);if(len<.45||r<.04)continue;const axis=Math.abs(d[1])>Math.abs(d[0])&&Math.abs(d[1])>Math.abs(d[2])?'y':Math.abs(d[0])>Math.abs(d[2])?'x':'z';for(const k of [.1,.9])flanges.push([a[0]+d[0]*k,a[1]+d[1]*k,a[2]+d[2]*k,r*1.45,axis])}
   await step(160);
@@ -326,7 +331,7 @@ export async function mount(T, host, onPick) {
   await step(187);
   canvas.addEventListener('pointermove',e=>{if(games?.active||!roles.active||e.buttons||visitor.isWalking())return;const r=canvas.getBoundingClientRect(),id=roles.hit((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);roles.hover(id);if(id)canvas.style.cursor='pointer'});
   await step(188);
-  games=gameView({renderer,scene,canvas,viewport,tier:()=>tier,emit:word=>{if(word==='ready'){if(visitor.isWalking())visitor.stop();wrapper.classList.add('in-world')}onPick('spot:'+word)},back(){wrapper.classList.remove('in-world');budget.refreshShadows();renderer.shadowMap.needsUpdate=true}});
+  games=gameView({nature:N,folk:()=>{const all=[];scene.traverse(o=>{if(o.name==='person'&&o.levels)all.push(o)});return all},renderer,scene,canvas,viewport,tier:()=>tier,emit:word=>{if(word==='ready'){if(visitor.isWalking())visitor.stop();wrapper.classList.add('in-world')}onPick('spot:'+word)},back(){wrapper.classList.remove('in-world');budget.refreshShadows();renderer.shadowMap.needsUpdate=true}});
   if(window.__arcade)Object.assign(window.__arcade,{roles,games});
   // Compile every shader now (hidden units too) so nothing stalls when it first appears.
   await step(190);
@@ -339,14 +344,14 @@ export async function mount(T, host, onPick) {
   wrapper.querySelector('.hand-start').addEventListener('click',()=>window.stopCamera?.(true),true);
   await step(192);
   window.addEventListener('pome-quiz-camera',()=>visitor.stop());
-  let visible=false;const center=new T.Vector3(0,.5,0);
+  const board=signs({scene,camera,limit:2.6,tall:19});let visible=false;const center=new T.Vector3(0,.5,0);
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting});observer.observe(wrapper);
   function draw(now){
     frame=requestAnimationFrame(draw);if(document.hidden||!visible||!wrapper.clientWidth){budget.idle();return}budget.tick(now);
     const dt=Math.min(.08,(now-previous)/1000);previous=now;
     if(games.active){const w=viewport.clientWidth,h=viewport.clientHeight;if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);if(spin)games.rotate(dt*.1,0);games.frame(dt,w/h,paused);budget.end();return}
     if(!paused&&!reduced){time+=dt;if(spin)yaw+=dt*.18;fan.rotation.y+=dt*4;}
-    const w=viewport.clientWidth,h=viewport.clientHeight;world.animate(time);weatherFx.update(dt,time);hudUpdate(dt,time);scenery.update(time);extras.update(time);siteDetail.update(time);outer.update(time);roles.update(dt);flows.update(time);play.update(dt);ripples.offset.set(time*.03,time*.05);
+    const w=viewport.clientWidth,h=viewport.clientHeight;world.animate(time);weatherFx.update(dt,time);hudUpdate(dt,time);scenery.update(time);extras.update(time);siteDetail.update(time);outer.update(time);roles.update(dt);flows.update(time);weather(dt,weatherFx.storm);foul+=((polluted?1:0)-foul)*(1-Math.exp(-dt*1.6));stream.murk=foul;stream.rain=weatherFx.storm;play.update(dt);ripples.offset.set(time*.03,time*.05);
     if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
     camera.aspect=w/h;camera.updateProjectionMatrix();const radius=distance*Math.max(1,1.25/camera.aspect);
     const ck=1-Math.exp(-dt*7);sy+=(yaw-sy)*ck;sp+=(pitch-sp)*ck;sd+=(distance-sd)*ck;const rr=sd*Math.max(1,1.25/camera.aspect);
@@ -354,7 +359,7 @@ export async function mount(T, host, onPick) {
     hd.update(walking?0:distance,walking?camera.position:center);
     marker.visible=Boolean(targets[stage])&&!roles.active;if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
     if(groves.length){camera.updateMatrixWorld();for(const g of groves)g(camera,false)}
-    renderer.render(scene,camera);budget.end();
+    board.update(dt,{w,h,walking,on:!roles.active});renderer.render(scene,camera);budget.end();
   }
   renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{
     // Draw everything once, very small: hidden units and those outside the view too. The first
@@ -368,5 +373,5 @@ export async function mount(T, host, onPick) {
   swatch.style.cssText='display:grid;gap:8px;width:360px';
   document.fonts?.ready.then(()=>rehearsePaint(wrapper,[swatch,swatch])).catch(()=>{});
   canvas.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(frame);canvas.style.visibility='hidden';visitor.stop();stopped(wrapper,'lost','#arcade')});
-  return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('play3d'in s)games.set(s.play3d);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset(){games.active?games.reset():reset()},zoom(d){games.active?games.zoom(d):zoom(d)},spin(s){spin=s;},rotate(delta,tilt=0){if(games.active){games.rotate(delta,tilt);return}yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
+  return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('play3d'in s)games.set(s.play3d);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;}},reset(){games.active?games.reset():reset()},zoom(d){games.active?games.zoom(d):zoom(d)},spin(s){spin=s;},rotate(delta,tilt=0){if(games.active){games.rotate(delta,tilt);return}yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
 }

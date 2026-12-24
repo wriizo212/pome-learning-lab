@@ -1,5 +1,8 @@
-import {T,V,finishes,maker,rbox,rig,label,marker,onScreen,clamp,calm,grains} from './game-kit.mjs?v=lab69';
-import {sky,oilPalm,palmMaterial,rippleNormal,texture,canvas} from './life.mjs?v=lab64';
+import {T,V,finishes,maker,rbox,rig,label,marker,onScreen,clamp,calm,grains} from './game-kit.mjs?v=lab70';
+import {sky,rippleNormal,texture,canvas} from './life.mjs?v=lab64';
+import {river} from './river.mjs?v=lab70';
+import {aged} from './surface.mjs?v=lab70';
+import {shoreline,groves} from './game-land.mjs?v=lab70';
 import {addWaves} from './molecules.mjs?v=lab59';
 /*
  Storm night at the holding pond. The water really climbs the bank with the game's pond level and
@@ -8,7 +11,7 @@ import {addWaves} from './molecules.mjs?v=lab59';
 */
 const PLACE={oil:[-1.9,1.7,-1.4],grease:[-5.15,2.35,-1.2],full:[1.55,1.95,1.35],foam:[5.1,1.55,1.3],sludge:[-5.2,1.6,2.1],fish:[-1.3,1.05,4.75],villager:[3.9,2.5,3.05]};
 const LOW=.18,TOP=1.12;
-export async function world({renderer,tier,env,emit,pause}){
+export async function world({renderer,tier,env,emit,pause,nature:flora=null}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1.4,.5,160),F=finishes(),{put,box,cyl,tube}=maker(scene);
  const night=new T.Color(0x1c2c36);scene.background=night;scene.fog=new T.FogExp2(0x1c2c36,.019);scene.environment=env;scene.environmentIntensity=.22;
  const air=sky(scene,{zenith:0x0b141c,horizon:0x2a3d48,ground:0x141d1c,sunDir:V(.4,-.8,.2)});scene.traverse(o=>{if(o.isSprite){o.material.color.setHex(0x26343d);o.material.opacity=.9}});
@@ -21,7 +24,7 @@ export async function world({renderer,tier,env,emit,pause}){
  await pause();
  // Wet ground: dark soil with puddles that catch the lamps.
  const mud=canvas(1024,(g,s)=>{g.fillStyle='#4a4a36';g.fillRect(0,0,s,s);for(let i=0;i<9000;i++){const k=Math.random();g.fillStyle=k<.4?'rgba(30,34,22,.35)':k<.75?'rgba(92,104,58,.32)':'rgba(120,104,74,.25)';const r=1+Math.random()*7;g.beginPath();g.ellipse(Math.random()*s,Math.random()*s,r,r*.5,Math.random()*3,0,7);g.fill()}}),wet=canvas(512,(g,s)=>{g.fillStyle='#d8d8d8';g.fillRect(0,0,s,s);for(let i=0;i<46;i++){const x=Math.random()*s,y=Math.random()*s,r=14+Math.random()*46,k=g.createRadialGradient(x,y,0,x,y,r);k.addColorStop(0,'rgba(18,18,18,.95)');k.addColorStop(.7,'rgba(30,30,30,.7)');k.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=k;g.fillRect(x-r,y-r,r*2,r*2)}});
- const soil=new T.MeshStandardMaterial({map:texture(mud,{repeat:[7,5],aniso:8}),roughnessMap:texture(wet,{repeat:[4,3],srgb:false}),roughness:1,envMapIntensity:2.6});
+ const soil=aged(new T.MeshStandardMaterial(flora?{map:flora.ground('laterite',40,30),color:flora.tint.laterite.clone().multiply(new T.Color(.86,1,1.02)),roughness:.95,envMapIntensity:2.6}:{map:texture(mud,{repeat:[7,5],aniso:8}),roughnessMap:texture(wet,{repeat:[4,3],srgb:false}),roughness:1,envMapIntensity:2.6}),{dirt:.3,moss:.45,runs:0,pools:1});
  await pause();
  const ground=(w,d,x,z)=>{const m=put(new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),soil,x,0,z,false);const p=m.geometry.attributes.position,u=m.geometry.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)+x)/40,(p.getZ(i)+z)/30);return m};ground(60,33.4,0,-13.1);ground(60,24,0,18.6);
  await pause();
@@ -30,7 +33,7 @@ export async function world({renderer,tier,env,emit,pause}){
    // Corners meet because each end is stretched along its own direction.
    const dx=Math.sign(x1-x0),dz=Math.sign(z1-z0);[o,t,-t,-i].forEach((k,n)=>{a[0][n][0]-=dx*k;a[0][n][2]-=dz*k;a[1][n][0]+=dx*k;a[1][n][2]+=dz*k});
    for(let n=0;n<3;n++)q.push(a[0][n],a[1][n+1],a[1][n],a[0][n],a[0][n+1],a[1][n+1]);g.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute(q.flatMap(p=>[p[0]/9,(p[2]+p[1])/9]),2));g.computeVertexNormals();const m=put(g,bankMat,0,0,0);return m};
- const bankMat=soil.clone();bankMat.side=T.DoubleSide;bankMat.color.setHex(0xc8c2a4);
+ const bankMat=aged(new T.MeshStandardMaterial({map:soil.map,color:soil.color.clone().multiplyScalar(.92),roughness:.95,envMapIntensity:1.4,side:T.DoubleSide}),{dirt:.4,moss:.8,runs:.9});
  const L=cx-W/2,R=cx+W/2,B=cz-D/2,Fz=cz+D/2;bank(L,B,R,B,0,-1);bank(R,B,R,Fz,1,0);bank(R,Fz,L,Fz,0,1);bank(L,Fz,L,B,-1,0);
  const floor=put(new T.PlaneGeometry(W,D).rotateX(-Math.PI/2),F.soil,cx,.03,cz,false);floor.receiveShadow=true;
  const lip=(w,d,x,z)=>box(w,.07,d,F.stone,x,1.22,z,.02);lip(W+.4,.34,cx,B);lip(.34,D,L,cz);lip(.34,D,R,cz);lip(4.35,.34,L+2.1,Fz);lip(.55,.34,R-.2,Fz);
@@ -46,7 +49,7 @@ export async function world({renderer,tier,env,emit,pause}){
  const levelTag=label('',{size:.36,line:'#8fd0ff'});levelTag.position.set(.3,1.85,B+.86);scene.add(levelTag);
  await pause();
  // The river, its far bank and the sheet of water that spills into it.
- const riverMat=liquid(0x2f6f78),river=put(new T.PlaneGeometry(60,3.2,120,12).rotateX(-Math.PI/2),riverMat,0,-.1,5.05,false);const clean=new T.Color(0x2c6670),foul=new T.Color(0x5a4424);
+ const riverMat=new T.MeshStandardMaterial({envMapIntensity:2.6}),stream=river(riverMat,{middle:5.05,half:1.62,pace:.95,scale:.95});stream.rain=1;put(new T.PlaneGeometry(60,3.4,160,12).rotateX(-Math.PI/2),riverMat,0,-.04,5.05,false);shoreline(scene,flora,F,put,[3.3,6.82],{length:22});
  await pause();
  const sheetMat=new T.MeshStandardMaterial({color:0x7a5830,roughness:.15,transparent:true,opacity:.9,normalMap:ripples.clone(),normalScale:new T.Vector2(1.2,1.2),envMapIntensity:3,side:T.DoubleSide});sheetMat.normalMap.repeat.set(1.5,2);sheetMat.normalMap.needsUpdate=true;
  await pause();
@@ -91,7 +94,7 @@ export async function world({renderer,tier,env,emit,pause}){
  for(const [x,z,s] of [[7.6,3.2,1]]){box(2.4*s,1.1,1.7*s,F.wood,x,.25,z,.03);const r=put(new T.ConeGeometry(1.95,.95,4).rotateY(Math.PI/4),F.paint(0x7d3b2a,.7),x,1.8,z);r.scale.set(1,1,.78);for(const w of [-.6,.5]){const g=put(new T.BoxGeometry(.4,.42,.04),F.glow(0xffcf80),x+w,.85,z+.86,false);g.material=g.material.clone()}}
  await pause();
  // Oil palms that bend in the gusts.
- const palmGeo=oilPalm({lod:1,height:2.7,seed:9,fronds:24}),palmMat=palmMaterial(.075),spots=[[-9,-6.5],[-6.4,-7.4],[-3.4,-6.7],[-.4,-7.7],[2.4,-6.8],[5.4,-7.6],[8.4,-6],[10.4,-3.2],[-9.4,-3.4],[-11.5,-7],[11.5,-7.4],[-8.2,8.4],[7,9.4],[0,-11],[-5.6,-11],[5.8,-11]],palms=new T.InstancedMesh(palmGeo,palmMat,spots.length),O=new T.Object3D();spots.forEach(([x,z],i)=>{O.position.set(x,0,z);O.rotation.y=i*1.7;O.scale.setScalar(.85+.3*((i*37%10)/10));O.updateMatrix();palms.setMatrixAt(i,O.matrix)});palms.castShadow=true;palms.receiveShadow=true;palms.frustumCulled=false;scene.add(palms);
+ const rows=[];for(let r=0;r<3;r++)for(let i=0;i<13;i++)rows.push([-14+i*2.3+(r%2)*1.1,-8.4-r*2.1]);groves(scene,flora,rows,[[-9,-5.9],[-6.4,-6.6],[-2.6,-6.8],[-.4,-6.9],[2.4,-6.2],[8.4,-5.6],[10.4,-3.2],[-9.4,-3.2]],{height:2.8,strength:.075});if(flora){scene.add(flora.view(60,-.4,0xb9c8bb));const tufts=[];for(let i=0;i<150;i++){const x=((i*.6180339)%1-.5)*21,z=-6+((i*.7548777)%1)*9.2;if(x>-6.2&&x<7&&z>-4.3&&z<2.6)continue;tufts.push([x,.02,z,.6+((i*.37)%1)*.8])}flora.sow(scene,'grass',.55,.42,tufts,2)}
  await pause();
  // Rain, splashes and lightning.
  const N=Math.round(1500*(tier.molecules||1)),pos=new Float32Array(N*6),rainGeo=new T.BufferGeometry();const seedR=i=>{const x=(Math.random()-.5)*22,y=Math.random()*9,z=(Math.random()-.5)*15+1.5;pos.set([x,y,z,x-.1,y-.42,z],i*6)};for(let i=0;i<N;i++)seedR(i);rainGeo.setAttribute('position',new T.BufferAttribute(pos,3));const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xbdd6e4,transparent:true,opacity:.4,depthWrite:false}));rain.frustumCulled=false;scene.add(rain);
@@ -107,7 +110,7 @@ export async function world({renderer,tier,env,emit,pause}){
  await pause();
  const pick=p=>{let best=null,d=1e9;for(const [id,m] of Object.entries(marks)){if(!m.sprite.visible)continue;const q=m.sprite.position.clone().project(camera),dx=(q.x-p.at.x)*camera.aspect,dy=q.y-p.at.y,r=Math.hypot(dx,dy);if(r<.17&&r<d){d=r;best=id}}return best};
  return {
-  scene,camera,rig:view,shade:4,gust:1.9,
+  scene,camera,rig:view,shade:4,gust:1.9,wet:1,
   set(s){S=s},open(id){return S.alerts.some(a=>a.at===id)},screen(id){return onScreen(camera,id==='tank'?V(4.75,1.6,-1.1):marks[id].sprite.position)},
   tap(p){const id=pick(p);if(id){emit('alert:'+id);return}if(p.ray.intersectObject(pumpHit).length)emit('tool:0')},
   over(p){return pick(p)||p.ray.intersectObject(pumpHit).length?'pointer':''},
@@ -116,7 +119,7 @@ export async function world({renderer,tier,env,emit,pause}){
    const slope=.75*(1-level/1.25)-.12*(level/1.25);water.position.y=level;water.scale.set(W-2*slope,1,D-2*slope);
    levelTag.userData.say(Math.round(S.pond)+' %');levelTag.userData.size(clamp(22*8.6/this.px,.36,.62));
    over+=((S.pond>=100?1:0)-over)*e;sheet.visible=spray.mesh.visible=over>.04;sheet.scale.x=Math.max(.01,over);sheetMat.normalMap.offset.y=t*1.4;if(sheet.visible)spray.step(t);pour.scale.set(1,Math.max(.05,1.36-level),1);
-   ripples.offset.set(t*.05,t*.07);riverMat.color.copy(foul).lerp(clean,clamp(S.river/100,0,1));fill+=(1-S.storage/S.uses-fill)*slow;sight.scale.y=.03+1.72*fill;slugs.mesh.visible=!!S.pumping;if(S.pumping)slugs.step(t);
+   ripples.offset.set(t*.05,t*.07);stream.murk=1-clamp(S.river/100,0,1);fill+=(1-S.storage/S.uses-fill)*slow;sight.scale.y=.03+1.72*fill;slugs.mesh.visible=!!S.pumping;if(S.pumping)slugs.step(t);
    const on=id=>S.alerts.some(a=>a.at===id);for(const id of ['oil','grease','foam','sludge','fish','villager'])show[id]+=((on(id)?1:0)-show[id])*slow;show.boom+=((S.done.includes('oil')?1:0)-show.boom)*slow;show.wall+=((S.done.includes('sludge')?1:0)-show.wall)*slow;
    slicks.forEach((m,i)=>{m.position.y=level+.035;m.scale.setScalar(Math.max(.001,show.oil));m.rotation.y=t*.05*(i-1)});boom.visible=show.boom>.02;boom.position.y=level+.03;boom.scale.set(show.boom,1,.72*show.boom);
    grease.mesh.visible=show.grease>.03;grease.mesh.scale.setScalar(Math.max(.001,show.grease));foam.mesh.scale.set(1,Math.max(.001,show.foam*1.6),1);foam.mesh.position.y=.5*(1-show.foam*1.6);foam.mesh.visible=show.foam>.03;

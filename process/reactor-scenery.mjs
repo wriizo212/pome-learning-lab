@@ -143,7 +143,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  const pm=palmMaterial(.006),o=new T.Object3D(),palmSets=[];
  yield 84;
  for(const [list,opts] of [[nearSpots,{fronds:Math.round(14+8*tier.detail),leaflets:Math.round(8+6*tier.detail),lod:1,boots:tier.detail>.6,bunches:2}],[farSpots,{fronds:10,leaflets:5,lod:2,boots:false,bunches:1}]]){
-  if(!list.length)continue;const m=N?new T.InstancedMesh(N.palm(opts.lod,{height:3.2,seed:9}),N.palmMaterial(opts.lod,{tone:.78}),list.length):new T.InstancedMesh(oilPalm({height:3.4,seed:9,...opts}),pm,list.length);m.userData.info='palm';
+  if(!list.length)continue;const m=N?new T.InstancedMesh(N.palm(opts.lod,{height:3.2,seed:9}),N.palmMaterial(opts.lod,{tone:.78,vary:true}),list.length):new T.InstancedMesh(oilPalm({height:3.4,seed:9,...opts}),pm,list.length);m.userData.info='palm';
   list.forEach(([x,z],i)=>{o.position.set(x,-.29,z);o.rotation.set((rnd()-.5)*.06,rnd()*6.28,(rnd()-.5)*.06);o.scale.setScalar(.85+rnd()*.45);o.updateMatrix();m.setMatrixAt(i,o.matrix)});
   m.castShadow=false;m.receiveShadow=true;scene.add(m);palmSets.push(m)}
  yield 88;

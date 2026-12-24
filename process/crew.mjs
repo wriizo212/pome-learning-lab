@@ -603,7 +603,7 @@ function* populateParts(scene, materials, arcade=false){
   const tagCanvas=document.createElement('canvas');tagCanvas.width=512;tagCanvas.height=128;
   const tagTex=new T.CanvasTexture(tagCanvas);tagTex.colorSpace=T.SRGBColorSpace;
   if(reactor){tagTex.anisotropy=4}
-  const tag=new T.Sprite(new T.SpriteMaterial({map:tagTex,depthWrite:false,transparent:true}));tag.position.set(0,1.32,0);tag.scale.set(.95,.238,1);tag.renderOrder=5;g.add(tag);
+  const tag=new T.Sprite(new T.SpriteMaterial({map:tagTex,depthWrite:false,transparent:true}));tag.position.set(0,1.32,0);tag.scale.set(.95,.238,1);tag.renderOrder=5;tag.userData.tag=true;g.add(tag);
   let tagText='';
   function setTag(label){if(label===tagText)return;tagText=label;const text=word(label),c=tagCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,512,128);
    c.fillStyle='rgba(16,36,33,.86)';c.beginPath();c.roundRect(6,10,500,96,18);c.fill();

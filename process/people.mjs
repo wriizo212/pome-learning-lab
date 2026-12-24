@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {loadModel,packMaps,finish} from './asset.mjs?v=lab66';
+import {loadModel,packMaps,finish} from './asset.mjs?v=lab70';
 import {BALL} from './gait.mjs?v=lab52';
 
 /*
@@ -119,7 +119,7 @@ function kitOf({shapes,maps}){
 
    lod.addLevel(body,far?FAR:0,far?.06:0)
   }
-  lod.raycast=()=>{};root.add(lod);lod.updateMatrixWorld(true);
+  lod.userData.joints=joints;lod.userData.tint=tint;lod.raycast=()=>{};root.add(lod);lod.updateMatrixWorld(true);
   for(const {object} of lod.levels)object.bind(skeleton,object.matrixWorld);
   return lod
  }

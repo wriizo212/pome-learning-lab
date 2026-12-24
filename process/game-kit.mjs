@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {canvas,texture,concrete,normalFromImage,mergeStatic,blobShadow} from './life.mjs?v=lab64';
+import {aged} from './surface.mjs?v=lab70';
 import {pick} from './words.mjs?v=lab55';
 /*
  Shared parts for the Mill Arcade game worlds: finishes, rounded boxes, labels, a camera that
@@ -28,7 +29,7 @@ export function finishes(){
  const paint=(color,roughness=.52,metalness=.12)=>new T.MeshStandardMaterial({color,roughness:Math.min(1,roughness*1.65),metalness,roughnessMap:rough,normalMap:relief,normalScale:new T.Vector2(.5,.5)});
  const bare=(color,roughness=.34)=>new T.MeshStandardMaterial({color,roughness:Math.min(1,roughness*1.8),metalness:.92,roughnessMap:streak,normalMap:grain,normalScale:new T.Vector2(.3,.3)});
  const slab=texture(concrete(512,{base:'#b0aa9c'}),{repeat:[1,1],aniso:8});
- const stone=new T.MeshStandardMaterial({map:slab,normalMap:normalFromImage(slab.image,1.6,512),roughness:.9});
+ const stone=aged(new T.MeshStandardMaterial({map:slab,normalMap:normalFromImage(slab.image,1.6,512),roughness:.9}),{dirt:.45,moss:.25,runs:.5,pools:.6});
  const glass=new T.MeshStandardMaterial({color:0xd8f0ea,roughness:.05,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide,envMapIntensity:2.2});
  const glow=color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.4,roughness:.4});
  const flat=(color,opacity=1)=>new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity>=1});

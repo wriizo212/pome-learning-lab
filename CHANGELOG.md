@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab70, 25 December
+- Surfaces show their age and the weather: splashed mud, dark rain runs, rust and moss on concrete, steel and paint, in every 3D world. In a storm they turn dark and glossy, and shallow pools form.
+- The laterite roads at the ponds have wheel tracks, and water stays in them.
+- Rivers have a natural edge with wet mud, a bed that shows through near the bank, and foam at the banks, posts and stones. Clean water is green rather than blue; polluted water is still clearly brown.
+- Oil palms differ in height, crown and green: young, grown and old.
+- Labels grow when they are far away, stay small up close and no longer cover each other, at the ponds and in Mill Arcade as well as at the plant. A name tag is shown only when it is large enough to read.
+- The places of POME Manager Challenge and POME Rescue are rebuilt: a palm oil mill with sterilisers, cages of fruit, a boiler and oil tanks, kampung houses on stilts, a real river bank, and the same crew as in Mill Arcade. Biogas Mission looks out on the same palms.
+- All of this is worked out by the graphics card or built from shapes already on the page. No new downloads of models or pictures. The models are teaching illustrations.
+
 ## lab69, 25 December
 - Five Mill Arcade games now play in five different ways, inside the picture:
   - POME Rescue: a storm night at the holding pond. The water climbs the bank with the pond level and spills into the river when it is full. Tap a problem where it happens, then choose the tool.

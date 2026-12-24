@@ -319,7 +319,7 @@ export function arcadeWorld(scene,{steel,dark,concrete,riverMat,nature:N=null},t
   if(Math.abs(x)<9.5&&z>-6.4&&z<6.6)continue;if(z>3.2&&z<6.3)continue;if(x>-9&&x<9&&z>6.3&&z<13.5)continue;if(z>-10.2&&z<-7.8)continue;if(x>8.8&&x<14.5&&z>-5.6&&z<4)continue;if(x>-17&&x<-8&&z>6.4&&z<14.5)continue;if(Math.hypot(x,z)>46)continue;spots.push([x,z])}
  const keep=Math.round(spots.length*Math.min(1,.35+.65*q));spots.length=keep;
  if(N){ // fuller crowns within reach of a visitor, light ones beyond
-  const place=(list,level)=>{if(!list.length)return;const m=new T.InstancedMesh(N.palm(level,{height:2.6}),N.palmMaterial(level,{tone:.8}),list.length);m.userData.info='palm';list.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.06,rnd()*6.28,(rnd()-.5)*.06);o.scale.setScalar(.85+rnd()*.4);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;scene.add(m)};
+  const place=(list,level)=>{if(!list.length)return;const m=new T.InstancedMesh(N.palm(level,{height:2.6}),N.palmMaterial(level,{tone:.8,vary:true}),list.length);m.userData.info='palm';list.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.06,rnd()*6.28,(rnd()-.5)*.06);o.scale.setScalar(.85+rnd()*.4);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;scene.add(m)};
   const near=([x,z])=>Math.hypot(x*.8,z)<17;place(spots.filter(near),1);place(spots.filter(p=>!near(p)),2);
   N.stems(scene,Array.from({length:40},(_,k)=>{const [x,z]=spots[Math.floor(rnd()*spots.length)]||[20,20];return [x+2.2,0,z,k%2]}))
  }else{

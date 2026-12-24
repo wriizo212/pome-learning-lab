@@ -1,7 +1,8 @@
-import {T,calm,finishes} from './game-kit.mjs?v=lab69';
+import {T,calm,finishes} from './game-kit.mjs?v=lab70';
 import {uploadMaps,linkInParts,drawInParts} from './rehearse.mjs?v=lab63';
 import {turn} from './build-steps.mjs?v=lab60';
 import {wind} from './life.mjs?v=lab64';
+import {weather,damp} from './surface.mjs?v=lab70';
 import {liquidClock} from './molecules.mjs?v=lab59';
 /*
  Mill Arcade game worlds. Four games have a place of their own, drawn instead of the plant:
@@ -11,12 +12,12 @@ import {liquidClock} from './molecules.mjs?v=lab59';
  ('pick:digester', 'feed:1'). Every action also exists as a button, so nothing depends on 3D.
 */
 const WORLDS={
- train:()=>import('./game-train.mjs?v=lab69'),
- biogas:()=>import('./game-desk.mjs?v=lab69'),
- rescue:()=>import('./game-storm.mjs?v=lab69'),
- manager:()=>import('./game-mill.mjs?v=lab69')
+ train:()=>import('./game-train.mjs?v=lab70'),
+ biogas:()=>import('./game-desk.mjs?v=lab70'),
+ rescue:()=>import('./game-storm.mjs?v=lab70'),
+ manager:()=>import('./game-mill.mjs?v=lab70')
 };
-export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back}){
+export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();
  let want=null,state=null,now=null,held=false,from=null,time=0,beat=0;
  const veil=document.createElement('div');veil.className='game-veil';veil.dataset.noi18n='';veil.setAttribute('role','status');veil.hidden=true;viewport.append(veil);
@@ -25,12 +26,12 @@ export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back}){
   const file=await WORLDS[id]();await turn();finishes();
   // Work in short pieces, so the plant and the briefing stay smooth meanwhile.
   let from=performance.now();const pause=async()=>{if(performance.now()-from<6)return;await turn();from=performance.now()};
-  const w=await file.world({renderer,tier:tier(),env:plant.environment,emit,pause});w.id=id;w.rig.frame(1,1.4);w.scene.userData.build='game';
+  const w=await file.world({nature,folk:folk?.()||[],renderer,tier:tier(),env:plant.environment,emit,pause});w.id=id;w.rig.frame(1,1.4);w.scene.userData.build='game';
   await uploadMaps(renderer,w.scene);await linkInParts(renderer,w.scene,w.camera);await drawInParts(renderer,w.scene,w.camera);return w
  }
  function show(w){
   now=w;held=false;from=null;viewport.dataset.world=w?.id||'';if(!w)delete viewport.dataset.world;canvas.style.cursor='';
-  if(w){w.rig.reset();w.start?.();w.set(state);renderer.shadowMap.needsUpdate=true;emit('ready')}else back();
+  if(w){w.rig.reset();damp.value=w.wet||0;w.start?.();w.set(state);renderer.shadowMap.needsUpdate=true;emit('ready')}else{damp.value=0;back()}
   if(!calm()){viewport.classList.remove('game-cut');void viewport.offsetWidth;viewport.classList.add('game-cut')}
  }
  async function open(id){
@@ -54,7 +55,7 @@ export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back}){
   cancel(){if(!now)return;if(held)now.up?.(null,99);held=false;from=null},
   zoom(d){now?.rig.zoom(d)},rotate(x,y){now?.rig.look(-x*.6,y*.6)},reset(){now?.rig.reset()},
   frame(dt,aspect,paused){
-   const k=paused||calm()?0:dt;time+=k;wind.value=time*(now.gust||1);liquidClock.value=time;now.px=viewport.clientHeight;
+   const k=paused||calm()?0:dt;time+=k;wind.value=time*(now.gust||1);liquidClock.value=time;weather(k,now.wet||0);now.px=viewport.clientHeight;
    now.rig.frame(dt,aspect);now.update(dt,time,k);
    // Shadows are drawn again a few times a second: nothing here moves fast, and it leaves room for a sharp picture.
    if(++beat%(now.shade||1)===0)renderer.shadowMap.needsUpdate=true;

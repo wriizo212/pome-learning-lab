@@ -4,27 +4,29 @@ import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab64';
-import {loadNature} from './nature.mjs?v=lab66';
-import {loadPeople,peopleKit} from './people.mjs?v=lab66';
-import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab66';
+import {loadNature} from './nature.mjs?v=lab70';
+import {loadPeople,peopleKit} from './people.mjs?v=lab70';
+import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab63';
 import {builder} from './build-steps.mjs?v=lab60';
-import {populateInSteps} from './crew.mjs?v=lab66';
+import {populateInSteps} from './crew.mjs?v=lab70';
 import {explore} from './explore.mjs?v=lab60';
 import {pondsPlay} from './play.mjs?v=lab62';
 import {finishPlant} from './pond-detail.mjs?v=lab65';
 import {pondSection} from './pond-section.mjs?v=lab59';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab65';
+import {signs} from './signs.mjs?v=lab70';
+import {aged,weather} from './surface.mjs?v=lab70';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab70';
 import {pondSurface} from './pond-surface.mjs?v=lab65';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
 import {learnTools,tidyTools} from './toolbar.mjs?v=lab68';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab65';
+import {pondWater} from './pond-water.mjs?v=lab70';
 import {fieldWork} from './pond-work.mjs?v=lab65';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
@@ -195,9 +197,9 @@ async function mount(){
  await step(91);
  const rippleRiver=rippleNormal(256);rippleRiver.repeat.set(4,28);
  await step(92);
- const riverMat=mat(0x3f7f86,.1,.15,{normalMap:rippleRiver,normalScale:new T.Vector2(.45,.45),transparent:true,opacity:.92});
+ const riverMat=mat(0x4d6c5a,.1,.05,{normalMap:rippleRiver,normalScale:new T.Vector2(.45,.45),transparent:true,opacity:.92});
  await step(93);
- const riverClean=new T.Color(0x3f7f86),riverDirty=new T.Color(0x6b5a35);
+ const riverClean=new T.Color(0x4d6c5a),riverDirty=new T.Color(0x6b5a35);
  await step(94);
  add(new T.PlaneGeometry(3.6,70),riverMat,11.4,.03,0,scene,false).rotation.x=-Math.PI/2;
  await step(95);
@@ -457,7 +459,7 @@ async function mount(){
  await step(229);
  const nearPalms=[[-15.2,2.6],[-13.1,3.8],[-16.5,4.3],[15.1,-5],[14.6,-1.3],[15.4,2.8],[14.8,6.5]];for(let x=-14;x<=8;x+=2.6)nearPalms.push([x+(rnd()-.5)*.6,-9.4+(rnd()-.5)*.6]);
  await step(230);
- const nearGeo=N?N.palm(0):oilPalm({estate:hi,fronds:hi?31:24,leaflets:hi?31:16,height:2.7,seed:13,bunches:3,lod:0}),nearMesh=new T.InstancedMesh(nearGeo,N?N.palmMaterial(0):palmMaterial(.022),nearPalms.length);
+ const nearGeo=N?N.palm(0):oilPalm({estate:hi,fronds:hi?31:24,leaflets:hi?31:16,height:2.7,seed:13,bunches:3,lod:0}),nearMesh=new T.InstancedMesh(nearGeo,N?N.palmMaterial(0,{vary:true}):palmMaterial(.022),nearPalms.length);
  await step(231);
  nearPalms.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.95+rnd()*.25);o.updateMatrix();nearMesh.setMatrixAt(i,o.matrix)});nearMesh.castShadow=nearMesh.receiveShadow=true;nearMesh.userData.info='ponds:palm';scene.add(nearMesh);
  await step(232);
@@ -570,7 +572,7 @@ async function mount(){
  await step(301);
  const palmsMid=N?N.palm(1):oilPalm({fronds:20,leaflets:13,lod:1,bunches:2,height:2.7}),farther=N&&N.palmMaterial(1);
  await step(302);
- const updateGrove=crownLOD(scene,nearMesh,palmsMid,farther);
+ const updateGrove=crownLOD(scene,nearMesh,palmsMid,N&&N.palmMaterial(1,{vary:true}));
  await step(303);
  const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid,farther);scene.userData.lod=c=>{updateGrove(c,false);updateHarvest(c,false);updateOuter?.(c)};
  await step(304);
@@ -607,6 +609,7 @@ async function mount(){
  await step(325);
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
  await step(326);
+ const readable=signs({scene,camera,list:labels});{const old={floor:0,dirt:.55,moss:.35,runs:.6};if(kit)kit.finishes.forEach(m=>aged(m,{...old,rust:.55,pools:.8}));aged(steel,{...old,rust:.8});aged(yellow,{...old,rust:.7});aged(cementMat,{...old,pools:.8});if(N){aged(road,{dirt:.2,moss:.12,runs:0,pools:1,ruts:1});aged(crestMat,{dirt:.35,moss:.25,runs:0,pools:.7})}}
  let stormT=0,quiet=false,lift2=0,slide=0,foul=0;
  await step(327);
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
@@ -726,14 +729,7 @@ async function mount(){
   // HD when close: shadows fitted tightly around what you are looking at.
   const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
-  const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;
-  for(const s of labels){
-   const distance=s.position.distanceTo(camera.position);
-   s.visible=labelled&&distance>1.5;
-   if(!s.userData.width)s.userData.width=s.scale.x;
-   const w=Math.min(s.userData.width,distance*.202);
-   s.scale.set(w,w*.1875,1)
-  }
+  const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
   camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
  }
  requestAnimationFrame(frame);

@@ -99,7 +99,7 @@ export function modelKit({shapes,maps}){
   const g=shapes[name];if(!g.userData.moved){g.translate(-x,-y,-z);g.computeBoundingSphere();g.userData.moved=true}
   return part(name,parent)
  }
- return {part,turn}
+ return {part,turn,finishes:[of.C,of.D]}
 }
 
 // Fine grain that repeats across a surface, so paint and steel stay crisp when the camera is

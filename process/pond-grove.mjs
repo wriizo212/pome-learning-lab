@@ -6,9 +6,9 @@ import {canvas,texture,windify} from './life.mjs?v=lab64';
 export function outerGrove(scene,matrices,nature){
  if(nature){ // palms a visitor can walk up to keep the fuller crown
   const p=new T.Vector3(),close=m=>{p.setFromMatrixPosition(m);return Math.hypot(p.x/1.1,p.z/.8)<22};
-  const full=nature.palm(1),light=nature.palm(2),sets=rows(scene,matrices.filter(close),light,nature.palmMaterial(1),8);
+  const full=nature.palm(1),light=nature.palm(2),sets=rows(scene,matrices.filter(close),light,nature.palmMaterial(1,{vary:true}),8);
   for(const g of sets){g.computeBoundingSphere();g.userData.at=g.boundingSphere.center.clone();g.userData.reach=g.boundingSphere.radius;g.userData.light=g.geometry;g.userData.full=own(full)}
-  rows(scene,matrices.filter(m=>!close(m)),light,nature.palmMaterial(2));
+  rows(scene,matrices.filter(m=>!close(m)),light,nature.palmMaterial(2,{vary:true}));
   return camera=>{for(const g of sets){const u=g.userData;g.geometry=u.at.distanceTo(camera.position)-u.reach<(g.geometry===u.full?8.5:7)?u.full:u.light}}
  }
  const atlas=texture(canvas(512,(g,s)=>{
@@ -78,7 +78,7 @@ function rows(scene,matrices,geo,m,size=16){
 export function crownLOD(scene,group,medium,material,whole=false){
  material=material||group.material; // without the nature files the older palms keep their own look
  const detail=new T.InstancedMesh(group.geometry,group.material,group.count);
- detail.userData.info=group.userData.info;detail.castShadow=detail.receiveShadow=true;
+ detail.userData.info=group.userData.info;const cast=[].concat(group.material)[0].userData.depth;if(cast)detail.customDepthMaterial=group.customDepthMaterial=cast;detail.castShadow=detail.receiveShadow=true;
  const rows=Array.from({length:group.count},(_,i)=>{
   const m=new T.Matrix4();group.getMatrixAt(i,m);
   const p=new T.Vector3().setFromMatrixPosition(m);
