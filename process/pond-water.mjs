@@ -4,7 +4,7 @@ import {basins} from './pond-route.mjs?v=lab56';
 
 // Water for each stage: a route-bound current, local rings, a wet shoreline and foam.
 // All surfaces share a simulation clock. No per-frame texture painting.
-export function pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo}){
+export function pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo}){
  const clock={value:0},rain={value:0};
  // Every surface reads the same route table: water spreads from the inlet that really
  // feeds this basin and gathers at the outlet that really drains it.
@@ -164,7 +164,7 @@ export function pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,stee
  current(riverMat,4);current(trapTop.material,0);
  const offwhite=mat(0xe1e6d7,.42,.1),marine=mat(0x147071,.42,.32),float=mat(0x204753,.36,.14);
  const aerators=[[5.6,-.9],[7.2,1]].map(([x,z])=>{
-  const g=new T.Group(),rot=new T.Group();scene.add(g);g.position.set(x,.58,z);g.add(rot);rot.position.y=.092;
+  const g=new T.Group(),rot=new T.Group();scene.add(g);g.position.set(x,.58,z);g.add(rot);rot.position.y=.092;if(kit){kit.part('aer-D',g).userData.info=kit.part('wheel-D',rot).userData.info='ponds:aerator';return {g,rot}}
   for(const s of [-1,1]){
    box(s*.42,-.072,0,.165,.145,.83,float,g);
    for(const dz of [-.41,.41])add(new T.SphereGeometry(.081,10,7),float,s*.42,.002,dz,g);
@@ -188,16 +188,16 @@ export function pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,stee
  // Readable reference marks along the banks, flanged transfers and moving discharge.
  for(const p of ponds){
   const x=p.cx-p.w*.28,z=1.88;
-  box(x,.22,z,.087,.82,.055,offwhite);
+  if(!kit){box(x,.22,z,.087,.82,.055,offwhite);
   for(let k=0;k<16;k++)box(x-(k%2?.019:0),.26+k*.046,z+.03,k%2?.045:.086,.018,.007,k>=10?yellow:dark);
-  box(x,1.04,z,.108,.03,.076,yellow);
+  box(x,1.04,z,.108,.03,.076,yellow)}
   extraInfo.push(['ponds:gauge',[x,.75,z],[.16,.75,.12]])
  }
  const transfers=[[-6.2,.8],[-.61,.8],[4.89,.8]];
  for(const [x,z] of transfers){
-  pipe([x-.36,.82,z],[x,.82,z],.089,steel);
+  if(!kit){pipe([x-.36,.82,z],[x,.82,z],.089,steel);
   for(const u of [x-.29,x-.1])pipe([u,.82,z],[u+.04,.82,z],.115,marine);
-  pipe([x,.82,z],[x+.05,.76,z],.086,steel);
+  pipe([x,.82,z],[x+.05,.76,z],.086,steel)}
   extraInfo.push(['ponds:transfer',[x-.38,.79,z],[1.15,.45,.5]])
  }
  // Three continuous falling streams. Reuse one curved profile and a single draw.

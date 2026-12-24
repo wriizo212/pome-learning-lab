@@ -29,7 +29,7 @@ export function readGlb(buffer){
 
 async function get(url){const r=await fetch(url);if(!r.ok)throw Error(r.status+' '+url);return r}
 // Decoded away from the main thread, and the right way up for glTF UVs.
-async function picture(url){return createImageBitmap(await(await get(url)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})}
+export async function picture(url){return createImageBitmap(await(await get(url)).blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'})}
 async function map(names,srgb){
  let image;for(const name of names)try{image=await picture(name);break}catch(e){if(name===names.at(-1))throw e}
  const t=new T.Texture(image);t.flipY=false;t.anisotropy=4;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.needsUpdate=true;return t

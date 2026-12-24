@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab65, 24 December
+- The conventional ponds are now modelled in Blender: mill shed and chimney, oil trap with walkway, pump house, transfer pipes, outfall steps, drying beds, excavator, tipper lorry, paddle-wheel aerators, pump raft, signs, fence and lifebuoys.
+- Oil palms, grass, reeds, stones, cattle, egrets, owls, soil, gravel, laterite roads and the hills all round are new in the ponds, the UASB plant and the Mill Arcade.
+- Positions and sizes are unchanged, so water, molecules, tours and missions still line up. If a file cannot be downloaded, the earlier shapes are used.
+- The models are illustrations for learning, not engineering drawings.
+- Detailed palms are drawn only near the camera, and small still objects are joined, so there are fewer draws per frame.
+- Models are limited to 15 MB per world instead of 15 MB for all worlds together. Phones get smaller pictures.
+- Scripts that make them are in `tools/nature/`.
+
 ## lab64, 24 December
 - The rest of the plant is now modelled in Blender too: inlet channel with bar screen, aeration basin with diffusers and air pipes, biogas engine with an opened generator, drying bed, clarifier, blowers, storage tank, control cabin, lookout tower, guard booth and the mill behind. The integrated route has a new plate exchanger, cooling tower, oil separator, gas dome, scrubber, gas cylinders, membrane skid, sludge press and compost row.
 - Concrete, sheet steel, paint, rust and corner shading are baked into textures. Red marks a cut edge, as on the reactor.

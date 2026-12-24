@@ -283,7 +283,7 @@ function inspectionRound(spec){
 }
 
 function* populateParts(scene, materials, arcade=false){
- const {steel,brass,cement,dark,base}=materials;
+ const {steel,brass,cement,dark,base,nature}=materials;
  yield 2;
  const pond=arcade==='ponds',reactor=arcade===false,rig=reactor||pond;
  yield 3;
@@ -363,7 +363,7 @@ function* populateParts(scene, materials, arcade=false){
   const h=rod(shaft,wood,0,0,-.55,.014,1.1);h.rotation.x=Math.PI/2;
   box(shaft,steel,0,-.02,-1.1,.36,.03,.04);
   for(let i=0;i<9;i++)box(shaft,steel,-.16+i*.04,-.07,-1.1,.01,.09,.012);
-  const load=oval(shaft,screenings,0,-.06,-1.07,.12,.05,.05);
+  const load=oval(shaft,screenings,0,-.06,-1.07,.12,.05,.05);mergeStatic(shaft,new Set([load]));
   return {g,shaft,load};
  }
  yield 58;
@@ -402,7 +402,7 @@ function* populateParts(scene, materials, arcade=false){
  function rodTool(parent){const g=pivot(parent,.06,.2,-.1),shaft=pivot(g,0,0,0);const h=part(shaft,new T.CylinderGeometry(.004,.012,1.5,6),mat(0x2b2b2b,.4,.2),0,0,-.75,1,1,1);h.rotation.x=Math.PI/2;
   box(shaft,mat(0x9aa3a0,.4,.6),0,-.03,-.12,.03,.03,.04);const tip=pivot(shaft,0,0,-1.5);return {g,shaft,tip}}
  yield 83;
- function ffbProp(parent){const g=pivot(parent,0,.06,-.2);const red=mat(0xb8411f,.7),dk=mat(0x2a1512,.7);for(let k=0;k<14;k++){const a=k*2.4,r=.05+.02*(k%3);oval(g,k%3?red:dk,Math.cos(a)*r,(k%4)*.025-.03,Math.sin(a)*r,.028,.028,.028)}return g}
+ function ffbProp(parent){const g=pivot(parent,0,.06,-.2);if(nature){const m=new T.Mesh(nature.shape('ripe'),nature.palmMaterial(0)[2]);m.castShadow=true;g.add(m);return g}const red=mat(0xb8411f,.7),dk=mat(0x2a1512,.7);for(let k=0;k<14;k++){const a=k*2.4,r=.05+.02*(k%3);oval(g,k%3?red:dk,Math.cos(a)*r,(k%4)*.025-.03,Math.sin(a)*r,.028,.028,.028)}return g}
  yield 84;
  function slipProp(hand){const g=pivot(hand,0,-.055,-.03);box(g,paper,0,0,0,.075,.1,.006);box(g,stripe,0,.034,-.004,.075,.018,.003);return g}
  yield 85;
@@ -1025,9 +1025,7 @@ function* populateParts(scene, materials, arcade=false){
  yield 671;
  tray.traverse(o=>{if(o.isMesh)o.castShadow=false});const barrowBlob=blobShadow(.42,.32);barrowBlob.position.set(0,.006,0);barrow.add(barrowBlob);
  yield 672;
- if(reactor){
-  for(const group of [tray,heap,skip,wheel,valve])mergeStatic(group,new Set([tyre,barrowLoad,skipFill]));
- }
+ for(const group of [tray,heap,skip,wheel,valve])mergeStatic(group,new Set([tyre,barrowLoad,skipFill]));
  yield 675;
  const parked=reactor?new T.Vector3(4.75,.09,-1.4):new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
  yield 676;
@@ -1094,7 +1092,7 @@ function* populateParts(scene, materials, arcade=false){
  for(let k=0;k<5;k++)repeat(tube,steel,2.85,.84,-5.88-k*.145,.07,3.4,.07,0,0,Math.PI/2);
  // Background oil palms (instanced, sway in the wind).
  yield 723;
- const backPalms=new T.InstancedMesh(oilPalm({fronds:16,leaflets:9,height:2.9,seed:31,bunches:1,lod:1}),palmMaterial(.012),22);
+ const backPalms=nature?new T.InstancedMesh(nature.palm(1,{height:2.9}),nature.palmMaterial(1,{tone:pond?1:.78}),22):new T.InstancedMesh(oilPalm({fronds:16,leaflets:9,height:2.9,seed:31,bunches:1,lod:1}),palmMaterial(.012),22);
  yield 724;
  for(let i=0;i<22;i++){const x=-18+(i%11)*3.5,z=-11-Math.floor(i/11)*5-Math.sin(i*3)*1.3,h=2.8+.48*Math.sin(i*5.2);po.position.set(x,layout.harvest?.y??0,z);po.rotation.set(0,i*1.7,0);po.scale.setScalar(h/2.9);po.updateMatrix();backPalms.setMatrixAt(i,po.matrix)}
  yield 725;
@@ -1105,12 +1103,13 @@ function* populateParts(scene, materials, arcade=false){
  yield 728;
  let harvestPalms=null;const harvest=layout.harvest,harvestState=[];
  yield 729;
- if(harvest){const hp=new T.InstancedMesh(oilPalm({estate:pond,fronds:pond?33:24,leaflets:pond?31:15,height:2.6,seed:61,bunches:pond?4:2,lod:pond?0:1}),palmMaterial(.02),harvest.palms.length);harvestPalms=hp;hp.userData.info=pond?'ponds:palm':'palm';
+ if(harvest){const hp=nature?new T.InstancedMesh(nature.palm(0,{height:2.6,seed:5}),nature.palmMaterial(0,{tone:pond?1:.78}),harvest.palms.length):new T.InstancedMesh(oilPalm({estate:pond,fronds:pond?33:24,leaflets:pond?31:15,height:2.6,seed:61,bunches:pond?4:2,lod:pond?0:1}),palmMaterial(.02),harvest.palms.length);harvestPalms=hp;hp.userData.info=pond?'ponds:palm':'palm';
   harvest.palms.forEach(([x,z],k)=>{po.position.set(x,harvest.y,z);po.rotation.set(0,k*2.1,0);po.scale.setScalar(1);po.updateMatrix();hp.setMatrixAt(k,po.matrix)});hp.castShadow=hp.receiveShadow=true;scene.add(hp);
   const red=mat(0xc4461f,.7),dk=mat(0x2a1512,.7);
-  harvest.palms.forEach(([x,z],k)=>{const g=new T.Group();for(let j=0;j<16;j++){const a=j*2.4,r=.07+.03*(j%3);oval(g,j%3?red:dk,Math.cos(a)*r,(j%5)*.03-.05,Math.sin(a)*r,.036,.036,.036)}if(rig)mergeJoint(g);scene.add(g);harvestState.push({g,x,z,crown:harvest.y+2.25})});
+  const bunch=(p,size)=>{const m=new T.Mesh(nature.shape('ripe'),nature.palmMaterial(0)[2]);m.scale.setScalar(size);m.castShadow=m.receiveShadow=true;p.add(m)};
+  harvest.palms.forEach(([x,z],k)=>{const g=new T.Group();if(nature)bunch(g,1.15);else for(let j=0;j<16;j++){const a=j*2.4,r=.07+.03*(j%3);oval(g,j%3?red:dk,Math.cos(a)*r,(j%5)*.03-.05,Math.sin(a)*r,.036,.036,.036)}if(rig&&!nature)mergeJoint(g);scene.add(g);harvestState.push({g,x,z,crown:harvest.y+2.25})});
   const pile=new T.Group();pile.position.set(harvest.pile[0],harvest.y,harvest.pile[1]);scene.add(pile);pile.userData.info='ffb pile';
-  for(let j=0;j<10;j++){const b=new T.Group();for(let q=0;q<9;q++){const a=q*2.4;oval(b,q%3?red:dk,Math.cos(a)*.06,(q%3)*.03,Math.sin(a)*.06,.034,.034,.034)}b.position.set((j%4-1.5)*.17,.05+Math.floor(j/4)*.09,(Math.floor(j/2)%2-.5)*.16);if(rig)mergeJoint(b);pile.add(b)}
+  for(let j=0;j<10;j++){const b=new T.Group();if(nature){bunch(b,.8);b.rotation.set(j,j*2.1,0)}else for(let q=0;q<9;q++){const a=q*2.4;oval(b,q%3?red:dk,Math.cos(a)*.06,(q%3)*.03,Math.sin(a)*.06,.034,.034,.034)}b.position.set((j%4-1.5)*.17,.05+Math.floor(j/4)*.09,(Math.floor(j/2)%2-.5)*.16);if(rig&&!nature)mergeJoint(b);pile.add(b)}
   harvest.pileGroup=pile;box(pile,mat(0x3a4a3a,.8),0,.01,0,.9,.02,.6);
   // Where each bunch hangs (on the path side of the crown) and where it lands when cut.
   const hr=roles[harvest.worker];harvestState.forEach(h=>{const k=hr.steps.findIndex(s=>s.job==='harvest'&&s.face&&Math.hypot(s.face[0]-h.x,s.face[1]-h.z)<.01);h.hs=k;

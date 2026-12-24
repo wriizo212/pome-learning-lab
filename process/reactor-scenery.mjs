@@ -3,7 +3,7 @@ import * as T from './three.module.min.js';
 import {put,repaint} from './board.mjs?v=lab60';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {wind,windify,texture,concrete,grass,gravel,asphalt,corrugated,sign,platformDecal,blobShadow,mergeStatic,sky,oilPalm,palmMaterial} from './life.mjs?v=lab64';
-import {fauna} from './fauna.mjs?v=lab64';
+import {fauna} from './fauna.mjs?v=lab65';
 
 /*
  Surroundings for the main UASB + aerobic simulator: ground, road and plantation,
@@ -12,7 +12,7 @@ import {fauna} from './fauna.mjs?v=lab64';
  butterflies, chimney smoke). Static pieces are merged per material; moving pieces
  stay separate. Counts scale with the quality tier.
 */
-function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,emit=()=>{}}){
+function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,nature=null,emit=()=>{}}){
  const bare=!kit; // without the Blender model the plain shapes stand in
 
  const q=tier.scenery,texSize=tier.texture;let seed=2024;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -58,7 +58,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 25;
  const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8)});scene.background=null;scene.fog=new T.FogExp2(0xb3c5bd,.0105);
  yield 26;
- const grassMat=new T.MeshStandardMaterial({map:texture(grass(texSize),{repeat:[46,46]}),roughness:.95});
+ const N=nature,grassMat=N?new T.MeshStandardMaterial({map:N.ground('estate',150,150),color:N.tint.estate,roughness:.95}):new T.MeshStandardMaterial({map:texture(grass(texSize),{repeat:[46,46]}),roughness:.95});if(N)scene.add(N.view(78,-.8));
  yield 27;
  const lawn=plane(150,150,grassMat,0,-.284,0);lawn.renderOrder=70;
  // Broad variations of soil moisture break up a repeating grass tile. Bake them
@@ -75,7 +75,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 36;
  lawn.geometry.setAttribute('color',new T.Float32BufferAttribute(tones,3));grassMat.vertexColors=true;
  yield 37;
- const gravelMat=new T.MeshStandardMaterial({map:texture(gravel(texSize),{repeat:[9,6]}),roughness:.95});plane(16.5,11.2,gravelMat,0,-.278,.2).renderOrder=60;
+ const gravelMat=N?new T.MeshStandardMaterial({map:N.ground('gravel',16.5,11.2),color:N.tint.gravel,roughness:.95}):new T.MeshStandardMaterial({map:texture(gravel(texSize),{repeat:[9,6]}),roughness:.95});plane(16.5,11.2,gravelMat,0,-.278,.2).renderOrder=60;
  yield 38;
  const road=new T.MeshStandardMaterial({map:texture(asphalt(texSize),{repeat:[38,1]}),roughness:.88});plane(150,2.5,road,0,-.272,6.45).renderOrder=55;
  yield 39;
@@ -143,7 +143,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  const pm=palmMaterial(.006),o=new T.Object3D(),palmSets=[];
  yield 84;
  for(const [list,opts] of [[nearSpots,{fronds:Math.round(14+8*tier.detail),leaflets:Math.round(8+6*tier.detail),lod:1,boots:tier.detail>.6,bunches:2}],[farSpots,{fronds:10,leaflets:5,lod:2,boots:false,bunches:1}]]){
-  if(!list.length)continue;const m=new T.InstancedMesh(oilPalm({height:3.4,seed:9,...opts}),pm,list.length);m.userData.info='palm';
+  if(!list.length)continue;const m=N?new T.InstancedMesh(N.palm(opts.lod,{height:3.2,seed:9}),N.palmMaterial(opts.lod,{tone:.78}),list.length):new T.InstancedMesh(oilPalm({height:3.4,seed:9,...opts}),pm,list.length);m.userData.info='palm';
   list.forEach(([x,z],i)=>{o.position.set(x,-.29,z);o.rotation.set((rnd()-.5)*.06,rnd()*6.28,(rnd()-.5)*.06);o.scale.setScalar(.85+rnd()*.45);o.updateMatrix();m.setMatrixAt(i,o.matrix)});
   m.castShadow=false;m.receiveShadow=true;scene.add(m);palmSets.push(m)}
  yield 88;
@@ -154,11 +154,11 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 91;
  const tuftMat=windify(new T.MeshStandardMaterial({color:0x6f8f45,roughness:.9,side:T.DoubleSide}),{strength:1.1,base:-.29});
  yield 92;
- const tuftCount=Math.round(900*q),tufts=new T.InstancedMesh(tuftGeo,tuftMat,tuftCount);let placed=0;
+ const tuftCount=Math.round((N?420:900)*q),wild=[],tufts=new T.InstancedMesh(tuftGeo,tuftMat,tuftCount);let placed=0;
  yield 93;
- while(placed<tuftCount){const x=(rnd()-.5)*40,z=(rnd()-.5)*30;if((Math.abs(x)<8.3&&z>-5.4&&z<5.8)||(z>5.1&&z<7.8)||(x>3.72&&x<11.4&&z>7.7&&z<16))continue;o.position.set(x,-.29,z);o.rotation.set((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4);o.scale.set(1,.6+rnd()*.9,1);o.updateMatrix();tufts.setMatrixAt(placed++,o.matrix)}
+ while(placed<tuftCount){const x=(rnd()-.5)*40,z=(rnd()-.5)*30;if((Math.abs(x)<8.3&&z>-5.4&&z<5.8)||(z>5.1&&z<7.8)||(x>3.72&&x<11.4&&z>7.7&&z<16))continue;if(N){wild.push([x,-.285,z,.55+rnd()*.7]);placed++;continue}o.position.set(x,-.29,z);o.rotation.set((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4);o.scale.set(1,.6+rnd()*.9,1);o.updateMatrix();tufts.setMatrixAt(placed++,o.matrix)}
  yield 94;
- scene.add(tufts);
+ if(N){N.sow(scene,'grass',.62,.36,wild.filter((_,i)=>i%5>1),2,.85);N.sow(scene,'weed',.34,.34,wild.filter((_,i)=>i%5===1),2,.85);N.sow(scene,'fern',.62,.52,wild.filter((p,i)=>i%5===0&&Math.abs(p[2])>7),2,.85)}else scene.add(tufts);
 
  yield 96;
  /* ---------- fences, gate and street lights ---------- */
@@ -307,7 +307,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 174;
  const birdGeo=new T.BufferGeometry();birdGeo.setAttribute('position',new T.Float32BufferAttribute([0,0,-.07,0,0,.07,.3,0,0],3));birdGeo.computeVertexNormals();const birdMat=mat(0x2a3330,.8,0,{side:T.DoubleSide});
  yield 175;
- const birds=Array.from({length:Math.round(7*Math.max(.45,q))},(_,i)=>{const g=new T.Group();const l=new T.Mesh(birdGeo,birdMat),r=new T.Mesh(birdGeo,birdMat);r.rotation.y=Math.PI;g.add(l,r);scene.add(g);return {g,l,r,a:rnd()*6.28,R:7+rnd()*6,h:5+rnd()*3,s:.18+rnd()*.12}});
+ const birds=Array.from({length:Math.round(7*Math.max(.45,q))},(_,i)=>{const g=new T.Group();if(N){const b=new T.Mesh(N.shape('birdbody'),N.solid),l=new T.Mesh(N.shape('wing'),N.solid),r=new T.Mesh(N.shape('wing'),N.solid);r.scale.x=-1;g.add(b,l,r);scene.add(g);return {g,l,r,modelled:true,a:rnd()*6.28,R:7+rnd()*6,h:5+rnd()*3,s:.18+rnd()*.12}}const l=new T.Mesh(birdGeo,birdMat),r=new T.Mesh(birdGeo,birdMat);r.rotation.y=Math.PI;g.add(l,r);scene.add(g);return {g,l,r,a:rnd()*6.28,R:7+rnd()*6,h:5+rnd()*3,s:.18+rnd()*.12}});
  yield 176;
  const flyMat=mat(0xf2b93a,.6,0,{side:T.DoubleSide});const wingGeo=new T.PlaneGeometry(.06,.05);wingGeo.translate(.03,0,0);
  yield 177;
@@ -464,11 +464,12 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 262;
  for(let k=0;k<stacks.count;k++){const row=k%6,x=k<12?(row<3?-19.1:-12.9):-24+rnd()*48,z=k<12?-6+Math.floor(k/6)*2.6+(row%3)*3.2:-22+rnd()*44;if(k>=12&&((x>2&&x<13&&z>8.4&&z<17.5)||Math.abs(x)<12&&z>-6&&z<8||z>4&&z<9)){o.scale.set(0,0,0)}else{o.position.set(x,-.25,z);o.rotation.set(0,rnd()*.3+(k<12?0:Math.PI/2*(k%2)),0);o.scale.set(.45,.1,1.8+rnd()*1.2)}o.updateMatrix();stacks.setMatrixAt(k,o.matrix)}
  yield 263;
- stacks.receiveShadow=true;stacks.userData.info='frond stack';scene.add(stacks);
+ stacks.receiveShadow=true;stacks.userData.info='frond stack';
+ if(N){const m=new T.Matrix4(),p=new T.Vector3(),rows=[];for(let k=0;k<stacks.count;k++){stacks.getMatrixAt(k,m);if(Math.abs(m.determinant())<1e-9)continue;p.setFromMatrixPosition(m);for(const d of [-.8,.8])rows.push([p.x+(k>=12&&k%2?d:0),-.29,p.z+(k>=12&&k%2?0:d),!(k>=12&&k%2)])}N.stems(scene,rows)}else scene.add(stacks);
  yield 264;
  /* ---------- animals with jobs on the estate ---------- */
  yield 265;
- const animals=fauna(scene,{cattle:{area:[14,26,-16,-6],count:Math.max(3,Math.round(5*q))},egrets:3,owls:[[-21,-9],[19,9],[22,-14]],y:-.29,emit});
+ const animals=fauna(scene,{cattle:{area:[14,26,-16,-6],count:Math.max(3,Math.round(5*q))},egrets:3,owls:[[-21,-9],[19,9],[22,-14]],y:-.29,emit,nature:N});
  yield 266;
  dynamic.push(t=>animals.update(t));
  // Draw opaque ground behind foreground hardware, nearest surface first.
@@ -489,7 +490,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
   const dir=.6+.35*Math.sin(t*.11);sock.rotation.y=dir+.12*Math.sin(t*1.7);sock.rotation.z=-.25+.18*Math.sin(t*.9)+.05*Math.sin(t*7);sockBody.scale.y=1+.05*Math.sin(t*9);
   puffs.forEach((p,i)=>{const f=(p.userData.o+t*.035)%1;p.position.set(26+f*6*Math.cos(dir),11.2+f*7,-22+f*4*Math.sin(dir));const s=1.2+f*5.5;p.scale.set(s,s,1);p.material.opacity=.55*(1-f)})
   const cycle=34,ph=(t%cycle)/cycle;const lx=-48+ph*96;lorry.position.set(lx,-.29,6.05);lorry.visible=ph<.98;for(const w of wheels)w.rotation.y=-lx/.24;lorry.position.y=-.29+.008*Math.sin(t*23);
-  for(const b of birds){const a=b.a+t*b.s;b.g.position.set(Math.cos(a)*b.R,b.h+.4*Math.sin(t*.6+b.a),-2+Math.sin(a)*b.R*.6);b.g.rotation.y=-a;const flap=.7*Math.sin(t*10+b.a*5);b.l.rotation.x=flap;b.r.rotation.x=-flap}
+  for(const b of birds){const a=b.a+t*b.s;b.g.position.set(Math.cos(a)*b.R,b.h+.4*Math.sin(t*.6+b.a),-2+Math.sin(a)*b.R*.6);b.g.rotation.y=-a;const flap=.7*Math.sin(t*10+b.a*5);if(b.modelled){b.g.rotation.y=-a+Math.PI;b.l.rotation.z=flap*.75+.1;b.r.rotation.z=-flap*.75-.1}else{b.l.rotation.x=flap;b.r.rotation.x=-flap}}
   for(const f of flies){const k=t*.5+f.ph;f.g.position.set(f.cx+1.2*Math.sin(k*.7)+.3*Math.sin(k*3.1),-.05+.25*Math.abs(Math.sin(k*1.3)),f.cz+.5*Math.sin(k*.9));f.g.rotation.y=k;const flap=1.1*Math.sin(t*28+f.ph);f.l.rotation.y=flap;f.r.rotation.y=Math.PI-flap}
   for(const fn of dynamic)fn(t);
  }

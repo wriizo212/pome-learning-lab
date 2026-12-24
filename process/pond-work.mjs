@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 // Shared work surfaces respond to both the NPC schedule and the player's tools.
-export function fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water}){
+export function fieldWork({scene,kit,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water}){
  const gold=mat(0xda9228,.14,.21,{emissive:0x392200}),oil=[];
  const slick=new T.CircleGeometry(1,16);
  for(let i=0;i<19;i++){
@@ -9,16 +9,20 @@ export function fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt
   o.rotation.x=-Math.PI/2;oil.push(o)
  }
  const sod=mat(0x352119,.58),earth=mat(0x63422a,.88);
- const wet=box(0,.291,-5.67,.7,.015,1.25,sod,scene);wet.visible=false;
- for(const cx of [-2.6,.4])for(let j=-4;j<=4;j++){
+ const wet=kit?heap():box(0,.291,-5.67,.7,.015,1.25,sod,scene);
+ // Freshly turned cake: dark, damp and lumpy, thinning out at its edge.
+ function heap(){const g=new T.PlaneGeometry(.78,1.28,26,40);g.rotateX(-Math.PI/2);const p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),e=Math.min(1,(.39-Math.abs(x))/.14,(.64-Math.abs(z))/.14),h=.5*Math.sin(x*31+3*Math.sin(z*13))*Math.sin(z*27+2*Math.sin(x*19))+.3*Math.sin(x*67+z*41)*Math.sin(z*73-x*29);p.setY(i,-.05+.05*Math.sqrt(Math.max(0,e))+.022*h*e);const t=.75+.5*h;c.set([t,t,t],i*3)}g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();return add(g,mat(0x3c281b,.62,0,{vertexColors:true}),0,.3,-5.6,scene)}wet.visible=false;
+ const bare=!kit;if(bare)for(const cx of [-2.6,.4])for(let j=-4;j<=4;j++){
   const m=add(new T.CylinderGeometry(.058,.071,1.3,7),j%2?earth:sod,cx+j*.244,.274,-5.6);m.rotation.x=Math.PI/2
  }
  // Pump on a bolted base where the technician kneels.
  const teal=mat(0x167571,.48,.53);
+ if(bare){
  box(-8.76,.02,-3,.31,.08,.68,dark);
  for(const dz of [-.2,.2]){
   const m=add(new T.CylinderGeometry(.128,.128,.32,16),teal,-8.74,.235,-3+dz);m.rotation.x=Math.PI/2;
   for(let j=-2;j<=2;j++)box(-8.626,.225+j*.032,-3+dz,.028,.012,.27,steel)
+ }
  }
  extraInfo.push(['ponds:pump house',[-8.74,.23,-3],[.34,.45,.73]]);
  const effects=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xe2fff5}),32);

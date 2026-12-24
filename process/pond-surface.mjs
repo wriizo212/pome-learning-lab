@@ -6,7 +6,7 @@ import {basins,basin,current,shore,routes} from './pond-route.mjs?v=lab56';
  Everything that rides on or sits beside the water: scum rafts that drift with the current,
  gas domes, wet mud along the bank, palm litter, a floating sludge pump and flow arrows.
 */
-export function pondSurface({scene,ponds,crust,bubbles,rings,sites,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,palmRows}){
+export function pondSurface({scene,kit,ponds,crust,bubbles,rings,sites,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,nature,palmRows}){
  let seed=913;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const o=new T.Object3D(),level=()=>ponds[0].surf.position.y;
  const put=(mesh,i)=>{o.updateMatrix();mesh.setMatrixAt(i,o.matrix)};
@@ -48,7 +48,7 @@ export function pondSurface({scene,ponds,crust,bubbles,rings,sites,hi,mat,add,bo
   const x=p.x+(q.x-p.x)*f+p.nx*off,z=p.z+(q.z-p.z)*f+p.nz*off;
   o.position.set(P.cx+x,.56+(-off-.165)*-.8-.012,z);o.rotation.set(0,rnd()*6.3,0);
   const s=.05+rnd()*.09;o.scale.set(s*1.5,.014+rnd()*.018,s);put(mud,j*each+i);
-  mud.setColorAt(j*each+i,tint.setHex([0x2c1c10,0x3c321a,0x39402a][j]).multiplyScalar(.8+rnd()*.5))
+  mud.setColorAt(j*each+i,tint.setHex((nature?[0x5e4430,0x665838,0x5c6442]:[0x2c1c10,0x3c321a,0x39402a])[j]).multiplyScalar(.8+rnd()*.5))
  }});mud.receiveShadow=true;scene.add(mud);
  const leaf=new T.PlaneGeometry(1,1,3,1);{const p=leaf.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,p.getY(i)*(1-Math.abs(x)*1.7));p.setZ(i,.05*Math.cos(x*3))}leaf.rotateX(-Math.PI/2);leaf.computeVertexNormals()}
  const litter=new T.InstancedMesh(leaf,mat(0xffffff,.8,0,{side:T.DoubleSide}),hi?46:24);
@@ -62,22 +62,26 @@ export function pondSurface({scene,ponds,crust,bubbles,rings,sites,hi,mat,add,bo
  pile.castShadow=pile.receiveShadow=true;scene.add(pile);
 
  /* ---------- floating sludge pump: lifts settled sludge to the drying bed ---------- */
- const raft=new T.Group(),spin=new T.Group();raft.position.set(-2.95,.57,-1.25);scene.add(raft);
+ const raft=new T.Group(),spin=new T.Group();raft.position.set(-2.95,.57,-1.25);scene.add(raft);const bare=!kit;if(kit){kit.part('raft-D',raft);kit.part('fan-D',spin)}
  const drum=mat(0x20505c,.4,.2),motor=mat(0x2f6f9e,.42,.35),hose=mat(0x24292a,.72,.05),pale=mat(0xdfe5d8,.45,.1);
+ if(bare){
  for(const s of [-1,1]){const m=add(new T.CapsuleGeometry(.075,.5,6,14),drum,0,.02,s*.2,raft);m.rotation.z=Math.PI/2;for(const u of [-.18,.18])box(u,.085,s*.2,.05,.02,.17,yellow,raft)}
  for(const u of [-.18,.18])box(u,.1,0,.05,.03,.5,steel,raft);
  box(0,.13,0,.34,.02,.26,pale,raft);cyl(0,.15,0,.085,.2,motor,raft,.09,20);
  for(let i=0;i<10;i++){const a=i*Math.PI/5;box(Math.cos(a)*.09,.17,Math.sin(a)*.09,.012,.15,.012,motor,raft)}
  cyl(0,.35,0,.098,.03,dark,raft,.098,20);cyl(0,-.4,0,.035,.55,steel,raft);
- raft.add(spin);spin.position.y=.395;for(let i=0;i<4;i++)box(0,0,0,.15,.008,.028,pale,spin).rotation.y=i*Math.PI/4;
- mergeStatic(spin);mergeStatic(raft,new Set(spin.children));
+ }
+ raft.add(spin);spin.position.y=.395;if(bare)for(let i=0;i<4;i++)box(0,0,0,.15,.008,.028,pale,spin).rotation.y=i*Math.PI/4;
+ if(bare){mergeStatic(spin);mergeStatic(raft,new Set(spin.children))}
  raft.traverse(m=>{if(m.isMesh)m.userData.info='ponds:sludge pump'});
+ if(bare){
  const curve=(pts,r,n=40)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,10),hose,0,0,0,stat);
  curve([[-2.95,.66,-1.36],[-2.9,.6,-1.62],[-3.08,.575,-1.86],[-3,.57,-2.08]],.038);
  for(const [x,z] of [[-2.93,-1.62],[-3.07,-1.86]])add(new T.TorusGeometry(.052,.024,8,18),yellow,x,.585,z);
  // The hose passes through a sleeve in the bank, so nobody trips on the crest track.
  pipe([-3,.55,-2.05],[-3,.5,-2.3],.055,steel);pipe([-3,.3,-3.0],[-3,.24,-3.22],.055,steel);
  curve([[-3,.25,-3.2],[-3,.06,-3.55],[-2.86,.045,-4.1],[-2.95,.09,-4.55],[-2.95,.36,-4.78],[-2.95,.37,-4.92]],.038,56);
+ }
  const slurry=add(new T.CircleGeometry(.34,28),mat(0x24170d,.16,.06),-2.95,.293,-5.12,scene,false);slurry.rotation.x=-Math.PI/2;slurry.scale.y=.8;
  const drops=new T.InstancedMesh(new T.IcosahedronGeometry(.02,1),mat(0x2c1b0f,.2,.05),18);drops.frustumCulled=false;scene.add(drops);
  extraInfo.push(['ponds:sludge pump',[-2.95,.7,-1.25],[.75,.5,.6]]);

@@ -36,11 +36,21 @@ for(const p of works){const unit=units[blocks[p.name.split('-')[0].replace('f','
  assert.ok(d<.3,`${p.name} blocks the way at ${[x,y,z].map(v=>v.toFixed(2))}`)
 }}
 for(const set of ['c','d'])for(const k of ['col','nor','rm'])for(const e of ['','-2k'])assert.ok(fs.existsSync(new URL(`${plant}-${set}-${k}${e}.webp`,dir)),`${set} ${k}${e}`);
-const total=fs.readdirSync(dir).reduce((n,x)=>n+fs.statSync(new URL(x,dir)).size,0);assert.ok(total<15e6,'under 15 MB: '+total);
+// Ponds and nature: every part the pages ask for is there and the shapes are sound.
+const need=(file,parts)=>{const text=fs.readFileSync(new URL(file,import.meta.url),'utf8');for(const m of text.matchAll(/'((?:site|ex|upper|arm|fore|bucket|tip|bed|aer|wheel|raft|fan)-(?:C|D|glass))'/g))assert.ok(parts.has(m[1]),file+' '+m[1])};
+const pond=read('ponds1'),wild=read('nature1'),pondParts=new Set(pond.map(p=>p.name)),many=sound(pond),few=sound(wild);assert.ok(many<135000,'ponds stay light: '+many);assert.ok(few<12000,'nature stays light: '+few);
+for(const n of ['ponds3d','pond-water','pond-surface'])need(`./${n}.mjs`,pondParts);
+const kinds=new Set(wild.map(p=>p.name.split('-')[0]));for(const k of ['trunk','ripe','unripe','rockA','rockB','rockC','cow','egret','egretneck','birdbody','wing','fish','owlbox','owl','stalk'])assert.ok(kinds.has(k),'nature '+k);
+for(const n of ['leaf','n-col','n-nor','turf','estate','laterite','gravel','view'])for(const e of ['','-2k'])assert.ok(fs.existsSync(new URL(`nature1-${n}${e}.webp`,dir)),n+e);
+for(const set of ['c','d'])for(const k of ['col','nor','rm'])for(const e of ['','-2k'])assert.ok(fs.existsSync(new URL(`ponds1-${set}-${k}${e}.webp`,dir)),`ponds ${set} ${k}${e}`);
+// What one world downloads: its own models plus the shared nature, with one size of each picture.
+const weigh=(sets,sharp)=>fs.readdirSync(dir).filter(x=>sets.some(b=>x.startsWith(b))&&(x.endsWith('.glb')||x.includes('-2k')===sharp)).reduce((n,x)=>n+fs.statSync(new URL(x,dir)).size,0);
+const worlds={plant:[name,plant,'nature1'],ponds:['ponds1','nature1'],arcade:['nature1']},weights={};
+for(const w in worlds){const big=weigh(worlds[w],true),small=weigh(worlds[w],false);assert.ok(big<=15e6,w+' under 15 MB: '+big);assert.ok(small<=big,w);weights[w]=[big,small].map(v=>(v/1e6).toFixed(1))}
 // Packed maps: every place the shader is changed must still exist in this version of Three.js, and the three-map version stays whole.
 const T=await import('./three.module.min.js');const {finish}=await import('./asset.mjs');
 for(const rm of [null,{}]){const color={},normal={},made={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader},m=finish({color,normal,rm});m.onBeforeCompile(made);const f=made.fragmentShader;
  for(const want of rm?['texelRoughness.b','texelRoughness.r','grain.b*.12']:['vec4 second=texture2D(normalMap','sampledDiffuseColor.a','metalness*second.a','ambientOcclusion = second.b','sqrt(max(0.,1.-dot(slope,slope)))','grain.b*.12'])assert.ok(f.includes(want),want);
  assert.ok(!f.includes('#include <metalnessmap_fragment>')&&!f.includes('#include <aomap_fragment>'));assert.equal(!m.roughnessMap,!rm)}
 assert.throws(()=>readGlb(new ArrayBuffer(32)));
-console.log('asset ok',faces,'+',more,'faces',(total/1e6).toFixed(1)+' MB')
+console.log('asset ok',faces,'+',more,'faces',many,'+',few,JSON.stringify(weights),'MB')

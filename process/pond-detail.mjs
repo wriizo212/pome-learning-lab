@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {canvas,texture,mergeStatic} from './life.mjs?v=lab64';
 
 // Rust, scale and water stains in local UVs. All fittings share material batches.
-export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake}){
+export function finishPlant({scene,kit,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake}){
  let seed=425;
  function rand(){seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
  const rust=texture(canvas(256,(g,s)=>{
@@ -42,7 +42,9 @@ export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,b
   dust.fillStyle='#24160724';dust.fillRect(0,(side-.054)*s,s,.108*s)
  }
  roadTex.needsUpdate=true;
+  const bare=!kit;
  const rubber=mat(0x202c2e,.8,.14),chrome=mat(0xb7c2bf,.26,.72);
+ if(bare){
  for(const [x,y,z] of [[-10.5,1,-.2],[-7.5,.35,-.2],[-6.57,.82,.8],[-.85,.82,.8],[4.66,.82,.8]]){
   for(const side of [-1,1])pipe([x+side*.008,y,z],[x+side*.033,y,z],.139,steel);
   pipe([x-.008,y,z],[x+.008,y,z],.133,rubber);
@@ -59,8 +61,10 @@ export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,b
  pipe([-10.1,.67,-.2],[-9.79,.67,-.2],.088,brownPipe);
  add(new T.SphereGeometry(.09,12,8),brownPipe,-10.1,.67,-.2);
  pipe([-9.8,.67,-.2],[-9.76,.621,-.2],.084,steel);
+ }
  const syrup=mat(0x8e5d30,.22,.06);
  pipe([-9.76,.621,-.2],[-9.68,.546,-.2],.062,syrup);
+ if(bare){
  // Excavator track shoes, chassis, cab pillars, step, hinges and bucket teeth.
  for(const side of [-1,1]){
   for(let i=0;i<12;i++){
@@ -92,9 +96,10 @@ export function finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,b
  }
  box(.173,.49,.25,.122,.174,.147,mat(0xd58334),upper);
  for(const side of [-1,1])pipe([.19,.63,.25+side*.087],[.325,.563,.25+side*.077],.022,dark,upper);
+ }
  const scoop=add(new T.IcosahedronGeometry(.137,1),cake,.12,-.665,0,fore);
  scoop.scale.set(1,.58,.91);
- for(const g of [ex,upper,arm,fore,tip,bed])mergeStatic(g,new Set([scoop,bucket]));
+ if(bare)for(const g of [ex,upper,arm,fore,tip,bed])mergeStatic(g,new Set([scoop,bucket]));
  const debris=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mat(0x53351f,.86),21);
  debris.frustumCulled=false;scene.add(debris);
  const tmp=new T.Object3D(),origin=new T.Vector3(),ease=T.MathUtils.smoothstep;

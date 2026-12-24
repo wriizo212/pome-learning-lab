@@ -3,7 +3,14 @@ import {canvas,texture,windify} from './life.mjs?v=lab64';
 
 // Ribbon fronds have their own curved silhouette. Fine leaflets are cut from
 // one shared atlas instead of drawing tens of thousands of distant triangles.
-export function outerGrove(scene,matrices){
+export function outerGrove(scene,matrices,nature){
+ if(nature){ // palms a visitor can walk up to keep the fuller crown
+  const p=new T.Vector3(),close=m=>{p.setFromMatrixPosition(m);return Math.hypot(p.x/1.1,p.z/.8)<22};
+  const full=nature.palm(1),light=nature.palm(2),sets=rows(scene,matrices.filter(close),light,nature.palmMaterial(1),8);
+  for(const g of sets){g.computeBoundingSphere();g.userData.at=g.boundingSphere.center.clone();g.userData.reach=g.boundingSphere.radius;g.userData.light=g.geometry;g.userData.full=own(full)}
+  rows(scene,matrices.filter(m=>!close(m)),light,nature.palmMaterial(2));
+  return camera=>{for(const g of sets){const u=g.userData;g.geometry=u.at.distanceTo(camera.position)-u.reach<(g.geometry===u.full?8.5:7)?u.full:u.light}}
+ }
  const atlas=texture(canvas(512,(g,s)=>{
   g.fillStyle='#8f7957';g.fillRect(0,0,28,s);
   for(let y=0;y<s;y+=23){g.fillStyle='#4d4437';g.fillRect(0,y,28,6)}
@@ -44,20 +51,32 @@ export function outerGrove(scene,matrices){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
  const m=windify(new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide,alphaTest:.36,vertexColors:true}),{base:1.45,strength:.014});
- const chunks=new Map(),p=new T.Vector3();
+ rows(scene,matrices,geo,m)
+}
+
+// The same buffers under a second name: each batch then keeps its own set-up on the graphics card
+// instead of describing the whole shape again at every draw.
+const own=g=>{const c=new T.BufferGeometry();c.setIndex(g.index);for(const k in g.attributes)c.setAttribute(k,g.attributes[k]);for(const q of g.groups)c.addGroup(q.start,q.count,q.materialIndex);c.boundingSphere=g.boundingSphere;c.boundingBox=g.boundingBox;return c};
+
+// Palms in squares, so those behind the camera are skipped together.
+function rows(scene,matrices,geo,m,size=16){
+ const sets=[],chunks=new Map(),p=new T.Vector3();
  for(const matrix of matrices){
-  p.setFromMatrixPosition(matrix);const key=Math.floor(p.x/16)+','+Math.floor(p.z/16);
+  p.setFromMatrixPosition(matrix);const key=Math.floor(p.x/size)+','+Math.floor(p.z/size);
   if(!chunks.has(key))chunks.set(key,[]);
   chunks.get(key).push(matrix)
  }
  for(const list of chunks.values()){
-  const grove=new T.InstancedMesh(geo,m,list.length);
-  list.forEach((matrix,i)=>grove.setMatrixAt(i,matrix));grove.userData.info='ponds:palm';scene.add(grove)
+  const grove=new T.InstancedMesh(own(geo),m,list.length);
+  list.forEach((matrix,i)=>grove.setMatrixAt(i,matrix));grove.userData.info='ponds:palm';scene.add(grove);sets.push(grove)
  }
+ return sets
 }
 
-// Only palms near the observer need sculpted fruitlets and individual pinnae.
-export function crownLOD(scene,group,medium){
+// Only palms near the observer need sculpted fruitlets and individual pinnae. With whole=true no
+// palm is ever left out, so a shadow picture that is kept for a while holds all of them.
+export function crownLOD(scene,group,medium,material,whole=false){
+ material=material||group.material; // without the nature files the older palms keep their own look
  const detail=new T.InstancedMesh(group.geometry,group.material,group.count);
  detail.userData.info=group.userData.info;detail.castShadow=detail.receiveShadow=true;
  const rows=Array.from({length:group.count},(_,i)=>{
@@ -65,7 +84,7 @@ export function crownLOD(scene,group,medium){
   const p=new T.Vector3().setFromMatrixPosition(m);
   return {m,p,bound:new T.Sphere(p.clone().add(new T.Vector3(0,2.12,0)),3.25),close:false}
  });
- group.geometry=medium;group.frustumCulled=detail.frustumCulled=false;
+ group.geometry=own(medium);group.material=material;group.frustumCulled=detail.frustumCulled=false;
  scene.add(detail);
  const frustum=new T.Frustum(),vp=new T.Matrix4();
  let first=true;
@@ -74,7 +93,7 @@ export function crownLOD(scene,group,medium){
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   for(const row of rows){
    const limit=(reduced?4.2:6.8)+(row.close?1.1:0);
-   const next=!frustum.intersectsSphere(row.bound)?null:row.p.distanceToSquared(camera.position)<limit*limit;
+   const next=!whole&&!frustum.intersectsSphere(row.bound)?null:row.p.distanceToSquared(camera.position)<limit*limit;
    if(next!==row.close){row.close=next;dirty=true}
   }
   if(!dirty)return;

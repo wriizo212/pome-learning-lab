@@ -4,25 +4,27 @@ import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab64';
+import {loadNature} from './nature.mjs?v=lab65';
+import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab65';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab63';
 import {builder} from './build-steps.mjs?v=lab60';
-import {populateInSteps} from './crew.mjs?v=lab64';
+import {populateInSteps} from './crew.mjs?v=lab65';
 import {explore} from './explore.mjs?v=lab60';
 import {pondsPlay} from './play.mjs?v=lab62';
-import {finishPlant} from './pond-detail.mjs?v=lab64';
+import {finishPlant} from './pond-detail.mjs?v=lab65';
 import {pondSection} from './pond-section.mjs?v=lab59';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab64';
-import {pondSurface} from './pond-surface.mjs?v=lab64';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab65';
+import {pondSurface} from './pond-surface.mjs?v=lab65';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
 import {learnTools} from './toolbar.mjs?v=lab58';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab64';
-import {fieldWork} from './pond-work.mjs?v=lab56';
+import {pondWater} from './pond-water.mjs?v=lab65';
+import {fieldWork} from './pond-work.mjs?v=lab65';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
@@ -56,7 +58,7 @@ async function mount(){
   {name:'Desludging yard',at:[-2.4,.2,-5.4],d:9,text:'Desludging yard · Sludge settles at the bottom of the anaerobic pond. Every so often an excavator digs it out and spreads it on drying beds. It still needs safe handling before any use.'}
  ];
  await step(9);
- const tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65;
+ const tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null),built=inTime(loadModel('ponds1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Pond model skipped',e);return null});
  await step(10);
  const view=document.createElement('div');view.className='reactor-view ponds-view';view.hidden=true;
  await step(11);
@@ -111,25 +113,29 @@ async function mount(){
  await step(38);
  const TS=tier.texture;
  await step(39);
- const grassTex=texture(grass(TS),{repeat:[70,70]});
+ const N=await growing; // plants, stones, animals and soil modelled in Blender; null keeps the plain shapes
+ const model=await built;if(model)await packMaps(renderer,model.maps);
+ const kit=model&&modelKit(model),bare=!kit; // without the Blender model the plain shapes stand in
+ if(kit)for(const n of ['site-C','site-D'])kit.part(n,scene);
+ const grassTex=N?N.ground('estate',220,220):texture(grass(TS),{repeat:[70,70]});
  await step(40);
- const groundMat=new T.MeshLambertMaterial({color:0xe9f0cf,map:grassTex});
+ const groundMat=new T.MeshLambertMaterial({color:N?N.tint.estate:0xe9f0cf,map:grassTex,vertexColors:!!N});
  await step(41);
- const bankGrassTex=texture(grass(TS),{repeat:[18,1.2]}),bankGrass=new T.MeshLambertMaterial({color:0xe6eebd,map:bankGrassTex});
+ const bankGrassTex=N?N.ground('turf',4,1.08):texture(grass(TS),{repeat:[18,1.2]}),bankGrass=new T.MeshLambertMaterial({color:N?N.tint.turf:0xe6eebd,map:bankGrassTex});
  await step(42);
- const gravelTex=texture(gravel(TS,'#9a8f7d'),{repeat:[40,.6]}),crestMat=mat(0xb9ad97,.95,0,{map:gravelTex,bumpMap:gravelTex,bumpScale:.03});
+ const gravelTex=N?N.ground('gravel',4,.55):texture(gravel(TS,'#9a8f7d'),{repeat:[40,.6]}),earth=(tone,map,side=T.FrontSide)=>new T.MeshLambertMaterial({map,side,color:tone.clone().multiplyScalar(1.16)}),crestMat=N?earth(N.tint.gravel,gravelTex):mat(0xb9ad97,.95,0,{map:gravelTex,bumpMap:gravelTex,bumpScale:.03}); // dry soil has no shine: its picture already holds the light and shade of each stone
  await step(43);
  const steel=mat(0x8f9a98,.4,.6),dark=mat(0x2f3534,.6,.4),yellow=mat(0xe2b03a,.5,.2),cementMat=mat(0xa49e89,.85,0,{map:texture(concrete(TS,{base:'#aaa38f',joints:4}),{repeat:[2,2]})});
  await step(44);
  cementMat.bumpMap=cementMat.map;cementMat.bumpScale=.02;
  // Inner slope: dry laterite above, a dark wet band at the waterline, slimy below.
  await step(46);
- const slopeTex=texture(drawCanvas(256,(g,s)=>{const gr=g.createLinearGradient(0,0,0,s);gr.addColorStop(0,'#b27a4b');gr.addColorStop(.16,'#9d6a40');gr.addColorStop(.2,'#4a3322');gr.addColorStop(.26,'#3a2a1c');gr.addColorStop(1,'#2b2218');g.fillStyle=gr;g.fillRect(0,0,s,s);
+ const slopeTex=texture(drawCanvas(N&&hi?1024:256,(g,s)=>{if(N){const im=N.soil.laterite.image;for(let i=0;i<3;i++)g.drawImage(im,i*s/3,0,s/3,s/3),g.drawImage(im,i*s/3,s/3,s/3,s/3),g.drawImage(im,i*s/3,s*2/3,s/3,s/3);g.globalCompositeOperation='multiply'}const gr=g.createLinearGradient(0,0,0,s);if(N){gr.addColorStop(0,'#fff2dc');gr.addColorStop(.15,'#e9d3b4');gr.addColorStop(.2,'#a08a72');gr.addColorStop(.26,'#7d6a57');gr.addColorStop(1,'#5a4c40');g.fillStyle=gr;g.fillRect(0,0,s,s);g.globalCompositeOperation='source-over';for(let i=0;i<90;i++){const x=rnd()*s;const q=g.createLinearGradient(0,s*.02,0,s*.21);q.addColorStop(0,'rgba(60,36,20,0)');q.addColorStop(.4,'rgba(60,36,20,.34)');q.addColorStop(1,'rgba(40,26,16,.1)');g.strokeStyle=q;g.lineWidth=1+rnd()*3;g.beginPath();g.moveTo(x,s*.02);g.quadraticCurveTo(x+(rnd()-.5)*18,s*.1,x+(rnd()-.5)*22,s*.21);g.stroke()}for(let i=0;i<420;i++){g.fillStyle=`rgba(${70+rnd()*40|0},${104+rnd()*36|0},48,.32)`;g.beginPath();g.ellipse(rnd()*s,s*(.175+rnd()*.03),3+rnd()*9,1.5+rnd()*3,0,0,7);g.fill()}return}gr.addColorStop(0,'#b27a4b');gr.addColorStop(.16,'#9d6a40');gr.addColorStop(.2,'#4a3322');gr.addColorStop(.26,'#3a2a1c');gr.addColorStop(1,'#2b2218');g.fillStyle=gr;g.fillRect(0,0,s,s);
   for(let i=0;i<1800;i++){g.fillStyle=rnd()>.5?'rgba(255,230,190,.12)':'rgba(30,20,10,.18)';g.fillRect(rnd()*s,rnd()*s*.2,1+rnd()*2,1+rnd()*2)}
   for(let i=0;i<40;i++){g.strokeStyle='rgba(60,40,25,.35)';g.beginPath();const x=rnd()*s;g.moveTo(x,0);g.lineTo(x+(rnd()-.5)*10,s*.18);g.stroke()}
-  g.fillStyle='rgba(90,120,60,.35)';for(let i=0;i<60;i++)g.fillRect(rnd()*s,s*.17+rnd()*6,2+rnd()*4,2)}),{repeat:[14,1]});
+  g.fillStyle='rgba(90,120,60,.35)';for(let i=0;i<60;i++)g.fillRect(rnd()*s,s*.17+rnd()*6,2+rnd()*4,2)}),{repeat:N?[.66,1]:[14,1]});
  await step(50);
- const slopeMat=mat(0xffffff,.92,0,{map:slopeTex,bumpMap:slopeTex,bumpScale:.03,side:T.DoubleSide});
+ const slopeMat=N?earth(N.tint.laterite,slopeTex,T.DoubleSide):mat(0xffffff,.92,0,{map:slopeTex,bumpMap:slopeTex,bumpScale:.03,side:T.DoubleSide});
  await step(51);
  const ripple=rippleNormal(256);ripple.repeat.set(5,5);
  // Tileable floating mats, broken scum and suspended algae from five scales of noise.
@@ -171,15 +177,20 @@ async function mount(){
 
  /* ---------- ground, roads and river ---------- */
  await step(86);
- const field=add(new T.PlaneGeometry(220,220),groundMat,0,0,0,scene,false);field.rotation.x=-Math.PI/2;field.renderOrder=85;
+ const land=new T.PlaneGeometry(220,220,N?92:1,N?92:1);
+ if(N){const p=land.attributes.position,c=new Float32Array(p.count*3),wave=(x,z)=>Math.sin(x*.31+1.7*Math.sin(z*.13))*Math.sin(z*.27+1.3*Math.sin(x*.17))+.6*Math.sin(x*.83+z*.51)*Math.sin(z*.77-x*.29);
+  for(let i=0;i<p.count;i++){const k=wave(p.getX(i),p.getY(i)),t=1.02+.13*k;c.set([t*(1.03-.05*k),t*1.04,t*(.92-.03*k)],i*3)}land.setAttribute('color',new T.BufferAttribute(c,3))}
+ const field=add(land,groundMat,0,0,0,scene,false);field.rotation.x=-Math.PI/2;field.renderOrder=85;
  await step(87);
- const roadTex=texture(gravel(TS,'#a0764e'),{repeat:[30,1]}),road=mat(0xb07d52,.95,0,{map:roadTex,bumpMap:roadTex,bumpScale:.03});
+ const roadTex=texture(N?drawCanvas(hi?1024:512,(g,s)=>g.drawImage(N.soil.laterite.image,0,0,s,s)):gravel(TS,'#a0764e'),{repeat:N?[1,1]:[30,1]}),road=N?earth(N.tint.laterite,roadTex):mat(0xb07d52,.95,0,{map:roadTex,bumpMap:roadTex,bumpScale:.03});
  await step(88);
- add(new T.PlaneGeometry(24,1.3),road,-.3,.012,4.95,stat,false).rotation.x=-Math.PI/2;
+ // One picture covers two metres of road, whichever way it runs.
+ const lane=(w,d)=>{const g=new T.PlaneGeometry(w,d);if(N){const u=g.attributes.uv,along=w>d;for(let i=0;i<u.count;i++){const x=u.getX(i),y=u.getY(i);if(along)u.setXY(i,x*w/2,y);else u.setXY(i,y*d/2,x)}}return g};
+ add(lane(24,1.3),road,-.3,.012,4.95,stat,false).rotation.x=-Math.PI/2;
  await step(89);
- add(new T.PlaneGeometry(1.3,8),road,-10.3,.013,1.4,stat,false).rotation.x=-Math.PI/2;
+ add(lane(1.3,8),road,-10.3,.013,1.4,stat,false).rotation.x=-Math.PI/2;
  await step(90);
- add(new T.PlaneGeometry(14,1.3),road,-1.6,.012,-7.1,stat,false).rotation.x=-Math.PI/2;
+ add(lane(14,1.3),road,-1.6,.012,-7.1,stat,false).rotation.x=-Math.PI/2;
  await step(91);
  const rippleRiver=rippleNormal(256);rippleRiver.repeat.set(4,28);
  await step(92);
@@ -189,9 +200,9 @@ async function mount(){
  await step(94);
  add(new T.PlaneGeometry(3.6,70),riverMat,11.4,.03,0,scene,false).rotation.x=-Math.PI/2;
  await step(95);
- const mudTex=texture(drawCanvas(256,(g,s)=>{g.fillStyle='#6b5a3c';g.fillRect(0,0,s,s);for(let i=0;i<2000;i++){g.fillStyle=rnd()>.5?'rgba(140,120,80,.4)':'rgba(40,30,20,.4)';g.fillRect(rnd()*s,rnd()*s,2,2)}}),{repeat:[1,30]});
+ const mudTex=N?N.ground('laterite',1.1,70):texture(drawCanvas(256,(g,s)=>{g.fillStyle='#6b5a3c';g.fillRect(0,0,s,s);for(let i=0;i<2000;i++){g.fillStyle=rnd()>.5?'rgba(140,120,80,.4)':'rgba(40,30,20,.4)';g.fillRect(rnd()*s,rnd()*s,2,2)}}),{repeat:[1,30]});
  await step(96);
- for(const sd of [-1,1]){const b=add(new T.PlaneGeometry(1.1,70),mat(0xffffff,.95,0,{map:mudTex}),11.4+sd*2.3,.02,0,stat,false);b.rotation.x=-Math.PI/2}
+ for(const sd of [-1,1]){const b=add(new T.PlaneGeometry(1.1,70),mat(N?0x9c8a70:0xffffff,.95,0,{map:mudTex}),11.4+sd*2.3,.02,0,stat,false);b.rotation.x=-Math.PI/2}
  await step(97);
  const riverHit=add(new T.BoxGeometry(3.6,.3,20),new T.MeshBasicMaterial({visible:false}),11.4,.1,2.5,scene,false);riverHit.userData.stage=4;pickables.push(riverHit);
  await step(98);
@@ -205,9 +216,13 @@ async function mount(){
   const n=new T.Vector3(),q=new T.Vector3(),flat=stoneGeo.attributes.normal,sum={};stoneGeo.computeVertexNormals();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();(sum[k]??=new T.Vector3()).add(q.fromBufferAttribute(flat,i))}
   for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join();n.copy(sum[k]).normalize();flat.setXYZ(i,n.x,n.y,n.z)}}
  await step(105);
- const river=new T.InstancedMesh(stoneGeo,stoneMat,70),o=new T.Object3D();
+ const o=new T.Object3D();
+ // Stones of three shapes, lying on their flat side. list: where, how big.
+ function stones(list,shadow){['rockA','rockB','rockC'].forEach((name,k)=>{const own=list.filter((_,i)=>i%3===k);if(!own.length)return;const m=new T.InstancedMesh(N.shape(name),N.solid,own.length);own.forEach(([x,y,z,a,b,c],i)=>{o.position.set(x,y,z);o.rotation.set((rnd()-.5)*.7,rnd()*6.28,(rnd()-.5)*.7);o.scale.set(a,b,c);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=shadow;m.receiveShadow=true;scene.add(m)})}
+ if(N)stones(Array.from({length:hi?150:70},(_,i)=>{const s=.05+.17*Math.pow(rnd(),1.8);return [11.4+(i%2?1:-1)*(1.68+rnd()*.42),.02,-30+rnd()*60,s,s*(.8+rnd()*.4),s*(.8+rnd()*.4)]}),false);
+ const river=N?null:new T.InstancedMesh(stoneGeo,stoneMat,70);
  await step(106);
- for(let i=0;i<70;i++){const sd=i%2?1:-1;o.position.set(11.4+sd*(1.75+rnd()*.3),.02,-30+rnd()*60);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.12+rnd()*.15,.06+rnd()*.06,.1+rnd()*.15);o.updateMatrix();river.setMatrixAt(i,o.matrix)}river.receiveShadow=true;scene.add(river);
+ if(river)for(let i=0;i<70;i++){const sd=i%2?1:-1;o.position.set(11.4+sd*(1.75+rnd()*.3),.02,-30+rnd()*60);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.12+rnd()*.15,.06+rnd()*.06,.1+rnd()*.15);o.updateMatrix();river.setMatrixAt(i,o.matrix)}if(river){river.receiveShadow=true;scene.add(river)}
 
  /* ---------- grass tufts and reeds (crossed planes, alpha-tested) ---------- */
  await step(109);
@@ -252,7 +267,8 @@ async function mount(){
  await step(142);
  const P1=pond(-4.2,5.2,4.4,waterMats.anaerobic,1),P2=pond(1.4,4.6,4.4,waterMats.facult,2),P3=pond(6.4,3.8,4.4,waterMats.aerobic,3);
  await step(143);
- const riprap=new T.InstancedMesh(stoneGeo,stoneMat,ponds.stones.length);ponds.stones.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.09+rnd()*.08,.05+rnd()*.05,.08+rnd()*.08);o.updateMatrix();riprap.setMatrixAt(i,o.matrix)});riprap.castShadow=true;riprap.receiveShadow=true;scene.add(riprap);
+ if(N)stones(ponds.stones.flatMap(([x,y,z])=>Array.from({length:hi?3:1},(_,j)=>{const s=.05+rnd()*.085;return [x+(j?(rnd()-.5)*.3:0),y-(j?rnd()*.05:0),z+(j?(rnd()-.5)*.3:0),s,s*(.8+rnd()*.5),s*(.8+rnd()*.5)]})),true);
+ else{const riprap=new T.InstancedMesh(stoneGeo,stoneMat,ponds.stones.length);ponds.stones.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.09+rnd()*.08,.05+rnd()*.05,.08+rnd()*.08);o.updateMatrix();riprap.setMatrixAt(i,o.matrix)});riprap.castShadow=true;riprap.receiveShadow=true;scene.add(riprap)}
  await step(144);
  label('ANAEROBIC POND',-4.2,2.3,0,2,1,'#ffd39b');label('FACULTATIVE POND',1.4,2.3,0,2.1,2,'#e8f0a0');label('AEROBIC POND',6.4,2.3,0,1.8,3,'#bff5c8');
  // Floating scum rafts on the anaerobic pond (drift slowly), algae mats on the others.
@@ -262,7 +278,14 @@ async function mount(){
  await step(148);
  for(let i=0;i<64;i++){const a=i*Math.PI/32,r=.74+.13*Math.sin(a*3+.6)+.09*Math.sin(a*5+2)+.05*Math.sin(a*11)+(rnd()-.5)*.05;crustShape[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
  await step(149);
- const crust=new T.InstancedMesh(new T.ShapeGeometry(crustShape),mat(0xddc8a9,.88,0,{map:scumTex,bumpMap:scumTex,bumpScale:.03}),37);
+ // A crust of fat and fibre: torn edges, cracked plates, paler where it has dried.
+ const crustTex=N&&texture(drawCanvas(hi?512:256,(g,s)=>{
+  let q=51;const noise=()=>((q=Math.imul(q,1664525)+1013904223>>>0)/4294967296),field=new Float32Array(s*s),cells=Array.from({length:210},()=>[noise()*s,noise()*s,noise()]);
+  for(const n of [3,6,12,24,48,96]){const v=Float32Array.from({length:(n+1)*(n+1)},noise),w=1/Math.pow(n/3,.62);for(let y=0;y<s;y++){const ty=y/s*n,j=ty|0,h=ty-j,b=h*h*(3-2*h);for(let x=0;x<s;x++){const tx=x/s*n,i=tx|0,e=tx-i,a=e*e*(3-2*e),k=j*(n+1)+i;field[y*s+x]+=w*((v[k]*(1-a)+v[k+1]*a)*(1-b)+(v[k+n+1]*(1-a)+v[k+n+2]*a)*b-.5)}}}
+  const im=g.createImageData(s,s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const i=y*s+x,d=Math.hypot(x/s-.5,y/s-.5)*2,t=.62-d+.52*field[i];let a=1e9,b=1e9,tone=0;for(const [cx,cy,c] of cells){const u=(x-cx)**2+(y-cy)**2;if(u<a){b=a;a=u;tone=c}else if(u<b)b=u}
+   const crack=Math.min(1,(Math.sqrt(b)-Math.sqrt(a))/(s*.007)),dry=T.MathUtils.clamp(.42+.75*field[i]+.22*(tone-.5)+.25*t,0,1),rim=t<.1?.72:1,k=(.62+.38*crack)*rim*(.93+.14*noise());
+   im.data.set([(66+92*dry)*k,(45+70*dry)*k,(28+44*dry)*k,t>0?255:0],i*4)}g.putImageData(im,0,0)}));
+ const crust=new T.InstancedMesh(N?new T.PlaneGeometry(2.1,2.1):new T.ShapeGeometry(crustShape),mat(N?0xffffff:0xddc8a9,.88,0,N?{map:crustTex,alphaTest:.5}:{map:scumTex,bumpMap:scumTex,bumpScale:.03}),37);
  await step(150);
  for(let i=0;i<crust.count;i++){o.position.set(-4.2,-1,0);o.scale.setScalar(.0001);o.updateMatrix();crust.setMatrixAt(i,o.matrix)}scene.add(crust);
 
@@ -270,48 +293,56 @@ async function mount(){
  await step(153);
  const clad=mat(0xffffff,.55,.35,{map:texture(corrugated(TS,'#9fb2b0'),{repeat:[3,1]})}),roofM=mat(0xffffff,.5,.45,{map:texture(corrugated(TS,'#6f8186'),{repeat:[4,1]})});
  await step(154);
- box(-12.6,0,-.6,3.4,2.7,3.6,clad);const rf=box(-12.6,2.7,-.6,3.8,.12,4,roofM);rf.rotation.z=.08;
+ if(bare){box(-12.6,0,-.6,3.4,2.7,3.6,clad);const rf=box(-12.6,2.7,-.6,3.8,.12,4,roofM);rf.rotation.z=.08;
  await step(155);
  box(-12.6,0,-3.6,2.6,2.0,2.2,clad);box(-12.6,2.0,-3.6,2.9,.1,2.5,roofM);
  await step(156);
  cyl(-11.4,0,-2.1,.24,4.8,mat(0x9a9a92,.6,.3),stat,.3);for(let k=0;k<3;k++)cyl(-11.4,1.2+k*1.3,-2.1,.27,.06,dark);
  await step(157);
- for(let k=0;k<3;k++){const t=pipe([-14.6,.55,.6-k*.75],[-13.2,.55,.6-k*.75],.3,mat(0x8d9896,.45,.55));for(const e of [-14.6,-13.2])cyl(e,.25,.6-k*.75,.33,.6,dark)}
+ for(let k=0;k<3;k++){const t=pipe([-14.6,.55,.6-k*.75],[-13.2,.55,.6-k*.75],.3,mat(0x8d9896,.45,.55));for(const e of [-14.6,-13.2])cyl(e,.25,.6-k*.75,.33,.6,dark)}}
  await step(158);
  label('MILL',-12.6,3.8,-.6,1.3,0);label('STERILISERS',-14,1.4,-.2,1.6,0,'#ffd39b');
  // Oil trap: concrete tank with baffles, grating walkway and yellow handrails.
  await step(160);
+ if(bare){
  box(-8.9,0,-.2,2.2,.22,1.6,cementMat);
  await step(161);
  for(const sign of [-1,1]){
   box(-8.9,.22,-.2+sign*.75,2.2,.38,.10,cementMat);
   box(-8.9+sign*1.05,.22,-.2,.1,.38,1.41,cementMat)
  }
+ }
  await step(165);
  extraInfo.push(['ponds:oil trap',[-8.9,.47,-.2],[2.1,.15,1.5]]);const trapTop=add(new T.PlaneGeometry(2,1.4),mat(0x7a4f22,.15,.25,{normalMap:ripple,normalScale:new T.Vector2(.15,.15)}),-8.9,.55,-.2,scene,false);trapTop.rotation.x=-Math.PI/2;
  await step(166);
  const trapHit=add(new T.BoxGeometry(2.3,.7,1.7),new T.MeshBasicMaterial({visible:false}),-8.9,.35,-.2,scene,false);trapHit.userData.stage=0;pickables.push(trapHit);
  await step(167);
+ if(bare){
  for(const dx of [-.4,.35])box(-8.9+dx,.3,-.2,.06,.35,1.5,cementMat);
+ }
  await step(168);
  const grating=mat(0x6b7472,.5,.6,{map:texture(drawCanvas(64,(g,s)=>{g.fillStyle='#4b5452';g.fillRect(0,0,s,s);g.strokeStyle='#9aa6a3';g.lineWidth=3;for(let i=0;i<s;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,s);g.stroke()}}),{repeat:[6,1]})});
  await step(169);
- box(-8.9,.6,.72,2.3,.04,.42,grating);for(const x of [-10,-8.9,-7.8]){cyl(x,.62,.92,.02,.55,yellow)}pipe([-10,1.15,.92],[-7.8,1.15,.92],.022,yellow);pipe([-10,.88,.92],[-7.8,.88,.92],.018,yellow);
+ if(bare){box(-8.9,.6,.72,2.3,.04,.42,grating);for(const x of [-10,-8.9,-7.8]){cyl(x,.62,.92,.02,.55,yellow)}pipe([-10,1.15,.92],[-7.8,1.15,.92],.022,yellow);pipe([-10,.88,.92],[-7.8,.88,.92],.018,yellow)}
  await step(170);
  label('OIL TRAP',-8.9,1.55,-.2,1.25,0);
  await step(171);
- const brownPipe=mat(0x6e4a2a,.5,.3);run([[-10.9,1.0,-.2],[-10.1,1.0,-.2],[-10.1,.65,-.2]],.09,brownPipe);run([[-7.8,.35,-.2],[-7.2,.35,-.2],[-7.2,.82,.8],[-6.2,.82,.8]],.09,brownPipe);
+ const brownPipe=mat(0x6e4a2a,.5,.3);if(bare){run([[-10.9,1.0,-.2],[-10.1,1.0,-.2],[-10.1,.65,-.2]],.09,brownPipe);run([[-7.8,.35,-.2],[-7.2,.35,-.2],[-7.2,.82,.8],[-6.2,.82,.8]],.09,brownPipe)}
  await step(172);
+ if(bare){
  for(const p of [[-10.5,1.0,-.2],[-7.5,.35,-.2]]){const f=add(new T.TorusGeometry(.11,.025,8,16),steel,...p);f.rotation.y=Math.PI/2}
  await step(173);
  cyl(-8.3,0,1.15,.03,.72,steel);
+ }
  // Pump house with transformer.
  await step(175);
  const brick=mat(0xffffff,.85,0,{map:texture(drawCanvas(128,(g,s)=>{g.fillStyle='#9c5a3c';g.fillRect(0,0,s,s);g.fillStyle='#c9b9a3';for(let y=0;y<s;y+=16){g.fillRect(0,y,s,2);for(let x=(y/16%2)*16;x<s;x+=32)g.fillRect(x,y,2,16)}}),{repeat:[3,2]})});
  await step(176);
- box(-9.6,0,-3,1.6,1.2,1.4,brick);box(-9.6,1.2,-3,1.9,.08,1.7,roofM);box(-8.79,0,-3,.02,.8,.5,mat(0x3f5a64,.5,.4));label('PUMP HOUSE',-9.6,1.8,-3,1.4,0);
+ if(bare){box(-9.6,0,-3,1.6,1.2,1.4,brick);box(-9.6,1.2,-3,1.9,.08,1.7,roofM);box(-8.79,0,-3,.02,.8,.5,mat(0x3f5a64,.5,.4))}label('PUMP HOUSE',-9.6,1.8,-3,1.4,0);
  await step(177);
+ if(bare){
  box(-8.4,0,-3.6,.6,.7,.45,mat(0x7c8a86,.5,.5));for(let k=0;k<3;k++)cyl(-8.55+k*.15,.7,-3.6,.03,.18,mat(0xd9d4c4,.4));
+ }
  await step(178);
  contactShadow(scene,-12.6,.015,-.6,4.4,4.4,.45);contactShadow(scene,-8.9,.015,-.2,2.8,2.2,.35);contactShadow(scene,-9.6,.015,-3,2.2,2,.35);
 
@@ -319,39 +350,47 @@ async function mount(){
  await step(181);
  const pipeGrey=mat(0x7b8a86,.45,.45);
  await step(182);
+ if(bare){
  for(const [a,b] of [[-1.55,-.95],[3.65,4.55]]){box(a,0,.8,.5,CREST+.05,.5,cementMat);box(b,0,.8,.5,CREST+.05,.5,cementMat);pipe([a,CREST-.05,.8],[b,CREST-.05,.8],.08,pipeGrey);
   for(const x of [a,b]){const lid=box(x,CREST+.05,.8,.46,.03,.46,grating);lid.castShadow=false}}
+ }
 
  /* ---------- stepped discharge channel, V-notch weir, sampling point ---------- */
  await step(186);
- box(8.65,0,1.6,.6,CREST+.05,.6,cementMat);
+ if(bare)box(8.65,0,1.6,.6,CREST+.05,.6,cementMat);
  await step(187);
  const chanWater=mat(0x6f9a8e,.08,.1,{normalMap:ripple,normalScale:new T.Vector2(.5,.5),transparent:true,opacity:.85});
  await step(188);
- for(let k=0;k<4;k++){const x=9.0+k*.22,h=CREST-.08-k*.17;box(x,0,1.6,.24,h,.5,cementMat);const w=add(new T.PlaneGeometry(.22,.4),chanWater,x,h+.02,1.6,scene,false);w.rotation.x=-Math.PI/2}
+ for(let k=0;k<4;k++){const x=9.0+k*.22,h=CREST-.08-k*.17;if(bare)box(x,0,1.6,.24,h,.5,cementMat);const w=add(new T.PlaneGeometry(.22,.4),chanWater,x,h+.02,1.6,scene,false);w.rotation.x=-Math.PI/2}
  await step(189);
+ if(bare){
  const vplate=add(new T.ShapeGeometry(new T.Shape([new T.Vector2(-.25,0),new T.Vector2(-.04,0),new T.Vector2(0,-.08),new T.Vector2(.04,0),new T.Vector2(.25,0),new T.Vector2(.25,-.3),new T.Vector2(-.25,-.3)])),mat(0xb8c2c0,.35,.6,{side:T.DoubleSide}),9.1,CREST-.004,1.6);vplate.rotation.y=Math.PI/2;
  await step(190);
  const kiosk=box(8.7,0,2.55,.5,.9,.4,mat(0xe9eae3,.5,.1));box(8.7,.9,2.55,.62,.05,.52,roofM);cyl(8.95,0,2.3,.02,1,yellow);
  await step(191);
+ }
  const sp=new T.Mesh(new T.PlaneGeometry(.5,.32),new T.MeshStandardMaterial({map:sign({title:'SAMPLING',lines:['Final discharge','BOD · COD · pH'],band:'#1f6fb2',symbol:'i'}),roughness:.6}));sp.position.set(8.44,.62,2.55);sp.userData.info='ponds:sampling point';sp.rotation.y=-Math.PI/2;stat.add(sp);
  await step(192);
  label('SAMPLING POINT',8.7,1.5,2.55,1.5,4,'#bfe8f0');
 
  /* ---------- fence, gate, signs and lifebuoys ---------- */
  await step(195);
+ if(bare){
  const postGeo=new T.CylinderGeometry(.03,.03,.95,6),posts=[];for(let x=-7.6;x<=9.2;x+=.9)posts.push([x,4.35]);
  await step(196);
  const postMesh=new T.InstancedMesh(postGeo,steel,posts.length);posts.forEach(([x,z],i)=>{o.position.set(x,.47,z);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();postMesh.setMatrixAt(i,o.matrix)});postMesh.castShadow=true;scene.add(postMesh);
  await step(197);
  for(const y of [.3,.6,.88]){pipe([-7.6,y,4.35],[-.6,y,4.35],.008,steel);pipe([.8,y,4.35],[9.2,y,4.35],.008,steel)}
- function signPost(spec,x,z,face=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;stat.add(g);add(new T.CylinderGeometry(.025,.025,1,8),steel,0,.5,0,g);const p=add(new T.PlaneGeometry(.6,.38),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,.95,.02,g);p.userData.info='ponds:'+spec.title.toLowerCase();p.castShadow=false;add(new T.BoxGeometry(.62,.4,.02),dark,0,.95,0,g)}
+ }
+ function signPost(spec,x,z,face=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;stat.add(g);if(bare)add(new T.CylinderGeometry(.025,.025,1,8),steel,0,.5,0,g);const p=add(new T.PlaneGeometry(.6,.38),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,.95,.02,g);p.userData.info='ponds:'+spec.title.toLowerCase();p.castShadow=false;if(bare)add(new T.BoxGeometry(.62,.4,.02),dark,0,.95,0,g)}
  await step(199);
  signPost({title:'DANGER',lines:['Deep water','No swimming'],symbol:'!'},-3,4.45);signPost({title:'NOTICE',lines:['Effluent ponds','Authorised only'],band:'#1f6fb2',symbol:'i'},.1,4.45);signPost({title:'CAUTION',lines:['Biogas & H₂S','No naked flames'],band:'#e2b03a',symbol:'!'},-6.6,4.45);
  await step(200);
  const buoyMat=new T.MeshStandardMaterial({map:texture(drawCanvas(64,(g,s)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4f1e6':'#e8541e';g.fillRect(i*s/8,0,s/8,s)}}),{repeat:[1,1]}),roughness:.5});
  await step(201);
+ if(bare){
  for(const [x,z] of [[-5.42,2.66],[2.53,2.66],[5.34,2.66]]){cyl(x,CREST,z,.025,.7,steel);const b=add(new T.TorusGeometry(.16,.05,10,20),buoyMat,x,CREST+.5,z+.04);b.castShadow=true}
+ }
 
  /* ---------- desludging yard: drying beds, excavator, tipper ---------- */
  await step(204);
@@ -359,27 +398,30 @@ async function mount(){
  await step(205);
  const cake=mat(0xffffff,.97,0,{map:cakeTex,bumpMap:cakeTex,bumpScale:.04});
  await step(206);
+ if(bare){
  for(const x of [-2.6,.4]){box(x,0,-5.6,2.6,.28,1.6,cementMat);const c=add(new T.PlaneGeometry(2.4,1.4),cake,x,.285,-5.6);c.rotation.x=-Math.PI/2}
+ }
  await step(207);
  label('DRYING BEDS',-1.1,1.3,-5.6,1.5,5,'#ffd39b');
  await step(208);
  const yel=mat(0xe2a92a,.5,.3),ex=new T.Group();ex.position.set(-5.2,0,-4.1);ex.rotation.y=-.35;scene.add(ex);
  await step(209);
- const track=mat(0x2b2d2c,.8,.3);for(const z of [-.32,.32]){box(0,0,z,1.3,.26,.24,track,ex);for(let k=0;k<5;k++)cyl(-.5+k*.25,.13,z,.09,.25,dark,ex).rotation.x=Math.PI/2}
+ const track=mat(0x2b2d2c,.8,.3);if(bare)for(const z of [-.32,.32]){box(0,0,z,1.3,.26,.24,track,ex);for(let k=0;k<5;k++)cyl(-.5+k*.25,.13,z,.09,.25,dark,ex).rotation.x=Math.PI/2}
  await step(210);
- const upper=new T.Group();upper.position.y=.3;ex.add(upper);box(-.1,0,0,1.0,.42,.82,yel,upper);box(.2,.42,.25,.42,.48,.36,mat(0x9ec6d0,.1,.3,{transparent:true,opacity:.6}),upper);box(-.45,.42,0,.3,.22,.7,yel,upper);cyl(-.4,.64,-.25,.04,.25,dark,upper);
+ const upper=new T.Group();upper.position.y=.3;ex.add(upper);if(bare){box(-.1,0,0,1.0,.42,.82,yel,upper);box(.2,.42,.25,.42,.48,.36,mat(0x9ec6d0,.1,.3,{transparent:true,opacity:.6}),upper);box(-.45,.42,0,.3,.22,.7,yel,upper);cyl(-.4,.64,-.25,.04,.25,dark,upper)}
  await step(211);
- const arm=new T.Group();arm.position.set(.45,.35,-.1);upper.add(arm);box(.7,-.06,0,1.4,.14,.16,yel,arm);const fore=new T.Group();fore.position.set(1.38,0,0);arm.add(fore);box(0,-.7,0,.12,.72,.12,yel,fore);const bucket=add(new T.BoxGeometry(.3,.2,.32),mat(0x3b3b36,.6,.5),.08,-.78,0,fore);
+ const arm=new T.Group();arm.position.set(.45,.35,-.1);upper.add(arm);if(bare)box(.7,-.06,0,1.4,.14,.16,yel,arm);const fore=new T.Group();fore.position.set(1.38,0,0);arm.add(fore);if(bare)box(0,-.7,0,.12,.72,.12,yel,fore);const bucket=kit?new T.Group():add(new T.BoxGeometry(.3,.2,.32),mat(0x3b3b36,.6,.5),.08,-.78,0,fore);
  await step(212);
- cyl(.6,.15,-.1,.05,.5,steel,arm).rotation.z=Math.PI/2;
+ if(bare)cyl(.6,.15,-.1,.05,.5,steel,arm).rotation.z=Math.PI/2;
+ else{bucket.position.set(.08,-.78,0);fore.add(bucket);for(const [n,g] of [['ex-D',ex],['upper-D',upper],['upper-glass',upper],['arm-D',arm],['fore-D',fore],['bucket-D',bucket]]){const m=kit.part(n,g);if(n==='upper-glass')m.castShadow=false}}
  await step(213);
  const tip=new T.Group();tip.position.set(3,0,-7.1);tip.rotation.y=Math.PI/2;scene.add(tip);
  await step(214);
- for(const [x,z] of [[-.6,-.35],[-.6,.35],[.5,-.35],[.5,.35]])cyl(x,.17,z,.17,.12,track,tip).rotation.x=Math.PI/2;
+ if(bare)for(const [x,z] of [[-.6,-.35],[-.6,.35],[.5,-.35],[.5,.35]])cyl(x,.17,z,.17,.12,track,tip).rotation.x=Math.PI/2;
  await step(215);
- box(.75,.2,0,.55,.6,.72,mat(0x2f6fa6,.5,.3),tip);box(.75,.55,.0,.5,.22,.68,mat(0x9ec6d0,.1,.3,{transparent:true,opacity:.6}),tip);
+ if(bare){box(.75,.2,0,.55,.6,.72,mat(0x2f6fa6,.5,.3),tip);box(.75,.55,.0,.5,.22,.68,mat(0x9ec6d0,.1,.3,{transparent:true,opacity:.6}),tip)}
  await step(216);
- const bed=new T.Group();bed.position.set(-.35,.42,0);tip.add(bed);box(0,0,0,1.25,.42,.78,mat(0xc9b06a,.6,.4),bed);add(new T.SphereGeometry(.42,12,8,0,Math.PI*2,0,Math.PI/2),cake,0,.4,0,bed).scale.set(1.3,.4,.8);
+ const bed=new T.Group();bed.position.set(-.35,.42,0);tip.add(bed);if(kit){kit.part('tip-D',tip);kit.part('bed-D',bed)}else{box(0,0,0,1.25,.42,.78,mat(0xc9b06a,.6,.4),bed);add(new T.SphereGeometry(.42,12,8,0,Math.PI*2,0,Math.PI/2),cake,0,.4,0,bed).scale.set(1.3,.4,.8)}
  await step(217);
  contactShadow(scene,-5.2,.016,-4.1,1.8,1.4,.4);contactShadow(scene,3,.016,-7.1,1.2,2,.35);
  await step(218);
@@ -391,13 +433,22 @@ async function mount(){
  await step(222);
  for(let i=0;i<(hi?320:160);i++){const a=rnd()*6.28,r=6+rnd()*14;const x=-1+Math.cos(a)*r*1.3,z=Math.sin(a)*r*.7;if(x>9&&x<14)continue;tufts.push([x,0,z,.6+rnd()*.7])}
  await step(223);
- const tuftMesh=new T.InstancedMesh(tuftGeo,tuftMat,tufts.length);tufts.forEach(([x,y,z,s],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.setScalar(s);o.updateMatrix();tuftMesh.setMatrixAt(i,o.matrix)});tuftMesh.receiveShadow=true;scene.add(tuftMesh);
+ // Plants on crossed cards: [picture, width, height, where]. Each sort is one draw.
+ // Nothing grows through concrete, wheel tracks or tanks.
+ const paved=[[-14.6,-10.4,-5,2.2],[-10.2,-7.4,-1.3,1.2],[-10.8,-7.9,-4.1,-2],[-12.3,11.7,4.25,5.65],[-11,-9.6,-2.6,5.4],[-8.6,5.4,-7.8,-6.4],[-4.1,1.9,-6.6,-4.7],[8.3,10.4,1.2,3],[-6.4,-4.2,-4.9,-3.3]];
+ function sow(name,w,h,list,cards=2){list=list.filter(([x,y,z])=>y>0||!paved.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d));if(!list.length)return;const m=new T.InstancedMesh(N.clump(name,w,h,cards),N.foliage({strength:.09,base:0}),list.length);list.forEach(([x,y,z,s=1],i)=>{o.position.set(x,y-.02,z);o.rotation.set(0,rnd()*6.28,0);o.scale.set(s,s*(.85+rnd()*.35),s);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;scene.add(m)}
+ if(N){
+  const extra=[];for(let i=0;i<(hi?420:120);i++){const a=rnd()*6.28,r=6.5+rnd()*13;const x=-1+Math.cos(a)*r*1.3,z=Math.sin(a)*r*.75;if(x>9&&x<14||Math.abs(z-4.95)<.8||Math.abs(z+7.1)<.8||Math.abs(x+10.3)<.8)continue;extra.push([x,0,z,.6+rnd()*.7])}
+  sow('grass',.62,.40,[...tufts,...extra.filter((_,i)=>i%5>1)]);sow('weed',.34,.36,extra.filter((_,i)=>i%5===0));sow('fern',.62,.56,extra.filter((_,i)=>i%5===1&&Math.abs(extra[i][2])>5));
+ }
+ else{const tuftMesh=new T.InstancedMesh(tuftGeo,tuftMat,tufts.length);tufts.forEach(([x,y,z,s],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.setScalar(s);o.updateMatrix();tuftMesh.setMatrixAt(i,o.matrix)});tuftMesh.receiveShadow=true;scene.add(tuftMesh)}
  await step(224);
  for(let i=0;i<90;i++){const sd=i%2?1:-1;reeds.push([11.4+sd*(1.65+rnd()*.4),0,-28+rnd()*56])}
  await step(225);
  const reedMat=new T.MeshLambertMaterial({map:bladeTex,alphaTest:.45,side:T.DoubleSide,color:0xb8c890});
  await step(226);
- const reedMesh=new T.InstancedMesh(tuftGeo,reedMat,reeds.length);reeds.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.set(.8,1.6+rnd()*.8,.8);o.updateMatrix();reedMesh.setMatrixAt(i,o.matrix)});scene.add(reedMesh);
+ if(N){const s=q=>[...q,.75+rnd()*.5];sow('reed',.40,.80,reeds.filter((_,i)=>i%3).map(s),3);sow('cat',.42,.86,reeds.filter((_,i)=>i%3===0).map(s),3)}
+ else{const reedMesh=new T.InstancedMesh(tuftGeo,reedMat,reeds.length);reeds.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(0,rnd()*3,0);o.scale.set(.8,1.6+rnd()*.8,.8);o.updateMatrix();reedMesh.setMatrixAt(i,o.matrix)});scene.add(reedMesh)}
  await step(227);
  const palms=[];
  await step(228);
@@ -405,13 +456,13 @@ async function mount(){
  await step(229);
  const nearPalms=[[-15.2,2.6],[-13.1,3.8],[-16.5,4.3],[15.1,-5],[14.6,-1.3],[15.4,2.8],[14.8,6.5]];for(let x=-14;x<=8;x+=2.6)nearPalms.push([x+(rnd()-.5)*.6,-9.4+(rnd()-.5)*.6]);
  await step(230);
- const nearGeo=oilPalm({estate:hi,fronds:hi?31:24,leaflets:hi?31:16,height:2.7,seed:13,bunches:3,lod:0}),nearMesh=new T.InstancedMesh(nearGeo,palmMaterial(.022),nearPalms.length);
+ const nearGeo=N?N.palm(0):oilPalm({estate:hi,fronds:hi?31:24,leaflets:hi?31:16,height:2.7,seed:13,bunches:3,lod:0}),nearMesh=new T.InstancedMesh(nearGeo,N?N.palmMaterial(0):palmMaterial(.022),nearPalms.length);
  await step(231);
  nearPalms.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.95+rnd()*.25);o.updateMatrix();nearMesh.setMatrixAt(i,o.matrix)});nearMesh.castShadow=nearMesh.receiveShadow=true;nearMesh.userData.info='ponds:palm';scene.add(nearMesh);
  await step(232);
  const palmMatrices=palms.map(([x,z])=>{o.position.set(x,0,z);o.rotation.set(0,rnd()*6.28,0);o.scale.setScalar(.85+rnd()*.35);o.updateMatrix();return o.matrix.clone()});
  await step(233);
- outerGrove(scene,palmMatrices);
+ const updateOuter=outerGrove(scene,palmMatrices,N);
 
  /* ---------- moving things: aerators, egrets, people, flows, gas, rain, fish ---------- */
  await step(236);
@@ -421,9 +472,11 @@ async function mount(){
  await step(238);
  const smoke=Array.from({length:8},(_,i)=>{const s=sprite({});s.userData.o=i/8;return s});
  await step(239);
+ // N parts face -z; here a group moves towards +x (or -x), so each part is turned inside its group.
+ const creature=(name,parent,turn,x=0,y=0,z=0,s=1)=>{const m=new T.Mesh(N.shape(name),N.solid);m.position.set(x,y,z);m.rotation.y=turn;m.scale.setScalar(s);m.castShadow=m.receiveShadow=true;parent.add(m);return m};
  const egretMat=mat(0xf6f4ee,.6),legMat=mat(0x2b2b28,.6);
  await step(240);
- const egrets=[[5.3,1.3],[7.4,-1.2],[6.2,1.8]].map(([x,z],i)=>{const g=new T.Group();g.position.set(x,WATER-.05,z);g.rotation.y=i*2;g.scale.setScalar(.7);scene.add(g);const body=add(new T.SphereGeometry(.09,12,8),egretMat,0,.28,0,g);body.userData.info='ponds:egret';body.scale.set(1.6,1,1);const neck=new T.Group();neck.position.set(.11,.32,0);g.add(neck);add(new T.CylinderGeometry(.018,.022,.2,8),egretMat,0,.1,0,neck);add(new T.SphereGeometry(.03,10,8),egretMat,0,.21,0,neck);add(new T.ConeGeometry(.012,.09,6),mat(0xe6b33a,.5),.05,.21,0,neck).rotation.z=-Math.PI/2;for(const z of [-.03,.03])add(new T.CylinderGeometry(.007,.007,.24,5),legMat,0,.12,z,g);return {g,neck,o:i*1.3}});
+ const egrets=[[5.3,1.3],[7.4,-1.2],[6.2,1.8]].map(([x,z],i)=>{const g=new T.Group();g.position.set(x,WATER-.05,z);g.rotation.y=i*2;g.scale.setScalar(N?1.05:.7);scene.add(g);if(N){creature('egret',g,-Math.PI/2).userData.info='ponds:egret';const neck=new T.Group();neck.position.set(.062,.245,0);g.add(neck);creature('egretneck',neck,-Math.PI/2);return {g,neck,o:i*1.3}}const body=add(new T.SphereGeometry(.09,12,8),egretMat,0,.28,0,g);body.userData.info='ponds:egret';body.scale.set(1.6,1,1);const neck=new T.Group();neck.position.set(.11,.32,0);g.add(neck);add(new T.CylinderGeometry(.018,.022,.2,8),egretMat,0,.1,0,neck);add(new T.SphereGeometry(.03,10,8),egretMat,0,.21,0,neck);add(new T.ConeGeometry(.012,.09,6),mat(0xe6b33a,.5),.05,.21,0,neck).rotation.z=-Math.PI/2;for(const z of [-.03,.03])add(new T.CylinderGeometry(.007,.007,.24,5),legMat,0,.12,z,g);return {g,neck,o:i*1.3}});
  await step(241);
  const live=[];
  // Methane: bubbles swell and pop leaving ripple rings, then drift up as CH4 (and a little H2S).
@@ -445,9 +498,9 @@ async function mount(){
  await step(251);
  const spill=add(new T.PlaneGeometry(1.2,1.6),mat(0x5a4426,.3,0,{transparent:true,opacity:0}),9.2,.06,-.4,scene,false);spill.rotation.x=-Math.PI/2;
  await step(252);
- const fish=[0,1,2].map(i=>{const f=add(new T.SphereGeometry(.1,10,8),mat(0x9fb3b8,.3,.4),11.4,-1,-4+i*4,scene,false);f.scale.set(2.2,.8,.8);f.userData.o=i*1.7;return f});
+ const fish=[0,1,2].map(i=>{if(N){const f=new T.Group();f.position.set(11.4,-1,-4+i*4);scene.add(f);creature('fish',f,-Math.PI/2,0,0,0,.9);f.userData.o=i*1.7;return f}const f=add(new T.SphereGeometry(.1,10,8),mat(0x9fb3b8,.3,.4),11.4,-1,-4+i*4,scene,false);f.scale.set(2.2,.8,.8);f.userData.o=i*1.7;return f});
  await step(253);
- const birds=Array.from({length:5},(_,i)=>{const g=new T.Group();scene.add(g);const w1=add(new T.BoxGeometry(.3,.01,.08),mat(0x2b2b28,.7),.15,0,0,g,false),w2=add(new T.BoxGeometry(.3,.01,.08),mat(0x2b2b28,.7),-.15,0,0,g,false);return {g,w1,w2,a:i*1.25,r:9+i*1.6,h:5+i*.5}});
+ const birds=Array.from({length:5},(_,i)=>{const g=new T.Group();scene.add(g);if(N){const b=new T.Group();b.rotation.y=Math.PI;g.add(b);creature('birdbody',b,0);const w1=creature('wing',b,0),w2=creature('wing',b,0);w2.scale.x=-1;return {g,w1,w2,a:i*1.25,r:9+i*1.6,h:5+i*.5}}const w1=add(new T.BoxGeometry(.3,.01,.08),mat(0x2b2b28,.7),.15,0,0,g,false),w2=add(new T.BoxGeometry(.3,.01,.08),mat(0x2b2b28,.7),-.15,0,0,g,false);return {g,w1,w2,a:i*1.25,r:9+i*1.6,h:5+i*.5}});
 
  /* ---------- embankment ground model: crest height, slopes and the water you cannot walk into ---------- */
  function sdPond(P,x,z){const r=.9,qx=Math.abs(x-P.cx)-(P.w/2-r),qz=Math.abs(z)-(P.d/2-r);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-r}
@@ -459,12 +512,13 @@ async function mount(){
  const blocked=(x,z)=>ponds.some(P=>sdPond(P,x,z)<-.14);
  /* ---------- the crew: every worker has a shift of real jobs around the ponds ---------- */
  await step(262);
- const world=await populateInSteps(step,scene,{steel,brass:mat(0xc9a23f,.4,.6),cement:cementMat,dark,base:mat(0x6f7f60,.9),leaf:mat(0x506a43,.78)},'ponds');
+ const world=await populateInSteps(step,scene,{steel,brass:mat(0xc9a23f,.4,.6),cement:cementMat,dark,base:mat(0x6f7f60,.9),leaf:mat(0x506a43,.78),nature:N},'ponds');
  /* ---------- molecules: what happens inside each pond (toggle "Molecules") ---------- */
  // Mill service frontage and louvers. All static pieces share material batches.
  await step(265);
  const panes=mat(0x426674,.16,.46),trim=mat(0xe6dfc8,.7),rust=mat(0x994727,.65);
  await step(266);
+ if(bare){
  for(let j=0;j<6;j++){
   const x=-14.05+.575*j;
   box(x,1.56,1.214,.49,.63,.045,panes);box(x,1.85,1.24,.52,.026,.035,trim);
@@ -491,9 +545,11 @@ async function mount(){
  for(let i=0;i<2;i++){
   const x=-8.3+i*.45;box(x,.02,-3.6,.026,.66,.024,steel)
  }
+ }
  // Layered distant ridges keep the horizon continuous at eye height.
  await step(285);
- for(let layer=0;layer<3;layer++){
+ if(N)scene.add(N.view());
+ else for(let layer=0;layer<3;layer++){
   const geo=new T.CylinderGeometry(38+layer*13,33+layer*13,1,192,1,true);
   const p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
@@ -511,19 +567,19 @@ async function mount(){
   }
  }
  await step(301);
- const palmsMid=oilPalm({fronds:20,leaflets:13,lod:1,bunches:2,height:2.7});
+ const palmsMid=N?N.palm(1):oilPalm({fronds:20,leaflets:13,lod:1,bunches:2,height:2.7}),farther=N&&N.palmMaterial(1);
  await step(302);
- const updateGrove=crownLOD(scene,nearMesh,palmsMid);
+ const updateGrove=crownLOD(scene,nearMesh,palmsMid,farther);
  await step(303);
- const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid);
+ const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid,farther);scene.userData.lod=c=>{updateGrove(c,false);updateHarvest(c,false);updateOuter?.(c)};
  await step(304);
- const water=pondWater({scene,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
+ const water=pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
  await step(305);
- const surface=pondSurface({scene,ponds,crust,bubbles,rings,sites:bub,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,palmRows:[...nearPalms.filter(p=>p[1]<-8).map(([x,z])=>[x+1.3,z-.1]),[-14.2,5],[15.1,.8],[15,4.7]]});
+ const surface=pondSurface({scene,kit,ponds,crust,bubbles,rings,sites:bub,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,nature:N,palmRows:[...nearPalms.filter(p=>p[1]<-8).map(([x,z])=>[x+1.3,z-.1]),[-14.2,5],[15.1,.8],[15,4.7]]});
  await step(306);
- const works=fieldWork({scene,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water});
+ const works=fieldWork({scene,kit,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water});
  await step(307);
- const lift=finishPlant({scene,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake});
+ const lift=finishPlant({scene,kit,stat,add,pipe,box,cyl,mat,steel,dark,yellow,brownPipe,grating,brick,roadTex,ex,upper,arm,fore,bucket,tip,bed,track,cake});
  await step(308);
  premiumSurfaces(scene,tier,renderer);mergeStatic(stat);
  // Only fine close textures benefit from high anisotropic filtering.
@@ -676,7 +732,7 @@ async function mount(){
    const w=Math.min(s.userData.width,distance*.202);
    s.scale.set(w,w*.1875,1)
   }
-  camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);renderer.render(scene,camera);budget.end();
+  camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
  }
  requestAnimationFrame(frame);
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}

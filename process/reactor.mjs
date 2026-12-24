@@ -13,9 +13,11 @@ import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
 import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab64';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab64';
+import {loadNature} from './nature.mjs?v=lab65';
+import {crownLOD} from './pond-grove.mjs?v=lab65';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab65';
 import {deepShadow} from './light-cost.mjs?v=lab64';
-import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab64';
+import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab65';
 import {hdZoom,hardware} from './hd.mjs?v=lab60';
 import {reactorPlay} from './play.mjs?v=lab62';
 import * as T from './three.module.min.js';
@@ -25,7 +27,7 @@ import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab64';
+import {populateInSteps} from './crew.mjs?v=lab65';
 import {explore} from './explore.mjs?v=lab60';
 import {reactorProcess} from './reactor-flows.mjs?v=lab64';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -50,6 +52,7 @@ try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPrefer
 // plain shapes below stand in.
 // The units around it, the yard and the recovery units come as a second model.
 const plantModel=renderer?inTime(loadModel('plant1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Plant model skipped',e);return null}):null;
+const natureModel=renderer?inTime(loadNature(tierName==='high'),45e3).catch(()=>null):null;
 const reactorModel=renderer?loadModel('uasb1',['a','b'],tierName==='high').catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
 if(renderer)await build();
 async function build(){
@@ -189,11 +192,12 @@ async function build(){
   for(const n of ['cut-C','cut-D'])opened.push(kit.part(n,scene));const g=kit.part('glass-glass',scene);g.castShadow=g.receiveShadow=false;g.renderOrder=3;opened.push(g)
  }
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
- const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf});dynamic.push(world.animate);
+ const nature=await natureModel;
+ const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf,nature});dynamic.push(world.animate);
  await step('crew');
  const flows=reactorProcess(scene,{bare:!made,plain:!kit,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
  await step('flows');
- const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,kit,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,kit,nature,emit:e=>world.emit(e)});dynamic.push(scenery.update);
  await step('scenery');
  const weather=shiftWeather(scene,sun,rim,scenery,flows);dynamic.push(weather.update);
  await step('weather');
@@ -217,7 +221,8 @@ async function build(){
   flanges,
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:kit?[.2,.15,-1.757]:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,kit?.66:.45,.7],ry:Math.PI/2,w:.3}]});
  await step('hardware');
- const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
+ const harvestLOD=nature&&crownLOD(scene,world.harvestPalms,nature.palm(1,{height:2.6,seed:5}),nature.palmMaterial(1,{tone:.78}),true);
+ const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),nature?null:world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
  await step('visibility');
  for(const obj of scene.children)if(obj.material?.uniforms?.zen)obj.renderOrder=99;
  stream(scenery.airMain,.055,0xe9f6ff);stream(plantLines.out.path,.07,0x9fe3d6);
@@ -433,6 +438,7 @@ async function build(){
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
+ if(harvestLOD&&!lab.isolated)harvestLOD(camera,false);
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false;stopped(panel,'lost',document.querySelector('[data-option="2"]')?.classList.contains('active')?'#recovery':'#uasb')});requestAnimationFrame(frame);
  window.pomeStage={station:lab.station};

@@ -4,7 +4,7 @@ import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab59';
 import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab64';
-import {fauna} from './fauna.mjs?v=lab64';
+import {fauna} from './fauna.mjs?v=lab65';
 
 /*
  Extra life for the Mill Arcade diorama: the mill that produces the POME, the hot feed
@@ -116,7 +116,7 @@ export function arcadeScenery(scene,{steel,brass,dark,concrete,teal,roof},{isPon
  polishing-basin blowers with their air main, a control room, safety signs, lamps,
  extinguishers, a safety shower, a windsock and butterflies. Scales with the quality tier.
 */
-export function arcadeExtras(scene,{steel,brass,dark,concrete,teal},tier){
+export function arcadeExtras(scene,{steel,brass,dark,concrete,teal,nature:N=null},tier){
  const q=tier.scenery;let seed=4242;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const mat=(color,r=.6,m=.1,extra={})=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
  const stat=new T.Group();scene.add(stat);
@@ -126,12 +126,12 @@ export function arcadeExtras(scene,{steel,brass,dark,concrete,teal},tier){
  function pipe(a,b,r,m,p=stat){const s=new T.Vector3(...a),e=new T.Vector3(...b),d=e.clone().sub(s);const o=add(new T.CylinderGeometry(r,r,d.length(),12),m,...s.clone().lerp(e,.5).toArray(),p);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
  const line=(pts,r,m)=>pts.slice(1).forEach((p,i)=>pipe(pts[i],p,r,m));
  function signPost(spec,x,z,face=0,h=.7){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);add(new T.CylinderGeometry(.02,.02,h,8),steel,0,h/2,0,g);add(new T.BoxGeometry(.5,.32,.02),dark,0,h,.01,g);add(new T.PlaneGeometry(.48,.3),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,h,.022,g,false).userData.info=spec.title.toLowerCase()}
- const atmosphere=sky(scene,{sunDir:new T.Vector3(-8,12,5),horizon:0xb0c3b6});scene.background=null;scene.fog=new T.FogExp2(0xadc0b4,.013);
+ const atmosphere=sky(scene,{sunDir:new T.Vector3(-8,12,5),horizon:0xb0c3b6});scene.background=null;scene.fog=new T.FogExp2(0xadc0b4,.013);if(N)scene.add(N.view(74,-.5,0x4a5e50));
  // Grass tufts on open ground only.
  const keepOut=[[-5.3,-2.7,-1.95,.55],[-2.65,.8,-3.35,.15],[1.5,4.65,-4.3,-1.95],[.45,4.85,-1.75,1.05],[-4.65,-.55,1.6,3.5],[-6.15,-5.25,-3.75,1.75],[-7.7,-5.75,-3.45,-1.75],[-7.75,-6.55,-1.35,2.35],[4.85,6.05,-.55,1.1],[6.2,7.8,1.85,3.0],[6.25,7.7,-1.15,.05],[-8,8,.78,1.72],[5.85,6.25,-2,3.5]];
  const tuftGeo=new T.ConeGeometry(.03,.2,4,1,true);tuftGeo.translate(0,.1,0);
- const tufts=new T.InstancedMesh(tuftGeo,windify(new T.MeshStandardMaterial({color:0x6c8f43,roughness:.9,side:T.DoubleSide}),{strength:1.2,base:0}),Math.round(700*q)),o=new T.Object3D();
- let n=0,guard=0;while(n<tufts.count&&guard++<20000){const x=(rnd()-.5)*15.6,z=(rnd()-.5)*11.6;if(z>3.7||keepOut.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d))continue;o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4);o.scale.set(1,.6+rnd()*.9,1);o.updateMatrix();tufts.setMatrixAt(n++,o.matrix)}tufts.count=n;scene.add(tufts);
+ const tufts=new T.InstancedMesh(tuftGeo,windify(new T.MeshStandardMaterial({color:0x6c8f43,roughness:.9,side:T.DoubleSide}),{strength:1.2,base:0}),Math.round((N?260:700)*q)),o=new T.Object3D(),wild=[];
+ let n=0,guard=0;while(n<tufts.count&&guard++<20000){const x=(rnd()-.5)*15.6,z=(rnd()-.5)*11.6;if(z>3.7||keepOut.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d))continue;if(N){wild.push([x,.005,z,.45+rnd()*.5]);n++;continue}o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.4,rnd()*6,(rnd()-.5)*.4);o.scale.set(1,.6+rnd()*.9,1);o.updateMatrix();tufts.setMatrixAt(n++,o.matrix)}tufts.count=n;if(N){N.sow(scene,'grass',.55,.30,wild.filter((_,i)=>i%4>0));N.sow(scene,'weed',.32,.28,wild.filter((_,i)=>i%4===0))}else scene.add(tufts);
 
  /* FFB reception: lorry tips bunches into a hopper; a conveyor carries them into the mill. */
  box(-7.2,0,-1.0,.8,.18,.55,concrete);box(-7.2,.18,-1.0,.7,.06,.45,dark);
@@ -196,7 +196,7 @@ export function arcadeExtras(scene,{steel,brass,dark,concrete,teal},tier){
  panel with blinking status lights, valve handwheels on the pipe runs, reflective puddles
  and pebbles along the walkway. Everything is clickable for an explanation.
 */
-export function arcadeDetails(scene,{steel,dark,concrete},tier,{isPolluted}){
+export function arcadeDetails(scene,{steel,dark,concrete,nature:N=null},tier,{isPolluted}){
  let seed=777;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const mat=(color,r=.6,m=.1,extra={})=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
  const stat=new T.Group();scene.add(stat);
@@ -219,9 +219,9 @@ export function arcadeDetails(scene,{steel,dark,concrete},tier,{isPolluted}){
  /* River outfall: headwall, flap gate, rip-rap and a floating oil boom. */
  box(5.2,0,3.82,.9,.34,.16,concrete);for(const s of [-1,1])box(5.2+s*.48,0,3.95,.12,.3,.4,concrete);
  const flap=add(new T.CylinderGeometry(.11,.11,.03,16),mat(0x2f3a38,.5,.5),5.2,.19,3.92);flap.rotation.x=Math.PI/2;
- const rocks=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mat(0x8a8576,.9),Math.round(26*Math.max(.5,tier.scenery)));
- for(let k=0;k<rocks.count;k++){const a=-Math.PI*.1+rnd()*Math.PI*1.2,r=.35+rnd()*.45;o.position.set(5.2+Math.cos(a)*r*1.4,.04,3.95+Math.sin(a)*r*.6);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.06+rnd()*.07,.04+rnd()*.04,.06+rnd()*.07);o.updateMatrix();rocks.setMatrixAt(k,o.matrix)}
- rocks.castShadow=rocks.receiveShadow=true;scene.add(rocks);hit('outfall',5.2,.15,3.95,1.2,.4,.6);
+ const heap=[],rocks=new T.InstancedMesh(new T.DodecahedronGeometry(1,0),mat(0x8a8576,.9),Math.round(26*Math.max(.5,tier.scenery)));
+ for(let k=0;k<rocks.count;k++){const a=-Math.PI*.1+rnd()*Math.PI*1.2,r=.35+rnd()*.45;o.position.set(5.2+Math.cos(a)*r*1.4,.04,3.95+Math.sin(a)*r*.6);o.rotation.set(rnd()*3,rnd()*3,rnd()*3);o.scale.set(.06+rnd()*.07,.04+rnd()*.04,.06+rnd()*.07);if(N)heap.push([o.position.x,.03,o.position.z,o.scale.x*1.1,o.scale.y*1.4,o.scale.z*1.1]);o.updateMatrix();rocks.setMatrixAt(k,o.matrix)}
+ rocks.castShadow=rocks.receiveShadow=true;if(N)N.stones(scene,heap,true);else scene.add(rocks);hit('outfall',5.2,.15,3.95,1.2,.4,.6);
  const boomPts=[];for(let k=0;k<=16;k++){const a=Math.PI*(k/16);boomPts.push([5.2+Math.cos(a)*1.05,3.95+Math.sin(a)*.95])}
  const floats=new T.InstancedMesh(new T.CapsuleGeometry(.045,.1,3,8),mat(0xf08a24,.45,.05),boomPts.length);floats.castShadow=false;scene.add(floats);
  const skirt=new T.InstancedMesh(new T.BoxGeometry(1,.06,.012),mat(0xe1d3b0,.8),boomPts.length-1);scene.add(skirt);
@@ -269,7 +269,7 @@ export function arcadeDetails(scene,{steel,dark,concrete},tier,{isPolluted}){
  a tractor carries empty fruit bunches along the back road, cattle graze with egrets and
  barn owl boxes stand in the palms. Returns spots and boxes for walking collisions.
 */
-export function arcadeWorld(scene,{steel,dark,concrete,riverMat},tier,{emit=()=>{}}={}){
+export function arcadeWorld(scene,{steel,dark,concrete,riverMat,nature:N=null},tier,{emit=()=>{}}={}){
  const q=tier.scenery;let seed=515;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const mat=(color,r=.7,m=.05,extra={})=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,...extra});
  const stat=new T.Group();scene.add(stat);
@@ -278,7 +278,7 @@ export function arcadeWorld(scene,{steel,dark,concrete,riverMat},tier,{emit=()=>
  const hit=(key,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.info=key;scene.add(m)};
  const o=new T.Object3D();
  // Ground beyond the board, at board level so the site joins the landscape.
- const grassMat=new T.MeshStandardMaterial({map:texture(grass(tier.texture),{repeat:[50,50]}),roughness:.95});
+ const grassMat=N?new T.MeshStandardMaterial({map:N.ground('estate',160,160),color:N.tint.estate.clone().multiply(new T.Color(.70,.84,.80)),roughness:.95}):new T.MeshStandardMaterial({map:texture(grass(tier.texture),{repeat:[50,50]}),roughness:.95});
  const ground=add(new T.PlaneGeometry(160,160),grassMat,0,-.004,0,scene,false);ground.rotation.x=-Math.PI/2;ground.renderOrder=70;
  // River continues past both edges of the board, with muddy banks.
  for(const s of [-1,1]){const w=add(new T.PlaneGeometry(52,1.9,208,8).rotateX(-Math.PI/2),riverMat,s*34,.09,4.75,scene,false);w.renderOrder=2;
@@ -318,11 +318,16 @@ export function arcadeWorld(scene,{steel,dark,concrete,riverMat},tier,{emit=()=>
  const spots=[];for(let gx=-40;gx<=40;gx+=4.4)for(let gz=-30;gz<=30;gz+=4.4){const x=gx+(rnd()-.5)*1.4+(Math.round(gz/4.4)%2)*2.2,z=gz+(rnd()-.5)*1.4;
   if(Math.abs(x)<9.5&&z>-6.4&&z<6.6)continue;if(z>3.2&&z<6.3)continue;if(x>-9&&x<9&&z>6.3&&z<13.5)continue;if(z>-10.2&&z<-7.8)continue;if(x>8.8&&x<14.5&&z>-5.6&&z<4)continue;if(x>-17&&x<-8&&z>6.4&&z<14.5)continue;if(Math.hypot(x,z)>46)continue;spots.push([x,z])}
  const keep=Math.round(spots.length*Math.min(1,.35+.65*q));spots.length=keep;
+ if(N){ // fuller crowns within reach of a visitor, light ones beyond
+  const place=(list,level)=>{if(!list.length)return;const m=new T.InstancedMesh(N.palm(level,{height:2.6}),N.palmMaterial(level,{tone:.8}),list.length);m.userData.info='palm';list.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.06,rnd()*6.28,(rnd()-.5)*.06);o.scale.setScalar(.85+rnd()*.4);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;scene.add(m)};
+  const near=([x,z])=>Math.hypot(x*.8,z)<17;place(spots.filter(near),1);place(spots.filter(p=>!near(p)),2);
+  N.stems(scene,Array.from({length:40},(_,k)=>{const [x,z]=spots[Math.floor(rnd()*spots.length)]||[20,20];return [x+2.2,0,z,k%2]}))
+ }else{
  const palms=new T.InstancedMesh(oilPalm({fronds:12,leaflets:6,height:2.6,seed:83,lod:2,bunches:1,boots:false}),palmMaterial(.016),spots.length);palms.userData.info='palm';
  spots.forEach(([x,z],i)=>{o.position.set(x,0,z);o.rotation.set((rnd()-.5)*.06,rnd()*6.28,(rnd()-.5)*.06);o.scale.setScalar(.85+rnd()*.4);o.updateMatrix();palms.setMatrixAt(i,o.matrix)});palms.receiveShadow=true;scene.add(palms);
  const stacks=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat(0x6b6a3a,.95),Math.round(50*Math.max(.5,q)));
- for(let k=0;k<stacks.count;k++){const [x,z]=spots[Math.floor(rnd()*spots.length)]||[20,20];o.position.set(x+2.2,.04,z+(rnd()-.5));o.rotation.set(0,(k%2)*Math.PI/2,0);o.scale.set(.45,.1,1.6+rnd());o.updateMatrix();stacks.setMatrixAt(k,o.matrix)}stacks.userData.info='frond stack';scene.add(stacks);
- const animals=fauna(scene,{cattle:{area:[-15.5,-9.5,7.2,13.5],count:Math.max(2,Math.round(4*q))},egrets:3,owls:[[10.6,-6.2],[-12.5,9.6]],y:0,emit});
+ for(let k=0;k<stacks.count;k++){const [x,z]=spots[Math.floor(rnd()*spots.length)]||[20,20];o.position.set(x+2.2,.04,z+(rnd()-.5));o.rotation.set(0,(k%2)*Math.PI/2,0);o.scale.set(.45,.1,1.6+rnd());o.updateMatrix();stacks.setMatrixAt(k,o.matrix)}stacks.userData.info='frond stack';scene.add(stacks)}
+ const animals=fauna(scene,{cattle:{area:[-15.5,-9.5,7.2,13.5],count:Math.max(2,Math.round(4*q))},egrets:3,owls:[[10.6,-6.2],[-12.5,9.6]],y:0,emit,nature:N});
  scene.fog&&(scene.fog.density=.0095);
  mergeStatic(stat);
  let lastT=0;

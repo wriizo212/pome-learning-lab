@@ -1,12 +1,15 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab62';
-import {populateInSteps} from './process/crew.mjs?v=lab64';
+import {populateInSteps} from './process/crew.mjs?v=lab65';
 import {explore} from './process/explore.mjs?v=lab60';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab64';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab65';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
 import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab64';
+import {loadNature} from './process/nature.mjs?v=lab65';
+import {crownLOD} from './process/pond-grove.mjs?v=lab65';
+import {inTime} from './process/asset.mjs?v=lab65';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
 import {arcadePlay} from './process/play.mjs?v=lab62';
 import {addWaves} from './process/molecules.mjs?v=lab59';
@@ -20,7 +23,7 @@ import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {
  const step=builder('arcade',246);
-  let tierName=resolveTier(),tier=TIERS[tierName];
+  let tierName=resolveTier(),tier=TIERS[tierName];const growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null);
   const renderer = new T.WebGLRenderer({antialias:tierName!=='lite',alpha:false,powerPreference:'high-performance'});
   const canvas = renderer.domElement;
   await step(4);
@@ -72,8 +75,8 @@ export async function mount(T, host, onPick) {
   const steel=finish('#a4ada9',.35,.66,'metal'), dark=finish('#34463d',.54,.42,'panel'), concrete=finish('#a49e89',.88,.02,'stone'),
     soil=finish('#777d56',.96,0,'soil'),gravel=finish('#908574',.95,0,'soil'), roof=finish('#647b6a',.5,.4,'panel'),
     bark=finish('#78684a',.92,0,'soil'), compost=finish('#7d5c3b',.98,0,'soil');
-  await step(35);
-  {const ct=texture(concreteCanvas(tier.texture,{base:'#a49e89'}),{repeat:[2,2]});concrete.map=ct;concrete.bumpMap=ct;concrete.bumpScale=.02;const gt=texture(grass(tier.texture),{repeat:[10,8]});soil.map=gt;soil.bumpMap=gt;soil.color.set(0xd9dcc8);}
+  await step(35);const N=await growing;
+  {const ct=texture(concreteCanvas(tier.texture,{base:'#a49e89'}),{repeat:[2,2]});concrete.map=ct;concrete.bumpMap=ct;concrete.bumpScale=.02;const gt=N?N.ground('turf',16,12):texture(grass(tier.texture),{repeat:[10,8]});soil.map=gt;soil.bumpMap=N?null:gt;if(N)soil.color.copy(N.tint.turf);else soil.color.set(0xd9dcc8);}
   await step(36);
   const solid=(color,roughness=.52,metalness=.2)=>new T.MeshStandardMaterial({color,roughness,metalness});
   await step(37);
@@ -105,9 +108,9 @@ export async function mount(T, host, onPick) {
   box(0,-.65,0,16,.65,12,soil);box(0,.009,1.25,15,.024,.86,gravel);box(-5.7,.009,-1,.8,.026,5.4,gravel);
   // Realistic oil palms along the back of the board (instanced, sway in the wind).
   await step(59);
-  const palmRow=new T.InstancedMesh(oilPalm({fronds:30,leaflets:22,height:2.3,seed:5,bunches:3}),palmMaterial(.022),13),pr=new T.Object3D();
+  const palmRow=N?new T.InstancedMesh(N.palm(0,{height:3,seed:5}),N.palmMaterial(0,{tone:.8}),13):new T.InstancedMesh(oilPalm({fronds:30,leaflets:22,height:2.3,seed:5,bunches:3}),palmMaterial(.022),13),pr=new T.Object3D();
   await step(60);
-  for(let i=0;i<13;i++){pr.position.set(-7+i*1.16,0,-5.1+random()*.45);pr.rotation.set((random()-.5)*.05,random()*6.28,(random()-.5)*.05);pr.scale.setScalar(.85+random()*.35);pr.updateMatrix();palmRow.setMatrixAt(i,pr.matrix)}
+  for(let i=0;i<13;i++){pr.position.set(-7+i*1.16,0,-5.1+random()*.45);pr.rotation.set((random()-.5)*.05,random()*6.28,(random()-.5)*.05);pr.scale.setScalar((.85+random()*.35)*(N?.72:1));pr.updateMatrix();palmRow.setMatrixAt(i,pr.matrix)}
   await step(61);
   palmRow.castShadow=palmRow.receiveShadow=true;palmRow.userData.info='palm';scene.add(palmRow);
   function water(x,y,z,w,d,color){const geo=new T.PlaneGeometry(w,d,32,16);geo.rotateX(-Math.PI/2);const m=mesh(geo,solid(color,.22,.24),x,y,z);m.castShadow=false;waters.push(m);return m;}
@@ -239,7 +242,8 @@ export async function mount(T, host, onPick) {
   await step(141);
   const switchSection=()=>{cut=!cut;for(const m of covers)m.visible=!cut;section.setAttribute('aria-pressed',String(cut));budget.refreshShadows()};section.onclick=switchSection;
   await step(142);
-  const world=await populateInSteps(step,scene,{steel,brass,cement:concrete,dark,base:gravel},true);
+  const world=await populateInSteps(step,scene,{steel,brass,cement:concrete,dark,base:gravel,nature:N},true);
+  const groves=N?[crownLOD(scene,palmRow,N.palm(1,{height:3,seed:5}),N.palmMaterial(1,{tone:.8}),true),...(world.harvestPalms?[crownLOD(scene,world.harvestPalms,N.palm(1,{height:2.6,seed:5}),N.palmMaterial(1,{tone:.78}),true)]:[])]:[];
   await step(143);
   let polluted=false;
   await step(144);
@@ -247,12 +251,12 @@ export async function mount(T, host, onPick) {
   await step(145);
   const scenery=arcadeScenery(scene,{steel,brass,dark,concrete,teal,roof},{isPond:()=>pond.visible,isPolluted:()=>polluted});flows.hook(scenery.hook);
   await step(146);
-  const extras=arcadeExtras(scene,{steel,brass,dark,concrete,teal},tier);
+  const extras=arcadeExtras(scene,{steel,brass,dark,concrete,teal,nature:N},tier);
   await step(147);
-  const siteDetail=arcadeDetails(scene,{steel,dark,concrete},tier,{isPolluted:()=>polluted});flows.hook(siteDetail.hook);
+  const siteDetail=arcadeDetails(scene,{steel,dark,concrete,nature:N},tier,{isPolluted:()=>polluted});flows.hook(siteDetail.hook);
   // The landscape beyond the board: river, kampung, palms, road, animals.
   await step(149);
-  const outer=arcadeWorld(scene,{steel,dark,concrete,riverMat:waters.at(-1).material},tier,{emit:e=>world.emit(e)});world.setRiverHealth(()=>!polluted);
+  const outer=arcadeWorld(scene,{steel,dark,concrete,riverMat:waters.at(-1).material,nature:N},tier,{emit:e=>world.emit(e)});world.setRiverHealth(()=>!polluted);
   // Sky reflections on water, glass and steel; moving ripple normals on all water.
   await step(151);
   environment(renderer,scene,{intensity:.5,horizon:0xb0c3b6,sunDir:new T.Vector3(-8,12,5)});
@@ -339,6 +343,7 @@ export async function mount(T, host, onPick) {
     const walking=visitor.frame(dt);if(!walking){const o=roles.offset,rz=rr*roles.zoom;camera.position.set(o.x+rz*Math.cos(sp)*Math.sin(sy),.6+o.y+rz*Math.sin(sp),o.z+rz*Math.cos(sp)*Math.cos(sy));camera.lookAt(o.x,.5+o.y,o.z)}
     hd.update(walking?0:distance,walking?camera.position:center);
     marker.visible=Boolean(targets[stage])&&!roles.active;if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
+    if(groves.length){camera.updateMatrixWorld();for(const g of groves)g(camera,false)}
     renderer.render(scene,camera);budget.end();
   }
   renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{

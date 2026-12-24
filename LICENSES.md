@@ -9,6 +9,7 @@
 | Voices of Mira in Malay, `process/mira/ms/` | Synthetic speech from Microsoft Edge online voices | No licence for sharing the audio was found | **Not confirmed**. To be replaced by a recording of a group member: `docs/rakaman-mira-bm.md` |
 | 3D models, textures, icons and symbols | Made for this project with code, Blender and AI assistance | The group's own work | Group to confirm |
 | UASB reactor and plant models, `process/models/` | Modelled and textured in Blender with our own scripts, `tools/uasb/` and `tools/plant/`. No downloaded models or photos | The group's own work | Group to confirm |
+| Pond, palm, ground, animal and hill models, `process/models/nature1*` and `ponds1*` | Modelled and textured in Blender with our own scripts, `tools/nature/`. No downloaded models or photos | The group's own work | Group to confirm |
 | Main picture, `plant-model.webp` | Rendered from the 3D plant of this project | The group's own work | Clear |
 
 No voice is a copy of a real person. All recorded voices are synthetic.
