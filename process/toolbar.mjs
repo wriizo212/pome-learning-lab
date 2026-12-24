@@ -5,6 +5,15 @@ export function learnTools(bar,buttons){
  const label=()=>{name.textContent=pick('Learn|Belajar');box.setAttribute('aria-label',pick('Learning tools|Alat belajar'))};label();addEventListener('pome-lang',label);
  box.append(name,...buttons);bar.prepend(box);return box
 }
+/* Tools that take the picture closer or put two pictures together. They get a row of their own. */
+export function lookTools(view,buttons){
+ const box=document.createElement('div'),name=document.createElement('b');box.className='look-tools';box.dataset.noi18n='';box.setAttribute('role','toolbar');
+ const label=()=>{name.textContent=pick('Look closer|Lihat lebih dekat');box.setAttribute('aria-label',name.textContent)};label();addEventListener('pome-lang',label);
+ // One stop for the Tab key, arrows inside: the tools after this row stay as near as before.
+ const stop=to=>buttons.forEach(x=>x.tabIndex=x===to?0:-1);stop(buttons.find(x=>!x.hidden)??buttons[0]);box.addEventListener('focusin',e=>{if(buttons.includes(e.target))stop(e.target)});
+ box.addEventListener('keydown',e=>{const go={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!go)return;const seen=buttons.filter(x=>!x.hidden),i=seen.indexOf(e.target);if(i<0)return;e.preventDefault();e.stopPropagation();seen[(i+go+seen.length)%seen.length].focus()});
+ box.append(name,...buttons);view.querySelector('.reactor-controls').before(box);return box
+}
 /*
  One clear row under the picture. The main action, the trail, sound and full screen stay in
  sight; every other tool waits behind "More tools". Nothing is removed or rebuilt: layout.css

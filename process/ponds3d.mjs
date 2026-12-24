@@ -24,10 +24,10 @@ import {pondSurface} from './pond-surface.mjs?v=lab65';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
-import {learnTools,tidyTools} from './toolbar.mjs?v=lab68';
+import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab71';
 import {pick as words} from './words.mjs?v=lab55';
 import {pondWater} from './pond-water.mjs?v=lab70';
-import {fieldWork} from './pond-work.mjs?v=lab65';
+import {fieldWork} from './pond-work.mjs?v=lab71';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
@@ -650,6 +650,10 @@ async function mount(){
  await step(349);
  const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
  await step(350);
+ // The comparison lives with the plant, whose reactor model it uses. Closing it leads back here.
+ const compare=document.createElement('button');compare.dataset.noi18n='';compare.dataset.versus='';const nameCompare=()=>compare.textContent=words('Compare two systems|Banding dua sistem');addEventListener('pome-lang',nameCompare);nameCompare();
+ compare.onclick=async()=>{const pick=i=>document.querySelector(`[data-option="${i}"]`)?.click();visitor.setMode('orbit');pick(1);await window.pomeLoad3D?.('reactor');if(document.querySelector('[data-option="1"]')?.classList.contains('active'))window.pomeCompare?.(compare,()=>pick(0))};
+ lookTools(view,[compare]);
  tidyTools(view,visitor);
  const chat=view.querySelector('.play-talk');
  await step(351);

@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab71, 25 December
+- Open the reactor: the UASB tank comes apart in six layers, each with its name and its job. Then match five parts to their jobs to put it back together.
+- Follow a droplet: the camera travels with one drop of POME from the inlet to the last tank. Its brown specks show the waste that is left, and there are two choices to make on the way.
+- Compare two systems: an open pond and a UASB reactor side by side. Predict, see the answer on both sides for gas, land, time, rain and cost, then read the summary. It can be opened from the ponds as well.
+- The three tools sit in their own row, "Look closer", and the picture is taller while one of them is open.
+- POME enters the reactor below the sludge, as it should.
+- Turned cake in the drying bed is a ragged mound of damp clods instead of a flat sheet.
+- The specks, speeds and models are teaching illustrations, not measurements. No new downloads of models or pictures.
+
 ## lab70, 25 December
 - Surfaces show their age and the weather: splashed mud, dark rain runs, rust and moss on concrete, steel and paint, in every 3D world. In a storm they turn dark and glossy, and shallow pools form.
 - The laterite roads at the ponds have wheel tracks, and water stays in them.

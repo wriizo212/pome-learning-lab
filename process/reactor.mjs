@@ -32,14 +32,17 @@ import './words-crew.mjs?v=lab60';
 import {batchStations} from './batch.mjs';
 import {populateInSteps} from './crew.mjs?v=lab70';
 import {explore} from './explore.mjs?v=lab60';
-import {reactorProcess} from './reactor-flows.mjs?v=lab64';
+import {reactorProcess} from './reactor-flows.mjs?v=lab71';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
 import {stageTour} from './stage-tour.mjs?v=lab58';
 import {recoveryTrail} from './recovery-trail.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
-import {learnTools,tidyTools} from './toolbar.mjs?v=lab68';
+import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab71';
+import {openReactor,SINK} from './open-reactor.mjs?v=lab71';
+import {dropletRide} from './droplet-ride.mjs?v=lab71';
+import {sideBySide} from './side-by-side.mjs?v=lab71';
 import {legend} from './molecules.mjs?v=lab59';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
@@ -182,6 +185,8 @@ async function build(){
  }
  function fitReactor(){
   const a=baked(made.maps.a,{repeat:22}),b=baked(made.maps.b,{repeat:24}),glass=clearPanel(),of={A:a,B:b,glass};
+  // POME enters below the sludge: the pipes that spread it stand on the floor of the reactor.
+  {const p=made.shapes['shell-B'].attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>.5&&p.getY(i)<1.1&&Math.hypot(p.getX(i),p.getZ(i))<1.1)p.setY(i,p.getY(i)-SINK)}
   for(const [name,unit] of [['shell-A',1],['shell-B',1],['front-A',1],['front-B',1],['glassrail-B',1],['glass-glass',1],['feed-B',0],['gas-B',3]]){
    const m=new T.Mesh(made.shapes[name],of[name.split('-')[1]]);m.name=name;m.position.x=x;m.castShadow=m.receiveShadow=name!=='glass-glass';
    groups[unit].add(m);if(name.startsWith('front'))solids.push(m);if(name.startsWith('glass'))opened.push(m);
@@ -302,6 +307,8 @@ async function build(){
  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.009,dy*.007);drag.x=e.clientX;drag.y=e.clientY};
  canvas.onpointercancel=()=>drag=null;canvas.onpointerup=e=>{if(drag&&drag.moved<6&&document.pointerLockElement!==canvas){const r=canvas.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
   if(incident.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);incident.tap(ray)}
+  else if(peel.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);peel.tap(ray)}
+  else if(ride.active){}
   else if(tour.active||recovery.active){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit)(tour.active?tour:recovery).tap(hit.object.parent.userData.id)}
   else if(!play.handleClick(u,v)){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit){const id=hit.object.parent.userData.id;if(visitor.isWalking())play.showInfo(UNIT_INFO[id]);else inspect(id)}}}drag=null};
  // The wheel scrolls the page until the model has been selected, so nobody gets stuck on it.
@@ -316,11 +323,16 @@ async function build(){
  await step('recovery');
  const incident=routeShift({view,scene,world,visitor,play,home,route:()=>mode.integrated?'recovery':'uasb',labels:on=>{signsOn=on;board.soon()},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  await step('incident');
+ const aimAt=s=>{goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch};
+ const peel=openReactor({view,scene,trail,made,grain,root:groups[1],visitor,play,home,chem:flows.chem,camera:aimAt,labels:on=>{world.tags(on&&view.querySelector('.tags')?.getAttribute('aria-pressed')!=='false');signsOn=on;board.soon()},setOpen:flows.setOpen,ensureCut:()=>{if(cut)return null;toggle.click();return()=>toggle.click()},refresh:()=>budget.refreshShadows()});
+ const ride=dropletRide({view,scene,world,eye:camera,visitor,play,home,setPaused(v){paused=v;updateMotion()},isPaused:()=>paused,ensureCut:()=>{if(cut)return null;toggle.click();return()=>toggle.click()},camera:aimAt,labels:on=>{world.tags(on&&view.querySelector('.tags')?.getAttribute('aria-pressed')!=='false');signsOn=on;board.soon()}});
+ const versus=sideBySide({view,canvas,renderer,main:scene,made,kit,nature,tier:()=>tier,sound:play.sound,visitor});
+ lookTools(view,[peel.button,ride.button,versus.button]);await step('look');
  learnTools(view.querySelector('.reactor-controls'),[tour.button,recovery.button,incident.button,skillsButton()]);incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
  await step('glow2');
  const lit=roomLight(renderer);await step('light');const lab=laboratory({model:await labModelInSteps(step,scene,lit),scene,world,view,canvas,camera,visitor,play,shift,adventure});
  await step('lab');
- function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated)tour.refresh();recovery.sync(active&&integrated);if(!active)incident.close(false);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
+ function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated){tour.refresh();peel.refresh();ride.close(false)}if(!active)versus.close(false);recovery.sync(active&&integrated);if(!active)incident.close(false);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
    if(integrated)recoveryViews.forEach(([title],j)=>select.add(new Option(title,units.length+j)));
    else{
@@ -361,7 +373,7 @@ async function build(){
   const frame=view.querySelector('.reactor-frame');
   // Panels link while the plant’s shaders do: neither needs the other.
   let painted;
-  await preparePlant(renderer,scene,camera,flows,tier,()=>{painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.recovery-trail','.route-case'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e))});
+  await preparePlant(renderer,scene,camera,flows,tier,()=>{painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.open-reactor','.droplet-ride','.side-by-side','.recovery-trail','.route-case'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e))});
   play.sound.prime();
   // Submit the actual overview and its shadow map before enabling movement.
   if(view.isConnected&&!view.hidden&&fitCanvas()){
@@ -412,21 +424,22 @@ async function build(){
  if(lab.machine.active){
   lab.inspectRotor(dt);renderer.render(roomScene(),lab.machine.cam);budget.end();return
  }
+ if(versus.active){versus.render(dt,w,h);budget.end();return}
  if(adventure.active?!adventure.paused:!paused)t+=dt;const hiddenPlant=!adventure.active&&lab.isolated;
  for(const step of dynamic){
   if(step===flows.update)step(t,hiddenPlant);else step(t)
  }
- if(adventure.active){tour.refresh();recovery.close(false);incident.close(false);if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
- focus.lerp(goal,1-Math.exp(-dt*9));const d=dist*Math.max(1,1.52/camera.aspect);
+ if(adventure.active){tour.refresh();peel.refresh();ride.close(false);versus.close(false);recovery.close(false);incident.close(false);if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
+ if(ride.active)ride.step(dt);focus.lerp(goal,1-Math.exp(-dt*(ride.active?5:9)));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
  const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;
- const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover||incident.cover,w,h,dt);incident.step(t,camera);if(!lab.isolated)readSigns(dt,walking);soaked.value=0;trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
+ const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover||incident.cover||peel.cover||ride.cover,w,h,dt);if(peel.active)peel.step(dt,camera,w,h);incident.step(t,camera);if(!lab.isolated)readSigns(dt,walking);soaked.value=0;trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
  if(harvestLOD&&!lab.isolated)harvestLOD(camera,false);
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false;stopped(panel,'lost',document.querySelector('[data-option="2"]')?.classList.contains('active')?'#recovery':'#uasb')});requestAnimationFrame(frame);
- window.pomeStage={station:lab.station};
- if(new URLSearchParams(location.search).has('debug'))window.__pome={adventure,tour,recovery,incident,trail,glow,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ window.pomeStage={station:lab.station};window.pomeCompare=versus.open;
+ if(new URLSearchParams(location.search).has('debug'))window.__pome={peel,ride,versus,adventure,tour,recovery,incident,trail,glow,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

@@ -98,7 +98,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
 
  function update(t,occluded=false){
   const dt=Math.max(0,Math.min(.1,t-last));last=t;const cut=isCut();liquidClock.value=t;
-  for(const s of surfaces){s.update(t);s.mat.opacity=cut?s.base*.55:s.base}for(const m of volumes)m.visible=cut;
+  for(const s of surfaces){s.update(t);s.mat.opacity=cut?s.base*.55:s.base}for(const m of volumes)m.visible=cut;if(opened){surfaces[1].mesh.visible=false;for(const k of [1,2,3])volumes[k].visible=false}else surfaces[1].mesh.visible=true;
   rockers.forEach((r,j)=>{r.position.y=.84+.012*Math.max(0,Math.sin(t*14+j*1.57))});
   slot=0;C.begin();
 
@@ -131,6 +131,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
   // simulation time. Rebuild those instance matrices only for a visible plant.
   if(occluded){C.end();return}
   /* UASB: hydrolysis → acidogenesis → methanogenesis */
+  if(!opened){
   for(let i=0;i<S.uOrg.length;i++){if(!visible())continue;
    const [s0,s1,s2,s3,s4,s5,s6,s7,s8]=S.uOrg[i],f=(s0+t/10)%1;
    const a=s1*6.283,r=Math.sqrt(s2)*1.0,bx=x+r*Math.cos(a),bz=r*Math.sin(a),by=.62+.32*s3;
@@ -169,6 +170,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
    C.put(s3<.62?'ch4':'co2',x+r*Math.cos(a),3.5+.45*f,r*Math.sin(a),.032,t*2+s3*9);
   }
 
+  }
   /* AERATION: diffused air, floc respiration and nitrification */
   for(let i=0;i<S.bub.length;i++){if(!visible()||(airFault&&i%4!==0))continue;
    const [s0,s1,s2]=S.bub[i],row=Math.floor(i/21),col=Math.floor((i%21)/3),dx=.85+col*.31,dz=diffuserRows[row];
@@ -234,7 +236,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
 
   /* Zoomed-in HD extras: micro-bubbles and fine suspended solids. */
   if(hd){
-   for(let i=0;i<50;i++){if(!visible())continue;const [a,b,c,d]=micro[i],f=(a+t/(3+2*d))%1,ang=b*6.283,r=Math.sqrt(c)*1.1;C.put('bubble',x+r*Math.cos(ang)+.02*Math.sin(t*4+i),.95+2.35*f,r*Math.sin(ang),.011+.006*f)}
+   if(!opened)for(let i=0;i<50;i++){if(!visible())continue;const [a,b,c,d]=micro[i],f=(a+t/(3+2*d))%1,ang=b*6.283,r=Math.sqrt(c)*1.1;C.put('bubble',x+r*Math.cos(ang)+.02*Math.sin(t*4+i),.95+2.35*f,r*Math.sin(ang),.011+.006*f)}
    for(let i=50;i<110;i++){if(!visible())continue;const [a,b,c]=micro[i],row=diffuserRows[i%3],f=(a+t/1.1)%1;C.put('bubble',.75+b*2.2+.015*Math.sin(t*7+i),.56+.39*f,row+(c-.5)*.25,.008+.006*f)}
    for(let i=110;i<150;i++){if(!visible())continue;const [a,b,c]=micro[i],f=(a+t*.05)%1;C.put('floc',-5.45+b*1.9+.8*f,.4+c*.45+.02*Math.sin(t+i),.15+((a*7)%1)*1.5,.012)}
   }
@@ -242,6 +244,6 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
  }
  // The player can rake the screen: everything stuck on it lifts off.
  function clearScreen(){let n=0;for(const fb of fibres)if(fb.mode===1){fb.mode=2;fb.k=0;n++}return n}
- let airFault=false;
- return {update,chem,setAirFault(on){airFault=on},setHD(on){hd=on},clearScreen};
+ let airFault=false,opened=false;/* the reactor is taken apart: no water stands in it */
+ return {update,chem,setAirFault(on){airFault=on},setHD(on){hd=on},setOpen(on){opened=on},clearScreen};
 }
