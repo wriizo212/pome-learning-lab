@@ -69,6 +69,7 @@
     rotate(x,y){renderer.rotate(x,y);}, zoom: model.zoom
   };
   let audio, audible = false, orbit = false, paused = false;
+  el('sound').setAttribute('aria-pressed', 'false');
   el('sound').onclick = () => {
     audible = !audible;
     if (audible && window.AudioContext) {
@@ -76,6 +77,7 @@
       audio.resume().catch(() => {});
     }
     el('sound').textContent = audible ? 'Sound on' : 'Sound off';
+    el('sound').setAttribute('aria-pressed', String(audible));
   };
   // Short synthesised effects, distinct for each kind of event.
   const SOUNDS = {good:[[660,.09],[880,.12]], bad:[[240,.18]], tick:[[520,.04]], alarm:[[740,.08],[520,.08],[740,.08]], win:[[523,.1],[659,.1],[784,.1],[1047,.22]]};
@@ -227,7 +229,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab66'),
+      import('./mill-gpu.mjs?v=lab68'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

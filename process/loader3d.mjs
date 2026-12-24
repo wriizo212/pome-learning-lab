@@ -6,7 +6,7 @@
  While a scene loads, the flat diagram stays visible with a progress bar.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='lab64';
+const V='lab68';
 import {stopped} from './keep.mjs?v=lab62';
 import {progressCard} from './progress.mjs?v=lab60';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);

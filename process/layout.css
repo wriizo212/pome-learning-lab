@@ -1,0 +1,95 @@
+/*
+ Round O: what stands where. Loaded last on both pages.
+ Tools under the 3D picture, guide tabs, phone header and finger-sized controls.
+*/
+/* ---------- the picture ---------- */
+.stagehead{padding:14px 20px!important;align-items:center}.stagehead h3{margin:2px 0 0}
+.stage.has-3d .stagehead .badge{display:none}
+.reactor-view .reactor-frame>canvas,.ponds-view .reactor-frame>canvas{height:clamp(380px,60vh,720px)}
+.reactor-view:where(:not(.ponds-view)) .reactor-frame>canvas{height:clamp(360px,54vh,640px)}
+.reactor-view:fullscreen .reactor-frame>canvas{height:calc(100dvh - 118px)}
+
+/* ---------- one row of tools, the rest behind "More tools" ---------- */
+.tools-main{padding:12px 16px 0}
+.tools-main .play-bar{margin:0;gap:8px}
+.tools-main button{width:auto;margin:0;min-height:44px;padding:9px 14px;font-size:14px}
+.tools-main .play-go{padding-inline:20px;font-size:15px}
+.tools-more{margin-left:auto!important;border-color:#7fa58f}
+.tools-more::after{content:'';display:inline-block;width:7px;height:7px;margin:0 2px 3px 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tools-more[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-2px}
+.tools-tidy .reactor-controls{padding-top:10px}
+.tools-tidy .reactor-controls .tool-group{flex:0 1 auto;border:0;padding:0;margin-right:10px}
+.tools-tidy .reactor-controls :is(button,select){min-height:38px}
+.tools-tidy:not(.tools-open) .play-bar>:is(.learn-book-btn,.sound-levels-btn),
+.tools-tidy:not(.tools-open):not(.walking) .play-keys,
+.tools-tidy:not(.tools-open) .reactor-controls>:is(.quality,button:not([data-command=section],[data-command=in],[data-command=out],[data-act=storm],[data-act=in],[data-act=out],[data-section])),
+.tools-tidy:not(.tools-open) .reactor-explore>:not(.walkpad,.tracking),
+.mill-gpu.tools-tidy:not(.tools-open)>:is(button,.quality){display:none}
+.tools-tidy:not(.tools-open) .reactor-explore{padding-block:0;min-height:0}
+.tools-tidy.tools-open .reactor-explore{margin:10px 16px 14px;padding:14px;border:1px solid #3a5a4f;border-radius:14px;background:#10251f}
+.tools-tidy .play-keys{flex:1 0 100%;font-size:13px}
+.ponds-view.in-section .tools-main,.ponds-view.in-section .tools-missions{display:none}
+.tools-tidy .reactor-controls label:not(.quality) select{max-width:176px}.ponds-view.tools-tidy .reactor-controls label select{max-width:118px}
+.tools-tidy .reactor-controls>small{margin-left:auto}
+.mill-gpu .tools-main button{padding-inline:11px;font-size:13.5px}
+.tools-missions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px 16px}
+.reactor-view .tools-missions>button{width:100%;margin:0;border:1px solid #3d6257;border-radius:14px;padding:11px 14px;min-height:64px}
+@media(max-width:700px){.tools-missions{grid-template-columns:1fr}}
+
+/* Mill Arcade */
+@media(min-width:761px){.mill-gpu:not(:fullscreen)>.reactor-frame{height:clamp(380px,60vh,720px)!important}}
+.mill-gpu:fullscreen{background:#102823;overflow:auto}.mill-gpu:fullscreen>.reactor-frame{height:calc(100dvh - 76px)!important}
+.world.has-tidy #sound,.world.has-tidy:not(.has-open)>.game-tools{display:none}
+.mill-gpu .fps-meter{margin-left:4px;align-self:center}
+.mill-gpu .tools-main{padding-bottom:12px}
+
+/* ---------- learning guide ---------- */
+.guide-tabs{display:inline-flex;gap:4px;margin:6px 0 20px;padding:4px;border:1px solid #42605a;border-radius:14px;background:#0c1f1b}
+.guide-tabs button{width:auto;min-height:44px;padding:9px 22px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:650}
+.guide-tabs button[aria-selected=true]{background:var(--lime);color:#14342b}
+.guide-can{margin:0;padding-left:22px;display:grid;gap:10px;font-size:18px;line-height:1.5;max-width:70ch}.guide-can li::marker{color:var(--lime);font-weight:750}
+#learn [data-g]>h2:first-child{margin-top:0}
+#learn .panel p{max-width:80ch}
+#learn .panel h3{margin-top:30px}#learn .guide-two h3{margin-top:0}
+#learn .panel{scroll-margin-top:84px}#learn h2:focus{outline:0}
+#learn .panel a.primary{display:inline-block;padding:11px 20px;border-radius:999px;background:var(--lime);color:#14342b;font-weight:700;text-decoration:none}
+.guide-jump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.guide-jump button{width:auto;min-height:40px;padding:8px 14px;border-radius:999px;font-size:14px;background:#14312a;border:1px solid #42605a;color:var(--ink)}
+@media(min-width:900px){#learn [data-g=can]{position:relative;overflow:hidden;padding-right:46%}#learn [data-g=can]::after{content:'';position:absolute;inset:0 0 0 auto;width:46%;background:url('../scene-crew-s.webp') 50% 45%/cover;-webkit-mask:linear-gradient(90deg,#0000,#000 38%);mask:linear-gradient(90deg,#0000,#000 38%)}}
+
+/* ---------- offline note: in the footer, never over the page ---------- */
+.pwa-ready{display:block;margin:10px 0 0;color:#cfe6b0;font-size:14px}
+
+/* ---------- phones ---------- */
+@media(pointer:coarse),(max-width:760px){
+ .dec-starters button{min-height:44px;padding:9px 14px;font-size:14px}
+ #challenge label:has(input[type=radio]){display:flex;align-items:center;gap:10px;min-height:44px}
+ #challenge input[type=radio]{flex:none;width:20px;height:20px}
+ .controls input[type=range]{height:44px;margin-top:4px}
+ #learn .panel a:not(.primary){display:inline-block;padding:11px 0}
+ #learn summary{min-height:44px;padding-block:10px;box-sizing:border-box}
+ .guide-jump{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.guide-jump button{flex:none;min-height:44px}
+ header nav a{min-height:44px;box-sizing:border-box}
+}
+@media(max-width:760px){
+ body>header{position:relative;display:block;padding:10px 16px 0}
+ body>header :is(.brand,b:first-child){display:block;line-height:44px;font-size:22px}
+ body>header nav{display:flex;flex-wrap:nowrap;gap:4px;margin:4px -16px 0;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 26px),#0004);mask:linear-gradient(90deg,#000 calc(100% - 26px),#0004)}
+ body>header nav::-webkit-scrollbar{display:none}
+ body>header nav>*{flex:none;white-space:nowrap;margin:0!important}
+ body>header nav button{padding-inline:12px}
+ body>header .head-tools{position:absolute;top:10px;right:16px;display:flex;gap:6px}
+ .head-tools>*{margin:0!important}
+ body>header>a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px}
+ .lesson-bar:not(:has(.lesson-steps)){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .lesson-bar:not(:has(.lesson-steps)) button{flex:none;min-height:44px;white-space:nowrap}
+ .lesson-bar:not(:has(.lesson-steps)) .lesson-sub{display:none}
+ .guide-tabs{display:flex}.guide-tabs button{flex:1;padding-inline:10px}
+ .reactor-view .reactor-frame>canvas,.ponds-view .reactor-frame>canvas{height:clamp(340px,49vh,460px)}
+ .tools-main{padding:10px 12px 0}
+ .tools-main .play-bar{display:grid;grid-template-columns:1fr 1fr}
+ .tools-main .play-bar>:is(.play-go,.play-keys,.sound-levels,.tools-more){grid-column:1/-1}
+ .tools-more{margin-left:0!important}
+ .tools-tidy:not(.tools-open) .reactor-controls>:is([data-command=in],[data-command=out],[data-act=in],[data-act=out]){display:none}
+}
+.head-tools{display:inline-flex;align-items:center;gap:6px}

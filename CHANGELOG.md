@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab68, 25 December
+- The 3D picture is larger on computers. One row of tools stays under it: play as a worker, the POME trail, the laboratory, sound and full screen. Every other tool is still there, behind "More tools", and the page remembers whether it was open.
+- Adventure and Field Shift are now two cards under the tools, so the picture comes first.
+- The Learning guide is in Malay as well as English, with one part for learners and one for teachers.
+- Phones: the page name, language and install buttons share one row, and the page tabs slide sideways. Sliders, sentence starters, quiz answers and guide links are at least 44 pixels high.
+- "Ready to use without internet" is now a line in the footer. It no longer covers the page.
+- Mill Arcade has one sound button for the plant and the games.
+- On a narrow screen the plant starts at a slightly different angle, so the guard hut does not hide a corner.
+
 ## lab67, 25 December
 - New cover pictures, drawn in Blender (Cycles) from the site's own 3D worlds with real sunlight, mist, grass and lens blur: the plant in the morning, the plant at dusk, and the crew at the sampling point. They replace the older main picture, which still showed the earlier palms and crew.
 - The full page, the easy path, Mill Arcade and the shift cases each use the picture that fits. Cases at dusk show the plant at dusk.

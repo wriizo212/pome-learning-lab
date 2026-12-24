@@ -3,7 +3,7 @@
  Walks the page's text (and placeholders, aria-labels, titles) and swaps every string found
  in the dictionary; a MutationObserver catches text that modules render later. Patterns
  handle strings with numbers. The original English is kept, so switching back is exact.
- The Learning guide body stays in English. Recorded crew voices are English; their captions follow
+ The Learning guide is translated by guide-page.mjs. Recorded crew voices are English; their captions follow
  the switch. Longer word lists live in words-lab, words-crew and words-games and arrive through
  window.pomeWords(rows), where {} marks a part that changes. Other modules can call
  window.pomeT(text) and listen for the "pome-lang" event.
@@ -306,6 +306,6 @@ window.pomeLang=()=>lang;
 window.pomeT=(en,ms)=>lang==='ms'?(ms??translate(en,'ms')?.trim()??en):en;
 // Switch button in the header.
 const btn=document.createElement('button');btn.className='lang-switch';btn.type='button';btn.onclick=()=>setLang(lang==='ms'?'en':'ms');
-(document.querySelector('header nav')||document.querySelector('header'))?.append(btn);
+const tools=document.createElement('span');tools.className='head-tools';tools.append(btn);document.querySelector('header')?.append(tools);
 mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 setLang(lang);

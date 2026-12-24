@@ -37,7 +37,7 @@ import {stageTour} from './stage-tour.mjs?v=lab58';
 import {recoveryTrail} from './recovery-trail.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
-import {learnTools} from './toolbar.mjs?v=lab58';
+import {learnTools,tidyTools} from './toolbar.mjs?v=lab68';
 import {legend} from './molecules.mjs?v=lab59';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
@@ -257,7 +257,7 @@ async function build(){
  const targets=[[-4.55,.85,.9],[x,1.96,0],[1.8,.91,.5],[-.4,.7,-2.18],[3.2,.55,-1.95],[4.75,.76,.7]];
  let yaw=.18,pitch=.45,dist=14,cy=.18,cp=.45,cd=14,goal=v(0,1.25,0),focus=goal.clone(),cut=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,vis=false,last=0,t=0;
  const ray=new T.Raycaster();
- function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(0,1.25,0);dist=14;yaw=.18;pitch=.45}
+ function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(0,1.25,0);dist=14;yaw=canvas.clientWidth<canvas.clientHeight*1.2?-.14:.18/* on a phone the guard hut would fill a corner */;pitch=.45}
  // Each inspection frames the actual machinery without selecting another process stage.
  const recoveryViews=[
   ['Heat exchanger & cooling tower',[-7.58,.5,2.35],3.92,-.45,'Heat recovery · Follow the orange feed through the exchanger plates and the cooling circuit to the guarded fan.'],
@@ -347,7 +347,7 @@ async function build(){
  for(const o of [1,2])new MutationObserver(sync).observe(document.querySelector(`[data-option="${o}"]`),{attributes:true,attributeFilter:['class']});
  new IntersectionObserver(es=>{vis=es.at(-1).isIntersecting;if(!vis&&!view.getBoundingClientRect().height)visitor.stop()}).observe(canvas);
  let w=0,h=0;
- const meter=document.createElement('small');meter.style.cssText='display:inline-block;min-width:8ch;font-variant-numeric:tabular-nums';meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);
+ const meter=document.createElement('small');meter.style.cssText='display:inline-block;min-width:8ch;font-variant-numeric:tabular-nums';meter.title='Rendered frames per second';view.querySelector('.reactor-controls').append(meter);tidyTools(view,visitor);
  await step('sync');
  const qualitySelect=view.querySelector('[data-quality]');qualitySelect.value=savedChoice();
  function applyTier(name){tierName=name;tier=TIERS[name];const shadowType=tier.cheapShadows?T.PCFShadowMap:T.PCFSoftShadowMap,recompile=renderer.shadowMap.enabled!==tier.shadows||renderer.shadowMap.type!==shadowType;renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=shadowType;sun.castShadow=tier.shadows;flows.chem.setDensity(tier.molecules);budget.setCap(tier.pixels);budget.refreshShadows();

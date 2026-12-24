@@ -22,7 +22,7 @@ import {pondSurface} from './pond-surface.mjs?v=lab65';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
-import {learnTools} from './toolbar.mjs?v=lab58';
+import {learnTools,tidyTools} from './toolbar.mjs?v=lab68';
 import {pick as words} from './words.mjs?v=lab55';
 import {pondWater} from './pond-water.mjs?v=lab65';
 import {fieldWork} from './pond-work.mjs?v=lab65';
@@ -647,6 +647,7 @@ async function mount(){
  await step(349);
  const section=pondSection({view,renderer,canvas:canvasEl,play,select,visitor,waterMaps:[scumTex,facultTex,aerobicTex]});
  await step(350);
+ tidyTools(view,visitor);
  const chat=view.querySelector('.play-talk');
  await step(351);
  canvasEl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;canvasEl.setPointerCapture(e.pointerId)});

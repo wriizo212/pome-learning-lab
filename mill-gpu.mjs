@@ -2,6 +2,7 @@ import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab62';
 import {populateInSteps} from './process/crew.mjs?v=lab66';
 import {explore} from './process/explore.mjs?v=lab60';
+import {tidyTools} from './process/toolbar.mjs?v=lab68';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
 import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab65';
@@ -328,6 +329,10 @@ export async function mount(T, host, onPick) {
   await step(190);
   await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);knob=densityKnob(scene);
   await step(191);
+  tidyTools(wrapper,visitor);wrapper.querySelector('.tools-more').before(fpsMeter);
+  // One sound button for the plant and the games.
+  const gameSound=document.getElementById('sound'),plantSound=wrapper.querySelector('.play-sound');
+  new MutationObserver(()=>{if(gameSound.getAttribute('aria-pressed')!==plantSound.getAttribute('aria-pressed'))gameSound.click()}).observe(plantSound,{attributes:true,attributeFilter:['aria-pressed']});
   wrapper.querySelector('.hand-start').addEventListener('click',()=>window.stopCamera?.(true),true);
   await step(192);
   window.addEventListener('pome-quiz-camera',()=>visitor.stop());

@@ -137,7 +137,7 @@ function drawScript(){if(!script)return;let t=0;const at=n=>Math.floor(n/60)+':'
  script.innerHTML=`<h2>${tx('Demonstration script (8 minutes)','Skrip demonstrasi (8 minit)')}</h2><p>${tx('The lecturer demo opens each place for you and shows these notes. It also has 5 and 10 minute versions.','Demo pensyarah membuka setiap tempat dan memaparkan nota ini. Versi 5 dan 10 minit juga ada.')}</p><ol class="demo">${plans[8].map(([id,sec])=>{const li=`<li><b>${at(t)} · ${pick(parts[id].title)}.</b> ${pick(parts[id].say)} <i>${pick(parts[id].show)}</i></li>`;t+=sec;return li}).join('')}</ol><button type="button" class="primary">${tx('Open the lecturer demo','Buka demo pensyarah')}</button>`;
  script.querySelector('button').onclick=e=>chooseDemo(e.currentTarget)}
 drawScript();drawFit();addEventListener('pome-lang',()=>{drawScript();drawFit();if(rec.open)showRecord()});
-document.querySelector('#learn .timeline')?.after(fit);
+document.getElementById('guideFit')?.replaceWith(fit);
 // The way to a small trial with real learners.
 const trial=document.createElement('div');trial.className='panel section';trial.dataset.noi18n='';
 function drawTrial(){trial.innerHTML=`<h2>${tx('Trial with 3 to 5 learners','Percubaan dengan 3 hingga 5 murid')}</h2><p>${tx('A quiz before and after, five tasks, a short form and an observer sheet. No names are used and nothing leaves the device. The summary uses only real answers.','Kuiz sebelum dan selepas, lima tugasan, borang ringkas dan helaian pemerhati. Tiada nama digunakan dan tiada data keluar daripada peranti. Ringkasan hanya menggunakan jawapan sebenar.')}</p><a class="primary" href="trial.html#guru">${tx('Open the trial pack','Buka pek percubaan')}</a>`}
