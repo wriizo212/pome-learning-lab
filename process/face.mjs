@@ -9,8 +9,10 @@ export const mouth={y:.0395,half:.0225};
 const faceZ=x=>-.0918+9*x*x,black=[.012,.01,.009];
 const tone=(c,k,r=1,g=1,b=1)=>[c.r*k*r,c.g*k*g,c.b*k*b];
 
-// Grid of points, wound so that it faces the given side.
+// Grid of points, wound so that it faces the given side. The figure seen from afar has fewer columns.
+let fewer=1;
 function sheet(rows,cols,at,facing=[0,0,-1]){
+ cols=Math.max(6,Math.round(cols/fewer));
  const p=[],c=[],w=[],f=[];
  for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){const v=at(i,j/cols);p.push(...v[0]);c.push(...v[1]);w.push(v[2])}
  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+cols+1;f.push(a,a+1,b,a+1,b+1,b)}
@@ -24,7 +26,8 @@ function aim(part,facing){
 }
 // Tube with an oval section along a path. `wide` lies across the path and `thick`
 // stands off the face, so one function makes frames, straps, brows and hair.
-function band(points,wide,thick,colour,weight,n=6){
+function band(points,wide,thick,colour,weight,n=fewer>1?3:6){
+ if(fewer>1)points=points.filter((_,i)=>i%2===0||i===points.length-1);
  const p=[],c=[],w=[],f=[],t=new T.Vector3(),out=new T.Vector3(),across=new T.Vector3(),V=points.map(q=>new T.Vector3(...q));
  V.forEach((v,i)=>{
   t.copy(V[Math.min(V.length-1,i+1)]).sub(V[Math.max(0,i-1)]).normalize();out.set(v.x,0,v.z+.012).normalize();
@@ -44,15 +47,17 @@ function band(points,wide,thick,colour,weight,n=6){
  return part
 }
 
-export function buildFace(head,{skin,geometry,index=0,feminine=false,moustache=false,beard=false,frame,strap,metal}){
+export function buildFace(head,{skin,geometry,index=0,feminine=false,moustache=false,beard=false,frame,strap,metal,far=null,glasses=true,chinStrap=true}){
  const joint=(parent,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g};
  const lids=joint(head,0,eye.y,eye.z),lidLow=joint(head,0,eye.y,eye.z),eyes=[-1,1].map(s=>joint(head,s*eye.x,eye.y,eye.z));
  const jaw=joint(head,0,.058,-.005),lipTop=joint(head,0,mouth.y,-.09),lipLow=joint(jaw,0,mouth.y-.058,-.085);
  const corners=[-1,1].map(s=>joint(head,s*mouth.half,mouth.y,-.086)),cheeks=joint(head,0,.066,-.085),brows=[-1,1].map(s=>joint(head,s*.036,.118,-.088));
- const joints=[lids,lidLow,...eyes,jaw,lipTop,lipLow,...corners,cheeks,...brows],parts=[];
+ const joints=[lids,lidLow,...eyes,jaw,lipTop,lipLow,...corners,cheeks,...brows];
  lids.name='lids';lidLow.name='lidLow';jaw.name='jaw';lipTop.name='lipTop';lipLow.name='lipLow';cheeks.name='cheeks';
  const on=j=>[[j,1]],fixed=()=>on(head);
 
+ // Two sets of parts when a lighter head for the distance is given.
+ const build=geometry=>{const parts=[];
  // Face surface. The jaw carries the chin, cheeks lift, corners pull the skin.
  {
   const a=geometry.attributes.position,p=[],c=[],w=[],width=[.045,-.05,.023,-.012,.052,.014,-.037][index%7];
@@ -68,7 +73,9 @@ export function buildFace(head,{skin,geometry,index=0,feminine=false,moustache=f
    const hair=beard?front*(1-step(y,.02,.036))*.55:0;
    c.push(skin.r*(k+.15*cheek)*(1-hair),skin.g*(k-.045*cheek)*(1-hair),skin.b*(k-.04*cheek)*(1-hair*.9))
   }
-  parts.push(aim({p,c,w,f:[...geometry.index.array]},null))
+  // A head with a picture brings its own normals: the picture was made for them.
+  const u=geometry.attributes.uv?.array;
+  parts.push(u?{p,c,w,u,n:geometry.attributes.normal.array,f:geometry.index.array}:aim({p,c,w,f:[...geometry.index.array]},null))
  }
 
  // Eyes: pupil, brown iris with a dark rim, then the white. Lids sit just proud.
@@ -124,6 +131,7 @@ export function buildFace(head,{skin,geometry,index=0,feminine=false,moustache=f
   if(moustache)parts.push(band([...Array(7)].map((_,i)=>{const u=i/6,x=.0015+.0245*u;return [s*x,.0508-.0062*u*u,faceZ(x)-.0018+.001*u]}),u=>.0035*Math.sqrt(1-.86*u*u),.0022,hair.map(x=>x*1.7),()=>[[lipTop,.7],[corners[e],.3]]))
  });
 
+ if(glasses){
  // Glasses frame, side arms and nose pads, then the helmet's chin strap laid on the skin.
  const lensZ=x=>-.1045+4.2*x*x,arc=[...Array(17)].map((_,i)=>{const x=(i/8-1)*.079;return [x,.1238-.6*x*x,lensZ(x)]});
  parts.push(band(arc,.0021,.0019,frame,fixed));
@@ -132,11 +140,17 @@ export function buildFace(head,{skin,geometry,index=0,feminine=false,moustache=f
   parts.push(band([[s*.0785,.1215,-.0805],[s*.0785,.1175,-.0805]],.0018,.0012,metal,fixed));
   parts.push(band([[s*.0085,.0935,-.1035],[s*.0095,.0855,-.1015]],.0014,.0022,frame,fixed))
  }
+ }
+ if(chinStrap){
  const a=geometry.attributes.position,wide=(y,z)=>{let m=.05;for(let i=0;i<a.count;i++)if(Math.abs(a.getY(i)-y)<.01&&Math.abs(a.getZ(i)-z)<.015)m=Math.max(m,Math.abs(a.getX(i)));return m+.0014};
  const side=[[.127,-.02],[.106,-.024],[.084,-.029],[.062,-.034],[.041,-.039],[.021,-.044]].map(([y,z])=>[wide(y,z),y,z]);
  side.push([.047,.002,-.05],[.026,-.0095,-.054]);
  parts.push(band([...side.map(([x,y,z])=>[-x,y,z]),[0,-.0135,-.056],...side.reverse()],.0042,.0014,strap,v=>{const k=1-step(v.y,.02,.05);return [[jaw,k],[head,1-k]]}));
  for(const s of [-1,1]){const x=wide(.05,-.037);parts.push(band([[s*(x+.001),.057,-.0355],[s*(x-.001),.043,-.0385]],.006,.0022,metal,()=>on(head)))}
+ }
+ return parts};
+ const parts=build(geometry);let light=null;
+ if(far){fewer=2.6;try{light=build(far)}finally{fewer=1}}
 
  function apply({open,round,wide,smile,worry,raise,blink,x,y}){
   jaw.rotation.x=-.098*open;
@@ -164,7 +178,7 @@ export function buildFace(head,{skin,geometry,index=0,feminine=false,moustache=f
    for(const i of f)out.faces.push(first+i)
   }
  }
- return {joints,parts,apply,append}
+ return {joints,parts,light,apply,append}
 }
 
 // Clear lens with a soft top tint and one window reflection, shared by the crew.

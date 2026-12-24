@@ -13,11 +13,12 @@ import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
 import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab64';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {loadNature} from './nature.mjs?v=lab65';
+import {loadNature} from './nature.mjs?v=lab66';
+import {loadPeople,peopleKit} from './people.mjs?v=lab66';
 import {crownLOD} from './pond-grove.mjs?v=lab65';
 import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab65';
 import {deepShadow} from './light-cost.mjs?v=lab64';
-import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab65';
+import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab66';
 import {hdZoom,hardware} from './hd.mjs?v=lab60';
 import {reactorPlay} from './play.mjs?v=lab62';
 import * as T from './three.module.min.js';
@@ -27,7 +28,7 @@ import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab65';
+import {populateInSteps} from './crew.mjs?v=lab66';
 import {explore} from './explore.mjs?v=lab60';
 import {reactorProcess} from './reactor-flows.mjs?v=lab64';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -52,6 +53,7 @@ try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPrefer
 // plain shapes below stand in.
 // The units around it, the yard and the recovery units come as a second model.
 const plantModel=renderer?inTime(loadModel('plant1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Plant model skipped',e);return null}):null;
+const crewModel=renderer?inTime(loadPeople(tierName==='high'),45e3).catch(()=>null):null;
 const natureModel=renderer?inTime(loadNature(tierName==='high'),45e3).catch(()=>null):null;
 const reactorModel=renderer?loadModel('uasb1',['a','b'],tierName==='high').catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
 if(renderer)await build();
@@ -193,7 +195,7 @@ async function build(){
  }
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
  const nature=await natureModel;
- const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf,nature});dynamic.push(world.animate);
+ const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf,nature,people:await peopleKit(renderer,crewModel)});dynamic.push(world.animate);
  await step('crew');
  const flows=reactorProcess(scene,{bare:!made,plain:!kit,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier});dynamic.push(flows.update);
  await step('flows');

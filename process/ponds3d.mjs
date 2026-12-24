@@ -4,14 +4,15 @@ import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab64';
-import {loadNature} from './nature.mjs?v=lab65';
-import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab65';
+import {loadNature} from './nature.mjs?v=lab66';
+import {loadPeople,peopleKit} from './people.mjs?v=lab66';
+import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab66';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab63';
 import {builder} from './build-steps.mjs?v=lab60';
-import {populateInSteps} from './crew.mjs?v=lab65';
+import {populateInSteps} from './crew.mjs?v=lab66';
 import {explore} from './explore.mjs?v=lab60';
 import {pondsPlay} from './play.mjs?v=lab62';
 import {finishPlant} from './pond-detail.mjs?v=lab65';
@@ -58,7 +59,7 @@ async function mount(){
   {name:'Desludging yard',at:[-2.4,.2,-5.4],d:9,text:'Desludging yard · Sludge settles at the bottom of the anaerobic pond. Every so often an excavator digs it out and spreads it on drying beds. It still needs safe handling before any use.'}
  ];
  await step(9);
- const tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null),built=inTime(loadModel('ponds1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Pond model skipped',e);return null});
+ const tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null),coming=inTime(loadPeople(tierName==='high'),45e3).catch(()=>null),built=inTime(loadModel('ponds1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Pond model skipped',e);return null});
  await step(10);
  const view=document.createElement('div');view.className='reactor-view ponds-view';view.hidden=true;
  await step(11);
@@ -512,7 +513,7 @@ async function mount(){
  const blocked=(x,z)=>ponds.some(P=>sdPond(P,x,z)<-.14);
  /* ---------- the crew: every worker has a shift of real jobs around the ponds ---------- */
  await step(262);
- const world=await populateInSteps(step,scene,{steel,brass:mat(0xc9a23f,.4,.6),cement:cementMat,dark,base:mat(0x6f7f60,.9),leaf:mat(0x506a43,.78),nature:N},'ponds');
+ const world=await populateInSteps(step,scene,{steel,brass:mat(0xc9a23f,.4,.6),cement:cementMat,dark,base:mat(0x6f7f60,.9),leaf:mat(0x506a43,.78),nature:N,people:await peopleKit(renderer,coming)},'ponds');
  /* ---------- molecules: what happens inside each pond (toggle "Molecules") ---------- */
  // Mill service frontage and louvers. All static pieces share material batches.
  await step(265);

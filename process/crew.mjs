@@ -1,6 +1,6 @@
 import {whole,inParts} from './build-steps.mjs?v=lab60';
-import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab54';
-import {buildFace,safetyLens} from './face.mjs?v=lab54';
+import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab66';
+import {buildFace,safetyLens} from './face.mjs?v=lab66';
 import {createExpression} from './expression.mjs?v=lab54';
 import {touchArms} from './hand-contact.mjs?v=lab55';
 import {bindUniform,roundRoute,handContacts,rememberPath,returnToShift,RETURN_STRIDE} from './pond-motion.mjs?v=lab54';
@@ -16,6 +16,8 @@ const DESK=new Set(['receive','guide','slide','print']);
 const PEOPLE=['Azlan','Mei Ling','Ravi','Siti','Farid','Hafiz','Joko','Pak Ali'];
 const KIT_PEOPLE={operator:'Azlan',sampler:'Mei Ling',tech:'Ravi',handler:'Siti',officer:'Farid',guard:'Hafiz',harvester:'Joko',angler:'Pak Ali'};
 const KIT_VEST={operator:0xe97835,sampler:0xe2c13a,tech:0x4f9fd8,handler:0x6fc06b,officer:0xd8473b,guard:0x2e4a7a,harvester:0x7a8f45,angler:0x3f7fb0};
+
+const KIT_CLOTH={guard:0x272d33,harvester:0x565a3c,angler:0x5d4c3b,handler:0x3f4a3c};
 
 /*
  Mill crew. Each worker follows a looping shift plan made of walking legs and jobs.
@@ -283,9 +285,9 @@ function inspectionRound(spec){
 }
 
 function* populateParts(scene, materials, arcade=false){
- const {steel,brass,cement,dark,base,nature}=materials;
+ const {steel,brass,cement,dark,base,nature,people=null}=materials;
  yield 2;
- const pond=arcade==='ponds',reactor=arcade===false,rig=reactor||pond;
+ const pond=arcade==='ponds',reactor=arcade===false,rig=reactor||pond||!!people;
  yield 3;
  let integrated=false,returnGround=()=>.11;
  yield 4;
@@ -326,6 +328,9 @@ function* populateParts(scene, materials, arcade=false){
  yield 22;
  const rod=(p,m,x,y,z,r,l)=>part(p,tube,m,x,y,z,r,l,r);
  yield 23;
+ // Workers dressed in Blender's clothes skip the plain shapes that stood for clothing before.
+ const solid={box,oval,rod},idle=()=>({rotation:{}}),skipped={box:idle,oval:idle,rod:idle};
+ const crude={ball:new T.SphereGeometry(1,6,4),finger:new T.CylinderGeometry(.8,1,1,5)};
  function pivot(p,x,y,z){const g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
  // Each rig joint's body parts merge into one vertex-coloured mesh: ~14 draw calls per worker.
  yield 25;
@@ -417,7 +422,7 @@ function* populateParts(scene, materials, arcade=false){
  yield 90;
  function worker(spec,index){
   // Body parts use their own solid colours (scene materials may keep colour in a texture).
-  const dark=kitDark;
+  const dark=kitDark,suit=!!people&&spec.person!=='Nadia',{box,oval,rod}=suit?skipped:solid;
   const g=pivot(scene,0,.1,0),pelvis=pivot(g,0,.48,0),torso=pivot(pelvis,0,0,0),legs=[],arms=[],hands=[],footwear=[],toes=[],grips=[];
   const vest=mat(spec.person==='Nadia'?0x21998f:KIT_VEST[spec.kit]??vests[index%vests.length],.88);vest.map=textile;
   if(!rig)oval(torso,vest,0,.18,0,.149,.218,.092);
@@ -434,7 +439,7 @@ function* populateParts(scene, materials, arcade=false){
    }
   }
   const head=pivot(torso,0,.36,0),face=mat(spec.skin),hat=mat(spec.helmet,.45);
-  if(rig)fitHelmet(head,{shell:hat,seal:kitDark,trim:stripe,badge:vest});
+  if(suit);else if(rig)fitHelmet(head,{shell:hat,seal:kitDark,trim:stripe,badge:vest});
   else{oval(head,face,0,.087,0,.093,.129,.093);oval(head,hat,0,.17,0,.108,.083,.106);oval(head,hat,0,.15,-.011,.122,.017,.134)}
   if(rig){
    const silver=mat(0xd6ddd0);
@@ -491,11 +496,14 @@ function* populateParts(scene, materials, arcade=false){
     if(spec.kit==='tech')oval(head,hat,side*.107,.1,.006,.027,.05,.045);
     const palm=hands[side===1?1:0];
     // Fitted palm and articulated distal fingers, merged into the uniform.
+    // From afar a dressed worker's hand is one ball and five short rods.
+    const fit=(...a)=>{const m=fitGlove(...a);if(suit)Object.assign(m.userData,{leather:true,level:'near'})},rough=(parent,geo,...a)=>{if(suit)Object.assign(part(parent,geo,glove,...a).userData,{leather:true,level:'far'})};
+    rough(palm,crude.ball,0,-.002,0,.021,.034,.037);
     const lab=spec.person==='Nadia',liner=lab?mat(0x57bdb6):glove;
     const welt=lab?mat(0x247674):dark,pad=lab?mat(0x96e2d6):cuff;
-    fitGlove(palm,'palm',side,liner);
-    fitGlove(palm,'thenar',side,liner,-.013,.001,-.018);
-    fitGlove(palm,'welt',side,welt);
+    fit(palm,'palm',side,liner);
+    fit(palm,'thenar',side,liner,-.013,.001,-.018);
+    fit(palm,'welt',side,welt);
     if(lab){
      // Sleeve trim belongs to the forearm, even when the wrist bends down.
      const forearm=arms[side===1?1:0][1];
@@ -504,14 +512,14 @@ function* populateParts(scene, materials, arcade=false){
      oval(forearm,dark,0,-.099,0,.039,.008,.04);
      oval(palm,liner,0,.012,0,.028,.027,.029)
     }else oval(palm,dark,0,.043,0,.034,.016,.039);
-    for(let j=0;j<4;j++)fitGlove(palm,'knuckle',side,pad,.017,-.015,-.024+.016*j);
+    for(let j=0;j<4;j++)fit(palm,'knuckle',side,pad,.017,-.015,-.024+.016*j);
     const bases=[];
     const thumb=pivot(palm,-side*.018,.005,-.024),tips=[];
-    fitGlove(thumb,'thumb',side,liner);thumb.rotation.z=-side*.39;
+    fit(thumb,'thumb',side,liner);rough(thumb,crude.finger,0,-.02,0,.009,.042,.009);thumb.rotation.z=-side*.39;
     for(let j=0;j<4;j++){
      const joint=pivot(palm,0,-.024,-.024+.016*j),len=[.023,.026,.023,.018][j];bases.push(joint);
-     fitGlove(joint,'base'+j,side,liner);
-     const tip=pivot(joint,0,-len,0);tips.push(tip);fitGlove(tip,'tip'+j,side,liner)
+     fit(joint,'base'+j,side,liner);rough(joint,crude.finger,0,-len/2,0,.0085,len,.0085);
+     const tip=pivot(joint,0,-len,0);tips.push(tip);fit(tip,'tip'+j,side,liner);rough(tip,crude.finger,0,-.012,0,.0075,.026,.0075)
     }
     grips.push({bases,thumb,side,tips});
     // Padded ear, protective lens rim and two-tone shoulder epaulette.
@@ -554,22 +562,34 @@ function* populateParts(scene, materials, arcade=false){
     box(torso,kitDark,.105,.183,.085,.046,.09,.026);
     rod(torso,kitDark,.115,.264,.084,.004,.097)
    }
-   if(spec.kit==='sampler'||spec.kit==='handler')oval(head,kitDark,0,.072,.103,.046,.067,.039)
+   if(spec.kit==='sampler'||spec.kit==='handler')solid.oval(head,kitDark,0,.072,.103,.046,.067,.039)
   }
+  // Under a raised sleeve the shoulder itself fills the armhole.
+  if(suit)for(const [shoulder] of arms)solid.oval(shoulder,mat(KIT_CLOTH[spec.kit]??0x2f4a60),0,-.012,0,.043,.047,.045);
   // Blink about the eye line, not the neck. Facial pivots share the uniform draw.
   const expression=rig?createExpression(index):null;
-  const portrait=rig?buildFace(head,{skin:face.color,geometry:helmetPart('skin'),index,frame:[.03,.04,.045],strap:[.045,.055,.06],metal:[.6,.63,.6],
+  const village=suit&&spec.kit==='angler'; // a sun hat, and no safety glasses
+  const portrait=rig?buildFace(head,{skin:face.color,geometry:suit?people.face(false):helmetPart('skin'),far:suit?people.face(true):null,glasses:!village,chinStrap:!village,index,frame:[.03,.04,.045],strap:[.045,.055,.06],metal:[.6,.63,.6],
    feminine:['Mei Ling','Siti','Nadia'].includes(spec.person),moustache:spec.kit==='operator'||spec.kit==='angler',beard:spec.kit==='angler'}):null;
   const eyes=rig?null:pivot(head,0,.1,-.097),mouth=rig?null:pivot(head,0,.039,-.088);
   if(!rig){for(const x of [-.034,.034])oval(eyes,eyeMat,x,0,0,.012,.014,.004);oval(mouth,mouthMat,0,0,0,.021,.004,.005)}
   let talking=false;
   const joints=[pelvis,torso,head,...legs.flat(),...arms.flat(),...hands,...footwear,...(rig?portrait.joints:[eyes,mouth]),...grips.flatMap(g=>[...g.bases,g.thumb,...g.tips]),...toes];
   let chest=null;
-  for(const j of joints){
+  if(!suit)for(const j of joints){
    const m=mergeJoint(j,j===pelvis||j===torso||arms.some(pair=>pair.includes(j))||legs.some(pair=>pair.includes(j)));
    if(j===torso)chest=m
   }
-  if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms,toes},portrait);head.add(safetyLens());chest=null}
+  if(suit){
+   const kit=spec.kit,tone=c=>new T.Color(c).toArray(),wear=['trousers','sleeve','vest','shirt','collar','neck','boot','sole','laces','ears','hair',...village?['hat']:['helmet','liner']];
+   if(['operator','officer','guard','tech'].includes(kit))wear.push('radio');
+   if(!['harvester','angler'].includes(kit))wear.push('badge');
+   if(['tech','sampler','officer'].includes(kit))wear.push('pouch');
+   if(kit==='tech')wear.push('muffs');
+   people.dress(g,joints,{pelvis,chest:torso,head,...Object.fromEntries(['L','R'].flatMap((s,i)=>[['hip'+s,legs[i][0]],['knee'+s,legs[i][1]],['foot'+s,footwear[i]],['toe'+s,toes[i]],['arm'+s,arms[i][0]],['elbow'+s,arms[i][1]]]))},
+    {wear,faces:[portrait.parts,portrait.light],tint:{cloth:tone(KIT_CLOTH[kit]??0x2f4a60),vest:vest.color.toArray(),skin:face.color.toArray(),hat:village?tone(0x8d8456):hat.color.toArray(),hair:tone(kit==='angler'?0x7c7a75:0x1b1512),cups:tone(0xe9b53a)}});
+   if(!village)head.add(safetyLens())
+  }else if(rig){bindUniform(g,joints,skin,{vest,navy,dark,stripe,boots,legs,footwear,arms,toes},portrait);head.add(safetyLens());chest=null}
   if(rig){
    // Scale after binding so all facial pivots, glasses and the helmet follow.
    const height=[1.055,1.018,1.075,1.036,1.084,1.062,1.032][index%7];

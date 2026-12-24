@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab66, 24 December
+- The crew is now modelled in Blender: work trousers and shirt with real folds from a cloth simulation, hi-vis vest with zip and reflective tape, collar, laced safety boots, helmet with vents and visor, ear muffs, radio, photo pass, belt pouch, and heads with a nose, ears and skin texture. The angler wears a sun hat.
+- Same skeleton as before, so walking, hands on tools, talking and blinking work as they did.
+- Mill Arcade uses the same crew as the plant and the ponds: planted feet, hands that hold the tools, and moving faces.
+- A lighter figure takes over further away. If a file cannot be downloaded, the earlier clothes are used.
+- Nadia in the laboratory keeps her lab coat.
+- The people are invented, and the clothes are illustrations, not a safety standard.
+- Scripts that make the crew are in `tools/crew/`.
+
 ## lab65, 24 December
 - The conventional ponds are now modelled in Blender: mill shed and chimney, oil trap with walkway, pump house, transfer pipes, outfall steps, drying beds, excavator, tipper lorry, paddle-wheel aerators, pump raft, signs, fence and lifebuoys.
 - Oil palms, grass, reeds, stones, cattle, egrets, owls, soil, gravel, laterite roads and the hills all round are new in the ponds, the UASB plant and the Mill Arcade.

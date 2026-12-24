@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {windify} from './life.mjs?v=lab64';
-import {readGlb,picture} from './asset.mjs?v=lab65';
+import {readGlb,picture} from './asset.mjs?v=lab66';
 
 /*
  Living things and ground, modelled and rendered in Blender, shared by the ponds, the UASB plant

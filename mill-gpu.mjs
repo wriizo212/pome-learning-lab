@@ -1,15 +1,16 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab62';
-import {populateInSteps} from './process/crew.mjs?v=lab65';
+import {populateInSteps} from './process/crew.mjs?v=lab66';
 import {explore} from './process/explore.mjs?v=lab60';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
 import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab65';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
 import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab64';
-import {loadNature} from './process/nature.mjs?v=lab65';
+import {loadNature} from './process/nature.mjs?v=lab66';
+import {loadPeople,peopleKit} from './process/people.mjs?v=lab66';
 import {crownLOD} from './process/pond-grove.mjs?v=lab65';
-import {inTime} from './process/asset.mjs?v=lab65';
+import {inTime} from './process/asset.mjs?v=lab66';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
 import {arcadePlay} from './process/play.mjs?v=lab62';
 import {addWaves} from './process/molecules.mjs?v=lab59';
@@ -23,7 +24,7 @@ import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {
  const step=builder('arcade',246);
-  let tierName=resolveTier(),tier=TIERS[tierName];const growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null);
+  let tierName=resolveTier(),tier=TIERS[tierName];const growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null),coming=inTime(loadPeople(tierName==='high'),45e3).catch(()=>null);
   const renderer = new T.WebGLRenderer({antialias:tierName!=='lite',alpha:false,powerPreference:'high-performance'});
   const canvas = renderer.domElement;
   await step(4);
@@ -242,7 +243,7 @@ export async function mount(T, host, onPick) {
   await step(141);
   const switchSection=()=>{cut=!cut;for(const m of covers)m.visible=!cut;section.setAttribute('aria-pressed',String(cut));budget.refreshShadows()};section.onclick=switchSection;
   await step(142);
-  const world=await populateInSteps(step,scene,{steel,brass,cement:concrete,dark,base:gravel,nature:N},true);
+  const world=await populateInSteps(step,scene,{steel,brass,cement:concrete,dark,base:gravel,nature:N,people:await peopleKit(renderer,coming)},true);
   const groves=N?[crownLOD(scene,palmRow,N.palm(1,{height:3,seed:5}),N.palmMaterial(1,{tone:.8}),true),...(world.harvestPalms?[crownLOD(scene,world.harvestPalms,N.palm(1,{height:2.6,seed:5}),N.palmMaterial(1,{tone:.78}),true)]:[])]:[];
   await step(143);
   let polluted=false;

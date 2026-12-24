@@ -104,18 +104,19 @@ export function modelKit({shapes,maps}){
 
 // Fine grain that repeats across a surface, so paint and steel stay crisp when the camera is
 // closer than the maps are sharp. rg: slope, b: roughness, a: brightness.
-let grain;
-export function grainMap(size=256){
- if(grain)return grain;
+// marks: the fine scratches that paint and steel collect; cloth and skin have none.
+const grains={};
+export function grainMap(size=256,marks=true){
+ if(grains[marks])return grains[marks];
  let seed=9;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),h=new Float32Array(size*size);
  const layer=(cells,amp)=>{const g=Float32Array.from({length:cells*cells},rnd),f=t=>t*t*(3-2*t);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=x/size*cells,v=y/size*cells,i=u|0,j=v|0,a=f(u-i),b=f(v-j),q=(p,r)=>g[(r%cells)*cells+p%cells];
    h[y*size+x]+=amp*((q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b)}};
  layer(16,.3);layer(32,.3);layer(64,.24);layer(128,.16);
- for(let k=0;k<70;k++){let x=rnd()*size,y=rnd()*size;const a=rnd()*6.28,n=6+rnd()*34;for(let i=0;i<n;i++){h[((y|0)+size)%size*size+((x|0)+size)%size]-=.12;x+=Math.cos(a);y+=Math.sin(a)}}
+ if(marks)for(let k=0;k<70;k++){let x=rnd()*size,y=rnd()*size;const a=rnd()*6.28,n=6+rnd()*34;for(let i=0;i<n;i++){h[((y|0)+size)%size*size+((x|0)+size)%size]-=.12;x+=Math.cos(a);y+=Math.sin(a)}}
  const data=new Uint8Array(size*size*4),at=(x,y)=>h[(y+size)%size*size+(x+size)%size];
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4;data[i]=128+(at(x-1,y)-at(x+1,y))*330;data[i+1]=128+(at(x,y-1)-at(x,y+1))*330;data[i+2]=at(x,y)*255;data[i+3]=at(x+7,y+3)*255}
- grain=new T.DataTexture(data,size,size);grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;grain.generateMipmaps=true;grain.anisotropy=8;grain.needsUpdate=true;return grain
+ const grain=grains[marks]=new T.DataTexture(data,size,size);grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter;grain.minFilter=T.LinearMipmapLinearFilter;grain.generateMipmaps=true;grain.anisotropy=8;grain.needsUpdate=true;return grain
 }
 
 // A finish that uses one map set. Steel is kept partly matt: the sky alone lights it, and pure
@@ -128,12 +129,12 @@ const packed=f=>f.replace('#include <map_fragment>','#include <map_fragment>\nve
  .replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*second.a;')
  .replace('#include <normal_fragment_maps>','vec2 slope=second.xy*2.-1.;normal=normalize(tbn*vec3(slope,sqrt(max(0.,1.-dot(slope,slope)))));')
  .replace('#include <aomap_fragment>',T.ShaderChunk.aomap_fragment.replace('USE_AOMAP','USE_MAP').replace(/float ambientOcclusion = [^;]+;/,'float ambientOcclusion = second.b;'));
-export function finish(maps,{fine=true,repeat=26,metalness=.55}={}){
+export function finish(maps,{fine=true,repeat=26,metalness=.55,marks=true}={}){
  const two=!maps.rm,read=two?packed:once;
  const m=new T.MeshStandardMaterial({map:maps.color,normalMap:maps.normal,...two?{}:{roughnessMap:maps.rm,metalnessMap:maps.rm,aoMap:maps.rm},roughness:1,metalness});
  m.onBeforeCompile=s=>{s.fragmentShader=read(s.fragmentShader)};m.customProgramCacheKey=()=>two?'packed':'once';
  if(fine){
-  const tile={value:grainMap()};
+  const tile={value:grainMap(256,marks)};
   m.onBeforeCompile=s=>{
    s.uniforms.grainMap=tile;
    s.fragmentShader=read(s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D grainMap;')

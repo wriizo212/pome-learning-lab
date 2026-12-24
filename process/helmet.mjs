@@ -37,5 +37,5 @@ export function fitGlove(parent,id,side,material,x=0,y=0,z=0){
   mesh.setAttribute('position',new T.BufferAttribute(xyz,3));mesh.setIndex(new T.BufferAttribute(index,1));
   mesh.computeVertexNormals();geometry.set(key,mesh)
  }
- const m=new T.Mesh(geometry.get(key),material);m.position.set(x*side,y,z);parent.add(m)
+ const m=new T.Mesh(geometry.get(key),material);m.position.set(x*side,y,z);parent.add(m);return m
 }

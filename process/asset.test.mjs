@@ -43,9 +43,20 @@ for(const n of ['ponds3d','pond-water','pond-surface'])need(`./${n}.mjs`,pondPar
 const kinds=new Set(wild.map(p=>p.name.split('-')[0]));for(const k of ['trunk','ripe','unripe','rockA','rockB','rockC','cow','egret','egretneck','birdbody','wing','fish','owlbox','owl','stalk'])assert.ok(kinds.has(k),'nature '+k);
 for(const n of ['leaf','n-col','n-nor','turf','estate','laterite','gravel','view'])for(const e of ['','-2k'])assert.ok(fs.existsSync(new URL(`nature1-${n}${e}.webp`,dir)),n+e);
 for(const set of ['c','d'])for(const k of ['col','nor','rm'])for(const e of ['','-2k'])assert.ok(fs.existsSync(new URL(`ponds1-${set}-${k}${e}.webp`,dir)),`ponds ${set} ${k}${e}`);
+// The crew: every part in a near and a far version, faces outward. Near, a figure is about as heavy as the old one; far away, a quarter of it.
+const crew=read('crew1'),who=Object.fromEntries(crew.map(p=>[p.name,p]));sound(crew);const people=fs.readFileSync(new URL('./people.mjs',import.meta.url),'utf8'),worn=[...people.match(/const PART=\{([\s\S]*?)\};/)[1].matchAll(/(\w+):\['(\w+)'/g)];assert.equal(worn.length,18);
+for(const [,n] of worn){assert.ok(who[n],'crew '+n);if(n!=='laces')assert.ok(who['far-'+n],'crew far '+n)}
+for(const n of ['head','far-head','swatch','plain'])assert.ok(who[n],n);
+const twice=new Set(['sleeve','boot','sole','laces']),dressed=far=>['head',...worn.map(w=>w[1]).filter(n=>n!=='hat')].reduce((s,n)=>s+(who[(far?'far-':'')+n]?.index.length||0)/3*(twice.has(n)?2:1),0);
+assert.ok(dressed(false)<23000&&dressed(true)<5500,'crew stays light '+dressed(false)+' '+dressed(true));
+for(const n of ['head','trousers','sleeve','vest','neck','boot','helmet','hat']){const {position:P,index:I}=who[n],c=[0,0,0];for(let i=0;i<P.length;i++)c[i%3]+=P[i]*3/P.length;let s=0;for(let i=0;i<I.length;i+=3){const [a,b,d]=[0,1,2].map(k=>[0,1,2].map(j=>P[I[i+k]*3+j]-c[j]));s+=a[0]*(b[1]*d[2]-b[2]*d[1])+a[1]*(b[2]*d[0]-b[0]*d[2])+a[2]*(b[0]*d[1]-b[1]*d[0])}assert.ok(s>0,n+' faces outward')}
+// The face still fits the eyes, lids and lips that face.mjs lays on it.
+const front=(x0,y0)=>{const P=who.head.position;let m=9;for(let i=0;i<P.length;i+=3)if(Math.abs(P[i]-x0)<.006&&Math.abs(P[i+1]-y0)<.005)m=Math.min(m,P[i+2]);return m};
+assert.ok(Math.abs(front(0,.0395)+.0918)<.007,'lips '+front(0,.0395));assert.ok(front(.034,.1)<-.07&&front(.034,.1)>-.09,'eyes '+front(.034,.1));
+for(const k of ['col','nor','rm'])for(const e of ['','-2k'])assert.ok(fs.existsSync(new URL(`crew1-p-${k}${e}.webp`,dir)),'crew '+k+e);
 // What one world downloads: its own models plus the shared nature, with one size of each picture.
 const weigh=(sets,sharp)=>fs.readdirSync(dir).filter(x=>sets.some(b=>x.startsWith(b))&&(x.endsWith('.glb')||x.includes('-2k')===sharp)).reduce((n,x)=>n+fs.statSync(new URL(x,dir)).size,0);
-const worlds={plant:[name,plant,'nature1'],ponds:['ponds1','nature1'],arcade:['nature1']},weights={};
+const worlds={plant:[name,plant,'nature1','crew1'],ponds:['ponds1','nature1','crew1'],arcade:['nature1','crew1']},weights={};
 for(const w in worlds){const big=weigh(worlds[w],true),small=weigh(worlds[w],false);assert.ok(big<=15e6,w+' under 15 MB: '+big);assert.ok(small<=big,w);weights[w]=[big,small].map(v=>(v/1e6).toFixed(1))}
 // Packed maps: every place the shader is changed must still exist in this version of Three.js, and the three-map version stays whole.
 const T=await import('./three.module.min.js');const {finish}=await import('./asset.mjs');
