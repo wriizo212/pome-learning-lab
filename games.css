@@ -160,3 +160,20 @@ article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee
 .g-review b,.g-review span{display:block}.g-review b{color:#e9fbb8}.g-review span{color:#cfdfd2;line-height:1.5}
 .arena-q:focus{outline:0}.arena-opt:disabled{opacity:1}.arena-opt[data-outcome=review]{opacity:.72}
 .mgr-undo:disabled{opacity:.5;cursor:default}
+/* The games' own 3D places (process/game-view.mjs) */
+.game-veil{position:absolute;left:12px;bottom:12px;z-index:6;padding:9px 14px;border-radius:8px;background:#10271f;border:1px solid #3f6a55;color:#eef7df;font-size:14px}.game-veil[hidden]{display:none}
+.reactor-frame[data-world]>:not(canvas,.game-veil){display:none!important}
+.reactor-frame[data-world] canvas{touch-action:none}
+.game-cut canvas{animation:g-cut .45s ease-out}@keyframes g-cut{from{opacity:.15}}
+.mill-gpu.in-world>:not(.reactor-frame,.fps-meter){display:none!important}
+.g-tip{margin:0}.g-3d,.arena-tip{display:none}
+.game-stage[data-view="3d"] .g-3d,.game-stage[data-point=true] .arena-tip{display:block}
+.g-flat{border:1px solid #2f4b40;border-radius:12px;padding:0 12px}.g-flat[open]{padding-bottom:12px}.g-flat>*+*{margin-top:10px}
+.g-flat summary{cursor:pointer;padding:12px 0;font-weight:650;color:#d7f88e}
+.game-stage:not([data-view="3d"]) .g-flat{border:0;padding:0}.game-stage:not([data-view="3d"]) .g-flat summary{display:none}
+.game-stage[data-view="3d"] .bio-gauges{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rescue-card{cursor:pointer}.rescue-card.picked{border-color:#d7f88e;background:#24523f}
+@media(max-width:800px){.layout.role-game .fps-meter{display:none}.game-stage[data-game=rescue] .rescue-incidents{min-height:0}.game-stage .g-tool{padding:8px!important}.game-stage .g-tool small{display:none}}
+.game-stage>*{min-width:0}.game-stage .g-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.game-stage .g-tool em{top:auto;bottom:8px}
+@media(max-width:800px){.game-stage[data-view="3d"] .bio-gauges{position:static;width:auto;height:auto;overflow:visible;clip-path:none;grid-template-columns:repeat(4,minmax(0,1fr))}.game-stage[data-view="3d"] .gauge-dial{display:none}.gauge{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.game-cut canvas{animation:none}}

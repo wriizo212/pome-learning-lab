@@ -255,9 +255,10 @@ async function build(){
  const caption=view.querySelector('.reactor-caption');
  const mode={integrated:false},homeCaption=()=>mode.integrated?'Integrated recovery · UASB, aeration and resource recovery':'UASB section · aerobic basin';
  const targets=[[-4.55,.85,.9],[x,1.96,0],[1.8,.91,.5],[-.4,.7,-2.18],[3.2,.55,-1.95],[4.75,.76,.7]];
- let yaw=.18,pitch=.45,dist=14,cy=.18,cp=.45,cd=14,goal=v(0,1.25,0),focus=goal.clone(),cut=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,vis=false,last=0,t=0;
+ const front=()=>innerWidth<760?-.14:.18;/* on a phone the laboratory roof would fill a corner */
+ let yaw=front(),pitch=.45,dist=14,cy=yaw,cp=.45,cd=14,goal=v(0,1.25,0),focus=goal.clone(),cut=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,vis=false,last=0,t=0;
  const ray=new T.Raycaster();
- function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(0,1.25,0);dist=14;yaw=canvas.clientWidth<canvas.clientHeight*1.2?-.14:.18/* on a phone the guard hut would fill a corner */;pitch=.45}
+ function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(0,1.25,0);dist=14;yaw=front();pitch=.45}
  // Each inspection frames the actual machinery without selecting another process stage.
  const recoveryViews=[
   ['Heat exchanger & cooling tower',[-7.58,.5,2.35],3.92,-.45,'Heat recovery · Follow the orange feed through the exchanger plates and the cooling circuit to the guarded fan.'],

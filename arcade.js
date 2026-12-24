@@ -140,7 +140,7 @@
     game?.destroy?.();
     active = Missions.games.find(g => g.id === id);
     history = []; finished = false; result = null;
-    model.update({role:null, success:null, pathway:'uasb', mode:id, storm:0, alarm:false});
+    model.update({role:null, play3d:null, success:null, pathway:'uasb', mode:id, storm:0, alarm:false});
     el('record').hidden = true;
     el('reflection').value = '';
     el('next').hidden = true;
@@ -148,7 +148,7 @@
     document.querySelectorAll('.games button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id === id)));
     put(el('mission'), active.title.split('|').map(t => active.icon + ' ' + t).join('|'));
     put(el('brief'), active.subtitle);
-    document.querySelector('.layout').classList.toggle('role-game', active.group === 'role');
+    document.querySelector('.layout').classList.add('role-game');
     stage.closest('article').dataset.game = id;
     game = null; game = Missions.mount(id, stage, api);
     window.PomeMission.game = game;
@@ -229,7 +229,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab68'),
+      import('./mill-gpu.mjs?v=lab69'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

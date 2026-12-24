@@ -21,6 +21,7 @@ import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab63
 import {builder} from './process/build-steps.mjs?v=lab60';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
+import {gameView} from './process/game-view.mjs?v=lab69';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {
@@ -222,19 +223,20 @@ export async function mount(T, host, onPick) {
   function reset(){visitor.setMode('orbit');yaw=.52;pitch=.65;distance=17;spin=false;}
   function zoom(delta){distance=Math.max(6,Math.min(40,distance-delta*9));}
   await step(131);
-  const ray=new T.Raycaster();
+  const ray=new T.Raycaster();let games=null;/* the games' own places, made when the plant is ready */
+  const place=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   await step(132);
-  canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:0};canvas.setPointerCapture(e.pointerId);};
+  canvas.onpointerdown=e=>{if(games?.down(...place(e),e.clientX,e.clientY)){canvas.setPointerCapture(e.pointerId);return}drag={x:e.clientX,y:e.clientY,moved:0};canvas.setPointerCapture(e.pointerId);};
   await step(133);
-  canvas.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(visitor.isWalking())visitor.look(dx*.008,dy*.006);else orbit(dx*.008,dy*.006);};
+  canvas.onpointermove=e=>{if(games?.move(...place(e),e.clientX,e.clientY)||!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(visitor.isWalking())visitor.look(dx*.008,dy*.006);else orbit(dx*.008,dy*.006);};
   await step(134);
-  canvas.onpointercancel=()=>{drag=null;};
+  canvas.onpointercancel=()=>{drag=null;games?.cancel()};
   await step(135);
-  canvas.onpointerup=e=>{if(drag&&drag.moved<5&&document.pointerLockElement!==canvas){const rect=canvas.getBoundingClientRect(),u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;const mark=!visitor.isWalking()&&roles.hit(u,v);if(mark)onPick('spot:'+mark);else if(!play.handleClick(u,v))pick(u,v);}drag=null;};
+  canvas.onpointerup=e=>{if(games?.up(...place(e))){drag=null;return}if(drag&&drag.moved<5&&document.pointerLockElement!==canvas){const rect=canvas.getBoundingClientRect(),u=(e.clientX-rect.left)/rect.width,v=(e.clientY-rect.top)/rect.height;const mark=!visitor.isWalking()&&roles.hit(u,v);if(mark)onPick('spot:'+mark);else if(!play.handleClick(u,v))pick(u,v);}drag=null;};
   await step(136);
-  canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.12:-.12);};
+  canvas.onwheel=e=>{e.preventDefault();if(games?.active){games.zoom(e.deltaY<0?.08:-.08);return}zoom(e.deltaY<0?.12:-.12);};
   await step(137);
-  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowUp:()=>pitch=Math.min(1.33,pitch+.1),ArrowDown:()=>pitch=Math.max(.2,pitch-.1),'+':()=>zoom(.12),'=':()=>zoom(.12),'-':()=>zoom(-.12),Home:reset};if(actions[e.key]){e.preventDefault();actions[e.key]();}};
+  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowUp:()=>pitch=Math.min(1.33,pitch+.1),ArrowDown:()=>pitch=Math.max(.2,pitch-.1),'+':()=>zoom(.12),'=':()=>zoom(.12),'-':()=>zoom(-.12),Home:reset};if(games?.active&&actions[e.key]){e.preventDefault();({ArrowLeft:()=>games.rotate(-.2,0),ArrowRight:()=>games.rotate(.2,0),ArrowUp:()=>games.rotate(0,.2),ArrowDown:()=>games.rotate(0,-.2),'+':()=>games.zoom(.1),'=':()=>games.zoom(.1),'-':()=>games.zoom(-.1),Home:()=>games.reset()})[e.key]();return}if(actions[e.key]){e.preventDefault();actions[e.key]();}};
   await step(138);
   const wrapper=document.createElement('div');wrapper.className='mill-gpu';wrapper.style.cssText='width:100%';
   await step(139);
@@ -322,9 +324,10 @@ export async function mount(T, host, onPick) {
   await step(186);
   const roles=roleView(T,scene,camera,{viewport,targets});
   await step(187);
-  canvas.addEventListener('pointermove',e=>{if(!roles.active||e.buttons||visitor.isWalking())return;const r=canvas.getBoundingClientRect(),id=roles.hit((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);roles.hover(id);if(id)canvas.style.cursor='pointer'});
+  canvas.addEventListener('pointermove',e=>{if(games?.active||!roles.active||e.buttons||visitor.isWalking())return;const r=canvas.getBoundingClientRect(),id=roles.hit((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);roles.hover(id);if(id)canvas.style.cursor='pointer'});
   await step(188);
-  if(window.__arcade)window.__arcade.roles=roles;
+  games=gameView({renderer,scene,canvas,viewport,tier:()=>tier,emit:word=>{if(word==='ready'){if(visitor.isWalking())visitor.stop();wrapper.classList.add('in-world')}onPick('spot:'+word)},back(){wrapper.classList.remove('in-world');budget.refreshShadows();renderer.shadowMap.needsUpdate=true}});
+  if(window.__arcade)Object.assign(window.__arcade,{roles,games});
   // Compile every shader now (hidden units too) so nothing stalls when it first appears.
   await step(190);
   await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);knob=densityKnob(scene);
@@ -341,6 +344,7 @@ export async function mount(T, host, onPick) {
   function draw(now){
     frame=requestAnimationFrame(draw);if(document.hidden||!visible||!wrapper.clientWidth){budget.idle();return}budget.tick(now);
     const dt=Math.min(.08,(now-previous)/1000);previous=now;
+    if(games.active){const w=viewport.clientWidth,h=viewport.clientHeight;if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);if(spin)games.rotate(dt*.1,0);games.frame(dt,w/h,paused);budget.end();return}
     if(!paused&&!reduced){time+=dt;if(spin)yaw+=dt*.18;fan.rotation.y+=dt*4;}
     const w=viewport.clientWidth,h=viewport.clientHeight;world.animate(time);weatherFx.update(dt,time);hudUpdate(dt,time);scenery.update(time);extras.update(time);siteDetail.update(time);outer.update(time);roles.update(dt);flows.update(time);play.update(dt);ripples.offset.set(time*.03,time*.05);
     if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
@@ -364,5 +368,5 @@ export async function mount(T, host, onPick) {
   swatch.style.cssText='display:grid;gap:8px;width:360px';
   document.fonts?.ready.then(()=>rehearsePaint(wrapper,[swatch,swatch])).catch(()=>{});
   canvas.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(frame);canvas.style.visibility='hidden';visitor.stop();stopped(wrapper,'lost','#arcade')});
-  return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset,zoom,spin(s){spin=s;},rotate(delta,tilt=0){yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
+  return {update(s){weatherFx.set(s);if('role'in s)roles.set(s.role);if('play3d'in s)games.set(s.play3d);if('stage'in s)stage=s.stage;if('paused'in s)paused=s.paused;if(s.pathway!==undefined){renderer.shadowMap.needsUpdate=true;const open=['pond','ponds','conventional','0'].includes(String(s.pathway));digester.visible=!open;pond.visible=open;fan.visible=!open;}if('success'in s){polluted=s.success===false;waters.at(-1).material.color.set(polluted?0x756c42:0x436e64);}},reset(){games.active?games.reset():reset()},zoom(d){games.active?games.zoom(d):zoom(d)},spin(s){spin=s;},rotate(delta,tilt=0){if(games.active){games.rotate(delta,tilt);return}yaw+=delta;pitch=Math.max(0.2,Math.min(1.33,pitch+tilt));},destroy(){visitor.stop();observer.disconnect();cancelAnimationFrame(frame);renderer.dispose();}};
 }

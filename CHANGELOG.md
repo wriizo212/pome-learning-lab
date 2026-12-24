@@ -2,6 +2,18 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab69, 25 December
+- Five Mill Arcade games now play in five different ways, inside the picture:
+  - POME Rescue: a storm night at the holding pond. The water climbs the bank with the pond level and spills into the river when it is full. Tap a problem where it happens, then choose the tool.
+  - Build the Treatment Train: lift models of the treatment steps and set them down on numbered pads. Water, gas and sludge then run through the lines.
+  - Biogas Mission: a control desk with dials, two hand wheels to turn, a lime button and a scrubber lever.
+  - POME Manager Challenge: every card that is bought is built on the site, and taken away again when the card is taken back.
+  - Quiz Arena: six of the ten questions are answered by pointing at a part of the plant.
+- Every action still has a button, so the games also work with a keyboard, hand gestures or without 3D.
+- Each place is built while the briefing is read, from shapes in the code. No new downloads of models or pictures.
+- Phones: the picture stays in view above the controls in every game. The first view of the plant no longer shows the laboratory roof as a dark block.
+- The models are teaching illustrations. The numbers are game values, as before.
+
 ## lab68, 25 December
 - The 3D picture is larger on computers. One row of tools stays under it: play as a worker, the POME trail, the laboratory, sound and full screen. Every other tool is still there, behind "More tools", and the page remembers whether it was open.
 - Adventure and Field Shift are now two cards under the tools, so the picture comes first.

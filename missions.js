@@ -77,7 +77,7 @@
      ========================================================================= */
   function rescue(root, api) {
     const uses = {small: 3, medium: 4, large: 5}[api.scenario] || 4;
-    const S = {t: 0, end: clockOn ? 90 : 60, right: 0, pond: 52, river: 100, storage: uses, cooldown: 0, score: 0, next: 4, active: [], solved: 0, missed: 0, over: false};
+    const S = {t: 0, end: clockOn ? 90 : 60, right: 0, pond: 52, river: 100, storage: uses, cooldown: 0, score: 0, next: 4, active: [], solved: 0, missed: 0, over: false, picked: null, done: []};
     const TOOLS = [
       {icon: '🛢️', name: 'Storage tank', hint: 'Lowers the pond', does: L('The storage tank only makes room in the pond.|Tangki simpanan hanya mengosongkan ruang dalam kolam.')},
       {icon: '🧽', name: 'Oil skimmer', hint: 'Removes floating oil', does: L('The skimmer only takes oil off the top of the water.|Pengaut minyak hanya mengambil minyak di permukaan air.')},
@@ -85,12 +85,12 @@
       {icon: '🧱', name: 'Sludge barrier', hint: 'Stops sludge washing away', does: L('The barrier only holds sludge in place.|Penghadang hanya menahan enap cemar di tempatnya.')}
     ];
     const INCIDENTS = [
-      {stage: 'intake', icon: '🛢️', need: L('This oil is floating. It has to be taken off the surface.|Minyak ini terapung. Ia perlu diambil dari permukaan.'), title: 'Oil slick at the inlet', tool: 1, fact: 'Oil floats and stops oxygen getting into water. Skim it early. The oil can even be sold.'},
-      {stage: 'river', icon: '🐟', need: L('We do not know yet how much oxygen is left in the river. Measure it first.|Kita belum tahu baki oksigen dalam sungai. Ukur dahulu.'), title: 'Fish gasping downstream', tool: 2, fact: 'Test dissolved oxygen (DO) and BOD. Rotting waste uses up the oxygen that fish need.'},
-      {stage: 'polish', icon: '🫧', need: L('Foam alone does not tell us the cause. A reading is needed first.|Buih sahaja tidak memberitahu puncanya. Bacaan diperlukan dahulu.'), title: 'Brown foam on the basin', tool: 2, fact: 'Foam can mean the bacteria are stressed. Test the water before anything leaves the plant.'},
-      {stage: 'sludge', icon: '🟫', need: L('The sludge is moving towards the drain. It has to be held back.|Enap cemar sedang bergerak ke longkang. Ia perlu ditahan.'), title: 'Sludge sliding in the rain', tool: 3, fact: 'Rain can wash sludge into drains. Contain it, so the pollution does not just move somewhere else.'},
-      {stage: 'river', icon: '🧑‍🌾', need: L('Looking is not enough to answer this. A measured number is needed.|Melihat sahaja tidak cukup untuk menjawabnya. Nombor yang diukur diperlukan.'), title: 'Villager: “Is the river safe?”', tool: 2, fact: 'Only a test can tell. Clear-looking water can still have a high BOD.'},
-      {stage: 'intake', icon: '🧴', need: L('Grease is a kind of oil. It has to be taken off before it blocks the pump.|Gris ialah sejenis minyak. Ia perlu dibuang sebelum menyumbat pam.'), title: 'Grease blocking the screen', tool: 1, fact: 'Fat and oil clog pumps and screens. Removing them protects the rest of the plant.'}
+      {at: 'oil', stage: 'intake', icon: '🛢️', need: L('This oil is floating. It has to be taken off the surface.|Minyak ini terapung. Ia perlu diambil dari permukaan.'), title: 'Oil slick at the inlet', tool: 1, fact: 'Oil floats and stops oxygen getting into water. Skim it early. The oil can even be sold.'},
+      {at: 'fish', stage: 'river', icon: '🐟', need: L('We do not know yet how much oxygen is left in the river. Measure it first.|Kita belum tahu baki oksigen dalam sungai. Ukur dahulu.'), title: 'Fish gasping downstream', tool: 2, fact: 'Test dissolved oxygen (DO) and BOD. Rotting waste uses up the oxygen that fish need.'},
+      {at: 'foam', stage: 'polish', icon: '🫧', need: L('Foam alone does not tell us the cause. A reading is needed first.|Buih sahaja tidak memberitahu puncanya. Bacaan diperlukan dahulu.'), title: 'Brown foam on the basin', tool: 2, fact: 'Foam can mean the bacteria are stressed. Test the water before anything leaves the plant.'},
+      {at: 'sludge', stage: 'sludge', icon: '🟫', need: L('The sludge is moving towards the drain. It has to be held back.|Enap cemar sedang bergerak ke longkang. Ia perlu ditahan.'), title: 'Sludge sliding in the rain', tool: 3, fact: 'Rain can wash sludge into drains. Contain it, so the pollution does not just move somewhere else.'},
+      {at: 'villager', stage: 'river', icon: '🧑‍🌾', need: L('Looking is not enough to answer this. A measured number is needed.|Melihat sahaja tidak cukup untuk menjawabnya. Nombor yang diukur diperlukan.'), title: 'Villager: “Is the river safe?”', tool: 2, fact: 'Only a test can tell. Clear-looking water can still have a high BOD.'},
+      {at: 'grease', stage: 'intake', icon: '🧴', need: L('Grease is a kind of oil. It has to be taken off before it blocks the pump.|Gris ialah sejenis minyak. Ia perlu dibuang sebelum menyumbat pam.'), title: 'Grease blocking the screen', tool: 1, fact: 'Fat and oil clog pumps and screens. Removing them protects the rest of the plant.'}
     ];
     const pondM = meter('Pond level', '🌊'), riverM = meter('River health', '🐟');
     const clock = h('div', {class: 'g-clock'}), rain = h('div', {class: 'g-rain'});
@@ -98,7 +98,7 @@
     const tools = TOOLS.map((tool, i) => h('button', {class: 'g-tool', 'data-answer': i, onclick: () => use(i)}, h('kbd', {}, String(i + 1)), h('span', {class: 'g-tool-icon'}, tool.icon), h('b', {}, tool.name), h('small', {}, tool.hint)));
     const storeLabel = h('em');
     tools[0].append(storeLabel);
-    const urgent = () => S.active.slice().sort((a, b) => a.left - b.left)[0];
+    const urgent = () => S.active.find(a => a.at === S.picked) || S.active.slice().sort((a, b) => a.left - b.left)[0];
     const help = coach(root, api, () => urgent()?.need || L('No alert now. Watch the pond level and keep room for more rain.|Tiada amaran sekarang. Perhatikan aras kolam dan sediakan ruang untuk hujan.'));
     root.append(h('div', {class: 'g-hud rescue-hud'}, clock, rain, help.button), h('div', {class: 'g-meters'}, pondM.root, riverM.root), list, h('div', {class: 'g-tools'}, tools));
     api.focus('intake');
@@ -106,17 +106,25 @@
       const pick = kind || shuffle(INCIDENTS.filter(x => !S.active.some(a => a.title === x.title)))[0];
       if (!pick) return;
       const card = h('div', {class: 'rescue-card'}, h('span', {class: 'rescue-icon'}, pick.icon), h('b', {}, pick.title), h('i', {class: 'rescue-timer'}));
+      card.addEventListener('click', () => choose(pick.at));
       const item = {...pick, left: pick.urgent ? 7 : 9, total: pick.urgent ? 7 : 9, card};
       S.active.push(item); list.append(card); api.focus(pick.stage); api.sound('alarm');
     }
+    // An alert can be chosen on its card or at its place in the picture; the tools then work on that one.
+    function choose(at) {
+      const a = S.active.find(x => x.at === at); if (!a || S.over) return;
+      S.picked = S.picked === at ? null : at; for (const x of S.active) x.card.classList.toggle('picked', x.at === S.picked);
+      api.sound('tick'); if (S.picked) api.feedback([a.title, '—', L('Which tool solves this?|Alat manakah menyelesaikannya?')]);
+    }
     function solve(item) {
+      S.done.push(item.at); setTimeout(() => S.done.splice(S.done.indexOf(item.at), 1), 6000); if (S.picked === item.at) S.picked = null;
       S.active.splice(S.active.indexOf(item), 1); S.solved++; if (!item.slips) S.right++; S.score += 100 + Math.round(item.left * 10);
       item.card.classList.add('solved'); setTimeout(() => item.card.remove(), 450);
       api.feedback('✔ ' + item.fact, 'good'); api.sound('good'); api.log(TOOLS[item.tool].name + ' → ' + item.title, true, item.fact);
     }
     function use(i) {
       if (S.over) return;
-      const need = S.active.find(a => a.tool === i);
+      const chosen = S.active.find(a => a.at === S.picked), need = chosen ? chosen.tool === i ? chosen : null : S.active.find(a => a.tool === i);
       if (i === 0) {
         if (S.storage <= 0 || S.cooldown > 0) { api.feedback(S.storage <= 0 ? 'The storage tank is full. Keep the river safe with your other tools.' : 'The pump is still moving water. Wait a moment.', 'bad'); api.sound('bad'); return; }
         S.storage--; S.cooldown = 6; S.pond = Math.max(0, S.pond - 24); api.sound('good');
@@ -141,13 +149,13 @@
       const storm = .55 + .9 * (S.t / S.end) + (Math.sin(S.t * .7) > .85 ? .8 : 0);
       S.pond += storm * dt * 1.15;
       if (S.pond >= 100) { S.pond = 100; S.river -= 5 * dt; riverM.root.classList.add('shake'); } else riverM.root.classList.remove('shake');
-      if (S.pond > 86 && S.storage > 0 && !S.active.some(a => a.tool === 0)) spawn({stage: 'intake', icon: '🌊', need: L('The pond needs room now, before it spills into the river.|Kolam memerlukan ruang sekarang, sebelum melimpah ke sungai.'), title: 'Pond almost full!', tool: 0, urgent: true, fact: 'Storage buys time in a storm. An overflow sends untreated POME straight to the river.'});
+      if (S.pond > 86 && S.storage > 0 && !S.active.some(a => a.tool === 0)) spawn({at: 'full', stage: 'intake', icon: '🌊', need: L('The pond needs room now, before it spills into the river.|Kolam memerlukan ruang sekarang, sebelum melimpah ke sungai.'), title: 'Pond almost full!', tool: 0, urgent: true, fact: 'Storage buys time in a storm. An overflow sends untreated POME straight to the river.'});
       S.next -= dt; if (S.next <= 0) { spawn(); S.next = clockOn ? 8 + Math.random() * 4 - S.t / 30 : 5; }
       for (const a of S.active.slice()) {
         a.left -= dt; a.card.querySelector('.rescue-timer').style.setProperty('--p', clamp(a.left / a.total, 0, 1));
         if (a.left <= 0) {
           help.wrong(a.title, a.need);
-          S.active.splice(S.active.indexOf(a), 1); S.missed++; S.river -= a.tool === 0 ? 8 : 12; a.card.classList.add('missed'); setTimeout(() => a.card.remove(), 450);
+          S.active.splice(S.active.indexOf(a), 1); if (S.picked === a.at) S.picked = null; S.missed++; S.river -= a.tool === 0 ? 8 : 12; a.card.classList.add('missed'); setTimeout(() => a.card.remove(), 450);
           api.feedback('✖ Too late: ' + a.title.toLowerCase() + '. ' + a.fact, 'bad'); api.sound('bad'); api.log('Missed: ' + a.title, false, a.fact);
         }
       }
@@ -160,19 +168,20 @@
       setText(storeLabel, S.cooldown > 0 ? 'pumping…' : S.storage + ' left');
       tools[0].disabled = S.storage <= 0;
       root.dataset.wait = String(hold);
-      api.model({success: S.river >= 45, storm: clamp(.35 + .65 * S.t / S.end, 0, 1)});
+      api.model({success: S.river >= 45, storm: clamp(.35 + .65 * S.t / S.end, 0, 1), play3d: view()});
       api.progress('Storm ' + Math.round(S.t / S.end * 100) + '% · Score ' + S.score, Math.min(5, 1 + Math.floor(S.t / S.end * 5)), 5);
       if (S.t >= S.end && !S.active.length || S.t >= S.end && clockOn || S.river <= 0) end();
     });
+    const view = () => ({id: 'rescue', pond: S.pond, river: S.river, storage: S.storage, uses, pumping: S.cooldown > 0, storm: S.over ? 0 : clamp(.35 + .65 * S.t / S.end, 0, 1), picked: S.picked, done: S.done, alerts: S.over ? [] : S.active.map(a => ({at: a.at, left: clamp(a.left / a.total, 0, 1)}))});
     function end() {
-      S.over = true; stop(); api.model({storm: 0});
+      S.over = true; stop(); api.model({storm: 0, play3d: view()});
       const n = S.river >= 75 ? 3 : S.river >= 45 ? 2 : S.river > 0 ? 1 : 0;
       api.sound(n >= 2 ? 'win' : 'bad');
       help.finish();
       api.finish(`${stars(n)} River health ${Math.round(S.river)}% · ${S.solved} alerts solved, ${S.missed} missed · score ${S.score}. · Right on the first try: ${S.right} of ${S.solved + S.missed}`,
         n >= 2 ? 'You kept the river alive through the storm. Ponds have little spare room, which is why storage and quick action matter.' : 'The river suffered. Open ponds overflow in storms; covered tanks and storage give the plant more control.');
     }
-    return {key: use, state: () => ({locked: S.over, finished: S.over}), destroy: () => { S.over = true; stop(); api.model({storm: 0}); }};
+    return {key: use, spot(w) { const [what, v] = w.split(':'); if (what === 'alert') choose(v); if (what === 'tool') use(+v); return true; }, state: () => ({locked: S.over, finished: S.over}), destroy: () => { S.over = true; stop(); api.model({storm: 0}); }};
   }
 
   /* =========================================================================
@@ -196,7 +205,7 @@
       {id: 'gas', gap: L('The gas line has an empty slot, so no power is made.|Laluan gas ada petak kosong, jadi tiada tenaga dihasilkan.'), label: '🔥 Gas line', start: '🦠 from digester', end: '🏭 Mill power', slots: 2},
       {id: 'sludge', gap: L('The sludge line has an empty slot, so sludge piles up there.|Laluan enap cemar ada petak kosong, jadi enap cemar bertimbun di situ.'), label: '🟫 Sludge line', start: '🦠 from tanks', end: '🌴 Palms', slots: 2}
     ];
-    const placed = {}; let selected = null, runs = 0, running = false, done = false;
+    const placed = {}, far = {water: 0, gas: 0, sludge: 0}, names = Object.fromEntries(Object.entries(TILES).map(([k, t]) => [k, t.name])); let selected = null, flow = null, tip = null, value = null, runs = 0, running = false, done = false;
     const tray = h('div', {class: 'train-tray', 'aria-label': 'Station tiles'});
     const cod = h('div', {class: 'train-cod'}, h('span', {}, 'Pollution (COD)'), h('b', {}, '—'));
     const board = h('div', {class: 'train-board'});
@@ -212,7 +221,8 @@
       row.append(h('span', {class: 'train-end'}, line.end)); board.append(row);
     }
     const tileEls = {};
-    for (const id of shuffle(Object.keys(TILES))) {
+    const order = shuffle(Object.keys(TILES));
+    for (const id of order) {
       const t = TILES[id];
       const tile = h('button', {class: 'train-tile', draggable: 'true', 'data-tile': id, onclick: () => select(id)}, h('span', {}, t.icon), t.name);
       tile.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', id); select(id); });
@@ -224,41 +234,44 @@
       h('button', {class: 'g-ghost', 'data-answer': 1, onclick: hint}, h('kbd', {}, '2'), L('Show a clue|Tunjuk petunjuk')),
       h('button', {class: 'g-ghost', 'data-answer': 2, onclick: clearWrong}, h('kbd', {}, '3'), '↺ Clear red tiles')
     ];
-    root.append(h('p', {class: 'g-tip'}, 'Tap a tile, then tap an empty slot (or drag it). Two tiles are traps!'), board, cod, tray, h('div', {class: 'g-row'}, buttons));
+    // With the builder's table on screen the flat board is folded away; it stays complete for buttons and keyboard.
+    const flat = h('details', {class: 'g-flat', open: root.dataset.view !== '3d'}, h('summary', {}, L('Use buttons instead|Guna butang sahaja')), h('p', {class: 'g-tip'}, 'Tap a tile, then tap an empty slot (or drag it). Two tiles are traps!'), board, tray);
+    root.append(h('p', {class: 'g-tip g-3d'}, L('Lift a model in the picture and set it down on a numbered pad. Two models are traps!|Angkat model dalam gambar dan letakkan di atas tapak bernombor. Dua model ialah perangkap!')), cod, h('div', {class: 'g-row'}, buttons), flat);
+    const view = () => api.model({play3d: {id: 'train', order, names, placed: {...placed}, selected, flow, hint: tip, cod: value, far: {...far}, locked: running || done, ok: Object.keys(slotEls).filter(k => slotEls[k].classList.contains('ok')), bad: Object.keys(slotEls).filter(k => slotEls[k].classList.contains('bad'))}});
     function select(id) {
       if (running || done) return; selected = selected === id ? null : id;
       Object.entries(tileEls).forEach(([k, el]) => el.classList.toggle('picked', k === selected));
-      if (selected) api.focus(TILES[selected].stage || 'intake');
+      if (selected) api.focus(TILES[selected].stage || 'intake'); api.sound('tick'); view();
     }
     function place(line, i) {
       if (running || done) return;
       const key = line + i, current = placed[key];
       if (slotEls[key].classList.contains('ok')) return;
-      if (!selected) { if (current) { tray.append(tileEls[current]); delete placed[key]; render(); } return; }
-      for (const [k, v] of Object.entries(placed)) if (v === selected) delete placed[k];
+      if (!selected) { if (current) { tray.append(tileEls[current]); delete placed[key]; slotEls[key].classList.remove('bad'); render(); } return; }
+      for (const [k, v] of Object.entries(placed)) if (v === selected) { delete placed[k]; slotEls[k].classList.remove('bad'); }
       if (current) tray.append(tileEls[current]);
       placed[key] = selected; slotEls[key].classList.remove('bad'); slotEls[key].append(tileEls[selected]); tileEls[selected].classList.remove('picked'); selected = null; api.sound('tick'); render();
     }
-    function render() { for (const [k, el] of Object.entries(slotEls)) el.classList.toggle('filled', !!placed[k]); }
+    function render() { for (const [k, el] of Object.entries(slotEls)) el.classList.toggle('filled', !!placed[k]); view(); }
     function clearWrong() { for (const [k, el] of Object.entries(slotEls)) if (el.classList.contains('bad')) { tray.append(tileEls[placed[k]]); delete placed[k]; el.classList.remove('bad'); } render(); }
     function hint() {
       for (const line of LINES) for (let i = 0; i < line.slots; i++) {
         const k = line.id + i, want = Object.keys(TILES).find(id => TILES[id].line === line.id && TILES[id].at === i);
-        if (placed[k] !== want) { api.feedback('💡 ' + line.label.slice(2) + ', step ' + (i + 1) + ': ' + TILES[want].fact, ''); slotEls[k].classList.add('glow'); setTimeout(() => slotEls[k].classList.remove('glow'), 1600); api.focus(TILES[want].stage); return; }
+        if (placed[k] !== want) { api.feedback('💡 ' + line.label.slice(2) + ', step ' + (i + 1) + ': ' + TILES[want].fact, ''); slotEls[k].classList.add('glow'); tip = k; view(); setTimeout(() => { slotEls[k].classList.remove('glow'); tip = null; if (!done) view(); }, 1600); api.focus(TILES[want].stage); return; }
       }
     }
     const wait = ms => new Promise(r => setTimeout(r, ms));
     async function run() {
       if (running || done) return;
       running = true; runs++; let ok = true; const values = [50000, 46000, 45000, 6000, 250];
-      cod.querySelector('b').textContent = '50,000 mg/L';
+      cod.querySelector('b').textContent = '50,000 mg/L'; value = 50000; far.water = far.gas = far.sludge = 0;
       for (const line of LINES) {
         for (let i = 0; i < line.slots; i++) {
           const k = line.id + i, id = placed[k], slot = slotEls[k];
-          slot.classList.add('flow'); await wait(380); slot.classList.remove('flow');
+          slot.classList.add('flow'); flow = k; far[line.id] = (i + .55) / (line.slots + 1); view(); await wait(380); slot.classList.remove('flow'); flow = null; if (done) return;
           const t = TILES[id];
           if (!id || t.decoy || t.line !== line.id || t.at !== i) {
-            ok = false; slot.classList.add('bad'); api.sound('bad'); api.focus(line.id === 'water' ? 'intake' : line.id);
+            ok = false; slot.classList.add('bad'); view(); api.sound('bad'); api.focus(line.id === 'water' ? 'intake' : line.id);
             const why = !id ? line.gap : t.decoy ? t.fact : t.line !== line.id ? t.lane : t.order;
             api.feedback([L('The plant stopped here.|Loji berhenti di sini.'), id && t.name, id && '—', why], 'bad'); if (id) help.wrong(t.name, why);
             api.log((id ? t.name : 'Empty slot') + ' → ' + line.label.slice(2), false, why);
@@ -266,21 +279,32 @@
           }
           if (!slot.classList.contains('ok')) { slot.classList.add('ok'); tileEls[id].disabled = true; api.feedback(['✔ ' + t.name, '—', t.fact], 'good'); api.log(t.name + ' connected', true, t.fact); }
           api.focus(t.stage); api.sound('tick');
-          if (line.id === 'water') cod.querySelector('b').textContent = values[i + 1].toLocaleString() + ' mg/L';
+          if (line.id === 'water') { cod.querySelector('b').textContent = values[i + 1].toLocaleString() + ' mg/L'; value = values[i + 1]; }
+          far[line.id] = i === line.slots - 1 ? 1 : (i + 1.4) / (line.slots + 1); view();
           await wait(500);
         }
         if (!ok) break;
       }
-      running = false;
+      running = false; view();
       api.progress('Runs ' + runs + ' · ' + document.querySelectorAll('.train-slot.ok').length + ' / 8 connected', document.querySelectorAll('.train-slot.ok').length, 8);
       if (ok) {
-        done = true; help.finish(); api.sound('win'); api.focus('river'); api.model({success: true});
+        done = true; view(); help.finish(); api.sound('win'); api.focus('river'); api.model({success: true});
         const n = runs === 1 ? 3 : runs <= 3 ? 2 : 1;
         api.finish(`${stars(n)} The plant runs! Built in ${runs} ${runs === 1 ? 'try' : 'tries'}. COD fell from 50,000 to about 250 mg/L in this game.`, 'Order matters: clean and cool first, digest without air, then polish with air. Gas and sludge become energy and fertiliser.');
       }
     }
-    api.progress('0 / 8 connected', 0, 8); api.focus('intake');
-    return {key(i) { buttons[i]?.click(); }, state: () => ({locked: running, finished: done}), destroy() { done = true; }};
+    api.progress('0 / 8 connected', 0, 8); api.focus('intake'); view();
+    function spot(w) {
+      const [what, a, b] = w.split(':'), pad = k => { const m = /^([a-z]+)(\d)$/.exec(k || ''); if (m) place(m[1], +m[2]); };
+      if (running || done) return true;
+      if (what === 'pick') select(a);
+      if (what === 'hold') { selected = null; select(a); }
+      if (what === 'pad') pad(a);
+      if (what === 'put') { selected = a; pad(b); if (selected) { selected = null; tileEls[a].classList.remove('picked'); view(); } }
+      if (what === 'home') { for (const [k, v] of Object.entries(placed)) if (v === a) { delete placed[k]; slotEls[k].classList.remove('bad'); } tray.append(tileEls[a]); selected = null; tileEls[a].classList.remove('picked'); render(); }
+      return true;
+    }
+    return {spot, key(i) { buttons[i]?.click(); }, state: () => ({locked: running, finished: done}), destroy() { done = true; }};
   }
 
   /* =========================================================================
@@ -300,6 +324,7 @@
     const alarm = h('div', {class: 'bio-alarm', 'aria-live': 'polite'});
     const feedOut = h('b'), heat = h('input', {type: 'range', min: 30, max: 42, step: .5, value: 37, 'aria-label': 'Heater set point'}), heatOut = h('b', {}, '37 °C');
     heat.oninput = () => { S.set = +heat.value; heatOut.textContent = S.set + ' °C'; };
+    const warm = d => { if (S.over) return; heat.value = clamp(S.set + d * .5, 30, 42); heat.oninput(); api.sound('tick'); };
     heat.onchange = () => {
       if (S.over) return;
       if (S.set < 34) slip(L('Heater set too low|Pemanas terlalu rendah'), L('These bacteria slow down in a cold tank, so they make less gas. Aim for about 37 °C.|Bakteria ini menjadi perlahan dalam tangki sejuk, jadi gas berkurang. Sasarkan kira-kira 37 °C.'));
@@ -321,14 +346,17 @@
     ];
     root.append(alarm, h('div', {class: 'bio-gauges'}, gPH.root, gT.root, gGas.root, gP.root),
       h('div', {class: 'bio-controls'}, h('label', {}, 'Feed ', feedOut, ' m³/h'), h('label', {}, '🔥 Heater ', heat, heatOut)),
-      h('div', {class: 'g-tools'}, btn), h('div', {class: 'g-row'}, help.button), chart, h('div', {class: 'g-meters'}, health.root, stable.root));
+      h('div', {class: 'g-tools'}, btn), h('p', {class: 'g-tip g-3d'}, L('Turn the two hand wheels, push the lime button and flip the lever in the picture.|Pusing dua roda injap, tekan butang kapur dan angkat tuil dalam gambar.')), h('div', {class: 'g-row'}, help.button), chart, h('div', {class: 'g-meters'}, health.root, stable.root));
     api.focus('digester');
-    function feed(d) {
-      if (S.over) return; S.feed = clamp(S.feed + d, 0, 34);
+    // The hand wheel can move several steps before it is let go; the reason comes once, at the end.
+    const move = d => { if (!S.over) { S.feed = clamp(S.feed + d, 0, 34); api.sound('tick'); } };
+    function feed(d) { move(d); judge(d); }
+    function judge(d) {
+      if (S.over) return;
       if (d > 0 && S.ph < 6.8) return slip(L('More feed while the pH was low|Menambah suapan semasa pH rendah'), L('More food makes more acid, so the pH falls further. Feed less until it recovers.|Lebih banyak suapan menghasilkan lebih banyak asid, jadi pH semakin turun. Kurangkan suapan sehingga pulih.'));
       if (d > 0 && S.feed > 20) return slip(L('More feed than the digester can use|Suapan melebihi keupayaan pencerna'), L('Above 20 m³/h the acid builds up faster than the bacteria can use it.|Melebihi 20 m³/j, asid terkumpul lebih cepat daripada yang boleh digunakan oleh bakteria.'));
       if (d < 0 && S.ph >= 6.8 && S.feed < 18) return slip(L('Less feed while the pH was healthy|Mengurangkan suapan semasa pH sihat'), L('Less food means less gas, so the power falls below the target.|Kurang suapan bermaksud kurang gas, jadi kuasa jatuh di bawah sasaran.'));
-      S.right++; api.sound('tick'); api.feedback(d < 0 ? L('Less food gives the bacteria time to use up the acid.|Kurang suapan memberi bakteria masa untuk menggunakan asid itu.') : L('A little more food gives more gas. Watch the pH.|Tambah sedikit suapan memberi lebih banyak gas. Perhatikan pH.'), 'good');
+      S.right++; api.feedback(d < 0 ? L('Less food gives the bacteria time to use up the acid.|Kurang suapan memberi bakteria masa untuk menggunakan asid itu.') : L('A little more food gives more gas. Watch the pH.|Tambah sedikit suapan memberi lebih banyak gas. Perhatikan pH.'), 'good');
     }
     function lime() { if (S.over) return; if (S.lime > 0) { api.feedback('The lime is still mixing in. Wait a few seconds.', 'bad'); return; } const fine = S.ph >= 7; S.acid = Math.max(0, S.acid - .7); S.lime = 6; if (fine) return slip(L('Lime when the pH was already fine|Kapur semasa pH sudah sesuai'), L('Lime only corrects acid. It gives no extra gas or power.|Kapur hanya membetulkan asid. Ia tidak memberi gas atau kuasa tambahan.')); S.right++; api.sound('good'); api.feedback('🧂 Lime added: it neutralises acid, so the pH goes up. It does not fix overfeeding.', 'good'); api.log('Added lime', true, 'Lime buffers acid in the digester.'); }
     function scrub() { if (S.over) return; S.scrub = !S.scrub; btn[3].querySelector('small').textContent = S.scrub ? 'on' : 'off'; btn[3].classList.toggle('on', S.scrub); api.focus('gas'); api.sound(S.scrub ? 'good' : 'tick'); if (!S.scrub) slip(L('Scrubber switched off|Pencuci gas ditutup'), L('H₂S now reaches the engine and corrodes it.|H₂S kini sampai ke enjin dan mengakisnya.')); if (S.scrub) { S.right++; api.feedback('🧽 Scrubber on: H₂S is removed before it reaches the engine.', 'good'); api.log('Scrubber switched on', true, 'H₂S corrodes engines.'); } }
@@ -341,6 +369,8 @@
       S.hist.forEach((p, i) => { const x = i / 119 * w, y = hh - clamp(p / 900, 0, 1) * hh; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
       ctx.fillStyle = '#c3d6bf'; ctx.font = '11px system-ui'; ctx.fillText(window.pomeT?.('target ' + TARGET + ' kW') ?? 'target ' + TARGET + ' kW', 6, Math.max(12, ty - 4));
     }
+    const view = () => ({id: 'biogas', ph: S.ph, temp: S.temp, gas: S.gas || 0, power: S.power, feed: S.feed, set: S.set, lime: S.lime, scrub: S.scrub, ok: !!S.ok || S.over});
+    function spot(w) { const [what, v] = w.split(':'); ({feed: () => move(+v), feeddone: () => judge(+v), heat: () => warm(+v), heatdone: () => heat.onchange(), lime, scrub})[what]?.(); return true; }
     let tick = 0;
     const stop = loop(dt => {
       if (S.over) return;
@@ -370,19 +400,19 @@
         if (!alarm.dataset.hold) alarm.textContent = pH < 6.8 ? '🚨 pH is falling: acids are building up. The bacteria are being overfed.' : !S.scrub ? '🚨 H₂S alarm: the engine is corroding. Switch the scrubber on.' : Math.abs(S.temp - 37) > 3 ? '🌡️ The tank is ' + (S.temp < 37 ? 'too cold' : 'too hot') + ' for the bacteria.' : power < TARGET ? '⚡ Power is below target. Can the digester take a little more feed?' : '✅ Stable. Keep it steady!';
         alarm.dataset.tone = ok ? 'good' : 'bad';
       }
-      api.model({success: pH >= 6.8, alarm: !ok});
+      Object.assign(S, {gas, ok}); api.model({success: pH >= 6.8, alarm: !ok, play3d: view()});
       api.progress((clockOn ? 'Time ' + Math.ceil(S.limit - S.t) + ' s · stable ' : 'Stable ') + Math.floor(S.stable) + ' / ' + S.need + ' s', Math.min(5, 1 + Math.floor(S.stable / S.need * 4)), 5);
       if (S.stable >= S.need) end(true); else if (S.t >= S.limit || S.health <= 0) end(false);
     });
     function alarmMsg(text) { alarm.textContent = text; alarm.dataset.hold = '1'; api.sound('alarm'); setTimeout(() => delete alarm.dataset.hold, 3500); }
     function end(win) {
-      S.over = true; stop(); api.model({alarm: false});
+      S.over = true; stop(); api.model({alarm: false, play3d: view()});
       const n = !win ? 0 : S.wrong <= 1 ? 3 : S.wrong <= 4 ? 2 : 1; help.finish();
       api.sound(win ? 'win' : 'bad'); api.log(win ? 'Power restored' : 'Mission failed', win, '');
       api.finish(win ? `${stars(n)} Power restored in ${Math.round(S.t)} s · engine health ${Math.round(S.health)}%. · Controls that did not help: ${S.wrong}` : `☆☆☆ ${S.health <= 0 ? 'The engine corroded: the H₂S was never scrubbed.' : 'Time ran out before the digester was stable.'}`,
         'A digester is alive: overfeeding makes acid, cold slows the bacteria, and H₂S damages engines. Steady feeding gives steady power.');
     }
-    return {key(i) { btn[i]?.click(); }, state: () => ({locked: false, finished: S.over}), destroy: () => { S.over = true; stop(); api.model({alarm: false}); }};
+    return {spot, key(i) { btn[i]?.click(); }, state: () => ({locked: false, finished: S.over}), destroy: () => { S.over = true; stop(); api.model({alarm: false}); }};
   }
 
   /* =========================================================================
@@ -422,7 +452,7 @@
       if (!S.has.engine && hand.includes('engine')) return L('You capture gas now. Which card can use it?|Anda sudah menangkap gas. Kad manakah boleh menggunakannya?');
       return L('Find your lowest meter. Which card raises it?|Cari meter anda yang terendah. Kad manakah menaikkannya?');
     });
-    root.append(h('div', {class: 'g-hud'}, yearEl, coins), h('div', {class: 'g-meters four'}, Object.values(meters).map(x => x.root)), hand, h('div', {class: 'g-row'}, endBtn, undoBtn, help.button), built);
+    root.append(h('div', {class: 'g-hud'}, yearEl, coins), h('div', {class: 'g-meters four'}, Object.values(meters).map(x => x.root)), hand, h('div', {class: 'g-row'}, endBtn, undoBtn, help.button), h('p', {class: 'g-tip g-3d'}, L('Tap a floating sign on the site to build that card there.|Ketik papan terapung di tapak untuk membina kad itu di situ.')), built);
     const apply = fx => { for (const [k, v] of Object.entries(fx || {})) S.m[k] = clamp(S.m[k] + v, 0, 100); };
     function deal() {
       const pool = shuffle(Object.keys(CARDS).filter(k => !S.has[k]));
@@ -470,6 +500,7 @@
           h('kbd', {}, String(i + 1)), h('span', {class: 'mgr-cost'}, '🪙' + c.cost), h('span', {class: 'mgr-icon'}, c.icon), h('b', {}, c.name), h('small', {}, c.text), h('em', {}, locked ? '🔒 needs ' + c.needs.map(n => CARDS[n].name).join(' / ') : fx));
       }));
       built.replaceChildren(h('span', {}, 'Your plant: '), ...(Object.keys(S.has).length ? Object.keys(S.has).map(k => h('i', {}, CARDS[k].icon + ' ' + CARDS[k].name)) : [h('i', {}, 'open ponds only')]));
+      api.model({play3d: {id: 'manager', has: {...S.has}, over: S.over, m: {...S.m}, hand: S.hand.map((id, i) => ({id, n: i + 1, locked: !!CARDS[id].needs && !CARDS[id].needs.some(n => S.has[n]), poor: CARDS[id].cost > S.coins}))}});
       api.progress('Year ' + S.year + ' / 3 · ' + Object.keys(S.has).length + ' upgrades', S.year, 3);
     }
     function finish() {
@@ -482,7 +513,7 @@
         n === 3 ? 'The board approves! You balanced the river, the climate, money and people, often by upgrading step by step.' : 'The board wants a better balance. A staged plan (cover or digester first, then the engine, then polishing and reuse) usually scores better.');
     }
     deal(); api.focus('intake');
-    return {key: play, state: () => ({locked: false, finished: S.over}), destroy: () => { S.over = true; }};
+    return {key: play, spot(w) { const [what, id] = w.split(':'); if (what === 'card') play(S.hand.indexOf(id)); return true; }, state: () => ({locked: false, finished: S.over}), destroy: () => { S.over = true; }};
   }
 
   /* =========================================================================
@@ -508,9 +539,37 @@
     ['Which group in Malaysia sets the limits for what mills discharge?', ['Department of Environment (DOE)', 'The football association', 'The weather office', 'The post office'], 'The DOE sets discharge limits such as BOD.', 'river', [L('It makes rules for a sport, not for rivers.|Ia membuat peraturan sukan, bukan sungai.'), L('It forecasts rain. It does not set discharge limits.|Ia meramal hujan. Ia tidak menetapkan had pelepasan.'), L('It delivers letters. It has no role in water quality.|Ia menghantar surat. Ia tiada peranan dalam kualiti air.')]],
     ['Best first step before releasing treated water?', ['Test it against the limits', 'Check its colour only', 'Smell it', 'Release it at night'], 'Decisions need measurements.', 'river', [L('Clear water can still have a high COD or BOD.|Air jernih masih boleh mempunyai COD atau BOD yang tinggi.'), L('Smell cannot give a number, and some gases are harmful.|Bau tidak memberi nombor, dan sesetengah gas berbahaya.'), L('The river is harmed at any hour. Hiding it does not treat the water.|Sungai tetap terjejas pada bila-bila masa. Menyembunyikannya tidak merawat air.')]]
   ];
+  // Questions answered by pointing at the plant. The parts are numbered in the picture.
+  const PARTS = {
+    intake: [L('Intake and oil trap|Salur masuk dan perangkap minyak'), L('This is where raw POME arrives. Fibre and floating oil are taken out here.|Di sinilah POME mentah masuk. Serat dan minyak terapung dibuang di sini.')],
+    digester: [L('UASB digester|Pencerna UASB'), L('This closed tank has no air inside. Its bacteria make biogas.|Tangki tertutup ini tiada udara di dalamnya. Bakterianya menghasilkan biogas.')],
+    polish: [L('Aeration basin|Besen pengudaraan'), L('Air is bubbled in here to clean what is left after the digester.|Udara dibuihkan di sini untuk membersihkan baki sisa selepas pencerna.')],
+    gas: [L('Gas engine|Enjin gas'), L('Clean biogas is burned here to make electricity.|Biogas bersih dibakar di sini untuk menghasilkan elektrik.')],
+    sludge: [L('Sludge and compost area|Kawasan enap cemar dan kompos'), L('Wet solids are pressed and composted here.|Pepejal basah diperah dan dikompos di sini.')],
+    river: [L('River|Sungai'), L('This is the river. It is not a treatment step.|Ini sungai. Ia bukan langkah rawatan.')]
+  };
+  const POINT = [
+    ['intake', L('Point to the place where raw POME first enters the plant.|Tunjukkan tempat POME mentah mula-mula masuk ke loji.')],
+    ['intake', L('Which part takes out fibre and floating oil first?|Bahagian manakah membuang serat dan minyak terapung dahulu?')],
+    ['digester', L('Point to the closed tank where bacteria work without air.|Tunjukkan tangki tertutup tempat bakteria bekerja tanpa udara.')],
+    ['digester', L('Which part removes most of the pollution and makes biogas?|Bahagian manakah membuang kebanyakan pencemaran dan menghasilkan biogas?')],
+    ['polish', L('Which part needs air bubbles so its bacteria can work?|Bahagian manakah memerlukan buih udara supaya bakterianya boleh bekerja?')],
+    ['polish', L('Point to the last cleaning step before the water is tested.|Tunjukkan langkah pembersihan terakhir sebelum air diuji.')],
+    ['gas', L('Point to the place where methane becomes electricity.|Tunjukkan tempat metana menjadi elektrik.')],
+    ['gas', L('Which part corrodes if H₂S is not removed first?|Bahagian manakah terkakis jika H₂S tidak dibuang dahulu?')],
+    ['sludge', L('Point to the place where wet solids become fertiliser.|Tunjukkan tempat pepejal basah menjadi baja.')],
+    ['sludge', L('Where do the solids from the tanks go next?|Ke manakah pepejal dari tangki pergi seterusnya?')],
+    ['river', L('Which place loses oxygen if raw POME escapes?|Tempat manakah kehilangan oksigen jika POME mentah terlepas?')],
+    ['river', L('Where are fish at risk if the water is not tested first?|Di manakah ikan berisiko jika air tidak diuji dahulu?')]
+  ];
   function arena(root, api) {
     const LIMIT = 20;
-    const qs = shuffle(BANK).slice(0, 10).map(([q, opts, why, stage, wrong]) => ({q, why, stage, options: shuffle(opts.map((label, i) => ({label, ok: i === 0, why: wrong[i - 1]})))}));
+    // Each of the six parts is pointed at once; four questions with written answers come in between.
+    const point = shuffle(Object.keys(PARTS)).map(id => { const [, q] = shuffle(POINT.filter(p => p[0] === id))[0]; return {q, stage: id, point: true, why: PARTS[id][1], options: shuffle([id, ...shuffle(Object.keys(PARTS).filter(k => k !== id)).slice(0, 3)]).map(k => ({id: k, label: PARTS[k][0], ok: k === id, why: PARTS[k][1]}))}; });
+    const written = shuffle(BANK).slice(0, 4).map(([q, opts, why, stage, wrong]) => ({q, why, stage, options: shuffle(opts.map((label, i) => ({label, ok: i === 0, why: wrong[i - 1]})))}));
+    const qs = [0, 1, 6, 2, 7, 3, 8, 4, 9, 5].map(i => i < 6 ? point[i] : written[i - 6]);
+    // The numbers over the plant, with the same colours as the answer buttons.
+    const pins = () => { const q = qs[S.i]; api.model({role: q.point && !S.over ? {kind: 'point', run: S.i, locked: S.locked, spots: q.options.map((o, n) => ({id: o.id, n: n + 1, state: S.locked && o.ok ? 'right' : opts.children[n]?.dataset.outcome === 'review' ? 'wrong' : 'open'}))} : null}); };
     const S = {i: 0, first: 0, fixed: 0, tries: 0, streak: 0, score: 0, best: window.MillTurns?.on || window.pomeDemo ? 0 : +(localStorage.getItem('pome-arena-best2') || 0), left: LIMIT, locked: false, over: false, ready: 0};
     const hud = h('div', {class: 'g-hud arena-hud'}), timer = h('div', {class: 'arena-timer'}, h('i')), question = h('h3', {class: 'arena-q', tabindex: -1}), opts = h('div', {class: 'arena-opts'}), combo = h('div', {class: 'arena-combo'});
     const next = h('button', {class: 'g-cta arena-next', 'data-answer': 0, onclick: go, hidden: true});
@@ -518,13 +577,14 @@
     const about = {intake: L('Think about where this water comes from and how hot it is.|Fikirkan dari mana air ini datang dan betapa panasnya.'), river: L('Think about oxygen in the river, and what only a test can show.|Fikirkan tentang oksigen dalam sungai, dan perkara yang hanya ujian boleh tunjukkan.'), digester: L('Think about bacteria that live without air, and what they need.|Fikirkan tentang bakteria yang hidup tanpa udara dan keperluannya.'), gas: L('Think about which gas is useful and which one is harmful.|Fikirkan gas yang berguna dan gas yang berbahaya.'), polish: L('Think about the last step, after most of the waste is gone.|Fikirkan langkah terakhir, selepas kebanyakan sisa dibuang.'), sludge: L('Think about what the plantation can use again.|Fikirkan apa yang boleh digunakan semula oleh ladang.')};
     const help = coach(root, api, () => S.locked ? null : about[qs[S.i].stage]);
     timer.hidden = !clockOn;
-    root.append(hud, timer, question, opts, h('div', {class: 'g-row'}, next, help.button), combo);
+    root.append(hud, timer, question, h('p', {class: 'g-tip arena-tip'}, L('Click the part in the picture, or choose its number here.|Klik bahagian itu dalam gambar, atau pilih nombornya di sini.')), opts, h('div', {class: 'g-row'}, next, help.button), combo);
     const mult = () => S.streak >= 6 ? 3 : S.streak >= 3 ? 2 : 1;
     function show() {
-      const q = qs[S.i]; S.left = LIMIT; S.tries = 0; S.locked = false; S.ready = performance.now() + 300; next.hidden = true; help.button.hidden = false; api.focus(q.stage); api.feedback('');
+      const q = qs[S.i]; S.left = LIMIT; S.tries = 0; S.locked = false; S.ready = performance.now() + 300; next.hidden = true; help.button.hidden = false; if (!q.point) api.focus(q.stage); api.feedback('');
+      root.dataset.point = String(!!q.point);
       question.textContent = q.q;
       opts.replaceChildren(...q.options.map((o, i) => h('button', {class: 'arena-opt', 'data-answer': i, onclick: () => answer(i)}, h('kbd', {}, String(i + 1)), o.label)));
-      paint(); if (S.i) question.focus({preventScroll: true});
+      paint(); pins(); if (S.i) question.focus({preventScroll: true});
     }
     function paint() {
       hud.replaceChildren(h('span', {}, 'Q ' + (S.i + 1) + ' / ' + qs.length), h('span', {}, '⭐ ' + S.score), ...(window.MillTurns?.on ? [] : [h('span', {class: 'arena-best'}, '🏆 ' + S.best)]));
@@ -546,11 +606,12 @@
       } else {
         S.streak = 0; help.wrong(title, q.why); api.sound('bad');
         if (box) { box.disabled = true; box.dataset.outcome = 'review'; }
-        if (!last) { api.feedback([L('Not this one.|Bukan yang ini.'), choice.why, L('Try again.|Cuba lagi.')], 'bad'); S.ready = performance.now() + 300; api.log(q.q + ' → ' + choice.label, false, choice.why); paint(); opts.querySelector('button:not(:disabled)')?.focus({preventScroll: true}); return; }
+        if (!last) { pins(); api.feedback([L('Not this one.|Bukan yang ini.'), choice.why, L('Try again.|Cuba lagi.')], 'bad'); S.ready = performance.now() + 300; api.log(q.q + ' → ' + choice.label, false, choice.why); paint(); opts.querySelector('button:not(:disabled)')?.focus({preventScroll: true}); return; }
         api.feedback([i < 0 ? L('Time is up.|Masa tamat.') : L('Not this one.|Bukan yang ini.'), choice?.why, L('The answer is shown in green.|Jawapan ditunjukkan dengan warna hijau.'), q.why], 'bad');
       }
       S.locked = true; S.ready = performance.now() + 300;
       [...opts.children].forEach((b, n) => { b.disabled = true; delete b.dataset.answer; if (q.options[n] === right) b.dataset.outcome = 'success'; });
+      pins(); if (q.point) api.focus(q.stage);
       api.model({success: ok}); api.log(q.q + ' → ' + (choice?.label || 'no answer'), ok, ok ? q.why : choice?.why || q.why);
       next.replaceChildren(h('kbd', {}, '1'), S.i === qs.length - 1 ? L('See my result|Lihat keputusan saya') : L('Next question|Soalan seterusnya'));
       next.hidden = false; help.button.hidden = true; paint(); next.focus({preventScroll: true});
@@ -562,7 +623,7 @@
       if (S.left <= 0) answer(-1);
     }) : () => {};
     function end() {
-      S.over = true; stop(); next.hidden = true; help.finish();
+      S.over = true; stop(); next.hidden = true; help.finish(); pins();
       // The best score belongs to one player's device, so it is neither shown nor saved while taking turns.
       const best = S.score > S.best && !window.MillTurns?.on && !window.pomeDemo;
       if (best) localStorage.setItem('pome-arena-best2', S.score);
@@ -572,7 +633,13 @@
       api.finish(`${stars(n)} ${rank}! Score ${S.score}${best ? ' · new best!' : ''} · Right on the first try: ${S.first} of ${qs.length} · Corrected: ${S.fixed}`, L('Play again for a new mix of questions.|Main semula untuk campuran soalan baharu.'));
     }
     show();
-    return {key: answer, state: () => ({locked: !S.locked && performance.now() < S.ready, finished: S.over}), destroy: () => { S.over = true; stop(); }};
+    // A number in the picture, or the part itself, is an answer to a pointing question.
+    function spot(id) {
+      const q = qs[S.i]; if (!q.point || S.locked || S.over) return S.over ? false : !!PARTS[id];
+      const i = q.options.findIndex(o => o.id === id); if (i >= 0) answer(i); else if (PARTS[id]) api.feedback([L('Choose one of the numbered parts.|Pilih salah satu bahagian bernombor.')]);
+      return true;
+    }
+    return {key: answer, spot, state: () => ({locked: !S.locked && performance.now() < S.ready, finished: S.over}), destroy: () => { S.over = true; stop(); }};
   }
 
   // The job and the goal come first, as in the newer games.
@@ -588,7 +655,7 @@
     train: ['Put eight stations on three lines: water, gas and sludge.', 'Watch out: two tiles are traps that a real mill should never use.', 'Switch the plant on to test it. Fewer tries means more stars.'],
     biogas: ['Alarm! The digester is sick and the pH is falling.', 'Change the feed, add lime, set the heater and switch on the H₂S scrubber.', L('Keep the power above 650 kW with pH 6.8–7.5 until the stable bar is full. A control that does not help tells you why.|Kekalkan kuasa melebihi 650 kW dengan pH 6.8–7.5 sehingga bar stabil penuh. Kawalan yang tidak membantu akan diterangkan sebabnya.')],
     manager: ['You run the mill for three years with a budget of coins.', 'Build upgrade cards. Some need another card first.', L('Each year an event tests your plan. You can take a card back before the year ends.|Setiap tahun satu kejadian menguji rancangan anda. Kad boleh dibatalkan sebelum tahun tamat.')],
-    arena: [L('Ten questions. A wrong answer tells you why, then you try once more.|Sepuluh soalan. Jawapan salah diterangkan sebabnya, kemudian anda cuba sekali lagi.'), L('Three right in a row on the first try starts a combo.|Tiga betul berturut-turut pada cubaan pertama memulakan kombo.'), 'Keys 1–4, a click, or 1–4 fingers on the camera.']
+    arena: [L('Six questions are answered by pointing at the plant. Four have written answers.|Enam soalan dijawab dengan menunjuk pada loji. Empat ada jawapan bertulis.'), L('Ten questions. A wrong answer tells you why, then you try once more.|Sepuluh soalan. Jawapan salah diterangkan sebabnya, kemudian anda cuba sekali lagi.'), L('Three right in a row on the first try starts a combo.|Tiga betul berturut-turut pada cubaan pertama memulakan kombo.'), 'Keys 1–4, a click, or 1–4 fingers on the camera.']
   };
   words.push(['Right on the first try: {n} of {n}', 'Betul pada cubaan pertama: {n} daripada {n}'], ['River health {n}% · {n} alerts solved, {n} missed · score {n}. · Right on the first try: {n} of {n}', 'Kesihatan sungai {n}% · {n} amaran selesai, {n} terlepas · skor {n}. · Betul pada cubaan pertama: {n} daripada {n}'], ['{}! Score {n} · Right on the first try: {n} of {n} · Corrected: {n}', '{}! Skor {n} · Betul pada cubaan pertama: {n} daripada {n} · Dibetulkan: {n}'], ['{}! Score {n} · new best! · Right on the first try: {n} of {n} · Corrected: {n}', '{}! Skor {n} · rekod baharu! · Betul pada cubaan pertama: {n} daripada {n} · Dibetulkan: {n}'], ['Power restored in {n} s · engine health {n}%. · Controls that did not help: {n}', 'Kuasa dipulihkan dalam {n} s · kesihatan enjin {n}%. · Kawalan yang tidak membantu: {n}'], ['Stable {n} / {n} s', 'Stabil {n} / {n} s'], ['Empty slot', 'Petak kosong']);
   ready = true; tell();
@@ -600,7 +667,7 @@
       const make = factories[id]; if (!make) throw new Error('Unknown game');
       const info = games.find(g => g.id === id);
       root.replaceChildren(); root.dataset.game = id;
-      let inner = null;
+      let inner = null; delete root.dataset.view;
       const go = h('button', {class: 'g-cta g-start', 'data-answer': 0, onclick: begin}, h('kbd', {}, '1'), '▶ Start');
       // Only the games with a running clock offer the choice.
       const timed = {rescue: L('The clock is on: alerts run out.|Jam hidup: amaran akan tamat masa.'), biogas: L('The clock is on: 150 seconds to finish.|Jam hidup: 150 saat untuk selesai.'), arena: L('The clock is on: 20 seconds a question, with bonus points.|Jam hidup: 20 saat setiap soalan, dengan mata bonus.')}[id];
@@ -612,9 +679,16 @@
         h('p', {class: 'role-goal'}, h('b', {}, L('What you’ll learn|Apa yang anda belajar')), ' ', h('span', {}, JOB[id][1])),
         h('ol', {}, HOWTO[id].map(t => h('li', {}, t))), h('div', {class: 'g-row'}, go, pace), note);
       root.append(intro); api.progress('Ready', 1, 5); api.focus({rescue: 'intake', train: 'intake', biogas: 'digester', manager: 'intake', arena: 'river'}[id]);
+      // The game's own place is built while the briefing is read. Without a 3D card the buttons are the game.
+      const first = {rescue: {pond: 52, river: 100, storage: 1, uses: 1, storm: .35, alerts: [], done: []}, train: {placed: {}, names: {}, ok: [], bad: [], cod: null, locked: true}, biogas: {ph: 6.6, temp: 37, gas: 160, power: 320, feed: 27, set: 37, lime: 0, scrub: false, ok: false}, manager: {has: {}, hand: [], m: {river: 40, climate: 30, people: 50}}}[id];
+      if (first) api.model({play3d: {id, ...first}});
       function begin() { if (inner) return; intro.remove(); api.sound('tick'); inner = make(root, api); }
       return {
         key(i) { if (!inner) { if (i === 0) begin(); return; } inner.key?.(i); },
+        spot(w) {
+          if (w === 'ready') { root.dataset.view = '3d'; root.querySelector('.g-flat')?.removeAttribute('open'); return true; }
+          return inner?.spot ? inner.spot(w) : first ? true : false;
+        },
         state: () => inner ? inner.state() : {locked: false, finished: false},
         destroy() { inner?.destroy?.(); }
       };
