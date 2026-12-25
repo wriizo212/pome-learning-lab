@@ -111,4 +111,6 @@
 /* While the plant is still being built it can already be seen and turned. */
 .is-early>:not(.reactor-frame){display:none!important}.is-early>.reactor-frame>:not(canvas,.early-pad,.load3d){visibility:hidden}
 .reactor-frame>canvas.early-pad{animation:none;opacity:1;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;cursor:grab;touch-action:pan-y;z-index:29}.early-pad:active{cursor:grabbing}
+/* The early picture was already in view: the finished one takes over without fading in again. */
+.reactor-view[data-first] .reactor-frame>canvas{animation:none}
 .reactor-frame:has(>.early-pad)>.load3d{top:auto;bottom:14px;transform:translateX(-50%);background:#0d2a2ae8;pointer-events:none}
