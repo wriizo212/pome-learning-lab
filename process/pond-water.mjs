@@ -1,10 +1,11 @@
 import * as T from './three.module.min.js';
-import {mergeStatic} from './life.mjs?v=lab64';
+import {mergeStatic} from './life.mjs?v=lab72';
 import {basins} from './pond-route.mjs?v=lab56';
 
 // Water for each stage: a route-bound current, local rings, a wet shoreline and foam.
 // All surfaces share a simulation clock. No per-frame texture painting.
-export function pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo}){
+// The currents come first, so the ponds can be shown while the rest is still being built.
+export function pondCurrents({ponds,riverMat}){
  const clock={value:0},rain={value:0};
  // Every surface reads the same route table: water spreads from the inlet that really
  // feeds this basin and gathers at the outlet that really drains it.
@@ -174,7 +175,11 @@ export function pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,
   m.customProgramCacheKey=()=>'pond-current-4-'+stage;
  }
  for(const [i,p] of ponds.entries()){current(p.surf.material,i+1);p.surf.renderOrder=1}
- current(riverMat,4);current(trapTop.material,0);
+ current(riverMat,4);
+ return {clock,rain,current}
+}
+export function pondWater({scene,kit,ponds,trapTop,flow:{clock,rain,current},hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo}){
+ current(trapTop.material,0);
  const offwhite=mat(0xe1e6d7,.42,.1),marine=mat(0x147071,.42,.32),float=mat(0x204753,.36,.14);
  const aerators=[[5.6,-.9],[7.2,1]].map(([x,z])=>{
   const g=new T.Group(),rot=new T.Group();scene.add(g);g.position.set(x,.58,z);g.add(rot);rot.position.y=.092;if(kit){kit.part('aer-D',g).userData.info=kit.part('wheel-D',rot).userData.info='ponds:aerator';return {g,rot}}

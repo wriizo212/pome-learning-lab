@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab72, 25 December
+- The plant and the ponds can be seen, and turned, while the rest is still being built. Trees, crew and details join when they are ready. The finished picture is the same as before.
+- When both worlds load at once, the one on screen is built first.
+- Shaders for shadows and pond currents are prepared before the first picture, so it no longer stops the page.
+- The graphics card is woken while the student is still reading, and shader error reports are only asked for in debug mode.
+- If a view fails half way, the flat diagram comes back.
+- No new downloads, models or libraries.
+
 ## lab71, 25 December
 - Open the reactor: the UASB tank comes apart in six layers, each with its name and its job. Then match five parts to their jobs to put it back together.
 - Follow a droplet: the camera travels with one drop of POME from the inlet to the last tank. Its brown specks show the waste that is left, and there are two choices to make on the way.

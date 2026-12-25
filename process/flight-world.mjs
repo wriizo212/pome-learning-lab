@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {blobShadow} from './life.mjs?v=lab64';
+import {blobShadow} from './life.mjs?v=lab72';
 
 // The far plantation is a set of crossed, alpha-tested fronds. The nearest palms
 // keep their individual 3D leaves. Each atlas tile is drawn once, never per frame.

@@ -1,4 +1,4 @@
-import {whole,inParts} from './build-steps.mjs?v=lab60';
+import {whole,inParts} from './build-steps.mjs?v=lab72';
 import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab66';
 import {buildFace,safetyLens} from './face.mjs?v=lab66';
 import {createExpression} from './expression.mjs?v=lab54';
@@ -8,7 +8,7 @@ import {workOrder,visits,sharedSpots,turnTaking,shiftBoard,passing,givesWay} fro
 import {plantedFeet,strideAngle,fitStride,BALL} from './gait.mjs?v=lab52';
 import * as T from './three.module.min.js';
 import {put,repaint,word} from './board.mjs?v=lab60';
-import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=lab64';
+import {blobShadow,oilPalm,palmMaterial,mergeStatic} from './life.mjs?v=lab72';
 
 // Each worker has a person behind the role (used for name tags and conversations).
 // At these jobs the worker faces the learner across a desk.

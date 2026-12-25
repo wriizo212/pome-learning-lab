@@ -1,36 +1,36 @@
 import {stopped} from './keep.mjs?v=lab62';
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab62';
-import {labModelInSteps} from './lab-model.mjs?v=lab60';
+import {labModelInSteps} from './lab-model.mjs?v=lab72';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
 import {fieldShift} from './field-shift.mjs?v=lab67';
-import {createAdventure} from './adventure.mjs?v=lab64';
+import {createAdventure} from './adventure.mjs?v=lab72';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {processDetail} from './reactor-detail.mjs?v=lab64';
-import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab63';
+import {processDetail} from './reactor-detail.mjs?v=lab72';
+import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab72';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab55';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
-import {windify,concrete,texture,environment,premiumSurfaces} from './life.mjs?v=lab64';
+import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life.mjs?v=lab72';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {loadNature} from './nature.mjs?v=lab70';
+import {loadNature} from './nature.mjs?v=lab72';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {signs} from './signs.mjs?v=lab70';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
-import {crownLOD} from './pond-grove.mjs?v=lab70';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab70';
+import {crownLOD} from './pond-grove.mjs?v=lab72';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab72';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
 import {hdZoom,hardware} from './hd.mjs?v=lab60';
 import {reactorPlay} from './play.mjs?v=lab62';
 import * as T from './three.module.min.js';
 import {put,repaint} from './board.mjs?v=lab60';
-import {builder} from './build-steps.mjs?v=lab60';
+import {builder} from './build-steps.mjs?v=lab72';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab70';
+import {populateInSteps} from './crew.mjs?v=lab72';
 import {explore} from './explore.mjs?v=lab60';
 import {reactorProcess} from './reactor-flows.mjs?v=lab71';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -42,8 +42,10 @@ import {skillsButton} from './skills-panel.mjs?v=lab62';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab71';
 import {openReactor,SINK} from './open-reactor.mjs?v=lab71';
 import {dropletRide} from './droplet-ride.mjs?v=lab71';
-import {sideBySide} from './side-by-side.mjs?v=lab71';
+import {sideBySide} from './side-by-side.mjs?v=lab72';
 import {legend} from './molecules.mjs?v=lab59';
+import {earlyLook} from './early-look.mjs?v=lab72';
+import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';
@@ -53,7 +55,7 @@ const canvas=view.querySelector('canvas'), select=view.querySelector('select'), 
 const units=[...diagram.querySelectorAll('[data-stage]')];
 units.forEach((u,i)=>select.add(new Option(u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
-try{renderer=new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove()}
+try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove()}
 // The reactor itself is a Blender model. It downloads while the rest is built; without it the
 // plain shapes below stand in.
 // The units around it, the yard and the recovery units come as a second model.
@@ -118,7 +120,7 @@ async function build(){
  }
  function route(points,mat,r,tint=0xacddd2,only=0){run(points,r,mat);stream(points,r,tint,undefined,only)}
  const plantParts=await plantModel;if(plantParts)await packMaps(renderer,plantParts.maps);const kit=plantParts&&modelKit(plantParts);
- box(0,-.41,0,200,.24,200,base).renderOrder=85;box(0,-.12,0,kit?12.24:12.4,.42,kit?6.34:6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
+ const plainGround=box(0,-.41,0,200,.24,200,base);plainGround.renderOrder=85;box(0,-.12,0,kit?12.24:12.4,.42,kit?6.34:6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
  group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);if(!kit)for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
  await step('inlet');
@@ -175,6 +177,13 @@ async function build(){
   }
  }
  await step('batch');
+ // Sky light and finishes come first, so that what is shown early already looks as it will.
+ const skyTurn=ahead(()=>environment(renderer,scene,{intensity:.62}));
+ const oldSurfaces={floor:-.28,dirt:.42,moss:.3,runs:.55};if(kit)kit.finishes.forEach(m=>aged(m,{...oldSurfaces,rust:.42,pools:.3}));aged(cement,{...oldSurfaces,pools:.3});aged(steel,{...oldSurfaces,rust:.6});aged(shell,{...oldSurfaces,rust:.5});
+ premiumSurfaces(scene,tier,renderer);solids.forEach(m=>m.visible=false);await step('early');
+ const chosen=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active');
+ const early=earlyLook({renderer,scene,camera,view,canvas,active:()=>chosen(1)||chosen(2),flat:diagram,at:[0,1.25,0],far:a=>14*Math.max(1,1.52/a),yaw:innerWidth<760?-.14:.18,pitch:.45,pixels:tier.pixels});
+ early.add(o=>o===plainGround);
  // Loose granules on the bed: dark, wet and slightly different from each other.
  function granules(cx){
   const shape=new T.IcosahedronGeometry(1,1),p=shape.attributes.position,n=shape.attributes.normal,q=new T.Vector3(),o=new T.Object3D(),tint=new T.Color(),count=tier.detail>=.9?620:360;
@@ -213,8 +222,7 @@ async function build(){
  dynamic.push(processDetail(scene,scenery.recovery,world,{bare:!made,plain:!kit,steel,brass,dark,teal}));
 
  await step('detail');
- environment(renderer,scene,{intensity:.62});
- await step('sky');
+ skyTurn();await step('sky');
  // Premium finish: normal-mapped relief, sharper texture filtering, contact shadows under equipment.
  premiumSurfaces(scene,tier,renderer);
  await step('surfaces');
@@ -299,8 +307,8 @@ async function build(){
  await step('glow');
  // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
  const board=signs({scene,camera});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn,walking});
- {const old={floor:-.28,dirt:.42,moss:.3,runs:.55};if(kit)kit.finishes.forEach(m=>aged(m,{...old,rust:.42,pools:.3}));aged(cement,{...old,pools:.3});aged(steel,{...old,rust:.6});aged(shell,{...old,rust:.5})}
  await step('signs');
+ dynamic.forEach(fn=>fn(0));harvestLOD?.(camera,false);early.add();
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
  await step('adventure');
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}};
@@ -367,14 +375,13 @@ async function build(){
   const dd=cd*Math.max(1,1.52/camera.aspect);
   camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)
  }
- view.setAttribute('aria-busy','true');view.inert=true;
+ view.setAttribute('aria-busy','true');early.settle();early.refresh();
  try{
   dynamic.forEach(fn=>fn(0));
   const frame=view.querySelector('.reactor-frame');
   // Panels link while the plant’s shaders do: neither needs the other.
   let painted;
-  await preparePlant(renderer,scene,camera,flows,tier,()=>{painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.open-reactor','.droplet-ride','.side-by-side','.recovery-trail','.route-case'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e))});
-  play.sound.prime();
+  await preparePlant(renderer,scene,camera,flows,tier,()=>{setTimeout(()=>play.sound.prime());/* opening the sound card takes a moment too: do it while the shaders link */painted=rehearsePaint(frame,['.play-hud','.learn-hud','.lab-hud','.lab-chat','.handover','.rotor-stage','.optics','.stage-tour','.open-reactor','.droplet-ride','.side-by-side','.recovery-trail','.route-case'].map(q=>frame.querySelector(q)).concat(shift.preview()),lab.scope).catch(e=>console.warn('Panel rehearsal skipped',e))});
   // Submit the actual overview and its shadow map before enabling movement.
   if(view.isConnected&&!view.hidden&&fitCanvas()){
    orbitCamera();await rehearsePlant(renderer,scene,camera).catch(e=>console.warn('Plant rehearsal skipped',e));
@@ -383,7 +390,7 @@ async function build(){
    visibility.update(camera,true);renderer.render(scene,camera);
    await new Promise(resolve=>setTimeout(resolve,0))
   }
- }finally{view.removeAttribute('aria-busy');view.inert=false}
+ }finally{const turned=early.end();w=0;/* the early picture may have resized the canvas */if(turned){yaw=cy=turned.yaw;pitch=cp=turned.pitch}view.removeAttribute('aria-busy')}
  // A second render list shares the actual models, light sources, shadow maps
  // and environment. Keep all transforms parented to the main scene. Reuse the
  // complete scene for shadow refreshes or whenever the yard is visible.
@@ -441,5 +448,5 @@ async function build(){
  renderer.render(lab.isolated?roomScene():scene,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false;stopped(panel,'lost',document.querySelector('[data-option="2"]')?.classList.contains('active')?'#recovery':'#uasb')});requestAnimationFrame(frame);
  window.pomeStage={station:lab.station};window.pomeCompare=versus.open;
- if(new URLSearchParams(location.search).has('debug'))window.__pome={peel,ride,versus,adventure,tour,recovery,incident,trail,glow,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__pome={peel,ride,versus,adventure,tour,recovery,incident,trail,glow,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

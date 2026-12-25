@@ -1,16 +1,17 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab55';
 import {stopped} from './process/keep.mjs?v=lab62';
-import {populateInSteps} from './process/crew.mjs?v=lab70';
+import {populateInSteps} from './process/crew.mjs?v=lab72';
 import {explore} from './process/explore.mjs?v=lab60';
 import {tidyTools} from './process/toolbar.mjs?v=lab71';
+import {graphicsAwake,trustShaders,shaderReport} from './process/swift-start.mjs?v=lab72';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab70';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab72';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
-import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab64';
-import {loadNature} from './process/nature.mjs?v=lab70';
+import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab72';
+import {loadNature} from './process/nature.mjs?v=lab72';
 import {loadPeople,peopleKit} from './process/people.mjs?v=lab70';
-import {crownLOD} from './process/pond-grove.mjs?v=lab70';
+import {crownLOD} from './process/pond-grove.mjs?v=lab72';
 import {inTime} from './process/asset.mjs?v=lab70';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
 import {arcadePlay} from './process/play.mjs?v=lab62';
@@ -20,17 +21,17 @@ import {aged,weather} from './process/surface.mjs?v=lab70';
 import {addWaves} from './process/molecules.mjs?v=lab59';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab60';
 import {frameBudget} from './process/frame-budget.mjs?v=lab59';
-import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab63';
-import {builder} from './process/build-steps.mjs?v=lab60';
+import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab72';
+import {builder} from './process/build-steps.mjs?v=lab72';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
-import {gameView} from './process/game-view.mjs?v=lab70';
+import {gameView} from './process/game-view.mjs?v=lab72';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {
  const step=builder('arcade',246);
   let tierName=resolveTier(),tier=TIERS[tierName];const growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null),coming=inTime(loadPeople(tierName==='high'),45e3).catch(()=>null);
-  const renderer = new T.WebGLRenderer({antialias:tierName!=='lite',alpha:false,powerPreference:'high-performance'});
+  const renderer = trustShaders(new T.WebGLRenderer({antialias:tierName!=='lite',alpha:false,powerPreference:'high-performance'}));graphicsAwake();
   const canvas = renderer.domElement;
   await step(4);
   renderer.shadowMap.enabled=tier.shadows;
@@ -315,7 +316,7 @@ export async function mount(T, host, onPick) {
   await step(176);
   const play=arcadePlay({scene,camera,canvas,viewport,wrapper,world,visitor,flows,outer,isPond:()=>pond.visible,isPolluted:()=>polluted});
   await step(177);
-  if(new URLSearchParams(location.search).has('debug'))window.__arcade={visitor,world,play,renderer,scene,camera,flows,scenery,extras,budget,hd};
+  if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__arcade={visitor,world,play,renderer,scene,camera,flows,scenery,extras,budget,hd};
   // Game events shown on the plant: storm, alarm beacons, fireworks.
   await step(179);
   const weatherFx=arcadeWeather(scene,{sun,hemi,fogColor:0x44574a,engine:targets.gas?.clone()||new T.Vector3(1.6,0,-3.2)});

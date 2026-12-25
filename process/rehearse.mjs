@@ -7,7 +7,8 @@
     the shapes, so doing it here keeps the first walk smooth.
  The same scene object is used for every batch: its light list is part of each shader's key.
 */
-import {turn} from './build-steps.mjs?v=lab60';
+import * as T from './three.module.min.js';
+import {turn,myTurn} from './build-steps.mjs?v=lab72';
 const HOLD=9;
 // The canvas may not be on the page yet (Mill Arcade adds it when it is ready).
 const gone=renderer=>renderer.getContext().isContextLost();
@@ -26,7 +27,7 @@ function list(scene){const all=[];scene.traverse(o=>{if(drawable(o))all.push(o)}
 // scene.userData.build names the view, so that a loading card follows only its own.
 const tell=(scene,stage,part)=>globalThis.window?.dispatchEvent?.(new CustomEvent('pome-build',{detail:{kind:scene.userData.build,stage,part}}));
 // Batches grow while they are quick and shrink when one was slow.
-async function batches(items,renderer,done,run){
+async function batches(items,renderer,done,run,kind){
  let size=6;
  for(let i=0;i<items.length;){
   if(gone(renderer))return false;
@@ -34,7 +35,7 @@ async function batches(items,renderer,done,run){
   const took=performance.now()-from;
   done?.(i/items.length);
   size=took>HOLD?Math.max(1,size>>1):took<HOLD/3?Math.min(64,size*2):size;
-  await turn()
+  await turn();await myTurn(kind)
  }
  return !gone(renderer)
 }
@@ -58,8 +59,29 @@ export async function linkInParts(renderer,scene,camera){
   const group={traverse:fn=>part.forEach(fn),traverseVisible(){}};
   if(renderer.compileAsync)waiting.push(renderer.compileAsync(group,camera,scene).catch(e=>console.warn('Shader link',e)).then(()=>tell(scene,'link',(ready+=part.length)/all.length)));
   else renderer.compile(group,camera,scene)
- });
+ },scene.userData.build);
+ if(!gone(renderer))waiting.push(linkShadows(renderer,scene,camera));
  await Promise.all(waiting)
+}
+
+// Shadows have small shaders of their own, which compile() leaves out. Three.js picks them
+// by the side, the cut-out and the kind of mesh, so one stand-in of each kind is enough.
+const BACK={[T.FrontSide]:T.BackSide,[T.BackSide]:T.FrontSide,[T.DoubleSide]:T.DoubleSide};
+export function shadowKinds(scene){
+ const kinds=new Map();
+ for(const o of list(scene))if(o.castShadow&&!o.isSprite)for(const m of [].concat(o.material)){
+  const cut=m.alphaTest>0,side=m.shadowSide??BACK[m.side],own=o.customDepthMaterial,key=[own?.uuid,!!o.isInstancedMesh,!!o.instanceColor,cut&&!!m.map,cut&&!!m.alphaMap,side,!!o.geometry.attributes.uv,!!o.isSkinnedMesh].join();
+  if(!kinds.has(key))kinds.set(key,Object.create(o,{material:{value:own??new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side,...cut&&{alphaTest:m.alphaTest,map:m.map,alphaMap:m.alphaMap}})}}))
+ }
+ return [...kinds.values()]
+}
+async function linkShadows(renderer,scene,camera){
+ if(!renderer.shadowMap.enabled||!renderer.compileAsync)return;
+ const kinds=shadowKinds(scene);if(!kinds.length)return;
+ const kept=renderer.getRenderTarget(),target=new T.WebGLRenderTarget(1,1);let ready;
+ renderer.setRenderTarget(target);/* the key also holds where the picture goes */
+ try{ready=renderer.compileAsync({traverse:fn=>kinds.forEach(fn),traverseVisible(){}},camera,scene)}finally{renderer.setRenderTarget(kept)}
+ await ready.catch(e=>console.warn('Shadow link',e));target.dispose()
 }
 
 export async function drawInParts(renderer,scene,camera){
@@ -83,5 +105,5 @@ export async function drawInParts(renderer,scene,camera){
  // Three.js draws shadows before it registers the lights. Register them once first, or
  // the first shadow shaders are keyed to an unlit scene and get built twice.
  draw([],false);
- return batches(list(scene),renderer,n=>tell(scene,'draw',n),part=>draw(part,true))
+ return batches(list(scene),renderer,n=>tell(scene,'draw',n),part=>draw(part,true),scene.userData.build)
 }

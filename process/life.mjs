@@ -10,7 +10,7 @@ import {skyProbe} from './light-cost.mjs?v=lab64';
 */
 
 export const wind={value:0};
-let seed=777;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+let seed=777,calls=0;const rnd=()=>(calls++,(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 
 // GPU sway: vertices higher above `base` bend more; no per-frame CPU work.
 export function windify(material,{strength=.012,base=0}={}){
@@ -188,6 +188,9 @@ export function oilPalm({fronds=30,leaflets=22,height=2.6,trunkR=.19,seed=7,bunc
 }
 export function palmMaterial(strength=.02){return windify(new T.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,side:T.DoubleSide}),{strength,base:1.2})}
 
+// Runs a piece of the build ahead of its turn without changing what chance gives the others.
+export const chance=rnd;
+export function ahead(run){const keep=seed,from=calls;run();let n=calls-from;seed=keep;return()=>{while(n-->0)rnd()}}
 // Image-based lighting from the sky dome, so water, glass and steel pick up real reflections.
 export function environment(renderer,scene,{intensity=.55,zenith=0x4d7f99,horizon=0xb7c9c0,ground=0x55624f,sunDir=new T.Vector3(-6,11,8)}={}){
  const env=new T.Scene();sky(env,{zenith,horizon,ground,sunDir});

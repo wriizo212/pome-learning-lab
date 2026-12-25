@@ -8,6 +8,10 @@ const HOLD=9;
 const turns=[],line=globalThis.MessageChannel&&globalThis.document?new MessageChannel():null;
 if(line)line.port1.onmessage=()=>turns.shift()?.();
 export const turn=()=>new Promise(go=>{if(line){turns.push(go);line.port2.postMessage(0)}else setTimeout(go)});
+// When two views load at once, the one on screen is built first. The other waits until it is
+// chosen or asked for: building it behind a view in use would make that view stutter.
+export const order={front:null,busy:new Set(),asked:new Set()};
+export async function myTurn(kind){while(order.front&&order.front!==kind&&order.busy.has(kind)&&(order.busy.has(order.front)||!order.asked.has(kind)))await new Promise(go=>setTimeout(go,60))}
 export function builder(kind,total){
  let done=0,since=performance.now(),from=since;const log=[];
  if(globalThis.location&&new URLSearchParams(location.search).has('debug'))(window.__build??={})[kind]=log;
@@ -15,7 +19,7 @@ export function builder(kind,total){
   const now=performance.now();log.push([name,Math.round(now-from)]);done++;
   globalThis.window?.dispatchEvent?.(new CustomEvent('pome-build',{detail:{kind,part:Math.min(1,done/total)}}));
   // Very small pieces run on together.
-  if(now-since>HOLD){await turn();since=performance.now()}
+  if(now-since>HOLD){await turn();await myTurn(kind);since=performance.now()}
   from=performance.now()
  }
 }

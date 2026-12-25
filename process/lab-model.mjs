@@ -1,4 +1,4 @@
-import {whole,inParts} from './build-steps.mjs?v=lab60';
+import {whole,inParts} from './build-steps.mjs?v=lab72';
 import recordsMesh from './records-mesh.mjs?v=lab49';
 import lightMesh from './light-mesh.mjs?v=lab49';
 import {housing} from './light-model.mjs?v=lab60';

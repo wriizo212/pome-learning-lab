@@ -1,5 +1,5 @@
-import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,canvas,texture,onScreen,clamp,calm,grains} from './game-kit.mjs?v=lab70';
-import {sky,oilPalm} from './life.mjs?v=lab64';
+import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,canvas,texture,onScreen,clamp,calm,grains} from './game-kit.mjs?v=lab72';
+import {sky,oilPalm} from './life.mjs?v=lab72';
 /*
  The biogas control desk: four dials that move like real ones, two hand wheels to turn, a lime
  hopper with a push button and a scrubber lever. The digester and the engine stand behind glass,

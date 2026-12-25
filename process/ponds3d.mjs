@@ -3,31 +3,33 @@ import * as T from './three.module.min.js';
 import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab60';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab64';
-import {loadNature} from './nature.mjs?v=lab70';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab72';
+import {loadNature} from './nature.mjs?v=lab72';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab63';
-import {builder} from './build-steps.mjs?v=lab60';
-import {populateInSteps} from './crew.mjs?v=lab70';
+import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab72';
+import {builder} from './build-steps.mjs?v=lab72';
+import {populateInSteps} from './crew.mjs?v=lab72';
 import {explore} from './explore.mjs?v=lab60';
 import {pondsPlay} from './play.mjs?v=lab62';
-import {finishPlant} from './pond-detail.mjs?v=lab65';
+import {finishPlant} from './pond-detail.mjs?v=lab72';
 import {pondSection} from './pond-section.mjs?v=lab59';
 import {signs} from './signs.mjs?v=lab70';
 import {aged,weather} from './surface.mjs?v=lab70';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab70';
-import {pondSurface} from './pond-surface.mjs?v=lab65';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab72';
+import {pondSurface} from './pond-surface.mjs?v=lab72';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab71';
+import {earlyLook} from './early-look.mjs?v=lab72';
+import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondWater} from './pond-water.mjs?v=lab70';
-import {fieldWork} from './pond-work.mjs?v=lab71';
+import {pondCurrents,pondWater} from './pond-water.mjs?v=lab72';
+import {fieldWork} from './pond-work.mjs?v=lab72';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
@@ -75,7 +77,7 @@ async function mount(){
  await step(15);
  let renderer;
  await step(16);
- try{renderer=new T.WebGLRenderer({canvas:canvasEl,antialias:tierName==='high',powerPreference:'high-performance'})}catch{view.remove();return}
+ try{renderer=trustShaders(new T.WebGLRenderer({canvas:canvasEl,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove();return}
  await step(17);
  panel.dataset.ponds3d='1';
  await step(18);
@@ -285,12 +287,20 @@ async function mount(){
  const crustTex=N&&texture(drawCanvas(hi?512:256,(g,s)=>{
   let q=51;const noise=()=>((q=Math.imul(q,1664525)+1013904223>>>0)/4294967296),field=new Float32Array(s*s),cells=Array.from({length:210},()=>[noise()*s,noise()*s,noise()]);
   for(const n of [3,6,12,24,48,96]){const v=Float32Array.from({length:(n+1)*(n+1)},noise),w=1/Math.pow(n/3,.62);for(let y=0;y<s;y++){const ty=y/s*n,j=ty|0,h=ty-j,b=h*h*(3-2*h);for(let x=0;x<s;x++){const tx=x/s*n,i=tx|0,e=tx-i,a=e*e*(3-2*e),k=j*(n+1)+i;field[y*s+x]+=w*((v[k]*(1-a)+v[k+1]*a)*(1-b)+(v[k+n+1]*(1-a)+v[k+n+2]*a)*b-.5)}}}
-  const im=g.createImageData(s,s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const i=y*s+x,d=Math.hypot(x/s-.5,y/s-.5)*2,t=.62-d+.52*field[i];let a=1e9,b=1e9,tone=0;for(const [cx,cy,c] of cells){const u=(x-cx)**2+(y-cy)**2;if(u<a){b=a;a=u;tone=c}else if(u<b)b=u}
+  // For each patch of 16 pixels, only the cells that can be the nearest or the next one.
+  const per=s>>4,near=Array.from({length:per*per},(_,k)=>{const x0=k%per*16,y0=(k/per|0)*16,far=v=>Math.max(Math.abs(v),Math.abs(v-15)),off=v=>v<0?-v:v>15?v-15:0,all=cells.map(c=>[off(c[0]-x0)**2+off(c[1]-y0)**2,far(c[0]-x0)**2+far(c[1]-y0)**2,c]),limit=all.map(q=>q[1]).sort((p,q)=>p-q)[1];return all.filter(q=>q[0]<=limit).map(q=>q[2])});
+  const im=g.createImageData(s,s);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const i=y*s+x,d=Math.hypot(x/s-.5,y/s-.5)*2,t=.62-d+.52*field[i];let a=1e9,b=1e9,tone=0;for(const [cx,cy,c] of near[(y>>4)*per+(x>>4)]){const u=(x-cx)**2+(y-cy)**2;if(u<a){b=a;a=u;tone=c}else if(u<b)b=u}
    const crack=Math.min(1,(Math.sqrt(b)-Math.sqrt(a))/(s*.007)),dry=T.MathUtils.clamp(.42+.75*field[i]+.22*(tone-.5)+.25*t,0,1),rim=t<.1?.72:1,k=(.62+.38*crack)*rim*(.93+.14*noise());
    im.data.set([(66+92*dry)*k,(45+70*dry)*k,(28+44*dry)*k,t>0?255:0],i*4)}g.putImageData(im,0,0)}));
  const crust=new T.InstancedMesh(N?new T.PlaneGeometry(2.1,2.1):new T.ShapeGeometry(crustShape),mat(N?0xffffff:0xddc8a9,.88,0,N?{map:crustTex,alphaTest:.5}:{map:scumTex,bumpMap:scumTex,bumpScale:.03}),37);
  await step(150);
  for(let i=0;i<crust.count;i++){o.position.set(-4.2,-1,0);o.scale.setScalar(.0001);o.updateMatrix();crust.setMatrixAt(i,o.matrix)}scene.add(crust);
+
+ // The ponds are there: show them now and build the rest behind the picture.
+ {const old={floor:0,dirt:.55,moss:.35,runs:.6};if(kit)kit.finishes.forEach(m=>aged(m,{...old,rust:.55,pools:.8}));aged(steel,{...old,rust:.8});aged(yellow,{...old,rust:.7});aged(cementMat,{...old,pools:.8});}
+ premiumSurfaces(scene,tier,renderer);
+ const flow=pondCurrents({ponds,riverMat});atmosphere.update(0);
+ const early=earlyLook({renderer,scene,camera,view,canvas:canvasEl,active:()=>option.classList.contains('active'),flat:diagram,at:[-1,.53,0],far:a=>Math.max(22.6,Math.min(34,27/a)),yaw:.23,pitch:.69,pixels:tier.pixels,open:[stat]});early.add();
 
  /* ---------- mill, oil trap and pump house ---------- */
  await step(153);
@@ -576,7 +586,7 @@ async function mount(){
  await step(303);
  const updateHarvest=crownLOD(scene,world.harvestPalms,palmsMid,farther);scene.userData.lod=c=>{updateGrove(c,false);updateHarvest(c,false);updateOuter?.(c)};
  await step(304);
- const water=pondWater({scene,kit,ponds,trapTop,riverMat,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
+ const water=pondWater({scene,kit,ponds,trapTop,flow,hi,mat,box,add,pipe,steel,yellow,dark,stat,extraInfo});
  await step(305);
  const surface=pondSurface({scene,kit,ponds,crust,bubbles,rings,sites:bub,hi,mat,add,box,cyl,pipe,stat,steel,dark,yellow,extraInfo,nature:N,palmRows:[...nearPalms.filter(p=>p[1]<-8).map(([x,z])=>[x+1.3,z-.1]),[-14.2,5],[15.1,.8],[15,4.7]]});
  await step(306);
@@ -609,7 +619,7 @@ async function mount(){
  await step(325);
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
  await step(326);
- const readable=signs({scene,camera,list:labels});{const old={floor:0,dirt:.55,moss:.35,runs:.6};if(kit)kit.finishes.forEach(m=>aged(m,{...old,rust:.55,pools:.8}));aged(steel,{...old,rust:.8});aged(yellow,{...old,rust:.7});aged(cementMat,{...old,pools:.8});if(N){aged(road,{dirt:.2,moss:.12,runs:0,pools:1,ruts:1});aged(crestMat,{dirt:.35,moss:.25,runs:0,pools:.7})}}
+ const readable=signs({scene,camera,list:labels});{if(N){aged(road,{dirt:.2,moss:.12,runs:0,pools:1,ruts:1});aged(crestMat,{dirt:.35,moss:.25,runs:0,pools:.7})}}
  let stormT=0,quiet=false,lift2=0,slide=0,foul=0;
  await step(327);
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
@@ -696,6 +706,7 @@ async function mount(){
  await step(377);
  if(auto&&reduced)budget.flight(true,false);
  await step(378);
+ early.settle();early.refresh();
  await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting}).observe(view);
  
@@ -736,9 +747,10 @@ async function mount(){
   const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
   camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
  }
+ {const turned=early.end();if(turned){yaw=sy=turned.yaw;pitch=sp2=turned.pitch}view.removeAttribute('aria-busy')}
  requestAnimationFrame(frame);
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display='';stopped(panel,'lost','#ponds')});
- if(new URLSearchParams(location.search).has('debug'))window.__ponds={surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }
