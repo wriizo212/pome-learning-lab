@@ -15,9 +15,10 @@ export function lookTools(view,buttons){
  box.append(name,...buttons);view.querySelector('.reactor-controls').before(box);return box
 }
 /*
- One clear row under the picture. The main action, the trail, sound and full screen stay in
- sight; every other tool waits behind "More tools". Nothing is removed or rebuilt: layout.css
- hides what is not in its list while the view has the class tools-tidy and not tools-open.
+ One clear row under the picture: the main action, the trail and up to three shelves (Explore,
+ Missions, More tools). One shelf is open at a time, so a learner never sees every tool at once.
+ Nothing is removed or rebuilt: layout.css shows the shelf named in view.dataset.shelf. The class
+ tools-open still means that "More tools" is open; the arcade has only that shelf.
 */
 const KEY='pome-tools';
 export function tidyTools(view,visitor){
@@ -26,16 +27,25 @@ export function tidyTools(view,visitor){
  const go=bar.querySelector('.play-go'),trail=bar.querySelector('.learn-trail-btn'),wide=view.querySelector('.wide');
  if(trail)go.after(trail);
  if(wide)bar.querySelector('.play-sound').after(wide);
- more.type='button';more.className='tools-more';more.dataset.noi18n='';
+ more.type='button';more.className='tools-shelf tools-more';more.dataset.noi18n='';
  bar.querySelector('.play-keys').before(more);
  // The two missions follow the tools, so the picture is the first thing in the panel.
  const missions=view.querySelectorAll(':scope>.voy-launch,:scope>.shift-launch');
  if(missions.length){const box=document.createElement('div');box.className='tools-missions';box.append(...missions);view.querySelector('.reactor-explore').after(box)}
- let open=false;try{open=localStorage.getItem(KEY)==='1'}catch{}
+ const arcade=view.classList.contains('mill-gpu'),shelves=[['more','More tools|Alat lain',more]];let shelf='';try{if(arcade&&localStorage.getItem(KEY)==='1')shelf='more'}catch{}
+ if(!arcade){
+  const add=(id,name)=>{const b=document.createElement('button');b.type='button';b.className='tools-shelf';b.dataset.noi18n='';b.dataset.open=id;more.before(b);shelves.push([id,name,b])};
+  add('explore','Explore|Teroka');if(missions.length)add('missions','Missions|Misi');
+  // The speed counter stays in sight whatever is open.
+  const speed=view.querySelector('.reactor-controls>small');if(speed){speed.classList.add('tools-speed');more.after(speed)}
+ }
  // Plain classes instead of :has(): labels move every frame and must not start a wider style check.
- const world=view.classList.contains('mill-gpu')?document.querySelector('.world'):null;/* the arcade view joins the page later */world?.classList.add('has-tidy');world?.querySelector('#orbit')?.closest('.toolbar').classList.add('game-tools');view.closest('.stage')?.classList.add('has-3d');
- const paint=()=>{view.classList.toggle('tools-open',open);world?.classList.toggle('has-open',open);more.setAttribute('aria-expanded',String(open));more.textContent=pick('More tools|Alat lain')};
- more.onclick=()=>{open=!open;try{localStorage.setItem(KEY,open?'1':'0')}catch{}paint()};
+ const world=arcade?document.querySelector('.world'):null;/* the arcade view joins the page later */world?.classList.add('has-tidy');world?.querySelector('#orbit')?.closest('.toolbar').classList.add('game-tools');view.closest('.stage')?.classList.add('has-3d');
+ const paint=()=>{const open=shelf==='more';view.dataset.shelf=shelf;view.classList.toggle('tools-open',open);world?.classList.toggle('has-open',open);for(const [id,name,b] of shelves){b.setAttribute('aria-expanded',String(id===shelf));b.textContent=pick(name)}};
+ for(const [id,,b] of shelves)b.onclick=()=>{shelf=shelf===id?'':id;if(arcade)try{localStorage.setItem(KEY,shelf?'1':'0')}catch{}paint()};
+ // A tool may be started from elsewhere, such as the lecturer demo. Its shelf opens too, so the
+ // keyboard has a place to return to when the tool closes.
+ if(!arcade)view.addEventListener('click',e=>{const id=e.target.closest('.tools-missions')?'missions':e.target.closest('.look-tools,.tool-group,[data-act=storm],[data-section],[data-command=section]')?'explore':'';if(id&&id!==shelf){shelf=id;paint()}},true);
  view.classList.add('tools-tidy');paint();addEventListener('pome-lang',paint);
  visitor.on('mode',m=>view.classList.toggle('walking',m!=='orbit'));
  return more

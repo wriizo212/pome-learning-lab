@@ -93,3 +93,107 @@
  .tools-tidy:not(.tools-open) .reactor-controls>:is([data-command=in],[data-command=out],[data-act=in],[data-act=out]){display:none}
 }
 .head-tools{display:inline-flex;align-items:center;gap:6px}
+
+/* ==================== Round T: one thing at a time ==================== */
+/* ---------- the way in: a low cover and a one-line briefing ---------- */
+@media screen{
+ .field-cover{min-height:clamp(190px,17vw,236px);padding:20px clamp(22px,3.4vw,52px);margin-bottom:16px;background-position:center 48%}
+ .field-cover h1{font-size:clamp(34px,3.5vw,54px);margin:8px 0}
+ .field-cover p{margin-top:8px;font-size:16px;max-width:52ch}
+ .field-cover figcaption{font-size:13px}
+}
+.brief.folded{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:12px 20px;margin-bottom:16px}
+.brief.folded .brief-top{display:contents}.brief.folded .eyebrow{display:none}.brief.folded .brief-mini{order:1}.brief.folded .brief-fold{order:2;margin-left:auto}
+.brief.folded h2{margin:0;font-size:19px}.brief.folded .brief-mini{margin:0;font-size:14px}
+.brief-fold{min-height:44px;border-color:#7fa58f}
+.pwa-install.pwa-install{background:transparent;color:var(--ink);border:1px solid #42605a;font-weight:650}
+.pwa-install .ico{--c:currentColor}
+
+/* ---------- three numbered parts: choose, change, see and save ---------- */
+.sc-gone,.sc-context,.stage.has-3d>.detail{display:none!important}
+.sc-part{scroll-margin-top:76px}
+.controls .sc-step,.sc-out .sc-step{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:16px;letter-spacing:0;color:#e6f3d3}
+.sc-step span{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#14342b;font-weight:800;font-size:15px}
+.controls h3{margin:0 0 14px}
+.sc-setup>label:first-of-type{margin-top:0}
+.sc-change{margin-top:24px;padding-top:20px;border-top:1px solid #3a5148}
+.sc-change .sc-row:first-of-type label{margin-top:0!important}
+.sc-row.off{opacity:1}.sc-row.off>:not(.sc-off){display:none}
+.sc-off:not([hidden]){display:flex;gap:9px;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#14241f;border:1px dashed #4a6257;color:#d3dfd2}
+.sc-off .ico{flex:none;margin-top:2px}
+.sc-out{margin-top:18px;padding:20px 24px;border:1px solid #374941;border-radius:15px;background:linear-gradient(145deg,#20302d,#162522)}
+.sc-out .sc-live{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:0}
+.sc-out .sc-live div{padding:14px 16px;align-content:start}
+.sc-out .sc-live b{font-size:28px;line-height:1.25;font-weight:650}
+.sc-out .sc-coach{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;margin-top:12px;padding:14px 16px}
+.sc-out .sc-coach p{margin:0;grid-column:1;font-size:15px}.sc-out .sc-btns{grid-column:2;grid-row:1/4}.sc-out #saved:empty{display:none}
+.sc-btns button{min-height:44px;padding:9px 16px}
+.sc-out .notice{margin:12px 0 0}
+.sc-out .sc-all{margin:8px 0 0;padding:0;border:0;background:none}.sc-all summary{display:inline-block;padding:9px 0;cursor:pointer;color:#cfe0cf}.sc-all[open] summary{color:var(--lime)}
+.sc-all summary::before{content:'';display:inline-block;width:7px;height:7px;margin:0 12px 2px 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}.sc-all[open] summary::before{transform:rotate(45deg)}
+.sc-all .metrics{margin-top:4px}
+.sc-info{position:relative;min-width:28px;height:28px;padding:0!important;font-size:15px!important}
+
+/* ---------- shelves under the picture: one open at a time ---------- */
+.tools-shelf[aria-expanded]{border:1px solid #5f8573}
+.tools-shelf::after{content:'';display:inline-block;width:7px;height:7px;margin:0 2px 3px 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tools-shelf[aria-expanded=true]{background:#d5ef92;color:#14342b;border-color:#d5ef92}.tools-shelf[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-2px}
+.reactor-view.tools-tidy .tools-main{padding-bottom:12px}.reactor-view .tools-main .play-bar{gap:6px}.reactor-view .tools-main button{padding-inline:10px}.reactor-view .tools-main .play-go{padding-inline:14px}
+.reactor-view .tools-main .play-bar>:is(.play-sound,.wide,.learn-book-btn,.sound-levels-btn,.sound-levels){order:3}.reactor-view .tools-main .play-keys{order:4}
+.reactor-view.tools-tidy:not(.tools-open) .play-bar>:is(.play-sound,.wide){display:none}
+.reactor-view .tools-main .tools-shelf:first-of-type{margin-left:0}
+.reactor-view .tools-main .tools-more{margin-left:0!important}
+.reactor-view .tools-speed{order:2;min-width:7ch!important;text-align:right;margin-left:auto;align-self:center;font-size:13px;color:#a9c0b6;white-space:nowrap}
+.reactor-view.tools-tidy:not([data-shelf=explore]) .look-tools,
+.reactor-view.tools-tidy:not([data-shelf=missions]) .tools-missions,
+.reactor-view.tools-tidy[data-shelf=missions]:not(.in-section) .reactor-controls,
+.reactor-view.tools-tidy[data-shelf='']:not(.in-section) .reactor-controls,
+.reactor-view.tools-tidy.tools-open .reactor-controls>:is(.tool-group,[data-act=storm],[data-section],[data-command=section]),
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) .reactor-controls>:not(.tool-group,[data-act=storm],[data-section],[data-command=section]){display:none}
+.reactor-view.tools-tidy:is([data-shelf=explore],.tools-open) :is(.look-tools,.reactor-controls){margin-inline:16px;padding:10px 14px;background:#10251f;border:1px solid #3a5a4f;border-radius:14px}
+.reactor-view.tools-tidy[data-shelf=explore] .look-tools{border-bottom:0;border-radius:14px 14px 0 0;padding-bottom:4px}
+.reactor-view.tools-tidy[data-shelf=explore] .look-tools+.reactor-controls{border-top:0;border-radius:0 0 14px 14px;margin-bottom:14px}
+.reactor-view.tools-tidy.tools-open .play-bar::after{content:'';order:2;flex:1 0 100%}
+.reactor-view.tools-tidy.tools-open .reactor-controls{margin-bottom:10px}
+.reactor-view.tools-tidy .reactor-controls :is(button,select){min-height:44px;font-size:14px}
+.tool-group>b,.look-tools>b{min-width:118px}
+.tools-missions{padding-top:0}
+
+@media(max-width:800px){
+ .field-cover{min-height:0;padding:18px 20px 34px}.field-cover h1{font-size:33px}.field-cover .eyebrow{letter-spacing:.06em}
+ .brief.folded{padding:12px 16px}.brief.folded .brief-top>div{flex:1 1 0;min-width:0}.brief.folded .brief-mini{order:3;flex:1 0 100%}.brief.folded h2{font-size:17px;line-height:1.3}.brief.folded .brief-fold{flex:none}
+ /* The picture stands between the choice and the sliders. */
+ #studio>.grid.sc-ready{display:flex;flex-direction:column;gap:14px}
+ .grid.sc-ready>:is(aside,div){display:contents}
+ .grid.sc-ready .sc-part{margin:0;padding:18px 16px;border:1px solid #374941;border-radius:15px;background:linear-gradient(145deg,#20302d,#162522)}
+ .grid.sc-ready .stage{order:1;padding:0}.sc-change{order:2}.sc-out{order:3}
+ .sc-out .sc-live{gap:6px}.sc-out .sc-live div{padding:10px 8px}.sc-out .sc-live b{font-size:21px}
+ .sc-out .sc-coach{display:block}.sc-out .sc-btns{margin-top:12px}
+ .sc-info::after{content:'';position:absolute;inset:-9px}
+ .tool-group>b,.look-tools>b{min-width:100%}
+ .reactor-view.tools-tidy:is([data-shelf=explore],.tools-open) :is(.look-tools,.reactor-controls){margin-inline:10px;padding-inline:10px}
+ .reactor-view .tools-main .play-bar{display:grid;grid-template-columns:1fr 1fr}
+ .reactor-view .tools-main .play-bar>.tools-more{grid-column:auto}
+ .reactor-view .tools-speed{margin:0;justify-self:end}.reactor-view.tools-tidy.tools-open .play-bar::after{display:none}
+}
+@media(max-width:760px){
+ .lesson-bar:not(:has(.lesson-steps)){gap:6px}
+ .lesson-bar:not(:has(.lesson-steps)) button{padding-inline:12px;font-size:15px}
+ .lesson-bar:not(:has(.lesson-steps)) .demo-start{display:none}
+}
+
+/* ---------- nothing a learner must read is smaller than 13 px ---------- */
+.sc-mills button{font-size:14px}.sc-tags span,.controls .options .sc-trade,.sc-live div,.metric small{font-size:13px}.controls .options .sc-trade{opacity:1;line-height:1.6}
+.sc-hint,.sc-off,.sc-help{font-size:13.5px}.sc-live small{font-size:13px}
+.controls label,.controls .options button small{font-size:14.5px}.options button.active small{color:#33492f}
+.reactor-view .reactor-caption,.chem-legend.chem-legend,.chem-legend.chem-legend small,.chem-legend.chem-legend .scale-note,.mill-gpu .chem-legend.chem-legend :is(small,.scale-note){font-size:13px!important}
+.chem-legend summary{padding-block:4px}footer a,main>p a{display:inline-block;padding-block:4px}
+.play-bar .play-keys{font-size:13px}
+.lesson-steps button,.lesson-ctl button{font-size:14px}.lesson-steps button span{font-size:13px;width:22px;height:22px}
+.brief-card small,.brief-flow small,.brief-src{font-size:13px}
+@media(max-width:800px){.games.role-games button{display:grid;grid-template-columns:34px 1fr;gap:2px 12px;padding:13px 14px;align-content:center}.games.role-games .game-icon{grid-row:1/3;align-self:center}}
+.controls input[type=range]{min-height:28px}
+.ponds-view.tools-tidy .reactor-controls label:not(.quality) select{max-width:210px}
+.pwa-install{white-space:nowrap}
+@media(max-width:1000px){.lesson-bar .lesson-sub{display:none}}
+@media(max-height:480px){.lesson-bar{position:static}.sc-part{scroll-margin-top:12px}}

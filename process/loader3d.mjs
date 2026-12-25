@@ -6,8 +6,8 @@
  While a scene loads, the flat diagram stays visible with a progress bar.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='lab72';
-import {stopped} from './keep.mjs?v=lab62';
+const V='lab73';
+import {stopped} from './keep.mjs?v=lab73';
 import {progressCard} from './progress.mjs?v=lab60';
 import {order} from './build-steps.mjs?v=lab72';
 import {wakeGraphics} from './swift-start.mjs?v=lab72';
@@ -41,7 +41,7 @@ function load(kind){
 window.pomeLoad3D=kind=>{order.asked.add(kind);return load(kind)};if(stage)wakeGraphics();
 const wanted=()=>opt(0)?.classList.contains('active')?'ponds':'reactor';
 if(stage){
- new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))load(wanted())},{rootMargin:'700px'}).observe(stage);
+ new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))load(wanted())},{rootMargin:innerWidth<800?'250px':'700px'}).observe(stage);
  for(const [i,kind] of ['ponds','reactor','reactor'].entries())opt(i)?.addEventListener('click',()=>{load(kind);busy()});
  // A choice made while the page was still loading would otherwise be lost.
  if(window.pomePick&&!location.hash&&!opt(window.pomePick)?.classList.contains('active'))opt(window.pomePick)?.click();

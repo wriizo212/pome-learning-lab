@@ -7,7 +7,9 @@
   4. pathway cards that show their trade-offs at a glance;
   5. instant results right under the sliders;
   6. a guided "change one thing" challenge with a Run 1/3 counter and Save in the panel;
-  7. two numbered sections, value chips, start-value ticks and Reset beside the sliders.
+  7. three numbered parts (choose, change, see and save), value chips and start-value ticks.
+     The results and the Save button exist once: the four cards of the plain page wait behind
+     "See all four numbers", and a slider that cannot work is one line that says how to open it.
  Conversions are illustrative and state their assumption.
 */
 const $=id=>document.getElementById(id);
@@ -64,12 +66,20 @@ function build(){
 
  /* ---- 5. instant results ---- */
  const live=document.createElement('div');live.className='sc-live';live.setAttribute('aria-live','polite');
- rows.reuse.wrap.after(live);
+ const grid=panel.parentElement,right=grid.querySelector(':scope>div:not(.controls)'),parts=['setup','change'].map(n=>{const d=document.createElement('div');d.className='sc-part sc-'+n;return d});
+ while(panel.firstChild)parts[parts[1].contains(h2)||panel.firstChild===h2?1:0].append(panel.firstChild);
+ panel.append(...parts);
+ const out=document.createElement('section');out.className='sc-part sc-out';out.setAttribute('aria-labelledby','sc-out-title');
+ out.innerHTML='<h4 class="sc-step" id="sc-out-title"><span>3</span> See the result and save it</h4>';out.append(live);
+ right.querySelector('.stage').after(out);
 
  /* ---- 6. guided challenge, save with run counter, reset beside the sliders ---- */
  const coach=document.createElement('div');coach.className='sc-coach';
  coach.innerHTML='<p class="sc-task"></p><p class="sc-warn" hidden></p><div class="sc-btns"><button type="button" class="sc-save">💾 Save run <b>1</b> / 3</button><button type="button" class="sc-reset">↺ Reset</button></div>';
  live.after(coach);
+ // The plain page's cards, note and buttons: the cards fold, the note stays, the buttons are used by the ones above.
+ const all=document.createElement('details');all.className='sc-all';all.innerHTML='<summary>See all four numbers</summary>';all.append(right.querySelector('.metrics'));
+ coach.append($('saved'));out.append(right.querySelector('.notice'),all);$('save').closest('.actions').classList.add('sc-gone');grid.classList.add('sc-ready');
  const TASKS=[
   ['Run 1','Keep everything as it is and save. This is your starting point.'],
   ['Run 2','Change only Influent COD (dirtier or cleaner POME), then save. What happens to the water leaving the plant?'],
@@ -90,7 +100,7 @@ function build(){
   for(const [id,r] of Object.entries(rows)){
    const val=+r.input.value;r.hint.textContent=HELP[id][1](val);
    const dis=r.input.disabled;r.wrap.classList.toggle('off',dis);r.off.hidden=!dis;r.hint.hidden=dis;
-   if(dis)r.off.innerHTML=`🔒 <b>${OFF[id][0]}</b> ${OFF[id][1]}`;
+   if(dis)r.off.innerHTML=`🔒 <span>${OFF[id][1]}</span>`;r.off.title=dis?OFF[id][0]:'';
   }
   // Instant results (same model as the result cards below).
   const kwh=v.gas*3.5;

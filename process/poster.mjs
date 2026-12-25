@@ -3,12 +3,12 @@
  Instead of showing everything at once, it walks through four steps, one screen at a
  time: 1 the problem, 2 the big question (make a prediction), 3 the solution (five
  recovery stages, each linked to the 3D plant), 4 your mission (a checklist that opens
- the right part of the simulator). Progress is remembered, the briefing can be folded
- away, and poster figures that still need a source are marked with *.
+ the right part of the simulator). Progress is remembered. The briefing starts as one
+ line, so the simulator is in the first screen; the lesson and the demo open it, and poster figures that still need a source are marked with *.
 */
 import {store} from './learner.mjs?v=lab62';
 const STORE='pome-poster';
-let S;try{S=JSON.parse(store.getItem(STORE))}catch{}S=Object.assign({focus:{},prediction:null,step:0,folded:false},S||{});
+let S;try{S=JSON.parse(store.getItem(STORE))}catch{}S=Object.assign({focus:{},prediction:null,step:0,folded:true},S||{});
 const save=()=>{try{store.setItem(STORE,JSON.stringify(S))}catch{}};
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);

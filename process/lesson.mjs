@@ -25,7 +25,7 @@ const save=()=>{try{store.setItem(KEY,JSON.stringify(S))}catch{}};
 const STEPS=[
  {en:'Investigate',ms:'Siasat',min:5,goEn:'Warm-up quiz, then read the Start-here briefing and make a prediction.',goMs:'Kuiz pemanasan, kemudian baca taklimat Mula di sini dan buat ramalan.',go(){tab('studio');if(S.pre===null)openTest('pre');openBrief();}},
  {en:'Explore',ms:'Teroka',min:10,goEn:'Press “Play as a worker” and follow the POME trail. Then try Build the Treatment Train in the Mill Arcade.',goMs:'Tekan “Main sebagai pekerja” dan ikut denai POME. Kemudian cuba Build the Treatment Train dalam Mill Arcade.',go(){tab('studio');scrollTo('.reactor-view:not([hidden])')}},
- {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Use the coach box: save three runs, changing one thing each time.',goMs:'Guna kotak cabaran: simpan tiga larian, ubah satu perkara setiap kali.',go(){tab('studio');scrollTo('.panel.controls')}},
+ {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Use the coach box: save three runs, changing one thing each time.',goMs:'Guna kotak cabaran: simpan tiga larian, ubah satu perkara setiap kali.',go(){tab('studio');scrollTo('.sc-change')}},
  {en:'Decide',ms:'Putuskan',min:10,goEn:'Answer the mill manager with your partner: two reasons, one problem, one condition.',goMs:'Jawab pengurus kilang bersama rakan: dua sebab, satu masalah, satu syarat.',go(){tab('challenge')}},
  {en:'Reflect',ms:'Refleksi',min:7,goEn:'Take the final quiz, compare with your warm-up score, then save your learning record.',goMs:'Jawab kuiz akhir, bandingkan dengan skor pemanasan, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else showRecord()}}
 ];

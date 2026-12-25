@@ -1,8 +1,8 @@
-import {stopped} from './keep.mjs?v=lab62';
+import {stopped} from './keep.mjs?v=lab73';
 import * as T from './three.module.min.js';
 import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
-import './words-crew.mjs?v=lab60';
+import './words-crew.mjs?v=lab73';
 import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab72';
 import {loadNature} from './nature.mjs?v=lab72';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
@@ -14,7 +14,7 @@ import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab72';
 import {builder} from './build-steps.mjs?v=lab72';
 import {populateInSteps} from './crew.mjs?v=lab72';
 import {explore} from './explore.mjs?v=lab60';
-import {pondsPlay} from './play.mjs?v=lab62';
+import {pondsPlay} from './play.mjs?v=lab73';
 import {finishPlant} from './pond-detail.mjs?v=lab72';
 import {pondSection} from './pond-section.mjs?v=lab59';
 import {signs} from './signs.mjs?v=lab70';
@@ -24,7 +24,7 @@ import {pondSurface} from './pond-surface.mjs?v=lab72';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
-import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab71';
+import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab73';
 import {earlyLook} from './early-look.mjs?v=lab72';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick as words} from './words.mjs?v=lab55';
@@ -300,7 +300,9 @@ async function mount(){
  {const old={floor:0,dirt:.55,moss:.35,runs:.6};if(kit)kit.finishes.forEach(m=>aged(m,{...old,rust:.55,pools:.8}));aged(steel,{...old,rust:.8});aged(yellow,{...old,rust:.7});aged(cementMat,{...old,pools:.8});}
  premiumSurfaces(scene,tier,renderer);
  const flow=pondCurrents({ponds,riverMat});atmosphere.update(0);
- const early=earlyLook({renderer,scene,camera,view,canvas:canvasEl,active:()=>option.classList.contains('active'),flat:diagram,at:[-1,.53,0],far:a=>Math.max(22.6,Math.min(34,27/a)),yaw:.23,pitch:.69,pixels:tier.pixels,open:[stat]});early.add();
+ // The view the ponds open with. An upright phone looks along the chain, so the mill, all three ponds and the outfall fit.
+ const opening=wide=>!wide&&innerWidth<620&&innerWidth<innerHeight?{at:[1.6,.4,0],yaw:1,pitch:.76,far:a=>Math.max(25,Math.min(34,22.4/a))}:{at:[-1,.53,0],yaw:.23,pitch:.69,far:a=>Math.max(22.6,Math.min(34,27/a))};
+ const early=earlyLook({renderer,scene,camera,view,canvas:canvasEl,active:()=>option.classList.contains('active'),flat:diagram,...opening(),pixels:tier.pixels,open:[stat]});early.add();
 
  /* ---------- mill, oil trap and pump house ---------- */
  await step(153);
@@ -440,7 +442,7 @@ async function mount(){
  await step(218);
  label('DESLUDGING',-5.6,2.1,-4.2,1.5,5,'#ffd39b');
  await step(219);
- label('Ponds need a lot of land',1.4,1.4,-3.5,2.4,2,'#ffe3a3');
+ label('Lots of land',1.4,1.4,-3.5,2.4,2,'#ffe3a3');
 
  /* ---------- grass tufts, reeds, palms ---------- */
  await step(222);
@@ -606,8 +608,8 @@ async function mount(){
  /* ---------- camera, picking, controls ---------- */
  await step(317);
  const goal=new T.Vector3(-1,.53,0),look=goal.clone();let yaw=.23,pitch=.69,dist=22.6,sy=yaw,sp2=pitch,sd=dist;
- // On a narrow screen step back until every pond fits.
- function home(){goal.set(-1,.53,0);yaw=.23;pitch=.69;dist=Math.max(22.6,Math.min(34,27*canvasEl.clientHeight/Math.max(1,canvasEl.clientWidth)));select.value='';caption.textContent='Conventional ponds · open to the air';}
+ // wide: the task card covers the lower part of a phone's picture, so tasks look across the ponds instead.
+ function home(wide=false){const o=opening(wide===true);goal.set(...o.at);yaw=o.yaw;pitch=o.pitch;dist=o.far(canvasEl.clientWidth/Math.max(1,canvasEl.clientHeight)||1.6);select.value='';caption.textContent='Conventional ponds · open to the air';}
  function inspect(i,focus=false){const s=STAGES[i];if(!s)return home();select.value=String(i);goal.set(...s.at);dist=focus?s.d*.74:s.d;pitch=focus?.95:.71;yaw=.25;caption.textContent=s.text;budget.refreshShadows()}
  await step(321);
  select.onchange=()=>select.value===''?home():inspect(+select.value);
@@ -647,12 +649,12 @@ async function mount(){
  await step(341);
  labelsButton.after(flowButton);
  await step(342);
- const clues=pondClues({view,surface,home,visitor,play,labels:on=>{quiet=!on},inspect:key=>{
+ const clues=pondClues({view,surface,home:()=>home(true),visitor,play,labels:on=>{quiet=!on},inspect:key=>{
   const s={trap:0,anaerobic:1,facultative:2,aerobic:3,outlet:4}[key];inspect(s);
   if(key==='outlet'){goal.set(9.5,.3,1.6);dist=6}
  }});
  await step(346);
- const incident=routeShift({view,scene,world,visitor,play,home,ground:groundAt,route:()=>'ponds',labels:on=>{quiet=!on},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
+ const incident=routeShift({view,scene,world,visitor,play,home:()=>home(true),ground:groundAt,route:()=>'ponds',labels:on=>{quiet=!on},camera(s){goal.set(...s.at);dist=s.dist;yaw=s.yaw;pitch=s.pitch}});
  await step(347);
  learnTools(view.querySelector('.reactor-controls'),[view.querySelector('[data-clues]'),incident.button,skillsButton()]);incident.prepare(['ponds']);
  await step(348);
@@ -747,6 +749,7 @@ async function mount(){
   const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
   camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
  }
+ home();sy=yaw;sp2=pitch;sd=dist;look.copy(goal);
  {const turned=early.end();if(turned){yaw=sy=turned.yaw;pitch=sp2=turned.pitch}view.removeAttribute('aria-busy')}
  requestAnimationFrame(frame);
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}

@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {put,repaint,word} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
-import './words-crew.mjs?v=lab60';
+import './words-crew.mjs?v=lab73';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab59';
 import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab72';
 import {fauna} from './fauna.mjs?v=lab72';

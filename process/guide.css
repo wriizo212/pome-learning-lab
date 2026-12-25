@@ -14,7 +14,7 @@
 .reactor-view .guide button:disabled{opacity:.45;cursor:default;background:#1c463e;color:#f0fff2}
 .guide .key{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .reactor-view .guide .key button{display:grid;grid-template-columns:18px 1fr;column-gap:7px;align-items:center;padding:6px 9px;background:#0d2a29;border-color:#365b52;font-size:12.5px}
-.guide .key .sign{width:18px;height:18px;fill:currentColor;grid-row:1/3}.guide .key small{color:#b8d2c6;font-size:11.5px;font-weight:500}
+.guide .key .sign{width:18px;height:18px;fill:currentColor;grid-row:1/3}.guide .key small{color:#b8d2c6;font-size:13px;font-weight:500}
 .reactor-view .guide .key button.here{border-color:#d5ef92}.reactor-view .guide .key button.here .sign{color:#d5ef92}
 .reactor-view .guide .key button:is([aria-pressed=true],:hover,:focus-visible){background:#cff18e;color:#15342a}.reactor-view .guide .key button:is([aria-pressed=true],:hover,:focus-visible) :is(small,.sign){color:#25503f}
 .reactor-view .guide .key p{grid-column:1/-1;margin:0;font-size:12px;color:#b8d2c6}
@@ -29,7 +29,7 @@
 .recovery-trail .bar{display:flex;gap:2px;height:11px;margin-top:3px;border-radius:4px;overflow:hidden}.recovery-trail .bar i{min-width:3px;background:#4d7268}.recovery-trail .bar .product{background:var(--c)}.recovery-trail .bar .hold{background:#8fa89f}
 .recovery-trail .rows{list-style:none;margin:4px 0 0;padding:0}.recovery-trail .rows li{display:grid;grid-template-columns:16px 1fr auto;gap:7px;align-items:center;padding:2.5px 0;border-top:1px solid #2b4d45;font:600 12.5px/1.25 system-ui;color:#e2f0e6}
 .reactor-view .guide.recovery-trail .sign{width:14px;height:14px;fill:currentColor;color:var(--c);flex:none}.reactor-view .guide.recovery-trail .product .sign{color:#fff}.reactor-view .guide.recovery-trail .hold .sign{color:#a9c4b8}.recovery-trail .rows b{font-size:13.5px;color:#fff;white-space:nowrap}.recovery-trail .rows .moved b{color:#d5ef92}
-.reactor-view .recovery-trail .marks{display:flex;flex-wrap:wrap;gap:2px 11px;font-size:11.5px;color:#b8d2c6;border-top:1px solid #2b4d45;margin:0;padding-top:3px}.recovery-trail .marks span{display:inline-flex;gap:5px;align-items:center}
+.reactor-view .recovery-trail .marks{display:flex;flex-wrap:wrap;gap:2px 11px;font-size:12.5px;color:#b8d2c6;border-top:1px solid #2b4d45;margin:0;padding-top:3px}.recovery-trail .marks span{display:inline-flex;gap:5px;align-items:center}
 .reactor-view .recovery-trail nav{margin-top:7px}.reactor-view .recovery-trail nav button{padding:7px 11px}.reactor-view .recovery-trail .values{font-size:13.5px}
 @media(min-width:900px){.reactor-view .recovery-trail header{display:flex}}
 @media(max-width:620px){.reactor-view.in-guide .reactor-frame{height:min(78svh,650px)}.reactor-view.in-guide .reactor-frame>canvas{width:100%;height:100%}.reactor-view .guide{max-height:58%}}
@@ -44,7 +44,7 @@
 .reactor-view .route-case nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.reactor-view .route-case nav button{min-height:44px;text-align:left}
 .reactor-view .route-case nav .slip{border-left:6px solid #f0b953}.reactor-view .route-case nav .back{background:transparent;border-color:#4b6f63}
 .route-case .body{padding-right:6px}.route-case .made{display:block;margin-top:9px;font-size:12px;color:#a9c4b8}
-@media(min-width:900px){.reactor-view .route-case nav{gap:6px;margin-top:7px}.reactor-view .route-case nav button{min-height:40px;padding:7px 12px}.route-case .made{margin-top:7px;font-size:11.5px}.reactor-view .route-case .body>p{margin-top:3px}}
+@media(min-width:900px){.reactor-view .route-case nav{gap:6px;margin-top:7px}.reactor-view .route-case nav button{min-height:40px;padding:7px 12px}.route-case .made{margin-top:7px;font-size:12.5px}.reactor-view .route-case .body>p{margin-top:3px}}
 /* My skills */
 .skills-dialog{width:min(620px,calc(100% - 20px));max-height:min(88dvh,780px);padding:0;border:1px solid #3f6a55;border-radius:16px;background:#0f2622;color:#eff6e9;font:15px/1.45 system-ui;overflow:hidden}
 .skills-dialog[open]{display:flex;flex-direction:column}.skills-dialog::backdrop{background:#000a}

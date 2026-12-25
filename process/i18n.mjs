@@ -59,7 +59,7 @@ const D=new Map(Object.entries({
  'Our 3D model of the treatment plant':'Model 3D loji rawatan kami',
  // Scenario panel
  'Design your scenario':'Reka senario anda','Mill context':'Saiz kilang','Mill size':'Saiz kilang','Treatment pathway':'Cara rawatan',
- 'Choose the mill and the treatment':'Pilih kilang dan cara rawatan','Change one thing at a time':'Ubah satu perkara pada satu masa',
+ 'Choose the mill and the treatment':'Pilih kilang dan cara rawatan','Change one thing at a time':'Ubah satu perkara pada satu masa','See the result and save it':'Lihat keputusan dan simpan','tasks':'tugasan','See all four numbers':'Lihat empat nombor penuh',
  'Small mill':'Kilang kecil','Medium mill':'Kilang sederhana','Large mill':'Kilang besar',
  'Small mill · constrained investment':'Kilang kecil · bajet terhad','Medium mill · gradual upgrade':'Kilang sederhana · naik taraf berperingkat','Large mill · recovery investment':'Kilang besar · pelaburan pemulihan',
  '💰 Small budget':'💰 Bajet kecil','🗺️ Land available':'🗺️ Ada tanah lapang','👷 Few trained staff':'👷 Sedikit pekerja terlatih','💰 Budget in stages':'💰 Bajet berperingkat','⚡ Needs energy on site':'⚡ Perlu tenaga di kilang','👷 Some trained staff':'👷 Ada pekerja terlatih','💰 Big budget':'💰 Bajet besar','👷 Skilled engineers':'👷 Jurutera mahir','💧 Can use recovered water':'💧 Boleh guna air kitar semula',

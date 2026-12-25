@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab73, 25 December
+- Three numbered parts: choose, change, see and save. The results and the Save button appear once, and a slider that cannot work is one line that says how to open it.
+- The tools under the 3D picture stand on shelves (Explore, Missions, More tools). One shelf is open at a time.
+- The briefing starts as one line, so the 3D model is in the first screen. The lesson and the lecturer demo still open it.
+- On a phone the 3D model stands between the choice and the sliders, and the ponds open with a view that fits the mill, all three ponds and the outfall.
+- Text a learner must read on the two main pages is 13 px or larger, and the help buttons are easier to press.
+- Nothing was removed. No new downloads, models or libraries.
+
 ## lab72, 25 December
 - The plant and the ponds can be seen, and turned, while the rest is still being built. Trees, crew and details join when they are ready. The finished picture is the same as before.
 - When both worlds load at once, the one on screen is built first.

@@ -615,7 +615,7 @@ const rows=[
 ["No naked flames","Dilarang api terbuka"],
 ["DRYING BEDS","TAPAK PENGERINGAN"],
 ["DESLUDGING","KOREK ENAP CEMAR"],
-["Ponds need a lot of land","Kolam perlukan tanah yang luas"],
+["Lots of land","Perlu tanah luas"],
 ["Storm test · heavy rain fills the open ponds. Watch the last pond and the river.","Ujian ribut · hujan lebat memenuhi kolam terbuka. Lihat kolam terakhir dan sungai."],
 ["Hey, I'm Azlan. See that gold sheen between the baffles? That's what I'm skimming off.","Hai, saya Azlan. Nampak kilauan emas di antara dinding penyekat? Itulah yang saya kaut."],
 ["The baffles slow the flow. I lift out floating oil and fibre before they reach the first pond.","Dinding penyekat memperlahankan aliran. Saya mengangkat minyak terapung dan gentian sebelum sampai ke kolam pertama."],

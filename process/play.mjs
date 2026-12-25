@@ -633,7 +633,7 @@ export function pondsPlay(env){
    'ponds:sampling point':['Final discharge sampling point','Samples taken here show whether the water leaving the ponds meets the DOE limit.'],
    'ponds:drying beds':['Sludge drying beds','Sludge dug out of the ponds drains and dries here before it is moved.'],
    'ponds:desludging':['Desludging','An excavator digs settled sludge out of the anaerobic pond so it keeps enough space to treat the POME.'],
-   'ponds:ponds need a lot of land':['Land footprint','A chain of ponds holds POME for a long time, so it needs far more land than a closed digester.'],
+   'ponds:lots of land':['Land footprint','A chain of ponds holds POME for a long time, so it needs far more land than a closed digester.'],
    'ponds:flow meter':['Inlet flow meter','Shows how much POME the mill sends to the ponds each hour. More flow means more load on the ponds.'],
    'ponds:heap':['Sludge stockpile','Dried sludge waits here for testing before composting or disposal.'],
    'ponds:aerator':['Floating aerator','A motor spins paddles that throw water into the air, mixing in oxygen for the aerobic bacteria.'],
