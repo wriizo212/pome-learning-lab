@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {chemistry,seeds} from './molecules.mjs?v=lab59';
+import {chemistry,seeds} from './molecules.mjs?v=lab83';
 import {layers} from './pond-layers.mjs?v=pond37';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
 

@@ -7,12 +7,14 @@
   4. pathway cards that show their trade-offs at a glance;
   5. instant results right under the sliders;
   6. a guided "change one thing" challenge with a Run 1/3 counter and Save in the panel;
-  7. three numbered parts (choose, change, see and save), value chips and start-value ticks.
+  7. three numbered parts (choose, change, save), value chips and start-value ticks. The sliders
+     and the results stand under the 3D picture (live-lab.mjs), which answers every change.
      The results and the Save button exist once: the four cards of the plain page wait behind
      "See all four numbers", and a slider that cannot work is one line that says how to open it.
  Conversions are illustrative and state their assumption.
 */
-import {proofCard,tried} from './proof-card.mjs?v=lab75';
+import {proofCard,tried} from './proof-card.mjs?v=lab83';
+import {liveLab} from './live-lab.mjs?v=lab83';
 const $=id=>document.getElementById(id);
 const panel=document.querySelector('.panel.controls');
 if(panel&&$('scenario')&&typeof values==='function')build();
@@ -71,7 +73,7 @@ function build(){
  while(panel.firstChild)parts[parts[1].contains(h2)||panel.firstChild===h2?1:0].append(panel.firstChild);
  panel.append(...parts);
  const out=document.createElement('section');out.className='sc-part sc-out';out.setAttribute('aria-labelledby','sc-out-title');
- out.innerHTML='<h4 class="sc-step" id="sc-out-title"><span>3</span> See the result and save it</h4>';out.append(live);
+ out.innerHTML='<h4 class="sc-step" id="sc-out-title"><span>3</span> Save the result and compare</h4>';
  (right.querySelector('.brief')||right.querySelector('.stage')).after(out);
  // On a phone the choice stands below the picture: bring the picture back when a way is chosen.
  panel.addEventListener('click',e=>{const s=right.querySelector('.stage');if(e.isTrusted&&e.target.closest('[data-option]')&&matchMedia('(max-width:800px)').matches&&s.getBoundingClientRect().bottom<innerHeight*.5)s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
@@ -79,7 +81,8 @@ function build(){
  /* ---- 6. guided challenge, save with run counter, reset beside the sliders ---- */
  const coach=document.createElement('div');coach.className='sc-coach';
  coach.innerHTML='<p class="sc-task"></p><p class="sc-warn" hidden></p><div class="sc-btns"><button type="button" class="sc-save">💾 Save run <b>1</b> / 3</button><button type="button" class="sc-reset">↺ Reset</button></div>';
- live.after(coach);
+ out.append(coach);
+ const dock=liveLab({change:parts[1],live,inputs:Object.fromEntries(Object.entries(rows).map(([k,r])=>[k,r.input]))});
  // The plain page's cards, note and buttons: the cards fold, the note stays, the buttons are used by the ones above.
  const all=document.createElement('details');all.className='sc-all';all.innerHTML='<summary>See all four numbers</summary>';all.append(right.querySelector('.metrics'));
  coach.append($('saved'));out.append(right.querySelector('.notice'),all);$('save').closest('.actions').classList.add('sc-gone');grid.classList.add('sc-ready');
@@ -121,7 +124,7 @@ function build(){
  }
  // Run after the page's own update() so values and disabled states are current.
  const later=()=>queueMicrotask(refresh);
- panel.addEventListener('input',later);panel.addEventListener('click',later);sel.addEventListener('change',later);
+ panel.addEventListener('input',later);dock.addEventListener('input',later);panel.addEventListener('click',later);sel.addEventListener('change',later);
  document.querySelectorAll('[data-option]').forEach(b=>b.addEventListener('click',later));
  refresh();
 }

@@ -8,11 +8,11 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML} from './report.mjs?v=lab75';
-import {classPanels} from './class-panel.mjs?v=lab75';
+import {learnerReport,reportHTML} from './report.mjs?v=lab83';
+import {classPanels} from './class-panel.mjs?v=lab83';
 import {sourcePanels} from './sources-panel.mjs?v=lab76';
 import {sheet,printPage} from './print.mjs?v=lab76';
-import {read as proofs} from './proof.mjs?v=lab75';
+import {read as proofs} from './proof.mjs?v=lab83';
 import {pick} from './words.mjs?v=lab55';
 import {parts,plans} from './demo-plan.mjs?v=lab76';
 import {QUESTIONS} from './quiz.mjs?v=lab62';
@@ -27,8 +27,8 @@ const save=()=>{try{store.setItem(KEY,JSON.stringify(S))}catch{}};
 
 const STEPS=[
  {en:'Investigate',ms:'Siasat',min:5,goEn:'Warm-up quiz, then read the Start-here briefing and make a prediction.',goMs:'Kuiz pemanasan, kemudian baca taklimat Mula di sini dan buat ramalan.',go(){tab('studio');if(S.pre===null)openTest('pre');openBrief();}},
- {en:'Explore',ms:'Teroka',min:10,goEn:'Press “Play as a worker” and follow the POME trail. Then try Build the Treatment Train in the Mill Arcade.',goMs:'Tekan “Main sebagai pekerja” dan ikut denai POME. Kemudian cuba Build the Treatment Train dalam Mill Arcade.',go(){tab('studio');scrollTo('.reactor-view:not([hidden])')}},
- {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Use the coach box: save three runs, changing one thing each time.',goMs:'Guna kotak cabaran: simpan tiga larian, ubah satu perkara setiap kali.',go(){tab('studio');scrollTo('.sc-change')}},
+ {en:'Explore',ms:'Teroka',min:10,goEn:'Press “Play as a worker” and follow the POME trail. Then try Build the Treatment Train in the Mill Arcade.',goMs:'Tekan “Main sebagai pekerja” dan ikut Jejak POME. Kemudian cuba Bina Turutan Rawatan dalam Mill Arcade.',go(){tab('studio');scrollTo('.reactor-view:not([hidden])')}},
+ {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Predict first, then change one slider at a time and watch the 3D picture. Save three runs.',goMs:'Ramal dahulu, kemudian ubah satu gelangsar pada satu masa dan lihat gambar 3D. Simpan tiga larian.',go(){tab('studio');scrollTo('.stage')}},
  {en:'Decide',ms:'Putuskan',min:10,goEn:'Answer the mill manager with your partner: two reasons, one problem, one condition.',goMs:'Jawab pengurus kilang bersama rakan: dua sebab, satu masalah, satu syarat.',go(){tab('challenge')}},
  {en:'Reflect',ms:'Refleksi',min:7,goEn:'Take the final quiz, compare with your warm-up score, then save your learning record.',goMs:'Jawab kuiz akhir, bandingkan dengan skor pemanasan, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else showRecord()}}
 ];
@@ -136,7 +136,7 @@ addEventListener('beforeprint',()=>{if(!rec.open)return;
 /* ---------- how the lesson fits together, for the teacher ---------- */
 const goTo=(id,sel)=>{tab(id);scrollTo(sel)};
 const {fit,results,refresh}=classPanels({
- actions:{lab:()=>goTo('studio','.sc-change'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
+ actions:{lab:()=>goTo('studio','.stage'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
  print:printPage
 });
 // The demonstration script is the same data as the lecturer demo, so the two never differ.

@@ -1,4 +1,4 @@
-import {chemistry,seeds,smooth} from './molecules.mjs?v=lab59';
+import {chemistry,seeds,smooth} from './molecules.mjs?v=lab83';
 
 // These are representative pathways, not a kinetic model or literal atom counts.
 const species={

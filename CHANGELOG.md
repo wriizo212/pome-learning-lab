@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab83, 27 December
+
+- Working lab: the sliders and the results now stand right under the 3D picture, so all three are on one screen.
+- The picture answers the sliders: more flow moves the water faster, a higher COD browns the water (and the river at the ponds), and the methane that is not captured is drawn leaving as CH₄. The gas engine works with the methane that is captured. The start settings look as they did before.
+- Predict first: three short questions. The learner answers, then the slider moves itself and the picture and the numbers show the result. The score goes to the learning record.
+- These effects are a teaching picture of the simulator's own numbers, not a forecast for a real plant.
+
 ## lab82, 27 December
 
 - Time of day: Morning, Midday or Dusk for the plant and the ponds, in the Explore shelf. Only the light, the sky and the lamps change; midday is the light as it was. The choice lasts until the page is closed.

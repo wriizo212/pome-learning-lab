@@ -14,14 +14,14 @@ import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
 import {populateInSteps} from './crew.mjs?v=lab82';
 import {explore} from './explore.mjs?v=lab79';
-import {pondsPlay} from './play.mjs?v=lab79';
+import {pondsPlay} from './play.mjs?v=lab83';
 import {finishPlant} from './pond-detail.mjs?v=lab82';
-import {pondSection} from './pond-section.mjs?v=lab74';
+import {pondSection} from './pond-section.mjs?v=lab83';
 import {signs} from './signs.mjs?v=lab81';
 import {aged,weather} from './surface.mjs?v=lab70';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab82';
 import {pondSurface} from './pond-surface.mjs?v=lab82';
-import {pondClues} from './pond-clues.mjs?v=lab75';
+import {pondClues} from './pond-clues.mjs?v=lab83';
 import {routeShift} from './route-shift.mjs?v=lab75';
 import {skillsButton} from './skills-panel.mjs?v=lab75';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab74';
@@ -30,9 +30,11 @@ import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab82';
 import {openingShot} from './opening.mjs?v=lab82';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondCurrents,pondWater} from './pond-water.mjs?v=lab82';
+import {pondCurrents,pondWater} from './pond-water.mjs?v=lab83';
+import {liveDrive} from './live-drive.mjs?v=lab83';
+import {methanePlume} from './live-plume.mjs?v=lab83';
 import {fieldWork} from './pond-work.mjs?v=lab82';
-import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
+import {chemistryLens} from './pond-chemistry.mjs?v=lab83';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
 /*
@@ -718,6 +720,10 @@ async function mount(){
  
  function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(sunAt)}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.copy(sunAt)}cam.updateProjectionMatrix();budget.refreshShadows()}
  let lastFit=new T.Vector3(1e9,0,0);
+ // The sliders: colour of the ponds and the river, speed of the water, methane in the air.
+ const live2=liveDrive({values:()=>window.values?.(),way:()=>0,hold:()=>incident.active}),plume=methanePlume(scene,{sites:[[-5,.8,-.8,.8],[-3.4,.8,.7,.8],[-4.3,.8,1.2,.5]],n:16,size:.42,rise:3.6});
+ const riverClear=new T.Color(0x4a7f78),white=new T.Color(0xffffff),pondTone=[[0x7d5230,0xe6f0c8],[0xb0854c,0xd9ffe4],[0xb58f52,0xd2fff0]].map(c=>c.map(h=>new T.Color(h)));
+ addEventListener('pome-look',e=>{if(view.hidden||visitor.isWalking()||incident.active||section.active)return;const i={flow:1,cod:1,capture:1,out:4}[e.detail];if(i===undefined)home();else inspect(i,false)});
  const day=dayLight({scene,sun,hemi,sky:atmosphere,write(v){/* open ground with less light of its own than the plant: dusk stays readable */Object.assign(lit,{key:v.key*(1+.45*v.low),fill:v.fill*(1+.45*v.low)});scene.environmentIntensity*=1+.35*v.low;const u=atmosphere.dome.material.uniforms;u.zen.value.copy(v.zen);u.hor.value.copy(v.hor);scene.fog.color.copy(v.fog);scene.fog.density=.011*v.haze},turn(d){sunAt.copy(d).multiplyScalar(20.9);fitShadow(close)}});day.set(savedLight(),true);
  const first=openingShot({kind:'ponds',frame:view.querySelector('.reactor-frame'),canvas:canvasEl,shot:{yaw:.7,pitch:-.2,far:-.36},allowed:tierName!=='lite'});
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden){budget.idle();last=now;return}
@@ -733,14 +739,15 @@ async function mount(){
   crust.visible=!lens.C.root.visible;
   const over=stormT>.7;spill.material.opacity=Math.max(0,(stormT-.7)*2.7);alert.hidden=!over;
   // The open incident is about brown water at the outlet, so show it there too.
-  foul+=((incident.active?.42:0)-foul)*(1-Math.exp(-dt*2));riverMat.color.copy(riverClean).lerp(riverDirty,Math.max(foul,(stormT-.7)*1.7));if(!over)spill.material.opacity=foul;
+  live2.step(time);const flowing=live2.now;[P1,P2,P3].forEach((p,i)=>{const k=i?flowing.murk:flowing.dirt;p.surf.material.color.copy(white).lerp(pondTone[i][k>0?0:1],Math.abs(k))});plume.step(time,Math.min(1,(flowing.escape-1)/.8));
+  foul+=((incident.active?.42:0)-foul)*(1-Math.exp(-dt*2));riverMat.color.copy(riverClean).lerp(riverClear,Math.max(0,-flowing.murk)).lerp(riverDirty,Math.max(foul,(stormT-.7)*1.7,Math.max(0,flowing.murk)**.7));if(!over)spill.material.opacity=foul;
   if(bubbles.visible){
-   gas.forEach(s=>{const f=(s.userData.o+time*.06)%1;s.position.set(s.userData.x+Math.sin(time*.5+s.userData.o*9)*.4,.9+f*4,s.userData.z+f*1.2);const k=.55+f*.4;s.scale.set(k,k*.5,1);s.material.opacity=f<.15?f/.15:1-(f-.15)/.85})}
-  water.step(time,stormT,play.sound);surface.step(dt,time,stormT);
+   gas.forEach(s=>{const f=(s.userData.o+time*.06)%1;s.position.set(s.userData.x+Math.sin(time*.5+s.userData.o*9)*.4,.9+f*4,s.userData.z+f*1.2);const k=.55+f*.4;s.scale.set(k,k*.5,1);s.material.opacity=s.userData.o<flowing.escape?f<.15?f/.15:1-(f-.15)/.85:0})}
+  water.step(time,stormT,play.sound,live2.clock.water);surface.step(dt,time,stormT);
   smoke.forEach(s=>{const f=(s.userData.o+time*.05)%1;s.position.set(-11.4+f*2.5,4.9+f*4,-2.1+f*1.2);s.scale.setScalar(.6+f*2.4);s.material.opacity=.45*(1-f)});
   egrets.forEach(e=>{const c=(time*.4+e.o)%4;e.neck.rotation.z=c<.5?-.9*Math.sin(c/.5*Math.PI):.1*Math.sin(time*2+e.o);e.g.position.y=P3.surf.position.y-.05});
   birds.forEach(b=>{const a=b.a+time*.25;b.g.position.set(-1+Math.cos(a)*b.r,b.h+.3*Math.sin(time+b.a),Math.sin(a)*b.r*.6);b.g.rotation.y=-a;const fl=.6*Math.sin(time*9+b.a*4);b.w1.rotation.z=fl;b.w2.rotation.z=-fl});
-  fish.forEach(f=>{const c=(time*.5+f.userData.o)%5;const healthy=stormT<.7;f.visible=healthy&&c<.7;if(f.visible){f.position.y=.05+Math.sin(c/.7*Math.PI)*.45;f.rotation.z=Math.cos(c/.7*Math.PI)*.9}});
+  fish.forEach(f=>{const c=(time*.5+f.userData.o)%5;const healthy=stormT<.7&&flowing.murk<.55;f.visible=healthy&&c<.7;if(f.visible){f.position.y=.05+Math.sin(c/.7*Math.PI)*.45;f.rotation.z=Math.cos(c/.7*Math.PI)*.9}});
   for(const fn of live)fn(dt,time);
   world.animate(time);const walking=visitor.frame(dt);play.update(dt);works.step(dt,time,visitor,play.sound);lens.step(dt,stormT);
   lift(time);
@@ -763,5 +770,5 @@ async function mount(){
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display='';stopped(panel,'lost','#ponds')});
- if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={day,first,surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={live:live2,riverMat,plume,day,first,surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }

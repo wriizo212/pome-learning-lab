@@ -2,7 +2,7 @@ import {T,calm,finishesInParts} from './game-kit.mjs?v=lab82';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
 import {wind} from './life.mjs?v=lab82';
 import {weather,damp} from './surface.mjs?v=lab70';
-import {liquidClock} from './molecules.mjs?v=lab59';
+import {liquidClock} from './molecules.mjs?v=lab83';
 /*
  Mill Arcade game worlds. Four games have a place of their own, drawn instead of the plant:
  the builder's table, the biogas control desk, the storm pond and the manager's mill. A world is
@@ -13,8 +13,8 @@ import {liquidClock} from './molecules.mjs?v=lab59';
 const WORLDS={
  train:()=>import('./game-train.mjs?v=lab82'),
  biogas:()=>import('./game-desk.mjs?v=lab82'),
- rescue:()=>import('./game-storm.mjs?v=lab82'),
- manager:()=>import('./game-mill.mjs?v=lab82')
+ rescue:()=>import('./game-storm.mjs?v=lab83'),
+ manager:()=>import('./game-mill.mjs?v=lab83')
 };
 export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();

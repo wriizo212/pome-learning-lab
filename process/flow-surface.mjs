@@ -24,7 +24,7 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
  const uniforms={
   weather:{value:new T.Vector3()},clock:time,noiseMap:{value:slopes()},tint:{value:new T.Color(color)},alpha:{value:opacity},
   source:{value:new T.Vector4(...spot)},rows:{value:new T.Vector3(rows[0]??99,rows[1]??99,rows[2]??99)},
-  chop:{value:calm},gloss:{value:rough<.1?1:0}
+  murk:{value:0},chop:{value:calm},gloss:{value:rough<.1?1:0}
  };
  const material=new T.ShaderMaterial({
   uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
@@ -46,7 +46,7 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
    }`,
   fragmentShader:`
    uniform sampler2D noiseMap;
-   uniform vec3 weather;uniform float clock,alpha,chop,gloss;
+   uniform vec3 weather;uniform float clock,alpha,chop,gloss,murk;
    uniform vec4 source;uniform vec3 tint;
    varying vec3 wp;varying vec2 motion;
    void main(){
@@ -81,6 +81,8 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
     float facing=abs(dot(view,n));
     vec3 refl=reflect(-view,n);
     float fresnel=.12+gloss*.08+.68*pow(1.-min(1.,facing),3.);
+    // Dirty water mirrors less of the sky, and its foam is brown.
+    fresnel*=1.-.62*murk;
     float sky=smoothstep(-.08,.48,refl.y+.14*a.b);
     vec3 env=mix(vec3(.035,.085,.07),vec3(.5,.76,.89),sky);
     float gleam=max(dot(refl,normalize(vec3(-.48,.77,.48))),0.);
@@ -95,7 +97,7 @@ export function waterMaterial({color,opacity,calm,rows,spot,rough},time){
     float foam=smoothstep(.59,.83,b.b*.53+a.b*.47+agitation*.25);
     foam*=min(1.,agitation*1.45);
     foam=max(foam,froth*min(1.,motion.x*(1.-.82*weather.z)*.89+motion.y+.38*swirl));
-    rgb=mix(rgb,vec3(.85,.92,.82),foam*.87);
+    rgb=mix(rgb,mix(vec3(.85,.92,.82),vec3(.52,.37,.19),murk),foam*.87);
     rgb=mix(rgb,vec3(.35,.15,.052),.23*weather.z*(1.-raw));
     rgb=(rgb+vec3(.32)*max(impactRing,0.))*(1.-.27*rain-.53*weather.y);
     float cover=min(.96,alpha+.18*fresnel+.34*foam+.2*pow(gleam,32.));

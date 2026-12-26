@@ -1,6 +1,6 @@
 import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,marker,onScreen,clamp,calm,grains,shade} from './game-kit.mjs?v=lab82';
 import {sky,grass,asphalt,texture} from './life.mjs?v=lab82';
-import {river} from './river.mjs?v=lab70';
+import {river} from './river.mjs?v=lab83';
 import {aged} from './surface.mjs?v=lab70';
 import {figure,POSE} from './figures.mjs?v=lab70';
 import {millYard,kampung,shoreline,groves} from './game-land.mjs?v=lab82';

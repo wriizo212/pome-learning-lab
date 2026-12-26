@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {waterMaterial} from './flow-surface.mjs?v=shift41';
+import {waterMaterial} from './flow-surface.mjs?v=lab83';
 
 /*
  Shared chemistry kit: ball-and-stick molecules (CPK colours) and particles that the

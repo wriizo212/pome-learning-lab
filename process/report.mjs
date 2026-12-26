@@ -1,7 +1,7 @@
 import {repair,KEY,steps,units} from './evidence.mjs?v=lab55';
 import {cases,clean,SURE,endings} from './route-cases.mjs?v=lab58';
 import {progress,skills,tasks} from './skills.mjs?v=lab75';
-import {shown,places} from './proof.mjs?v=lab75';
+import {shown,places} from './proof.mjs?v=lab83';
 import {goals,byGoal} from './align.mjs?v=lab75';
 /*
  The learner's report: what was tried, what was found, in which unit, and what the

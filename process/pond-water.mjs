@@ -234,9 +234,9 @@ export function pondWater({scene,kit,ponds,trapTop,flow:{clock,rain,current},hi,
  const count=hi?252:126,drop=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0xd9f9ee,roughness:.16}),count);
  const tmp=new T.Object3D();drop.frustumCulled=false;scene.add(drop);
  const jets=Array.from({length:count},(_,i)=>[i*.618034%1,i*.32471%1,i*.76312%1]);
- let beat=0,trimUntil=0;
- function step(t,storm,sound){
-  clock.value=t;rain.value=storm;
+ let beat=0,trimUntil=0,now=0;
+ function step(t,storm,sound,wt=t){
+  clock.value=wt;now=t;rain.value=storm;
   for(let j=0;j<3;j++){
    const [x,z]=transfers[j];
    jetTransform.position.set(x+.05,.762,z);
@@ -247,7 +247,7 @@ export function pondWater({scene,kit,ponds,trapTop,flow:{clock,rain,current},hi,
   aerators.forEach(({g,rot},i)=>{rot.rotation.x=-t*(4.3+i*.22);g.position.y=ponds[2].surf.position.y+.01+.009*Math.sin(t*3+i);g.rotation.z=.018*Math.sin(t*2+i)});
   if(t>beat){const a=aerators[Math.floor(t*3)%2].g.position;sound.at('paddle',a.x,a.z,3.2);beat=t+.32}
   for(let i=0;i<count;i++){
-   const [a,b,c]=jets[i],f=(t*(1.45+b*.7)+a)%1;
+   const [a,b,c]=jets[i],f=((i%3?t:wt)*(1.45+b*.7)+a)%1;
    if(i%3){
     const p=aerators[i%2].g.position;
     tmp.position.set(p.x+(i%4<2?1:-1)*(.14+.22*b)+(b-.5)*.18*f,p.y+.04+(1.03+c*.76)*f*(1-f),p.z+.14+(.29+.42*c)*f);
@@ -263,5 +263,5 @@ export function pondWater({scene,kit,ponds,trapTop,flow:{clock,rain,current},hi,
   }
   drop.instanceMatrix.needsUpdate=true
  }
- return {step,aerators,trim(){trimUntil=clock.value+14}}
+ return {step,aerators,trim(){trimUntil=now+14}}
 }

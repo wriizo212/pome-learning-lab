@@ -53,6 +53,7 @@ export const activities=[
   'H₂S eats away metal, so the gas is cleaned first.|H₂S mengakis logam, jadi gas dibersihkan dahulu.'),
  {id:'arena',goal:'systems',place:'arcade',name:'Quiz Arena|Arena Kuiz',ask:'Ten questions. The score is the answers that were right first time.|Sepuluh soalan. Skor ialah jawapan yang betul pada cubaan pertama.'},
  {id:'versus',goal:'choose',place:'plant',name:'Compare two systems|Banding dua sistem',ask:'Five predictions: gas, land, time, rain and cost.|Lima ramalan: gas, tanah, masa, hujan dan kos.'},
+ {id:'live',goal:'systems',place:'design',name:'Predict, then look|Ramal, kemudian lihat',ask:'Three predictions. The slider moves and the 3D picture answers.|Tiga ramalan. Gelangsar bergerak dan gambar 3D menjawab.'},
  {id:'runs',goal:'choose',place:'design',name:'Save three runs|Simpan tiga larian',check:{q:'You change the flow and the COD together, and the result changes. What can you say?|Anda menukar aliran dan COD serentak, lalu keputusannya berubah. Apakah yang boleh anda kata?',
   a:[['I cannot tell which change caused it|Saya tidak tahu perubahan mana puncanya'],['The COD caused it|COD ialah puncanya','It could be, but the flow changed too.|Mungkin, tetapi aliran juga berubah.'],['The flow caused it|Aliran ialah puncanya','It could be, but the COD changed too.|Mungkin, tetapi COD juga berubah.']],
   why:'Change one thing at a time. Then the cause is clear.|Ubah satu perkara pada satu masa. Barulah puncanya jelas.'}},

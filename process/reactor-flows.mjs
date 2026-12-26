@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock} from './molecules.mjs?v=lab59';
+import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock} from './molecules.mjs?v=lab83';
 
 /*
  Molecular process layer for the UASB + aerobic cutaway (index.html simulator).
@@ -14,7 +14,7 @@ import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidCl
   drying    water drains through sand and gravel to the underdrain or evaporates.
   outlet    clear water spirals to the draw-off strainer while the last flocs settle.
 */
-export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,teal,cement,world,isCut,tier={molecules:1,detail:1}}){
+export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,teal,cement,world,isCut,tier={molecules:1,detail:1},live=null}){
  // Thin entire reaction paths by a repeatable slot number. Filtering by
  // output order made unrelated particles flicker when a reaction changed species.
  const C=chemistry(scene,{},1.3,{detail:tier.detail});
@@ -96,22 +96,38 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
  const flocPos=Array.from({length:16},()=>[0,0,0]);
  let last=0,hd=false;const micro=seeds(150,4,97);
 
+
+ /* ---- the sliders: colour of the liquids and how much waste is in them ---- */
+ const usual=new T.Color(),paint=(to,base,dirty,clean,k)=>to.lerpColors(usual.set(base),mixTo.set(k>0?dirty:clean),Math.abs(k)),mixTo=new T.Color();
+ let shownDirt=9,shownMurk=9;
+ function colours({dirt,murk}){
+  if(Math.abs(dirt-shownDirt)<.004&&Math.abs(murk-shownMurk)<.004)return;shownDirt=dirt;shownMurk=murk;
+  const tint=i=>surfaces[i].mat.uniforms.tint.value,body=i=>volumes[i].material.color;
+  paint(tint(0),0x7b5a33,0x2f1a0c,0xa8895c,dirt);paint(body(0),0x6d4b28,0x28150a,0x9a7c52,dirt);
+  paint(tint(1),0x4c4a30,0x33230f,0x6c7450,dirt);paint(body(1),0x4a4a2e,0x2f1f0f,0x6a7350,dirt);
+  paint(tint(2),0x7c8c5c,0x5c3d17,0x86ab86,dirt);paint(body(4),0x6e7f50,0x503512,0x7aa07c,dirt);
+  paint(tint(3),0x6fb6ab,0x6a4a1c,0x7fd3d6,murk);paint(body(5),0x78c0b5,0x6a4a1c,0x8ad8da,murk);
+  // Dirty water also hides more: it lets less light through.
+  thick=[dirt,dirt,dirt,murk].map(k=>Math.max(0,k));surfaces.forEach((s,i)=>{s.mat.uniforms.murk.value=thick[i]});[[0,0],[1,1],[4,2],[5,3]].forEach(([v,s])=>{const m=volumes[v].material;m.userData.o??=m.opacity;m.opacity=m.userData.o+(.62-m.userData.o)*thick[s]*.8})
+ }
+ let thick=[0,0,0,0];
  function update(t,occluded=false){
+  const now=live?.now||{dirt:0,murk:0,engine:1},tw=live?live.clock.water:t,tg=live?live.clock.gas:t,few=1+.6*Math.min(0,now.dirt),raw=.62-.22*now.dirt;colours(now);
   const dt=Math.max(0,Math.min(.1,t-last));last=t;const cut=isCut();liquidClock.value=t;
-  for(const s of surfaces){s.update(t);s.mat.opacity=cut?s.base*.55:s.base}for(const m of volumes)m.visible=cut;if(opened){surfaces[1].mesh.visible=false;for(const k of [1,2,3])volumes[k].visible=false}else surfaces[1].mesh.visible=true;
-  rockers.forEach((r,j)=>{r.position.y=.84+.012*Math.max(0,Math.sin(t*14+j*1.57))});
+  surfaces.forEach((s,i)=>{s.update(t);const o=cut?s.base*.55:s.base;s.mat.opacity=o+(.93-o)*thick[i]*(i===1?.35:.8)});for(const m of volumes)m.visible=cut;if(opened){surfaces[1].mesh.visible=false;for(const k of [1,2,3])volumes[k].visible=false}else surfaces[1].mesh.visible=true;
+  rockers.forEach((r,j)=>{r.position.y=.84+.012*Math.max(0,Math.sin(tg*14+j*1.57))});
   slot=0;C.begin();
 
   if(!occluded){
   /* INLET: raw POME (~80 °C) from the mill */
   for(const row of S.inW){if(!visible())continue;const [,,,d,e,k]=row;
-   const f=(d+t*.07)%1;
+   const f=(d+tw*.07)%1;
    lerpPath(inletPaths.get(row),f,v);
-   const kind=k<.62?'h2o':k<.9?'cod':'nh4';
+   const kind=k<raw?'h2o':k<.9?'cod':'nh4';
    C.put(kind,v[0]+.03*Math.sin(t*2+e*6),v[1]+.02*Math.sin(t*3+e*9),v[2],kind==='cod'?.034:.04,t*(.6+e)+e*9);
   }
-  for(const [a,b,c] of S.pour){if(!visible())continue;const f=(a+t*.9)%1;C.put(b<.7?'h2o':'cod',-5.45+(c-.5)*.05,1.03-f*.14,1.45+(b-.5)*.05,.036*(1-f*.4),t*3+c*5)}
-  for(const [a,b,c,d] of S.inO){if(!visible())continue;const f=(d+t*.025)%1;C.put('oil',-5.4+f*1.75,.9+.008*Math.sin(t*2+a*9),1.15+.5*b,.028+.022*c)}
+  for(const [a,b,c] of S.pour){if(!visible())continue;const f=(a+tw*.9)%1;C.put(b<raw+.08?'h2o':'cod',-5.45+(c-.5)*.05,1.03-f*.14,1.45+(b-.5)*.05,.036*(1-f*.4),t*3+c*5)}
+  for(const [a,b,c,d] of S.inO){if(!visible())continue;const f=(d+tw*.025)%1;C.put('oil',-5.4+f*1.75,.9+.008*Math.sin(t*2+a*9),1.15+.5*b,.028+.022*c)}
   for(const [a,b,c,d] of S.steam){if(!visible())continue;const f=(d+t*.12)%1,s=(.05+.15*f)*(1-smooth(band(f,.72,1)));C.put('steam',-5.5+a*2+.15*f,.95+f*.95,.2+b*1.5,s,c*3)}
   }
   const op=world.activity(0),raking=op&&!world.roles?.[0]?.hold&&op.job==='rake'&&((op.τ%2.6)/2.6)>.45;
@@ -133,7 +149,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
   /* UASB: hydrolysis → acidogenesis → methanogenesis */
   if(!opened){
   for(let i=0;i<S.uOrg.length;i++){if(!visible())continue;
-   const [s0,s1,s2,s3,s4,s5,s6,s7,s8]=S.uOrg[i],f=(s0+t/10)%1;
+   if(i>=S.uOrg.length*few)continue;const [s0,s1,s2,s3,s4,s5,s6,s7,s8]=S.uOrg[i],f=(s0+tw/10)%1;
    const a=s1*6.283,r=Math.sqrt(s2)*1.0,bx=x+r*Math.cos(a),bz=r*Math.sin(a),by=.62+.32*s3;
    const jig=.025*Math.sin(t*5+s4*20);
    if(f<.22){const k=smooth(f/.22);C.put('cod',bx+jig,.45+(by-.45)*k,bz,.034,t*1.2+s5*9)}
@@ -154,7 +170,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
    }
   }
   for(let i=0;i<S.uW.length;i++){if(!visible())continue;
-   const [s0,s1,s2,s3,s4]=S.uW[i],f=(s0+t/16)%1,a=s1*6.283+f*1.5,r=Math.sqrt(s2)*1.05;
+   const [s0,s1,s2,s3,s4]=S.uW[i],f=(s0+tw/16)%1,a=s1*6.283+f*1.5,r=Math.sqrt(s2)*1.05;
    let px,py,pz;
    if(f<.85){px=x+r*Math.cos(a);pz=r*Math.sin(a);py=.45+2.85*(f/.85)}
    else{const k=smooth(band(f,.85,1));px=x+r*Math.cos(a)+(x+1.17-(x+r*Math.cos(a)))*k;pz=r*Math.sin(a)*(1-k);py=3.3+.05*k}
@@ -189,7 +205,7 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
    C.put('o2',sx+(tx-sx)*k,.66+.18*Math.sin(f*3.14)+.05*s3,row+(tz-row)*k,.024*(1-smooth(band(f,.8,1))),t*2+s3*9);
   }
   for(let i=0;i<S.aOrg.length;i++){if(!visible())continue;
-   const [s0,s1,s2,s3]=S.aOrg[i],f=(s0+t/9)%1,fl=flocPos[i%16];
+   if(i>=S.aOrg.length*few)continue;const [s0,s1,s2,s3]=S.aOrg[i],f=(s0+tw/9)%1,fl=flocPos[i%16];
    const entryX=.8+(s1-.5)*.08,entryZ=(s2-.5)*.08;
    if(f<.4){let px,py,pz;if(f<.08){const k=f/.08;px=entryX;py=1.12-.25*k;pz=entryZ}else{const k=smooth(band(f,.08,.4));px=entryX+(fl[0]-entryX)*k;py=.87+(fl[1]-.87)*k;pz=entryZ+(fl[2]-entryZ)*k}
     C.put('cod',px,py,pz,.032,t*1.5+s3*9)}
@@ -208,11 +224,11 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
   }
 
   /* BIOGAS ENGINE: combustion and electricity */
-  for(let i=0;i<S.exh.length;i++){if(!visible())continue;const [s0,s1,s2]=S.exh[i],f=(s0+t/3)%1;
+  for(let i=0;i<S.exh.length;i++){if(!visible()||(i+.5)/S.exh.length>now.engine*1.02)continue;const [s0,s1,s2]=S.exh[i],f=(s0+tg/3)%1;
    C.put(i%3===0?'co2':'h2o',-1.05+.35*f+(s1-.5)*.08,1.88+.8*f,-2.45+(s2-.5)*.1+.1*f,.032*(1-smooth(band(f,.7,1))),t*2+s1*9);
    if(i%2===0)C.put('steam',-1.05+.3*f,1.9+.7*f,-2.45,(.03+.09*f)*(1-f),s2*9)}
-  for(const [s0,s1,s2] of S.air){if(!visible())continue;const f=(s0+t/3)%1,k=smooth(f);C.put('o2',-2.05+.5*k,.72+(s1-.5)*.25*(1-k),-1.95+(s2-.5)*.3*(1-k),.026*(1-band(f,.9,1)),t*2+s1*9)}
-  for(const [s0] of S.spark){if(!visible())continue;lerpPath(cable,(s0+t*.55)%1,v);C.put('spark',v[0],v[1]+.02,v[2],.022,t*6+s0*9)}
+  for(const [s0,s1,s2] of S.air){if(!visible()||now.engine<.06)continue;const f=(s0+tg/3)%1,k=smooth(f);C.put('o2',-2.05+.5*k,.72+(s1-.5)*.25*(1-k),-1.95+(s2-.5)*.3*(1-k),.026*(1-band(f,.9,1)),t*2+s1*9)}
+  for(const [s0] of S.spark){if(!visible()||now.engine<.06)continue;lerpPath(cable,(s0+tg*.55)%1,v);C.put('spark',v[0],v[1]+.02,v[2],.022,t*6+s0*9)}
 
   /* DRYING BED: drainage through sand and gravel, evaporation */
   for(const [s0,s1,s2] of S.dDrain){if(!visible())continue;
@@ -225,11 +241,11 @@ export function reactorProcess(scene,{bare=true,plain=true,x,steel,brass,dark,te
 
   /* OUTLET: clear water to the strainer, last flocs settle */
   for(let i=0;i<S.oW.length;i++){if(!visible())continue;
-   const [s0,s1,s2]=S.oW[i],f=(s0+t/10)%1;let px,py,pz;
+   const [s0,s1,s2]=S.oW[i],f=(s0+tw/10)%1;let px,py,pz;
    if(f<.15){const k=smooth(f/.15),th=s1*6.283;px=4.49+(.25+.55*Math.cos(th))*k;py=1.1-.1*k;pz=.5+(.2+.55*Math.sin(th))*k}
    else if(f<.8){const k=band(f,.15,.8),th=s1*6.283+k*5,r=.55*(1-smooth(k));px=4.74+r*Math.cos(th);pz=.7+r*Math.sin(th);py=1.0-.45*k}
    else{const k=band(f,.8,1);px=4.74;pz=.7;py=.55-.13*k}
-   const kind=i%11===0?'no3':i%17===0?'cod':'h2o';
+   const kind=i%11===0?'no3':i%17===0||(i*.618034)%1<now.murk*.4?'cod':'h2o';
    C.put(kind,px,py,pz,(kind==='cod'?.028:.034)*(f>.8?1-band(f,.9,1):1),t*1.2+s2*9);
   }
   for(const [s0,s1,s2] of S.oF){if(!visible())continue;const f=(s0+t/14)%1,a=s1*6.283,r=.25+.35*s2;C.put('floc',4.74+r*Math.cos(a),1.0-.72*smooth(f),.7+r*Math.sin(a),.035,t*.3+s1*9)}

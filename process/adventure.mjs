@@ -1,13 +1,13 @@
-import {keep} from './proof-card.mjs?v=lab75';
+import {keep} from './proof-card.mjs?v=lab83';
 import {tab} from './learner.mjs?v=lab75';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab82';
-import {skiff} from './skiff.mjs?v=lab82';
+import {skiff} from './skiff.mjs?v=lab83';
 import {pilotConsole} from './pilot.mjs?v=lab60';
 import {route,samples,tests,launch,extraLines,recorded,recapStop} from './voyage.mjs?v=lab57';
 import {points,atoms,legs,startOf,most,MicroLog} from './micro.mjs?v=lab57';
-import {microView} from './micro-view.mjs?v=lab59';
+import {microView} from './micro-view.mjs?v=lab83';
 import {LostWatch,Reaction,moodFor} from './mira-guide.mjs?v=lab57';
 
 const clamp=T.MathUtils.clamp;
