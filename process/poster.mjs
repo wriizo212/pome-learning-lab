@@ -63,7 +63,7 @@ function stepBody(step){
   <ol class="brief-flow">${STAGES.map(s=>`<li><button data-stage-n="${s.n}" aria-pressed="false"><span class="num">${s.n}</span><span class="ico">${s.icon}</span><b>${esc(s.title)}</b><small>${esc(s.out)}</small></button></li>`).join('')}</ol>
   <div class="brief-detail" aria-live="polite" hidden></div>
   <div class="brief-loop"><span>🌴 Palms</span><i>→</i><span>🏭 Mill</span><i>→</i><span>💧 POME</span><i>→</i><span>♻️ Recovery</span><i>→</i><span>🌱 back to the palms</span></div>
-  <p class="brief-note">Why it matters: less greenhouse gas, less river water used, energy and fertiliser from waste. A 60 t/h mill could avoid about 45,000–52,000 t CO₂e a year*.</p>`;
+  <p class="brief-note">Why it matters: less greenhouse gas, less river water used, energy and fertiliser from waste. With open ponds, a 60 t/h mill may release about 37,000–52,000 t CO₂e a year*.</p>`;
  return `<h3 class="brief-h">Your mission</h3>
   <p class="brief-lead">Do these five tasks in order. Each button takes you to the right place.</p>
   <ol class="brief-mission">${MISSION.map(([id,t,h],k)=>`<li class="${S.focus[id]?'done':''}"><span class="tick">${S.focus[id]?'✔':k+1}</span><div><b>${esc(t)}</b><small>${esc(h)}</small></div><button data-focus="${id}">${S.focus[id]?'Again':'Go'} →</button></li>`).join('')}</ol>`;
@@ -77,7 +77,7 @@ function render(){
   <nav class="brief-steps" aria-label="Briefing steps">${STEPS.map(([n,t],i)=>`<button data-step="${i}" aria-current="${i===S.step?'step':'false'}" class="${i<S.step?'past':''}"><span>${n}</span>${esc(t)}</button>`).join('')}</nav>
   <div class="brief-body">${stepBody(S.step)}</div>
   <div class="brief-nav"><button data-go="-1" ${S.step===0?'disabled':''}>← Back</button><span>Step ${S.step+1} of 4</span>${S.step<3?`<button class="primary" data-go="1">Next: ${esc(STEPS[S.step+1][1])} →</button>`:`<button class="primary" data-fold>Start the simulator ↓</button>`}</div>
-  <p class="brief-src">* From the group's Part A poster; check the source before using it as evidence.</p>`}`;
+  <p class="brief-src">* Sources are in the Learning guide, For teachers: Where the numbers come from.</p>`}`;
  const banner=$('prediction-recall');if(banner)banner.textContent=S.prediction?`Earlier you predicted: “${PRED[S.prediction]}”. Has the evidence changed your mind? Say why in your answer.`:'';
 }
 section.addEventListener('click',e=>{

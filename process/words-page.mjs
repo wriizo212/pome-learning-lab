@@ -28,7 +28,7 @@ const rows=[
 ["Water polishing","Penggilapan air"],
 ["Sludge recovery","Pemulihan enap cemar"],
 ["Water outlet","Saluran keluar air"],
-["POME Lab · SBV60104 Environmental Technology · Educational prototype based on the group’s Part A · Generated with AI assistance; group verification required.","POME Lab · SBV60104 Teknologi Alam Sekitar · Prototaip pendidikan berdasarkan Part A kumpulan · Dijana dengan bantuan AI; perlu disahkan oleh kumpulan."],
+["POME Lab · SBV60104 Environmental Technology · Educational prototype based on the group’s Part A · Made with AI assistance. See the Learning guide, For teachers. The group must verify it.","POME Lab · SBV60104 Teknologi Alam Sekitar · Prototaip pendidikan berdasarkan Part A kumpulan · Dibuat dengan bantuan AI. Lihat Panduan pembelajaran, Untuk guru. Kumpulan perlu mengesahkannya."],
 ["* Illustrative: about 3.5 kWh of electricity per m³ of methane in a gas engine.","* Contoh: kira-kira 3.5 kWh elektrik bagi setiap m³ metana dalam enjin gas."],
 ["Isometric treatment plant with selectable pretreatment, digester, polishing, energy and sludge stages","Loji rawatan isometrik dengan peringkat prarawatan, pencerna, penggilapan, tenaga dan enap cemar yang boleh dipilih"],
 ["Conceptual teaching scenarios based on the three treatment pathways in the SBV60104 group case. Review the","Senario pengajaran konsep berdasarkan tiga laluan rawatan dalam kes kumpulan SBV60104. Lihat"],

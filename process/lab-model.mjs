@@ -2,7 +2,7 @@ import {whole,inParts} from './build-steps.mjs?v=lab72';
 import recordsMesh from './records-mesh.mjs?v=lab49';
 import lightMesh from './light-mesh.mjs?v=lab49';
 import {housing} from './light-model.mjs?v=lab60';
-import {receptionModel} from './reception-model.mjs?v=lab60';
+import {receptionModel} from './reception-model.mjs?v=lab76';
 import * as T from './three.module.min.js';
 import {put,repaint,word} from './board.mjs?v=lab60';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';

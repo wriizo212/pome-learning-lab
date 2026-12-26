@@ -35,7 +35,7 @@ export const parts={
   say:'Learners advise a mill manager. They give two reasons, one problem that remains and one condition. More than one choice can be right.|Pelajar menasihati pengurus kilang. Mereka memberi dua sebab, satu masalah yang masih ada dan satu syarat. Lebih daripada satu pilihan boleh diterima.',
   show:'Choose a pathway and point to the prediction above it.|Pilih satu laluan dan tunjuk ramalan di atasnya.'},
  close:{title:'Summary and limits|Rumusan dan had',rubric:5,
-  say:'We chose a 3D model because learners cannot look inside a working tank. All values are invented for class. The model cannot prove that learning improved. That needs a trial with real students.|Kami memilih model 3D kerana pelajar tidak dapat melihat bahagian dalam tangki yang sedang beroperasi. Semua nilai direka untuk kelas. Model ini tidak membuktikan pembelajaran meningkat. Itu memerlukan percubaan dengan murid sebenar.',
+  say:'We chose a 3D model because learners cannot look inside a working tank. The lab values are invented for class. The other figures have their sources in the teacher’s guide. The model cannot prove that learning improved. That needs a trial with real students.|Kami memilih model 3D kerana pelajar tidak dapat melihat bahagian dalam tangki yang sedang beroperasi. Nilai makmal direka untuk kelas. Angka lain mempunyai sumber dalam panduan guru. Model ini tidak membuktikan pembelajaran meningkat. Itu memerlukan percubaan dengan murid sebenar.',
   show:'Read the summary, then invite questions.|Baca rumusan, kemudian jemput soalan.'}
 };
 export const plans={

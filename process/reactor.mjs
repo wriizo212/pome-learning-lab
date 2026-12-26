@@ -1,7 +1,7 @@
 import {stopped} from './keep.mjs?v=lab75';
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab75';
-import {labModelInSteps} from './lab-model.mjs?v=lab72';
+import {laboratory} from './laboratory.mjs?v=lab76';
+import {labModelInSteps} from './lab-model.mjs?v=lab76';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
 import {fieldShift} from './field-shift.mjs?v=lab75';
 import {createAdventure} from './adventure.mjs?v=lab75';
@@ -53,7 +53,9 @@ view.innerHTML='<div class="reactor-frame"><canvas tabindex="0" aria-label="UASB
 diagram.before(view);
 const canvas=view.querySelector('canvas'), select=view.querySelector('select'), toggle=view.querySelector('[data-command=section]'), motion=view.querySelector('[data-command=motion]');
 const units=[...diagram.querySelectorAll('[data-stage]')];
-units.forEach((u,i)=>select.add(new Option(u.getAttribute('aria-label'),i)));
+// English names: the page may already be in Malay, and i18n.mjs needs the English to change back.
+const unitNames=['Pretreatment','Anaerobic treatment','Aerobic polishing','Biogas energy','Sludge management','Water destination'];
+units.forEach((u,i)=>select.add(new Option(unitNames[u.dataset.stage]??u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove()}
 // The reactor itself is a Blender model. It downloads while the rest is built; without it the

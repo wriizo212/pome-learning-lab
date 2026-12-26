@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {housing} from './light-model.mjs?v=lab60';
+import {repaint} from './board.mjs?v=lab60';
 
 export const keyX=[.103,.184],paperX=[-.242,-.05],base=.598,keyTop=.157;
 const accent=['#96e5ed','#ffd390'];
@@ -15,12 +16,15 @@ export function reportPrinter(desk,mats,finish,texture,panel,print,parts){
   print(c,'TWIN   •   QC  02',24,83,24,'#9ee9c5',700,'monospace')
  });
  panel(root,.144,.076,.146,.137,.042,brand,0);
+ let shown=['',''];
  function show(label,value){
+  shown=[label,value];
   const c=display.image.getContext('2d',{willReadFrequently:true});
   c.fillStyle='#061e25';c.fillRect(0,0,768,112);
   print(c,label,16,71,48,'#90ecdb',700,'monospace');
   c.textAlign='right';print(c,value,748,73,55,'#e1ffa8',700,'monospace');c.textAlign='left';display.needsUpdate=true
  }
+ repaint(display,()=>show(...shown)); // the display follows a change of language too
  const length=.204,radius=.012;
  for(let i=0;i<2;i++){
   const key=new T.Group(),roll=new T.Group();root.add(key,roll);

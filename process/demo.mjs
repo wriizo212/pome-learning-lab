@@ -1,7 +1,9 @@
 import {pick} from './words.mjs?v=lab55';
 import {demo,store,DEMO} from './learner.mjs?v=lab75';
 import {evidenceBook} from './evidence.mjs?v=lab55';
-import {parts,plans,lengths,lesson,links,outcome,pairs} from './demo-plan.mjs?v=lab59';
+import {parts,plans,lengths,lesson,links,outcome,pairs} from './demo-plan.mjs?v=lab76';
+import {checkPanel,cueCard,backup,pictureFor,showPicture,closePicture,webgl} from './demo-ready.mjs?v=lab76';
+import {printPage} from './print.mjs?v=lab76';
 
 /*
  The lecturer demonstration. A bar at the top gives the talking notes, the time and one
@@ -23,6 +25,9 @@ export function chooseDemo(from){
  const head=el('header');head.append(el('h2',pick('Lecturer demonstration|Demo untuk pensyarah')),act(pick('Close|Tutup'),()=>dlg.close(),'shut'));
  dlg.replaceChildren(head,el('p',pick('Choose a length. The bar shows what to say, what to click and the time left.|Pilih tempoh. Bar di atas menunjukkan apa yang perlu disebut, apa yang perlu diklik dan baki masa.')),row,
   el('p',pick('The assignment asks for 5 to 8 minutes. A demo uses example work and never changes saved progress or scores.|Tugasan meminta 5 hingga 8 minit. Demo menggunakan kerja contoh dan tidak mengubah kemajuan atau markah yang disimpan.'),'demo-note'));
+ const cards=el('div',null,'demo-cards');cards.append(el('span',pick('Print a cue card:|Cetak kad demo:')));for(const n of lengths)cards.append(act(pick(`${n} minutes|${n} minit`),()=>printPage(cueCard(n)),'print'+n));
+ const help=el('details',null,'demo-help'),dl=el('dl');help.append(el('summary',pick('If something goes wrong|Jika ada masalah')));for(const [a,b] of backup)dl.append(el('dt',pick(a)),el('dd',pick(b)));help.append(dl);
+ const ready=checkPanel();ready.append(cards,help);dlg.append(ready);
  dlg.showModal()
 }
 
@@ -58,8 +63,9 @@ function begin(){
   head.querySelector('[data-demo=back]').disabled=!S.at;head.querySelector('[data-demo=next],[data-demo=again]').className='primary';
   const notes=el('div',null,'demo-notes');notes.hidden=!S.notes;
   const say=el('p');say.append(el('b',pick('Say|Sebut')),pick(p.say));const show=el('p');show.append(el('b',pick('Do|Buat')),pick(p.show));notes.append(say,show);
+  const still=pictureFor[plan[S.at][0]]&&act(pick('Backup picture|Gambar sandaran'),()=>showPicture(plan[S.at][0]),'picture');
   const tools=el('div',null,'demo-tools'),n=act(S.notes?pick('Hide notes|Sembunyi nota'):pick('Show notes|Papar nota'),()=>{S.notes=!S.notes;keep();draw();bar.querySelector('[data-demo=notes]').focus({preventScroll:true})},'notes');n.setAttribute('aria-expanded',String(S.notes));
-  tools.append(el('strong',`${S.at+1}. ${pick(p.title)}`),act(pick('Show this place again|Papar tempat ini semula'),()=>open(),'open'),n);
+  tools.append(el('strong',`${S.at+1}. ${pick(p.title)}`),act(pick('Show this place again|Papar tempat ini semula'),()=>open(),'open'),...(still?[still]:[]),n);
   bar.replaceChildren(head,tools,notes);if(p.pair&&S.notes)bar.append(table());bar.setAttribute('role','region');bar.setAttribute('aria-label',pick('Lecturer demonstration|Demo untuk pensyarah'));tell()
  }
  function tell(){
@@ -75,10 +81,11 @@ function begin(){
  const q=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
  const until=async(f,ms=40000)=>{const t=performance.now();while(performance.now()-t<ms){const v=f();if(v)return v;await wait(80)}return null};
  const view=kind=>q(kind==='ponds'?'.ponds-view:not([hidden])':'.reactor-view:not(.ponds-view):not([hidden])');
- let job=0;
+ let job=0,able;
+ const can=()=>able??=!!webgl();
  // Leave whatever is open, the same way a person would.
  function tidy(){
-  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  closePicture();for(const d of document.querySelectorAll('dialog[open]'))d.close();
   for(const v of document.querySelectorAll('.reactor-view')){
    v.querySelector('.handover:not([hidden]) .ho-close')?.click();
    for(const s of ['.stage-tour','.route-case','.recovery-trail','.pond-clues'])v.querySelector(`${s}:not([hidden]) [data-close]`)?.click();
@@ -86,8 +93,11 @@ function begin(){
  }
  const put=e=>{if(!e)return;const top=e.getBoundingClientRect().top+scrollY-bar.offsetHeight-10;window.scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
  async function model(kind,option,mine){
+  if(!can()){showPicture(plan[S.at][0],true);return null}
   window.tab?.('studio');if(!q(`[data-option="${option}"]`)?.classList.contains('active'))q(`[data-option="${option}"]`)?.click();
   try{await window.pomeLoad3D?.(kind==='ponds'?'ponds':'reactor')}catch{}
+  // loader3d.mjs puts this note on the page when a view could not be built.
+  if(mine===job&&!view(kind)&&q('.g3-stop')){showPicture(plan[S.at][0],true);return null}
   const v=await until(()=>mine===job?view(kind)&&!view(kind).hasAttribute('aria-busy')&&view(kind).querySelector('.reactor-controls [data-skills]')&&view(kind):view(kind)||true);
   if(mine!==job||v===true)return null;v?.querySelector('.tips3d button')?.click();return v
  }

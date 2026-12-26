@@ -25,7 +25,7 @@ If the picture is slow on a laptop with two graphics chips, open Windows **Setti
 
 - **Kali pertama:** ikut empat langkah: masalah, ramalan, makmal, keputusan. **Buka semua alat** memaparkan laman penuh. **Laluan mudah** membuka langkah itu semula.
 - **Mengajar:** tekan **Mula pelajaran 40 minit**.
-- **Demonstrasi:** tekan **Demo pensyarah** dan pilih 5, 8 atau 10 minit. Kerja dalam demo tidak disimpan kepada pelajar.
+- **Demonstrasi:** tekan **Demo pensyarah** dan pilih 5, 8 atau 10 minit. Kerja dalam demo tidak disimpan kepada pelajar. Tekan **Semak komputer ini** sebelum membentang, dan cetak kad demo dari tempat yang sama.
 - **Rekod:** tekan **Rekod pembelajaran**, kemudian cetak atau simpan sebagai PDF.
 - **Tanpa internet:** buka laman sekali dengan internet. Tekan **Apa yang berfungsi tanpa internet** untuk menyemak.
 

@@ -16,6 +16,8 @@ async function look(){
  for(const n of app){const r=await (await caches.open(n)).match(new URL('../__files.json',import.meta.url));if(r)state.app.have=Math.max(state.app.have,Object.keys(await r.json()).length)}
  const has=new Set(names.includes(plan.cache)?(await (await caches.open(plan.cache)).keys()).map(r=>new URL(r.url).pathname):[]);
  for(const k of ['voices','hands'])state[k]={all:plan[k].files.length,left:plan[k].files.filter(f=>!has.has(new URL('../'+f,import.meta.url).pathname))},state[k].have=state[k].all-state[k].left.length}
+/** What is saved here now, for the check before a presentation. */
+export async function savedNow(){await look();return state}
 async function save(kind){
  const mine=run={kind,stop:false,note:''},cache=await caches.open(plan.cache),list=[...state[kind].left];let i=0,bad=0;draw();
  await Promise.all(Array.from({length:4},async()=>{while(i<list.length&&!mine.stop){const url=new URL('../'+list[i++],import.meta.url).href;

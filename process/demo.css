@@ -65,3 +65,14 @@ footer .pwa-what{display:block}
 @media (max-width:480px){.pwa-banner{width:calc(100vw - 24px);justify-content:space-between}}
 @media (max-width:480px){.off-rows section{grid-template-columns:1fr}.off-rows button{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
 body>.pwa-banner{pointer-events:none}body>.pwa-banner button{pointer-events:auto;min-height:44px;padding:6px 16px}
+
+/* Ready to present: the check, the cue card, the plan for problems and the backup pictures */
+.demo-check{margin-top:18px;border-top:1px solid #2f5246;padding-top:14px}.demo-check h3{margin:0 0 8px;font-size:18px}
+.demo-check ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.demo-check li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:9px 12px;border-radius:10px;background:#16362f}.demo-check li small{grid-column:1/-1;font-size:14px;line-height:1.45;color:#cfe0d6}
+.demo-check li span{font-variant-numeric:tabular-nums;color:#cfe0d6;font-size:14px}.demo-check li.ok b{color:var(--lime)}.demo-check li.warn{background:#3a2d17}.demo-check li.warn b{color:#ffd39b}
+.demo-warn,.demo-good{margin:12px 0 0;font-weight:700}.demo-warn{color:#ffd39b}
+.demo-cards{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.demo-cards button{padding:8px 14px}
+.demo-help{margin-top:12px}.demo-help summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.demo-picture{width:min(1180px,calc(100vw - 24px));max-height:94dvh}.demo-picture img{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;border-radius:12px;background:#0b1c18}.demo-picture li{font-size:18px;line-height:1.5}.demo-picture ul{margin:12px 0 0;padding-left:22px}
+@media print{.print-sheet .cue td:first-child{width:11%;white-space:nowrap}.print-sheet .cue td:nth-child(2){width:17%}.print-sheet .cue td:nth-child(4){width:27%}.print-sheet .cue-help td:first-child{width:27%}.print-sheet .cue-list{list-style:none;padding:0}}

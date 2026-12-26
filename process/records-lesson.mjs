@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab42';
-import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab60';
+import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab76';
 import {recordCase,recordCSV,prompts,pressPose} from './records-state.mjs?v=lab49';
 
 const over=[0,.04,0];

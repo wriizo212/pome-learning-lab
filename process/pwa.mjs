@@ -34,7 +34,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 }
 // Good news that needs no answer: a line in the footer, so it never covers what a learner is reading.
 function readyNote(){const p=document.createElement('p');p.className='pwa-ready';p.setAttribute('role','status');p.dataset.noi18n='';const say=()=>p.textContent='✓ '+T('Ready to use without internet','Sedia digunakan tanpa internet');say();addEventListener('pome-lang',say);const what=document.querySelector('.pwa-what');if(what)what.before(p);else (document.querySelector('footer')||document.querySelector('main')||document.body).append(p)}
-function details(){return [T('Details','Butiran'),()=>import('./offline.mjs?v=lab59').then(m=>m.openOffline())]}
+function details(){return [T('Details','Butiran'),()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline())]}
 restore();
 // Install button where the browser supports it.
 let deferred=null;

@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab76, 26 December
+- Ready to present: the lecturer demo checks this computer (saved files, graphics, charger, backup pictures), prints a cue card for 5, 8 or 10 minutes, and says what to do when something goes wrong.
+- Each 3D part of the demo has a backup picture with three points. It opens by itself when 3D cannot start. The demo was run from start to end with the network off.
+- The teacher's part of the guide lists every figure on the site with its source, and marks what we calculated or chose for class. It also has the licences and a draft statement on the use of AI. Both print on A4.
+- Corrected: 37,000 to 52,000 t CO₂e a year is what a 60 t/h mill with open ponds may release (Lim and Biswas, 2019). The site had called a similar figure the amount avoided.
+- The hand and face controls of Mill Arcade are now also in English. Before, they were in Malay only.
+- The list of plant parts in the 3D view changes back to English, and the rest of the text was checked in both languages.
+- No new models or libraries.
+
 ## lab75, 26 December
 - Every activity now has one goal and one check, in one list (process/proof.mjs). Seven Mill Arcade games and the three saved runs end with one question; the other activities already had theirs.
 - The first answer and the latest answer are kept on the device and shown in the learning record under each goal, with one activity to try next. Nothing is kept while players take turns.

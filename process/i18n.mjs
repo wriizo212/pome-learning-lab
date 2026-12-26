@@ -8,7 +8,7 @@
  window.pomeWords(rows), where {} marks a part that changes. Other modules can call
  window.pomeT(text) and listen for the "pome-lang" event.
 */
-import './words-page.mjs?v=lab60';
+import './words-page.mjs?v=lab76';
 const KEY='pome-lang';
 let lang;try{lang=localStorage.getItem(KEY)||'ms'}catch{lang='ms'}
 const D=new Map(Object.entries({
@@ -138,7 +138,9 @@ const D=new Map(Object.entries({
  'Your mission':'Misi anda','Do these five tasks in order. Each button takes you to the right place.':'Buat lima tugasan ini mengikut urutan. Setiap butang membawa anda ke tempat yang betul.',
  'Look at raw POME':'Lihat POME mentah','Open the inlet in 3D and see what comes from the mill.':'Buka bahagian masuk dalam 3D dan lihat apa yang datang dari kilang.','Compare the three ways':'Bandingkan tiga cara','Try Conventional ponds, then UASB + aerobic, then Integrated recovery.':'Cuba Kolam konvensional, kemudian UASB + aerobik, kemudian Pemulihan bersepadu.',
  'Catch the biogas':'Tangkap biogas','Pick Integrated recovery and move the Methane capture slider.':'Pilih Pemulihan bersepadu dan gerakkan gelangsar Tangkapan metana.','Save water':'Jimatkan air','Move the Water reuse slider and watch the result change.':'Gerakkan gelangsar Guna semula air dan lihat keputusan berubah.','Make your decision':'Buat keputusan anda','Answer the mill manager in the Your decision tab.':'Jawab pengurus kilang dalam tab Keputusan anda.',
- '* From the group\'s Part A poster; check the source before using it as evidence.':'* Daripada poster Part A kumpulan; semak sumbernya sebelum digunakan sebagai bukti.',
+ '* Sources are in the Learning guide, For teachers: Where the numbers come from.':'* Sumber ada dalam Panduan pembelajaran, Untuk guru: Dari mana nombor ini datang.','Your prediction':'Ramalan anda','back to the palms':'kembali ke pokok sawit',
+ 'Why it matters: less greenhouse gas, less river water used, energy and fertiliser from waste. With open ponds, a 60 t/h mill may release about 37,000–52,000 t CO₂e a year*.':'Mengapa penting: kurang gas rumah hijau, kurang air sungai digunakan, serta tenaga dan baja daripada sisa. Dengan kolam terbuka, kilang 60 t/j mungkin membebaskan kira-kira 37,000–52,000 t CO₂e setahun*.',
+ 'Conventional and intermediate scenarios discharge treated water subject to applicable requirements. Integrated recovery can substitute water only where treatment quality matches the intended use.':'Dalam senario konvensional dan pertengahan, air terawat dilepaskan mengikut keperluan yang berkenaan. Pemulihan bersepadu hanya boleh menggantikan air jika mutu rawatan sesuai dengan kegunaannya.',
  // Lesson mode and tests (built by lesson.mjs)
  // Feedback written by the page script
  'Please answer all three questions first.':'Sila jawab ketiga-tiga soalan dahulu.',

@@ -11,7 +11,20 @@
 | UASB reactor and plant models, `process/models/` | Modelled and textured in Blender with our own scripts, `tools/uasb/` and `tools/plant/`. No downloaded models or photos | The group's own work | Group to confirm |
 | Crew clothes, boots, helmets, heads and gear, `process/models/crew1*` | Modelled in Blender with our own scripts, cloth folds from its cloth solver, `tools/crew/`. No downloaded models or photos, and no real person | The group's own work | Group to confirm |
 | Pond, palm, ground, animal and hill models, `process/models/nature1*` and `ponds1*` | Modelled and textured in Blender with our own scripts, `tools/nature/`. No downloaded models or photos | The group's own work | Group to confirm |
+| Backup pictures of the demo, `process/demo/*.webp` | Screenshots of the 3D worlds of this project | The group's own work | Group to confirm |
 | Cover pictures, `scene-*.webp` | Drawn in Blender from the 3D worlds of this project, `tools/scenes/`. They are not photographs, and the people are invented | The group's own work | Clear |
+
+## Use of AI (draft for the group to confirm)
+
+| Tool | Used for |
+|---|---|
+| ChatGPT (OpenAI) | The first version of the site |
+| Claude Code (Anthropic) | Code, 3D models made with Blender scripts, wording in both languages, tests and the search for sources |
+| Kokoro | Synthetic voices of the workers, the lab and Mira in English |
+| Microsoft Edge online voices | Synthetic voice of Mira in Malay |
+| MediaPipe (Google) | Finds the hand in the camera picture. It runs on the device |
+
+AI does not mark learners, and no learner data was given to an AI tool. The sources of the numbers are in `process/sources.mjs`. The Learning guide shows the same lists and prints them.
 
 No voice is a copy of a real person. All recorded voices are synthetic.
 

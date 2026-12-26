@@ -10,11 +10,13 @@
 */
 import {learnerReport,reportHTML} from './report.mjs?v=lab75';
 import {classPanels} from './class-panel.mjs?v=lab75';
+import {sourcePanels} from './sources-panel.mjs?v=lab76';
+import {sheet,printPage} from './print.mjs?v=lab76';
 import {read as proofs} from './proof.mjs?v=lab75';
 import {pick} from './words.mjs?v=lab55';
-import {parts,plans} from './demo-plan.mjs?v=lab59';
+import {parts,plans} from './demo-plan.mjs?v=lab76';
 import {QUESTIONS} from './quiz.mjs?v=lab62';
-import {chooseDemo} from './demo.mjs?v=lab75';
+import {chooseDemo} from './demo.mjs?v=lab76';
 import {learner,store,tab as brief,demo} from './learner.mjs?v=lab75';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
@@ -116,18 +118,16 @@ function showRecord(){
  if(!rec.open)rec.showModal();
 }
 // The printed page is built when printing starts, so Ctrl+P gives the same page as the button.
-const sheet=document.createElement('article');sheet.className='print-sheet';sheet.dataset.noi18n='';document.body.append(sheet);
 addEventListener('beforeprint',()=>{if(!rec.open)return;
  const form=rec.querySelector('form').cloneNode(true),name=rec.querySelector('#lr-name').value.trim();form.querySelector('label').remove();form.querySelector('.lesson-test-btns').remove();form.querySelectorAll('.lesson-sub').forEach(p=>p.remove());form.querySelector('h2').remove();
  const top=document.createElement('header'),h=document.createElement('h1'),who=document.createElement('p');h.textContent='POME Lab · '+tx('Learning record','Rekod pembelajaran')+(demo?' · DEMO':'');
  who.textContent=[name||tx('Name: ____________________','Nama: ____________________'),new Date().toLocaleDateString(L()==='en'?'en-GB':'ms-MY'),'SBV60104 · '+tx('Class activity','Aktiviti kelas')].join('  ·  ');top.append(h,who);sheet.replaceChildren(top,...form.childNodes);document.body.classList.add('print-record')});
-addEventListener('afterprint',()=>{document.body.classList.remove('print-record');sheet.replaceChildren()});
 
 /* ---------- how the lesson fits together, for the teacher ---------- */
 const goTo=(id,sel)=>{tab(id);scrollTo(sel)};
 const {fit,results,refresh}=classPanels({
- actions:{lab:()=>goTo('studio','.sc-change'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab59').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
- print(html){sheet.innerHTML=html;document.body.classList.add('print-record');window.print()}
+ actions:{lab:()=>goTo('studio','.sc-change'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
+ print:printPage
 });
 // The demonstration script is the same data as the lecturer demo, so the two never differ.
 const script=document.getElementById('demoScript');
@@ -140,6 +140,8 @@ document.getElementById('guideFit')?.replaceWith(fit);fit.after(results);
 const trial=document.createElement('div');trial.className='panel section';trial.dataset.noi18n='';
 function drawTrial(){trial.innerHTML=`<h2>${tx('Trial with 3 to 5 learners','Percubaan dengan 3 hingga 5 murid')}</h2><p>${tx('A quiz before and after, five tasks, a short form and an observer sheet. No names are used and nothing leaves the device. The summary uses only real answers.','Kuiz sebelum dan selepas, lima tugasan, borang ringkas dan helaian pemerhati. Tiada nama digunakan dan tiada data keluar daripada peranti. Ringkasan hanya menggunakan jawapan sebenar.')}</p><a class="primary" href="trial.html#guru">${tx('Open the trial pack','Buka pek percubaan')}</a>`}
 drawTrial();addEventListener('pome-lang',drawTrial);results.after(trial);
+// Where the numbers come from, the licences and the use of AI, right after the notes about the model.
+document.querySelector('#guideTeacher [data-g="model"]')?.after(...sourcePanels({print:printPage}));
 // The old export button now opens the same complete record.
 const exp=$('export');if(exp)exp.onclick=showRecord;
 

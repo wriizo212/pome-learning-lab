@@ -1,4 +1,4 @@
-import {receptionStation} from './handover.mjs?v=lab75';
+import {receptionStation} from './handover.mjs?v=lab76';
 import {rotorStation} from './rotor.mjs?v=lab44';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
