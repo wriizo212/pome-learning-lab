@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {housing} from './light-model.mjs?v=lab60';
-import {repaint} from './board.mjs?v=lab60';
+import {repaint} from './board.mjs?v=lab78';
 
 export const keyX=[.103,.184],paperX=[-.242,-.05],base=.598,keyTop=.157;
 const accent=['#96e5ed','#ffd390'];

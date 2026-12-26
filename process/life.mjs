@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {put,repaint,word} from './board.mjs?v=lab60';
+import {put,repaint,word} from './board.mjs?v=lab78';
 import {skyProbe} from './light-cost.mjs?v=lab64';
 import {skyCube} from './sky-cube.mjs?v=lab77';
 

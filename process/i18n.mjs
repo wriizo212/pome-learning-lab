@@ -51,7 +51,7 @@ const D=new Map(Object.entries({
  "Beat the clock. Build a combo. Keep your lives.":"Lawan masa. Bina kombo. Kekalkan nyawa.",
  "▶ Start":"▶ Mula",
  // Header and navigation
- 'Simulator':'Simulator','Compare':'Bandingkan','Your decision':'Keputusan anda','Learning guide':'Panduan pembelajaran','Play Mill Arcade':'Main Mill Arcade',
+ 'Simulator':'Simulator','Compare':'Bandingkan','Guide':'Panduan','Arcade':'Arcade','Your decision':'Keputusan anda','Learning guide':'Panduan pembelajaran','Play Mill Arcade':'Main Mill Arcade',
  '/ Environmental decision studio':'/ Studio keputusan alam sekitar',
  // Hero
  'Palm oil effluent':'Efluen kilang','treatment lab':'kelapa sawit',

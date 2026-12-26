@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab78, 26 December
+- The 3D model is on the first screen: at 1366 × 768 the whole picture and its main button show without scrolling, and on a phone the picture comes before the settings.
+- The cover is now a strip. It holds the lesson, the easy path and one "For teachers" list with the teacher's guide, lecturer demo, computer check, offline use and learner trial. Nothing was removed.
+- Signs in the plant and the ponds are as wide as their words and move aside instead of overlapping or vanishing (`process/signs.mjs`). A sign behind the UASB tank moves clear of it.
+- Phones: all five menu items fit, the molecule key has no empty space, and the lecturer demo can be opened.
+- Mill Arcade: the mill size and taking turns share one line with the job heading, so the jobs and games come sooner.
+
 ## lab77, 26 December
 - The UASB plant runs 7 to 16% faster on a small graphics chip, in High and Balanced, with the same models, textures and resolution.
 - Big models are drawn in two steps, depth first, so pixels behind a tank or wall are never lit (`process/depth-first.mjs`). No pixel changes.

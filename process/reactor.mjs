@@ -1,37 +1,37 @@
 import {stopped} from './keep.mjs?v=lab75';
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab76';
-import {labModelInSteps} from './lab-model.mjs?v=lab76';
+import {laboratory} from './laboratory.mjs?v=lab78';
+import {labModelInSteps} from './lab-model.mjs?v=lab78';
 import {shiftWeather} from './shift-weather.mjs?v=lab58';
 import {fieldShift} from './field-shift.mjs?v=lab75';
-import {createAdventure} from './adventure.mjs?v=lab77';
+import {createAdventure} from './adventure.mjs?v=lab78';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
-import {processDetail} from './reactor-detail.mjs?v=lab77';
+import {processDetail} from './reactor-detail.mjs?v=lab78';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab74';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
-import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life.mjs?v=lab77';
+import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life.mjs?v=lab78';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {loadNature} from './nature.mjs?v=lab77';
+import {loadNature} from './nature.mjs?v=lab78';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
-import {signs} from './signs.mjs?v=lab70';
+import {signs} from './signs.mjs?v=lab78';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
-import {crownLOD} from './pond-grove.mjs?v=lab77';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab77';
+import {crownLOD} from './pond-grove.mjs?v=lab78';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab78';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
-import {hdZoom,hardware} from './hd.mjs?v=lab60';
+import {hdZoom,hardware} from './hd.mjs?v=lab78';
 import {reactorPlay} from './play.mjs?v=lab75';
 import * as T from './three.module.min.js';
-import {put,repaint} from './board.mjs?v=lab60';
+import {plaque,repaint} from './board.mjs?v=lab78';
 import {builder} from './build-steps.mjs?v=lab72';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab73';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab77';
+import {populateInSteps} from './crew.mjs?v=lab78';
 import {explore} from './explore.mjs?v=lab60';
 import {reactorProcess} from './reactor-flows.mjs?v=lab71';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -43,7 +43,7 @@ import {skillsButton} from './skills-panel.mjs?v=lab75';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab74';
 import {openReactor,SINK} from './open-reactor.mjs?v=lab71';
 import {dropletRide} from './droplet-ride.mjs?v=lab71';
-import {sideBySide} from './side-by-side.mjs?v=lab77';
+import {sideBySide} from './side-by-side.mjs?v=lab78';
 import {legend} from './molecules.mjs?v=lab59';
 import {earlyLook} from './early-look.mjs?v=lab74';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
@@ -111,9 +111,9 @@ async function build(){
  function tank(x,z,w,d,h,liquid){occluders.add(x,z,w,d,h);if(kit)return;box(x,.16,z,w,.32,d,cement);for(const s of [-1,1]){box(x+s*w/2,h/2,z,.1,h,d,cement);const wall=box(x,h/2,z+s*d/2,w,h,.1,cement);if(s===1)solids.push(wall)}if(liquid===sludge)solids.push(box(x,h-.13,z,w-.1,.07,d-.1,liquid));box(x,.34,z,w-.14,.1,d-.14,liquid===water?cement:liquid)}
  function label(text,x,y,z,w){
   const c=document.createElement('canvas');c.width=1024;c.height=192;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.scale(2,2);
-  const draw=()=>{ctx.fillStyle='#172d2b';ctx.fillRect(0,0,512,96);ctx.fillStyle='#e3ead9';ctx.font='bold 45px Arial';ctx.textAlign='center';put(ctx,text,256,64,480)};draw();
+  let sprite,fit=1;const draw=()=>{fit=plaque(ctx,text);if(sprite)sprite.userData.fit=fit};draw();
   const tex=repaint(new T.CanvasTexture(c),draw);tex.colorSpace=T.SRGBColorSpace;
-  const sprite=new T.Sprite(new T.SpriteMaterial({map:tex}));sprite.position.set(x,y,z);sprite.scale.set(w,w*96/512,1);sprite.userData.info=text.toLowerCase();group.add(sprite);
+  sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false}));sprite.renderOrder=3;sprite.userData.fit=fit;sprite.position.set(x,y,z);sprite.scale.set(w,w*96/512,1);sprite.userData.info=text.toLowerCase();group.add(sprite);
  }
  // Pipe runs carry tapered bands of light that point the way the contents move.
  const parcels=[];
@@ -309,7 +309,7 @@ async function build(){
  const trail=trails(scene,camera),glow=partGlow(scene),shiftView=viewShift(camera);
  await step('glow');
  // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
- const board=signs({scene,camera});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn,walking});
+ const board=signs({scene,camera,blocks:[new T.Box3(v(-2.65,.3,-1.25),v(-.15,4.1,1.25))]});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn,walking});
  await step('signs');
  dynamic.forEach(fn=>fn(0));harvestLOD?.(camera,false);early.add();
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({sun,rim,flows,scenery,budget,details,getTier:()=>tier})});

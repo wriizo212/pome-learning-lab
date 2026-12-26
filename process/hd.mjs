@@ -1,4 +1,4 @@
-import {put,repaint} from './board.mjs?v=lab60';
+import {put,repaint} from './board.mjs?v=lab78';
 import * as T from './three.module.min.js';
 
 /*

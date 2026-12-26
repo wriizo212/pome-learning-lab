@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas as drawing,texture} from './life.mjs?v=lab77';
+import {canvas as drawing,texture} from './life.mjs?v=lab78';
 // Shared work surfaces respond to both the NPC schedule and the player's tools.
 export function fieldWork({scene,kit,mat,add,box,steel,dark,extraInfo,world,groundAt,rnd,water}){
  const gold=mat(0xda9228,.14,.21,{emissive:0x392200}),oil=[];

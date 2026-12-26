@@ -6,7 +6,7 @@
  While a scene loads, the flat diagram stays visible with a progress bar.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='lab77';
+const V='lab78';
 import {stopped} from './keep.mjs?v=lab75';
 import {progressCard} from './progress.mjs?v=lab60';
 import {order} from './build-steps.mjs?v=lab72';

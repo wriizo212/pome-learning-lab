@@ -1,10 +1,10 @@
 import {stopped} from './keep.mjs?v=lab75';
 import * as T from './three.module.min.js';
-import {put,repaint} from './board.mjs?v=lab60';
+import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab73';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab77';
-import {loadNature} from './nature.mjs?v=lab77';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab78';
+import {loadNature} from './nature.mjs?v=lab78';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
@@ -12,15 +12,15 @@ import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
-import {populateInSteps} from './crew.mjs?v=lab77';
+import {populateInSteps} from './crew.mjs?v=lab78';
 import {explore} from './explore.mjs?v=lab60';
 import {pondsPlay} from './play.mjs?v=lab75';
-import {finishPlant} from './pond-detail.mjs?v=lab77';
+import {finishPlant} from './pond-detail.mjs?v=lab78';
 import {pondSection} from './pond-section.mjs?v=lab74';
-import {signs} from './signs.mjs?v=lab70';
+import {signs} from './signs.mjs?v=lab78';
 import {aged,weather} from './surface.mjs?v=lab70';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab77';
-import {pondSurface} from './pond-surface.mjs?v=lab77';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab78';
+import {pondSurface} from './pond-surface.mjs?v=lab78';
 import {pondClues} from './pond-clues.mjs?v=lab75';
 import {routeShift} from './route-shift.mjs?v=lab75';
 import {skillsButton} from './skills-panel.mjs?v=lab75';
@@ -28,8 +28,8 @@ import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab74';
 import {earlyLook} from './early-look.mjs?v=lab74';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondCurrents,pondWater} from './pond-water.mjs?v=lab77';
-import {fieldWork} from './pond-work.mjs?v=lab77';
+import {pondCurrents,pondWater} from './pond-water.mjs?v=lab78';
+import {fieldWork} from './pond-work.mjs?v=lab78';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
@@ -112,7 +112,7 @@ async function mount(){
  const run=(pts,r,m,p)=>pts.slice(1).forEach((q,i)=>pipe(pts[i],q,r,m,p));
  await step(34);
  const pickables=[],extraInfo=[],labels=[];
- function label(text,x,y,z,w,key,color='#e3ead9'){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);const draw=()=>{g.clearRect(0,0,512,96);g.fillStyle='#092b2bef';g.beginPath();g.roundRect(3,4,506,88,23);g.fill();g.strokeStyle=color;g.lineWidth=2;g.stroke();g.fillStyle=color;g.beginPath();g.arc(45,48,22,0,7);g.fill();g.font='bold 31px Arial';g.textAlign='center';g.fillStyle='#14312c';g.fillText('i',45,59);g.fillStyle='#f4fff9';g.font='bold 42px Arial';put(g,text,278,62,395)};draw();const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.renderOrder=3;labels.push(s);w*=1.47;s.scale.set(w,w*96/512,1);s.userData.stage=key;s.userData.info='ponds:'+text.toLowerCase();scene.add(s);return s}
+ function label(text,x,y,z,w,key,color='#e3ead9'){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);let s,fit=1;const draw=()=>{fit=plaque(g,text,{color,ground:'#092b2bef',ink:'#f4fff9',badge:true});if(s)s.userData.fit=fit};draw();const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.renderOrder=3;s.userData.fit=fit;labels.push(s);w*=1.47;s.scale.set(w,w*96/512,1);s.userData.stage=key;s.userData.info='ponds:'+text.toLowerCase();scene.add(s);return s}
 
  /* ---------- materials and textures ---------- */
  await step(38);

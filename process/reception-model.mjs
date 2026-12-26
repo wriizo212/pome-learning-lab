@@ -1,4 +1,4 @@
-import {reportPrinter} from './records-model.mjs?v=lab76';
+import {reportPrinter} from './records-model.mjs?v=lab78';
 import {opticalMeter} from './light-model.mjs?v=lab60';
 import {columnModel} from './settling-model.mjs?v=lab49';
 import {evidenceModel} from './evidence-model.mjs?v=lab55';

@@ -40,11 +40,21 @@ function openBrief(){const b=document.querySelector('.brief');if(b?.classList.co
 /* ---------- step bar ---------- */
 const bar=document.createElement('div');bar.className='lesson-bar';bar.setAttribute('role','region');
 // During a demonstration the demo has its own bar in this place.
-if(!demo)document.querySelector('header')?.after(bar);
+// While no lesson runs, its buttons sit in the cover of the simulator, so that the 3D model is on the first screen.
+const studio=document.getElementById('studio'),cover=studio?.querySelector('.field-cover');
+function place(){if(demo)return;const rest=!S.on&&cover&&!studio.classList.contains('hidden'),to=rest?cover:document.querySelector('header');
+ bar.classList.toggle('at-rest',!!rest);if(rest?bar.parentElement!==cover:bar.previousElementSibling!==to)rest?cover.append(bar):to?.after(bar)}
+place();if(studio)new MutationObserver(place).observe(studio,{attributes:true,attributeFilter:['class']});
 let tick=0;
 function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+// Everything a teacher or lecturer needs stands in one list.
+const teach=()=>`<details class="teach"><summary>${tx('For teachers','Untuk guru')}</summary><div class="teach-list">${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
+const teachDo={guide(){tab('learn');document.getElementById('guideTabTeacher')?.click();scrollTo('#guideTeacher')},demo:from=>chooseDemo(from),check(from){chooseDemo(from);const go=document.querySelector('.demo-dialog [data-demo=check]');go?.scrollIntoView({block:'nearest'});go?.click()},offline:()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline()),trial(){location.href='./trial.html'}};
+const shut=()=>{const d=bar.querySelector('.teach[open]');if(d)d.open=false};
+document.addEventListener('click',e=>{if(!e.target.closest?.('.teach'))shut()});
+bar.addEventListener('keydown',e=>{const d=bar.querySelector('.teach[open]');if(e.key==='Escape'&&d){d.open=false;d.querySelector('summary').focus()}});
 function render(){
- if(!S.on){bar.innerHTML=`<button class="lesson-start">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="easy-start">${tx('Easy path','Laluan mudah')}</button><button class="demo-start" aria-haspopup="dialog">${tx('Lecturer demo','Demo pensyarah')}</button>${S.pre!==null||S.post!==null||Object.keys(proofs(store)).length?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
+ place();if(!S.on){bar.innerHTML=`<button class="lesson-start" aria-label="${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}"><span class="nav-long">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</span><span class="nav-short">${tx('Lesson','Pelajaran')}</span></button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="easy-start">${tx('Easy path','Laluan mudah')}</button>${teach()}${S.pre!==null||S.post!==null||Object.keys(proofs(store)).length?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
  const st=STEPS[S.step],left=S.left??st.min*60,low=left<=60;
  bar.innerHTML=`<ol class="lesson-steps">${STEPS.map((s,i)=>`<li><button data-step="${i}" class="${i<S.step?'past':''}" aria-current="${i===S.step?'step':'false'}"><span>${i+1}</span>${tx(s.en,s.ms)}<small>${s.min} min</small></button></li>`).join('')}</ol>
   <div class="lesson-now"><p><b>${tx('Now','Sekarang')}:</b> ${tx(st.goEn,st.goMs)}</p>
@@ -55,7 +65,7 @@ function goStep(i){S.step=Math.max(0,Math.min(4,i));S.left=STEPS[S.step].min*60;
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('lesson-start')){S.on=true;S.started=Date.now();save();goStep(0);return}
  if(b.classList.contains('easy-start')){window.pomeEasy?.();return}
- if(b.classList.contains('demo-start')){chooseDemo(b);return}
+ if(b.dataset.teach){const from=bar.querySelector('.teach summary');shut();teachDo[b.dataset.teach](from);return}
  if(b.classList.contains('lesson-rec')){showRecord();return}
  if(b.dataset.step){goStep(+b.dataset.step);return}
  const a=b.dataset.act;if(a==='pause'){S.running=!S.running;save();render()}if(a==='go')STEPS[S.step].go();if(a==='next')goStep(S.step+1);if(a==='record')showRecord();if(a==='end'){S.on=false;save();render()}});

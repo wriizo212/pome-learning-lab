@@ -1,4 +1,4 @@
-import {recordsLesson} from './records-lesson.mjs?v=lab76';
+import {recordsLesson} from './records-lesson.mjs?v=lab78';
 import {lightLesson} from './light-lesson.mjs?v=lab60';
 import {scenarios} from './settling-state.mjs?v=lab49';
 import {settlingLesson} from './settling.mjs?v=lab60';

@@ -29,7 +29,7 @@ const STAGES=[
 ];
 const MISSION=[
  ['characterise','Look at raw POME','Open the inlet in 3D and see what comes from the mill.',()=>openUnit(0)],
- ['compare','Compare the three ways','Try Conventional ponds, then UASB + aerobic, then Integrated recovery.',()=>{choose(0);scrollTo('.grid')}],
+ ['compare','Compare the three ways','Try Conventional ponds, then UASB + aerobic, then Integrated recovery.',()=>{choose(0);scrollTo('.stage')}],
  ['biogas','Catch the biogas','Pick Integrated recovery and move the Methane capture slider.',()=>{choose(2);$('capture')?.focus()}],
  ['water','Save water','Move the Water reuse slider and watch the result change.',()=>{choose(2);$('reuse')?.focus()}],
  ['assess','Make your decision','Answer the mill manager in the Your decision tab.',()=>window.tab?.('challenge')]
@@ -44,7 +44,8 @@ function openUnit(i){choose(i===0?1:2);window.pomeLoad3D?.('reactor');let n=0;co
 function tick(id){if(!S.focus[id]){S.focus[id]=true;save();render()}}
 
 const section=document.createElement('section');section.className='brief';section.setAttribute('aria-labelledby','brief-title');
-const studio=document.getElementById('studio'),grid=studio?.querySelector('.grid');if(grid)grid.before(section);
+// The 3D model comes first; the mission stands right under it.
+document.querySelector('#studio .stage')?.after(section);
 const challenge=document.getElementById('challenge');if(challenge){const recall=document.createElement('p');recall.id='prediction-recall';recall.className='notice';const h=challenge.querySelector('h1');(h||challenge.firstChild)?.after(recall)}
 
 function stepBody(step){
@@ -82,7 +83,7 @@ function render(){
 }
 section.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.matches('.brief-fold')||b.dataset.fold!==undefined){S.folded=!S.folded||b.dataset.fold!==undefined;save();render();if(b.dataset.fold!==undefined)scrollTo('.grid');return}
+ if(b.matches('.brief-fold')||b.dataset.fold!==undefined){S.folded=!S.folded||b.dataset.fold!==undefined;save();render();if(b.dataset.fold!==undefined)scrollTo('.stage');return}
  if(b.dataset.step){S.step=+b.dataset.step;save();render();return}
  if(b.dataset.go){S.step=Math.max(0,Math.min(3,S.step+ +b.dataset.go));if(S.step===1)tick('characterise');save();render();section.scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.problem){const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));return}

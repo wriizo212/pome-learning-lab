@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {arrange,PLACES} from './signs.mjs';
+const view={w:900,h:400},sign=(cx,cy,d,o={})=>({cx,cy,w:120,h:22,d,place:0,...o});
+const rect=(s,i)=>{const x=s.cx+PLACES[i][0]*s.w,y=s.cy+PLACES[i][1]*s.h;return[x-s.w/2,y-s.h/2,x+s.w/2,y+s.h/2]};
+const touch=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+test('signs that do not touch stay in their own place',()=>assert.deepEqual(arrange([sign(100,50,5),sign(400,50,6)],view),[0,0]));
+test('a sign that would touch a nearer one moves instead of vanishing',()=>{const l=[sign(400,200,5),sign(420,205,6),sign(390,195,7)],p=arrange(l,view);assert.equal(p[0],0);assert.ok(p.every(i=>i>=0));for(let a=0;a<3;a++)for(let b=0;b<a;b++)assert.ok(!touch(rect(l[a],p[a]),rect(l[b],p[b])))});
+test('a sign behind a tank moves off it, one in front stays',()=>{const block={r:[300,60,410,300],d:8};assert.equal(arrange([sign(430,150,6)],view,[block])[0],0);const s=sign(430,150,10),[i]=arrange([s],view,[block]);assert.ok(i>0&&!touch(rect(s,i),block.r))});
+test('a moved sign stays put while its place is free, and comes back only with room to spare',()=>{assert.equal(arrange([sign(400,200,5),sign(400,184,6,{place:1})],view)[1],1);assert.equal(arrange([sign(400,200,5),sign(400,260,6,{place:1})],view)[1],0)});
+test('no moved sign leaves the picture, and a full corner drops one',()=>{const l=Array.from({length:14},(_,i)=>sign(60,11,i+1)),small={w:130,h:60},p=arrange(l,small);l.forEach((s,k)=>{if(p[k]>0){const r=rect(s,p[k]);assert.ok(r[0]>=0&&r[1]>=0&&r[2]<=small.w&&r[3]<=small.h)}});assert.ok(p.includes(-1))});

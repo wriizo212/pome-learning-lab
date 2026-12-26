@@ -72,7 +72,9 @@ function build(){
  panel.append(...parts);
  const out=document.createElement('section');out.className='sc-part sc-out';out.setAttribute('aria-labelledby','sc-out-title');
  out.innerHTML='<h4 class="sc-step" id="sc-out-title"><span>3</span> See the result and save it</h4>';out.append(live);
- right.querySelector('.stage').after(out);
+ (right.querySelector('.brief')||right.querySelector('.stage')).after(out);
+ // On a phone the choice stands below the picture: bring the picture back when a way is chosen.
+ panel.addEventListener('click',e=>{const s=right.querySelector('.stage');if(e.isTrusted&&e.target.closest('[data-option]')&&matchMedia('(max-width:800px)').matches&&s.getBoundingClientRect().bottom<innerHeight*.5)s.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
  /* ---- 6. guided challenge, save with run counter, reset beside the sliders ---- */
  const coach=document.createElement('div');coach.className='sc-coach';

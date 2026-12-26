@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas,texture,windify} from './life.mjs?v=lab77';
+import {canvas,texture,windify} from './life.mjs?v=lab78';
 
 // Ribbon fronds have their own curved silhouette. Fine leaflets are cut from
 // one shared atlas instead of drawing tens of thousands of distant triangles.

@@ -1,9 +1,9 @@
-import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,marker,onScreen,clamp,calm,grains,shade} from './game-kit.mjs?v=lab77';
-import {sky,grass,asphalt,texture} from './life.mjs?v=lab77';
+import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,marker,onScreen,clamp,calm,grains,shade} from './game-kit.mjs?v=lab78';
+import {sky,grass,asphalt,texture} from './life.mjs?v=lab78';
 import {river} from './river.mjs?v=lab70';
 import {aged} from './surface.mjs?v=lab70';
 import {figure,POSE} from './figures.mjs?v=lab70';
-import {millYard,kampung,shoreline,groves} from './game-land.mjs?v=lab77';
+import {millYard,kampung,shoreline,groves} from './game-land.mjs?v=lab78';
 /*
  The manager's mill. It starts with two open ponds; every card that is bought is built here, and
  taken away again when the card is taken back. River, air, windows and people follow the meters.
