@@ -15,7 +15,7 @@ const press=(way,sel)=>async()=>{const v=await view(way),b=v?.querySelector(sel)
 const way=()=>+(q('[data-option].active')?.dataset.option??1);
 const lab=press(1,'.lab-visit');
 const PLACES={
- clues:press(0,'[data-clues]'),incident:press(0,'[data-route]'),'trail-ponds':press(0,'.learn-trail-btn'),
+ clues:press(0,'[data-clues]'),river:press(0,'[data-river]'),incident:press(0,'[data-route]'),'trail-ponds':press(0,'.learn-trail-btn'),
  tour:press(1,'[data-tour]'),recovery:press(2,'[data-recovery]'),'trail-reactor':press(1,'.learn-trail-btn'),versus:press(1,'[data-versus]'),
  lab,trust:lab,treated:lab,viva:lab,shift:press(1,'.shift-launch'),adventure:press(1,'.voy-launch'),
  live:async()=>{const v=await view(way()||1);q('.live-dock .ld-go')?.click();return !!v},

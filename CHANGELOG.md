@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab85, 27 December
+
+- Big case, "Save the river", in the 3D ponds: fill three bottles, match them to a colour chart, find the cause, choose a system and one thing to go with it, then watch a year pass with a big storm.
+- Nine choices lead to six endings. The river, the fish, the methane and the new plant in the 3D picture follow the choice. The outlet values of the three systems are the simulator's own; the river, the storm and the values for a system that is not looked after are class data, and the card says so.
+- The score is the first answer to seven questions. "Choose differently" keeps the evidence and changes only the decision.
+- The goal bar offers it as the closing mission when all three goals are reached. It can also be opened at any time.
+
 ## lab84, 27 December
 
 - One bar for three goals, on the simulator page and in the Mill Arcade. A goal is reached after three different activities that were passed (60% or more on the latest try). Work saved before this version counts.

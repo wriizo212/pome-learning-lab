@@ -20,7 +20,7 @@ const PLACES={
  uasb:{pins:[[-.35,3.1,1.05],[1.8,1.5,.6],[3.2,1.75,-1.95]],all:{at:[.4,1.4,0],dist:12.4,yaw:.18,pitch:.4},close:{at:[-.45,2.35,1],dist:4.6,yaw:.35,pitch:.16}},
  recovery:{pins:[[6.85,1.45,.2],[8.45,2.6,1.75],[1.8,1.5,.6]],all:{at:[4.2,.9,.6],dist:12.4,yaw:.16,pitch:.45},close:{at:[6.87,.02,.45],dist:3.3,yaw:-.2,pitch:.62}}
 };
-function numberFace(n){
+export function numberFace(n){
  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d',{willReadFrequently:true});
  g.fillStyle='#e6ff9a';g.strokeStyle='#17342a';g.lineWidth=7;g.beginPath();g.arc(64,56,46,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(48,100);g.lineTo(80,100);g.lineTo(64,124);g.fill();
  g.fillStyle='#10271f';g.font='800 58px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.fillText(n,64,77);

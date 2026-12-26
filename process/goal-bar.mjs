@@ -1,10 +1,10 @@
 import {pick} from './words.mjs?v=lab55';
 import {store,demo} from './learner.mjs?v=lab75';
 import {goals} from './align.mjs?v=lab75';
-import {shown,places} from './proof.mjs?v=lab83';
-import {NEED,SHORT,WORD,UNTIL,ORDER,standing,advise,passed} from './goal-model.mjs?v=lab84';
-import {aim} from './aim.mjs?v=lab84';
-import {go,arrive} from './goal-go.mjs?v=lab84';
+import {shown,places} from './proof.mjs?v=lab85';
+import {NEED,SHORT,WORD,UNTIL,ORDER,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab85';
+import {aim} from './aim.mjs?v=lab85';
+import {go,arrive} from './goal-go.mjs?v=lab85';
 /*
  One bar for the whole activity: three goals and the next thing to do. It reads what is already
  saved, on the simulator page and in the Mill Arcade. A goal opens the list of its activities.
@@ -28,7 +28,7 @@ function build(){
    const t=el('span','gb-name',SHORT[g.id]),w=el('span','gb-word',WORD[g.id]);b.setAttribute('aria-label',`${pick(SHORT[g.id])}: ${pick(g.done?'Reached|Dicapai':`${g.have} of ${NEED}|${g.have} daripada ${NEED}`)}`);b.append(t,w,pips(g.have),el('span','gb-n',g.done?'Reached|Dicapai':`${g.have} of ${NEED}|${g.have} daripada ${NEED}`));b.title=pick(g.goal);if(had&&g.have>had[i])b.classList.add('grew');row.append(b)});
   had=now.map(g=>g.have);
   const step=el('div','gb-next'),p=el('p');
-  if(next){const b=el('b');b.textContent=pick(next.name);p.append(pick('Next: |Seterusnya: '),b);const small=el('small');small.textContent=pick('Done when |Siap apabila ')+pick(UNTIL[next.id])+'.';step.append(p,small,press('primary gb-go',next.result?'Try again|Cuba lagi':'Start|Mula',()=>start(next.id)))}
+  if(next){const b=el('b');b.textContent=pick(next.name);p.append(pick(next.id===FINALE&&now.every(g=>g.done)?'Closing mission: |Misi penutup: ':'Next: |Seterusnya: '),b);const small=el('small');small.textContent=pick('Done when |Siap apabila ')+pick(UNTIL[next.id])+'.';step.append(p,small,press('primary gb-go',next.result?'Try again|Cuba lagi':'Start|Mula',()=>start(next.id)))}
   else{p.append(pick('You reached all three goals. Look at your learning record.|Anda mencapai ketiga-tiga matlamat. Lihat rekod pembelajaran anda.'));step.append(p,press('primary gb-go','My record|Rekod saya',()=>window.pomeRecord?window.pomeRecord():location.href='./index.html?go=record'))}
   const focus=bar.contains(document.activeElement)&&document.activeElement.className;bar.replaceChildren(row,step);if(focus)bar.querySelector('.'+focus.split(' ').pop())?.focus({preventScroll:true})
  }
@@ -53,7 +53,7 @@ function build(){
 // For work in the 3D picture the two lines stand under the picture, where they cover nothing.
 let card=null;
 function strip(id,box,inside){card?.remove();card=aim(id,'div');if(!card||!box)return;card.classList.add('aim-card');const mine=card;card.append(press('aim-shut','OK|OK',()=>mine.remove()));if(inside){card.classList.add('on-top');box.append(card);setTimeout(()=>mine.remove(),12000)}else box.after(card)}
-const PANELS={tour:['.stage-tour','tour'],recovery:['.recovery-trail','recovery'],route:['.route-case','incident'],versus:['.side-by-side','versus'],clues:['.pond-clues','clues']};
+const PANELS={tour:['.stage-tour','tour'],recovery:['.recovery-trail','recovery'],route:['.route-case','incident'],versus:['.side-by-side','versus'],clues:['.pond-clues','clues'],river:['.river-case','river']};
 document.addEventListener('guide-open',e=>{const [sel,id]=PANELS[e.detail]||[],panel=sel&&e.target.querySelector?.(sel);if(!panel)return;strip(id,e.target.querySelector('.reactor-frame'));
  // The line leaves with the panel it belongs to.
  const mine=card,seen=new MutationObserver(()=>{if(panel.hidden){mine.remove();seen.disconnect()}});seen.observe(panel,{attributes:true,attributeFilter:['hidden']})},true);

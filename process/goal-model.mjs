@@ -33,14 +33,17 @@ export const UNTIL={
  evidence:'you judge every claim and answer 1 question|anda nilai setiap dakwaan dan jawab 1 soalan',
  manager:'three years pass and you answer 1 question|tiga tahun berlalu dan anda jawab 1 soalan',
  viva:'you explain what your results show and cannot show|anda terangkan apa yang keputusan anda tunjukkan dan tidak',
+ river:'you see what your choice does to the river|anda melihat kesan pilihan anda kepada sungai',
  decision:'your answer has a choice, two reasons, one problem and one condition|jawapan anda ada pilihan, dua sebab, satu masalah dan satu syarat'
 };
 // Which activity is offered first for each goal: short and easy ones before long ones.
 export const ORDER={
  harm:['clues','courier','incident','rescue','lab','trust'],
  systems:['live','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
- choose:['versus','runs','manager','evidence','decision','viva']
+ choose:['versus','runs','manager','evidence','decision','viva','river']
 };
+// The closing mission, offered when all three goals are reached. It can be opened at any time.
+export const FINALE='river';
 export const passed=r=>!!r&&r.of>0&&r.last/r.of>=.6;
 // list: shown(store) from proof.mjs. goals: align.mjs, in their order.
 export function standing(list,goals){
@@ -48,7 +51,7 @@ export function standing(list,goals){
 }
 // The weakest goal decides, then the first activity of it that is not passed yet.
 export function advise(list,goals){
- const open=standing(list,goals).filter(g=>!g.done);if(!open.length)return null;
+ const open=standing(list,goals).filter(g=>!g.done);if(!open.length){const last=list.find(a=>a.id===FINALE);return last&&!passed(last.result)?last:null}
  const g=open.reduce((a,b)=>b.have<a.have?b:a),left=ORDER[g.id].map(id=>g.mine.find(a=>a.id===id)).filter(a=>a&&!passed(a.result));
  return left.find(a=>!a.result)||left[0]||null
 }

@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab55';
 import {store} from './learner.mjs?v=lab75';
 import {goals} from './align.mjs?v=lab75';
-import {activities,record,read} from './proof.mjs?v=lab83';
+import {activities,record,read} from './proof.mjs?v=lab85';
 /*
  One question at the end of an activity. A wrong choice says why and stays open for another
  try. The first answer is the one that is kept as "first time".
