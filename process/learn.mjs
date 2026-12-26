@@ -1,3 +1,4 @@
+import {keep} from './proof-card.mjs?v=lab75';
 import * as T from './three.module.min.js';
 
 /*
@@ -9,7 +10,7 @@ import * as T from './three.module.min.js';
 const LEVELS=[[0,'Trainee'],[80,'Operator'],[200,'Senior operator'],[380,'Process engineer'],[600,'Plant expert']];
 const BADGES={first:['First stop','Reached your first trail checkpoint'],trail:['Trail complete','Followed the POME through every stage'],curious:['Curious mind','Discovered 12 things in the plant'],ace:['Quiz ace','Answered 5 quiz questions correctly'],jobs:['Crew favourite','Finished every job the crew asked for']};
 
-import {store} from './learner.mjs?v=lab62';
+import {store} from './learner.mjs?v=lab75';
 export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trail,stages,say}){
  const mine='pome-learn-'+key;
  let S;try{S=JSON.parse(store.getItem(mine))}catch{}S=Object.assign({xp:0,found:{},badges:{},step:0,correct:0,asked:{}},S||{});
@@ -46,16 +47,16 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
    guided=!guided||S.step>=trail.length;
    trailBtn.setAttribute('aria-pressed',guided);
    if(!guided){quizEl.hidden=true;quizItem=null;sound.hush();say('Free exploration. Resume the trail at any time.');return}
-  }if(!visitor.isWalking())bar.querySelector('.play-go').click();if(S.step>=trail.length){S.step=0;save()}placeMarker();say(`Trail: walk to the glowing marker — ${trail[S.step].title}.`,4200)};
+  }if(!visitor.isWalking())bar.querySelector('.play-go').click();if(S.step>=trail.length)S.step=0;if(!S.step){S.hits=0;save()}placeMarker();say(`Trail: walk to the glowing marker — ${trail[S.step].title}.`,4200)};
 
  /* ---------- quiz ---------- */
- let quizDone=null,quizItem=null,answered=false;
- function quiz(item,{by='',reward=20,onDone}={}){
-  quizItem=item;answered=false;quizDone=onDone;quizEl.hidden=false;quizEl.querySelector('.by').textContent=by;quizEl.querySelector('h4').textContent=item.q;quizEl.querySelector('.why').textContent='';quizEl.querySelector('.next').hidden=true;
+ let heard=null,quizDone=null,quizItem=null,answered=false;
+ function quiz(item,{by='',reward=20,onDone,onAnswer}={}){
+  quizItem=item;heard=onAnswer;answered=false;quizDone=onDone;quizEl.hidden=false;quizEl.querySelector('.by').textContent=by;quizEl.querySelector('h4').textContent=item.q;quizEl.querySelector('.why').textContent='';quizEl.querySelector('.next').hidden=true;
   quizEl.dataset.reward=reward;quizEl.querySelector('.opts').replaceChildren(...item.options.map((o,i)=>{const b=document.createElement('button');b.innerHTML=`<kbd>${i+1}</kbd> `;b.append(o);b.onclick=()=>answer(i);return b}));
   if(document.pointerLockElement)document.exitPointerLock();if(sound.enabled){sound.say(item.q);sound.prepareLine(item.why)}
  }
- function answer(i){if(answered||!quizItem)return;answered=true;const ok=i===quizItem.answer,btns=[...quizEl.querySelectorAll('.opts button')];
+ function answer(i){if(answered||!quizItem)return;answered=true;const ok=i===quizItem.answer;heard?.(ok);const btns=[...quizEl.querySelectorAll('.opts button')];
   btns.forEach((b,k)=>{b.disabled=true;b.dataset.state=k===quizItem.answer?'right':k===i?'wrong':''});
   quizEl.querySelector('.why').textContent=(ok?'Correct! ':'Not quite. ')+quizItem.why;quizEl.querySelector('.next').hidden=false;quizEl.querySelector('.next').focus({preventScroll:true});
   if(ok){S.correct++;sound.fx.success();award(Number(quizEl.dataset.reward),'quiz');if(S.correct>=5)badge('ace')}else{sound.fx.beep(-.6);award(5,'quiz')}save();
@@ -73,8 +74,8 @@ export function createLearning({viewport,bar,sound,scene,camera,visitor,key,trai
  function placeMarker(){if(S.step>=trail.length){marker.visible=false;guide.hidden=true;return}const c=trail[S.step];marker.position.set(c.at[0],c.y??.12,c.at[1]);
   const g=numCanvas.getContext('2d');g.clearRect(0,0,128,128);g.fillStyle='#d9f58a';g.beginPath();g.arc(64,64,56,0,7);g.fill();g.fillStyle='#102b27';g.font='bold 66px system-ui,Arial';g.textAlign='center';g.fillText(String(S.step+1),64,86);numTex.needsUpdate=true}
  placeMarker();
- function arrive(){const c=trail[S.step];sound.fx.success();award(10,'checkpoint');if(S.step===0)badge('first');
-  quiz(c.quiz,{by:`Stop ${S.step+1} of ${trail.length} · ${c.title}`,onDone:()=>{S.step++;save();render();if(S.step>=trail.length){badge('trail');say('You followed the POME all the way through. Open your notebook to review.',5200)}else say(`Next stop: ${trail[S.step].title}.`,3600);placeMarker()}});
+ function arrive(){const c=trail[S.step];if(!S.step)S.hits=0;let hit=false;sound.fx.success();award(10,'checkpoint');if(S.step===0)badge('first');
+  quiz(c.quiz,{by:`Stop ${S.step+1} of ${trail.length} · ${c.title}`,onAnswer:ok=>hit=ok,onDone:()=>{S.step++;if(Number.isInteger(S.hits)){S.hits+=hit?1:0;if(S.step>=trail.length)keep('trail-'+key,S.hits,trail.length)}save();render();if(S.step>=trail.length){badge('trail');say('You followed the POME all the way through. Open your notebook to review.',5200)}else say(`Next stop: ${trail[S.step].title}.`,3600);placeMarker()}});
   say(c.title+' — '+c.fact,7000)}
 
  /* ---------- COD meter ---------- */

@@ -12,6 +12,7 @@
      "See all four numbers", and a slider that cannot work is one line that says how to open it.
  Conversions are illustrative and state their assumption.
 */
+import {proofCard,tried} from './proof-card.mjs?v=lab75';
 const $=id=>document.getElementById(id);
 const panel=document.querySelector('.panel.controls');
 if(panel&&$('scenario')&&typeof values==='function')build();
@@ -85,7 +86,7 @@ function build(){
   ['Run 2','Change only Influent COD (dirtier or cleaner POME), then save. What happens to the water leaving the plant?'],
   ['Run 3','Now change only the treatment pathway, then save. Which one recovers the most?']
  ];
- let saved=0,base=snapshot();
+ let saved=0,base=snapshot(),card=null;
  function snapshot(){const v=values();return {scenario:v.scenario,pathway:v.pathway,flow:v.flow,cod:+$('cod').value,capture:+$('capture').value,reuse:+$('reuse').value}}
  function changed(){const now=snapshot(),names={scenario:'mill size',pathway:'pathway',flow:'POME flow',cod:'Influent COD',capture:'methane capture',reuse:'water reuse'};return Object.keys(names).filter(k=>now[k]!==base[k]).map(k=>names[k])}
  coach.querySelector('.sc-save').onclick=()=>$('save').click();
@@ -113,6 +114,7 @@ function build(){
   coach.querySelector('.sc-task').innerHTML=saved>=3?'✅ <b>Three runs saved!</b> Open the <b>Compare</b> tab and explain each difference.':`🎯 <b>${title}:</b> ${text}`;
   const warn=coach.querySelector('.sc-warn');
   warn.hidden=!(saved>0&&ch.length>1);warn.textContent=`You changed ${ch.length} things (${ch.join(', ')}). Change one at a time so you know what caused the result.`;
+  if(saved>=3&&!card&&!tried('runs')){card=proofCard('runs');coach.after(card.box)}
   coach.querySelector('.sc-save b').textContent=Math.min(saved+1,3);coach.querySelector('.sc-save').classList.toggle('done',saved>=3);
  }
  // Run after the page's own update() so values and disabled states are current.

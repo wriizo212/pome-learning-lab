@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab55';
-import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab62';
-import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab58';
+import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab75';
+import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab75';
 
 /* My skills: what the learner has shown, why it earned points, what fixes a mistake, and
    whose progress this is. One dialog serves every 3D view. */

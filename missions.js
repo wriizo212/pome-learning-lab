@@ -630,7 +630,7 @@
       const n = S.first >= 8 ? 3 : S.first >= 5 ? 2 : 1;
       const rank = S.score >= 1700 ? 'Plant Hero' : S.score >= 1000 ? 'Shift Supervisor' : S.score >= 550 ? 'Operator' : 'Trainee';
       api.sound(n >= 2 ? 'win' : 'bad');
-      api.finish(`${stars(n)} ${rank}! Score ${S.score}${best ? ' · new best!' : ''} · Right on the first try: ${S.first} of ${qs.length} · Corrected: ${S.fixed}`, L('Play again for a new mix of questions.|Main semula untuk campuran soalan baharu.'));
+      api.finish(`${stars(n)} ${rank}! Score ${S.score}${best ? ' · new best!' : ''} · Right on the first try: ${S.first} of ${qs.length} · Corrected: ${S.fixed}`, L('Play again for a new mix of questions.|Main semula untuk campuran soalan baharu.'), {right: S.first, of: qs.length});
     }
     show();
     // A number in the picture, or the part itself, is an answer to a pointing question.

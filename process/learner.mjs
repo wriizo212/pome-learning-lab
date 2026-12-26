@@ -8,7 +8,7 @@ export const SLOTS=4,SLOT='pome-learner-slot';
 // class learners on the same computer are never mixed with a trial.
 export const TRIAL=/^P([1-9]|1[0-2])$/;
 // Progress that belongs to a learner. Sound, language and picture settings belong to the device.
-export const OWN=['pome.evidence.v1','pome.evidence.backup','pome.field-shift.v1','pome.route-case.v1','pome.skills.v1','pome-learner','pome-poster','pome-lesson','pome-learn-reactor','pome-learn-ponds','pome-learn-arcade','pome-easy'];
+export const OWN=['pome.evidence.v1','pome.evidence.backup','pome.field-shift.v1','pome.route-case.v1','pome.skills.v1','pome.proof.v1','pome-learner','pome-poster','pome-lesson','pome-learn-reactor','pome-learn-ponds','pome-learn-arcade','pome-easy'];
 const valid=n=>TRIAL.test(n)?n:Number.isInteger(+n)&&+n>=1&&+n<=SLOTS?+n:0;
 export function learners(local,session){
  const read=(s,k)=>{try{return s?.getItem(k)??null}catch{return null}},write=(s,k,v)=>{try{s?.setItem(k,v);return !!s}catch{return false}};
@@ -17,6 +17,8 @@ export function learners(local,session){
  return {
   get slot(){return slot},
   choose(n){n=valid(n);if(!n)return false;slot=n;write(session,SLOT,String(n));if(!TRIAL.test(n))write(local,SLOT,String(n));return true},
+  // Another learner's saved work, to read only.
+  peek:n=>({getItem:k=>valid(n)?read(local,at(k,valid(n))):null,setItem(){},removeItem(){}}),
   // The end of a trial: back to the class learner this computer had.
   leave(){const n=valid(read(local,SLOT));slot=n&&!TRIAL.test(n)?n:1;write(session,SLOT,String(slot))},
   used:n=>OWN.some(k=>read(local,at(k,n))!==null),

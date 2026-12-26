@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {createSound} from './sound.mjs?v=lab58';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
-import {createLearning} from './learn.mjs?v=lab62';
+import {createLearning} from './learn.mjs?v=lab75';
 import {levelPanel} from './sound-levels.mjs?v=lab58';
 
 /*

@@ -1,9 +1,9 @@
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab55';
 import {panelCover,clearView} from './guide-kit.mjs?v=lab58';
-import {store as learnerStore} from './learner.mjs?v=lab62';
-import {openSkills} from './skills-panel.mjs?v=lab62';
-import {skills} from './skills.mjs?v=lab58';
+import {store as learnerStore} from './learner.mjs?v=lab75';
+import {openSkills} from './skills-panel.mjs?v=lab75';
+import {skills} from './skills.mjs?v=lab75';
 import {cases,caseFor,routeCases,EVIDENCE,SURE,endings} from './route-cases.mjs?v=lab58';
 
 /*

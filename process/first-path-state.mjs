@@ -23,7 +23,7 @@ export function starts({store,own,search='',hash='',demo=0}){
  if(q.has('debug')||hash.length>1)return false;
  let v;try{v=store.getItem(KEY)}catch{return false}
  if(v!==null){const s=read(store);return !s.done}
- try{return !own.some(k=>k!==KEY&&store.getItem(k)!==null)}catch{return false}
+ try{return !own.some(k=>k!==KEY&&k!=='pome.proof.v1'&&store.getItem(k)!==null)}catch{return false}
 }
 // The newest finished COD test for this pair, made after the lab was opened.
 export function finished(raw,names,before){

@@ -3,7 +3,7 @@
  who is taking part, the tasks to try and the way back. Without a trial it adds nothing.
 */
 import {pick} from './words.mjs?v=lab55';
-import {learner,store,demo} from './learner.mjs?v=lab62';
+import {learner,store,demo} from './learner.mjs?v=lab75';
 import {read,tasks} from './trial-state.mjs?v=lab62';
 const S=!demo&&learner.trial?read(store):null,header=document.querySelector('header');
 if(S&&header){

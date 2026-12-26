@@ -1,3 +1,4 @@
+import {keep} from './proof-card.mjs?v=lab75';
 import {pick} from './words.mjs?v=lab55';
 import {panelCover} from './guide-kit.mjs?v=lab58';
 import {lines,rising} from './plant-route.mjs?v=lab56';
@@ -98,7 +99,7 @@ export function recoveryTrail({view,trail,glow,camera,visitor,play,values,integr
  function answer(n){const c=quiz[ask];good=n===c.right;if(good){if(!missed)first++;fx.success()}else{missed=true;fx.drop()}
   // The right answer is shown on the model with the choice that makes it visible.
   if(good&&c.r==='water'&&choice.water!=='reuse')choice={...choice,water:'reuse'};draw();show();focusIn()}
- function nextAsk(){good=null;missed=false;if(ask===quiz.length-1){done=true;ask=-1;glow.show([]);trail.clear();home()}else{ask++;r=quiz[ask].r;if(r==='water')choice={...choice,water:'reuse'};look();draw()}fx.ui();show();focusIn()}
+ function nextAsk(){good=null;missed=false;if(ask===quiz.length-1){keep('recovery',first,quiz.length);done=true;ask=-1;glow.show([]);trail.clear();home()}else{ask++;r=quiz[ask].r;if(r==='water')choice={...choice,water:'reuse'};look();draw()}fx.ui();show();focusIn()}
  function restart(){r='water';choice={...start};before=last=null;ask=-1;done=false;good=null;tried=notes=false;first=0;look();draw();show()}
  const focusIn=()=>(q('nav .go')||q('.pick button')&&!q('.pick').hidden&&q('.pick button')||q('.body')).focus({preventScroll:true});
  function open(){

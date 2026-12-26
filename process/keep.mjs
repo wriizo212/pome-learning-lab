@@ -1,4 +1,4 @@
-import {tab} from './learner.mjs?v=lab62';
+import {tab} from './learner.mjs?v=lab75';
 /*
  Reloading without losing work that is only on the page: saved runs, the written decision,
  the chosen pathway and the sliders. Used when a new version is ready and when a 3D view

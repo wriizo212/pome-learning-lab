@@ -81,7 +81,7 @@ const D=new Map(Object.entries({
  'Keep everything as it is and save. This is your starting point.':'Biarkan semua seperti asal dan simpan. Ini titik permulaan anda.',
  'Change only Influent COD (dirtier or cleaner POME), then save. What happens to the water leaving the plant?':'Ubah COD masuk sahaja (POME lebih kotor atau lebih bersih), kemudian simpan. Apa jadi kepada air yang keluar dari loji?',
  'Now change only the treatment pathway, then save. Which one recovers the most?':'Sekarang ubah cara rawatan sahaja, kemudian simpan. Yang mana paling banyak memulihkan sumber?',
- '↺ Reset':'↺ Set semula','Save run':'Simpan larian','Three runs saved!':'Tiga larian disimpan!',
+ '↺ Reset':'↺ Set semula','Save run':'Simpan larian','Three runs saved!':'Tiga larian disimpan!','Open the':'Buka tab','tab and explain each difference.':'dan terangkan setiap perbezaan.',
  // Process model and results
  'Interact':'Buat','Use':'Guna','Drop':'Letak','Run':'Lari','Jump':'Lompat','Molecule key':'Petunjuk molekul','Jobs':'Tugasan',
  'Interactive process model':'Model proses interaktif','Select a treatment stage':'Pilih peringkat rawatan','Trace the journey of POME':'Jejaki perjalanan POME',

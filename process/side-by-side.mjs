@@ -1,3 +1,4 @@
+import {keep} from './proof-card.mjs?v=lab75';
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab55';
 import {partGlow} from './guide-kit.mjs?v=lab58';
@@ -198,7 +199,7 @@ export function sideBySide({view,canvas,renderer,main,nature:N,tier,sound,visito
  function apply(){const s=topics[topic],on=!finished&&answers[topic]!==undefined;shown=on?s.id:null;state.time=shown==='time';state.age=0;worlds?.forEach((w,i)=>{w.goal=(AIM[shown||'rest'])[i];w.glow.show(shown&&w.glows[shown]||[])})}
  function pickTopic(i){topic=i;finished=false;apply();fx.ui();show(true)}
  function answer(i){if(finished||busy||answers[topic]!==undefined)return;answers[topic]=i;i===topics[topic].right?fx.success():fx.drop();apply();show(true)}
- function finish(){finished=true;apply();fx.success();show(true)}
+ function finish(){finished=true;keep('versus',topics.filter((x,i)=>answers[i]===x.right).length,topics.length);apply();fx.success();show(true)}
  async function open(from,then){
   if(active||busy)return;opener=from||button;after=then;
   if(visitor.isWalking())visitor.setMode('orbit');view.dispatchEvent(new CustomEvent('guide-open',{detail:'versus'}));

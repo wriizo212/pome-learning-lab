@@ -1,3 +1,4 @@
+import {keep} from './proof-card.mjs?v=lab75';
 import {pick} from './words.mjs?v=lab55';
 import {panelCover} from './guide-kit.mjs?v=lab58';
 import {lines,rising,gasRise,airRise,settle,spiral} from './plant-route.mjs?v=lab56';
@@ -86,7 +87,7 @@ export function stageTour({view,trail,glow,camera,setPaused,isPaused,visitor,pla
   const c=quiz[ask],ok=n===c.right,s=view3(c.step);say.dataset.good=ok;say.textContent=pick(ok?c.why:'Not that one. Watch the arrows, then try again.|Bukan yang itu. Perhatikan anak panah, kemudian cuba lagi.');
   aim(s);if(ok){if(!missed)first++;fx.success();show(true)}else{missed=true;fx.drop()}
  }
- function nextAsk(){missed=false;say.textContent='';delete say.dataset.good;if(ask===quiz.length-1){done=true;ask=-1;glow.show([]);trail.clear();home()}else{ask++;aim({...view3(quiz[ask].step),glow:[],trail:[]})}fx.ui();show(true)}
+ function nextAsk(){missed=false;say.textContent='';delete say.dataset.good;if(ask===quiz.length-1){keep('tour',first,quiz.length);done=true;ask=-1;glow.show([]);trail.clear();home()}else{ask++;aim({...view3(quiz[ask].step),glow:[],trail:[]})}fx.ui();show(true)}
  function restart(){first=0;filter=null;go(0)}
  function open(){
   if(visitor.isWalking())visitor.setMode('orbit');

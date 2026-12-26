@@ -8,13 +8,14 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,limits} from './report.mjs?v=lab59';
-import {goals,rubric} from './align.mjs?v=lab59';
+import {learnerReport,reportHTML} from './report.mjs?v=lab75';
+import {classPanels} from './class-panel.mjs?v=lab75';
+import {read as proofs} from './proof.mjs?v=lab75';
 import {pick} from './words.mjs?v=lab55';
 import {parts,plans} from './demo-plan.mjs?v=lab59';
 import {QUESTIONS} from './quiz.mjs?v=lab62';
-import {chooseDemo} from './demo.mjs?v=lab62';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab62';
+import {chooseDemo} from './demo.mjs?v=lab75';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab75';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -41,7 +42,7 @@ if(!demo)document.querySelector('header')?.after(bar);
 let tick=0;
 function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function render(){
- if(!S.on){bar.innerHTML=`<button class="lesson-start">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="easy-start">${tx('Easy path','Laluan mudah')}</button><button class="demo-start" aria-haspopup="dialog">${tx('Lecturer demo','Demo pensyarah')}</button>${S.pre!==null||S.post!==null?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
+ if(!S.on){bar.innerHTML=`<button class="lesson-start">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="easy-start">${tx('Easy path','Laluan mudah')}</button><button class="demo-start" aria-haspopup="dialog">${tx('Lecturer demo','Demo pensyarah')}</button>${S.pre!==null||S.post!==null||Object.keys(proofs(store)).length?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
  const st=STEPS[S.step],left=S.left??st.min*60,low=left<=60;
  bar.innerHTML=`<ol class="lesson-steps">${STEPS.map((s,i)=>`<li><button data-step="${i}" class="${i<S.step?'past':''}" aria-current="${i===S.step?'step':'false'}"><span>${i+1}</span>${tx(s.en,s.ms)}<small>${s.min} min</small></button></li>`).join('')}</ol>
   <div class="lesson-now"><p><b>${tx('Now','Sekarang')}:</b> ${tx(st.goEn,st.goMs)}</p>
@@ -72,7 +73,7 @@ function renderTest(){
  dlg.querySelector('[data-submit]').onclick=finishTest;
 }
 function finishTest(){
- const score=answers.filter(a=>a===0).length;S[mode]=score;S[mode+'A']=answers.map(a=>a===0);save();
+ const score=answers.filter(a=>a===0).length;S[mode]=score;S[mode+'A']=answers.map(a=>a===0);save();refresh();
  const gain=S.pre!==null&&S.post!==null?S.post-S.pre:null;
  dlg.innerHTML=`<form method="dialog"><h2>${tx('Your score','Skor anda')}: ${score} / 5</h2>
   <ol class="lesson-review">${QUESTIONS.map((q,qi)=>`<li class="${answers[qi]===0?'ok':'bad'}">${answers[qi]===0?'✔':'✖'} ${tx(q.en,q.ms)}<small>${tx('Answer','Jawapan')}: ${tx(q.a[0][0],q.a[0][1])}</small></li>`).join('')}</ol>
@@ -123,25 +124,22 @@ addEventListener('beforeprint',()=>{if(!rec.open)return;
 addEventListener('afterprint',()=>{document.body.classList.remove('print-record');sheet.replaceChildren()});
 
 /* ---------- how the lesson fits together, for the teacher ---------- */
-const fit=document.createElement('div');fit.className='panel section';fit.dataset.noi18n='';
-function drawFit(){
- const cells=(tag,list)=>'<tr>'+list.map(c=>`<${tag}>${c}</${tag}>`).join('')+'</tr>',qs=g=>g.quiz.length?g.quiz.map(i=>`${i+1}. ${tx(QUESTIONS[i].en,QUESTIONS[i].ms)}`).join('<br>'):tx('No quiz question. The written decision is the check.','Tiada soalan kuiz. Keputusan bertulis ialah semakannya.');
- fit.innerHTML=`<h2>${tx('From goal to evidence','Daripada matlamat kepada bukti')}</h2><p>${tx('The same five questions are asked before and after. This table shows what each goal, task and question is for.','Lima soalan yang sama ditanya sebelum dan selepas. Jadual ini menunjukkan tujuan setiap matlamat, tugasan dan soalan.')}</p>
-  <div class="guide-scroll"><table class="guide-table"><thead>${cells('th',[tx('Goal','Matlamat'),tx('Tasks','Tugasan'),tx('What shows it','Bukti'),tx('Question before and after','Soalan sebelum dan selepas')])}</thead><tbody>${goals.map(g=>cells('td',[pick(g.goal),pick(g.tasks),pick(g.shows),qs(g)])).join('')}</tbody></table></div>
-  <h3>${tx('Where Rubric B is answered','Tempat Rubrik B dijawab')}</h3><p class="muted">${tx('Criteria and marks are from the SBV60104 brief. The last column is our own description, not a mark.','Kriteria dan markah daripada taklimat SBV60104. Lajur terakhir ialah huraian kami, bukan markah.')}</p>
-  <div class="guide-scroll"><table class="guide-table"><thead>${cells('th',[tx('Criterion','Kriteria'),tx('Marks','Markah'),tx('In this activity','Dalam aktiviti ini')])}</thead><tbody>${rubric.map(([n,m,h])=>cells('td',[pick(n),m,pick(h)])).join('')}</tbody></table></div>
-  <h3>${tx('What the results cannot show','Perkara yang tidak boleh ditunjukkan')}</h3><ul>${limits.map(l=>`<li>${pick(l)}</li>`).join('')}</ul>`}
+const goTo=(id,sel)=>{tab(id);scrollTo(sel)};
+const {fit,results,refresh}=classPanels({
+ actions:{lab:()=>goTo('studio','.sc-change'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab59').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
+ print(html){sheet.innerHTML=html;document.body.classList.add('print-record');window.print()}
+});
 // The demonstration script is the same data as the lecturer demo, so the two never differ.
 const script=document.getElementById('demoScript');
 function drawScript(){if(!script)return;let t=0;const at=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
  script.innerHTML=`<h2>${tx('Demonstration script (8 minutes)','Skrip demonstrasi (8 minit)')}</h2><p>${tx('The lecturer demo opens each place for you and shows these notes. It also has 5 and 10 minute versions.','Demo pensyarah membuka setiap tempat dan memaparkan nota ini. Versi 5 dan 10 minit juga ada.')}</p><ol class="demo">${plans[8].map(([id,sec])=>{const li=`<li><b>${at(t)} · ${pick(parts[id].title)}.</b> ${pick(parts[id].say)} <i>${pick(parts[id].show)}</i></li>`;t+=sec;return li}).join('')}</ol><button type="button" class="primary">${tx('Open the lecturer demo','Buka demo pensyarah')}</button>`;
  script.querySelector('button').onclick=e=>chooseDemo(e.currentTarget)}
-drawScript();drawFit();addEventListener('pome-lang',()=>{drawScript();drawFit();if(rec.open)showRecord()});
-document.getElementById('guideFit')?.replaceWith(fit);
+drawScript();addEventListener('pome-lang',()=>{drawScript();if(rec.open)showRecord()});
+document.getElementById('guideFit')?.replaceWith(fit);fit.after(results);
 // The way to a small trial with real learners.
 const trial=document.createElement('div');trial.className='panel section';trial.dataset.noi18n='';
 function drawTrial(){trial.innerHTML=`<h2>${tx('Trial with 3 to 5 learners','Percubaan dengan 3 hingga 5 murid')}</h2><p>${tx('A quiz before and after, five tasks, a short form and an observer sheet. No names are used and nothing leaves the device. The summary uses only real answers.','Kuiz sebelum dan selepas, lima tugasan, borang ringkas dan helaian pemerhati. Tiada nama digunakan dan tiada data keluar daripada peranti. Ringkasan hanya menggunakan jawapan sebenar.')}</p><a class="primary" href="trial.html#guru">${tx('Open the trial pack','Buka pek percubaan')}</a>`}
-drawTrial();addEventListener('pome-lang',drawTrial);fit.after(trial);
+drawTrial();addEventListener('pome-lang',drawTrial);results.after(trial);
 // The old export button now opens the same complete record.
 const exp=$('export');if(exp)exp.onclick=showRecord;
 
@@ -150,4 +148,5 @@ const toastEl=document.createElement('div');toastEl.className='lesson-toast';toa
 function toast(t){toastEl.textContent=t;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),5000)}
 
 window.addEventListener('pome-lang',()=>{render();if(dlg.open&&answers.length&&dlg.querySelector('fieldset'))renderTest()});
+addEventListener('pome-proof',()=>{if(!S.on)render()});
 render();

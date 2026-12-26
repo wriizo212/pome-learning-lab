@@ -1,3 +1,4 @@
+import {keep} from './proof-card.mjs?v=lab75';
 import {pick} from './words.mjs?v=lab55';
 
 /*
@@ -96,7 +97,7 @@ export function pondClues({view,surface,inspect,home,visitor,play,labels}){
   if(ok){fx.success();surface.mark(c.at,true);note=c.end;show();focus()}
   else{fx.drop();note=c.tests[n][1];say.textContent=pick(note);say.dataset.good='false'}
  }
- function next(){run.next();note='';good=null;fx.ui();if(run.step==='done')home();else if(run.clue.at==='outlet'){inspect('outlet');surface.mark('outlet',true)}else home();show();focus()}
+ function next(){run.next();note='';good=null;fx.ui();if(run.step==='done'){keep('clues',run.first,clues.length);home()}else if(run.clue.at==='outlet'){inspect('outlet');surface.mark('outlet',true)}else home();show();focus()}
  function begin(){run=clueRun();shuffled=-1;note='';good=null;home();show();focus()}
  function open(){
   if(visitor.isWalking())visitor.setMode('orbit');view.dispatchEvent(new CustomEvent('guide-open',{detail:'clues'}));

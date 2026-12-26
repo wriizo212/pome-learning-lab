@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab75, 26 December
+- Every activity now has one goal and one check, in one list (process/proof.mjs). Seven Mill Arcade games and the three saved runs end with one question; the other activities already had theirs.
+- The first answer and the latest answer are kept on the device and shown in the learning record under each goal, with one activity to try next. Nothing is kept while players take turns.
+- The teacher's part of the guide has a summary for Rubric B with the evidence to show, the Form 2 Science learning standards, all activities with their checks, and the results of the class. It prints on A4 and saves as CSV.
+- Learning records from other computers can be added to the class table. They stay on the page and no name is read.
+- The results of the 3D tools (clues, step by step, resources, comparison, trails, Adventure) are no longer lost when the tool closes.
+- No new downloads, models or libraries.
+
 ## lab74, 26 December
 - When the browser saves battery it holds every page at about 30 FPS. The ponds then lowered their sharpness on Auto quality, down to 68 % in each direction, for no gain. They now stay sharp, and one line under the view explains the 30 FPS.
 - "Inside ponds" is prepared while the ponds are in view, so opening it no longer stops the picture for about a third of a second.

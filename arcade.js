@@ -62,7 +62,7 @@
   const stage = el('actions');
   stage.className = 'game-stage';
   // Keyboard 1-4 and the camera gestures both arrive here.
-  function choose(index) { if (!finished) game?.key?.(index); }
+  function choose(index) { if (finished) window.pomeCheck?.(index); else game?.key?.(index); }
   window.PomeMission = {
     choose, next(){ if (!el('next').hidden) el('next').click(); },
     state(){ const s = game?.state?.() || {}; return {locked: !!s.locked, finished: finished || !!s.finished}; },
@@ -118,7 +118,7 @@
       }));
     },
     log(choice, success, feedback){ history.push({choice, success, feedback}); },
-    finish(summary, lesson){
+    finish(summary, lesson, score){
       if (finished) return;
       finished = true; result = {summary, lesson};
       if (/^★★/.test(summary)) model.update({celebrate: true});
@@ -133,6 +133,7 @@
       el('next').hidden = false;
       el('next').focus({preventScroll:true});
       paintTurn();
+      window.dispatchEvent(new CustomEvent('pome-game-over', {detail: {id: active.id, banner, score}}));
     }
   };
   function start(id) {
@@ -229,7 +230,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab74'),
+      import('./mill-gpu.mjs?v=lab75'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

@@ -58,7 +58,7 @@ export function progress(store){
  const rank=Math.max(floor,level(count)),need=steps[rank+1];
  return {done,count,points,rank,name:ranks[rank],kept:floor>level(count),next:need?{name:ranks[rank+1],need:Object.entries(need).map(([k,v])=>({skill:k,of:v,have:Math.min(v,k==='any'?count.units+count.evidence+count.uncertainty:count[k])}))}:null}
 }
-const cell=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v};
+export const cell=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v};
 // No name, no date, no typed text: only the learner number and the tasks.
 export function skillCSV(p,slot,say=t=>t.split('|')[0]){
  const rows=[['learner','skill','task','shown','first_time','points','source']];

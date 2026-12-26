@@ -1,4 +1,5 @@
-import {tab} from './learner.mjs?v=lab62';
+import {keep} from './proof-card.mjs?v=lab75';
+import {tab} from './learner.mjs?v=lab75';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab74';
@@ -326,6 +327,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
  }
  function more(){
   if(++q<tests.length){test('post');return}
+  keep('adventure',sum(post),tests.length);
   try{tab.setItem('pome-voyage',JSON.stringify({path:stops.length===8?'Integrated':'UASB',pre:sum(pre),post:sum(post),first:sum(scans),total:stops.length,topics:topics.map((name,i)=>({name:tr(name,0),before:pre[i],after:post[i]})),stations:stops.map((s,i)=>({name:tr(s.title,0),firstTry:scans[i]}))}))}catch{}
   sound.fx.pickup();change('done')
  }

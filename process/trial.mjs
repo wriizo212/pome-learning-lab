@@ -5,8 +5,8 @@
 */
 import {pick} from './words.mjs?v=lab55';
 import {QUESTIONS} from './quiz.mjs?v=lab62';
-import {learner,store,OWN} from './learner.mjs?v=lab62';
-import {learnerReport} from './report.mjs?v=lab59';
+import {learner,store,OWN} from './learner.mjs?v=lab75';
+import {learnerReport} from './report.mjs?v=lab75';
 import * as T from './trial-state.mjs?v=lab62';
 import {printed} from './trial-print.mjs?v=lab62';
 const main=document.getElementById('trial'),foot=document.querySelector('footer').appendChild(document.createElement('span'));

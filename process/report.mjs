@@ -1,7 +1,8 @@
 import {repair,KEY,steps,units} from './evidence.mjs?v=lab55';
 import {cases,clean,SURE,endings} from './route-cases.mjs?v=lab58';
-import {progress,skills,tasks} from './skills.mjs?v=lab58';
-import {goals,byGoal} from './align.mjs?v=lab59';
+import {progress,skills,tasks} from './skills.mjs?v=lab75';
+import {shown,places} from './proof.mjs?v=lab75';
+import {goals,byGoal} from './align.mjs?v=lab75';
 /*
  The learner's report: what was tried, what was found, in which unit, and what the
  simulation cannot say. Everything is read from saved work. Nothing is estimated.
@@ -15,7 +16,8 @@ export function learnerReport(store,quiz={}){
  for(const x of book.pairs)for(const s of steps){const it=x.items[s];if(!it?.done)continue;
   lab.push({record:x.id,station:stationOf[s],test:whatName[s],unit:units[s],samples:x.names,values:it.values,prediction:it.prediction==='none'?null:it.prediction,wrong:it.tries})}
  return {
-  goals:goals.map(g=>({goal:g.goal,of:g.quiz.length,before:byGoal(quiz.preA,g.quiz),after:byGoal(quiz.postA,g.quiz)})),
+  goals:goals.map(g=>({id:g.id,goal:g.goal,of:g.quiz.length,before:byGoal(quiz.preA,g.quiz),after:byGoal(quiz.postA,g.quiz)})),
+  proof:shown(store),
   lab,
   tickets:book.tickets.map(t=>({station:'07',id:t.id,answer:t.answer,wrong:t.tries})),
   benches:book.benches.map(b=>({station:bench[b.kind],name:benchName[b.kind],result:b.result,wrong:b.tries})),
@@ -31,10 +33,18 @@ export const limits=[
 ];
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const table=(cls,head,rows)=>`<table class="${cls}"><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+// Activities that were tried, under their goal, and one that was not as the next step.
+function proofHTML(r,say){
+ const row=(tag,cells,cls='')=>`<tr${cls&&` class="${cls}"`}>${cells.map(c=>`<${tag}>${esc(c)}</${tag}>`).join('')}</tr>`;
+ return `<table class="rp-proof"><thead><tr><th scope="col">${esc(say('Activity|Aktiviti'))}</th><th scope="col">${esc(say('Right first time|Betul kali pertama'))}</th><th scope="col">${esc(say('Latest|Terkini'))}</th></tr></thead>${r.goals.map(g=>{
+  const all=r.proof.filter(p=>p.goal===g.id),done=all.filter(p=>p.result),next=all.find(p=>!p.result);
+  return `<tbody><tr><th scope="rowgroup" colspan="3">${esc(say(g.goal))}</th></tr>${done.map(p=>row('td',[say(p.name),p.teacher?say('Teacher reads it|Guru membacanya'):`${p.result.first} / ${p.result.of}`,`${p.result.last} / ${p.result.of}`+(p.teacher?say(' parts| bahagian'):'')])).join('')}${done.length?'':`<tr class="rp-gap"><td colspan="3">${esc(say('Nothing tried yet for this goal.|Belum ada yang dicuba untuk matlamat ini.'))}</td></tr>`}${next?`<tr class="rp-next"><td colspan="3">${esc(say('Try next: |Cuba seterusnya: ')+say(next.name)+' ('+say(places[next.place])+')')}</td></tr>`:''}</tbody>`}).join('')}</table>`
+}
 export function reportHTML(r,say){
  const dash='–',none=t=>`<p class="rp-none">${esc(say(t))}</p>`,h=t=>`<h3>${esc(say(t))}</h3>`,part=(t,body)=>`<section class="rp-part">${h(t)}${body}</section>`;
  const score=(n,of)=>of?n==null?dash:`${n} / ${of}`:say('Teacher reads the decision|Guru membaca keputusan');
  return part('Goals and quiz|Matlamat dan kuiz',table('rp-goals',[say('Goal|Matlamat'),say('Before|Sebelum'),say('After|Selepas')],r.goals.map(g=>[say(g.goal),score(g.before,g.of),g.of?score(g.after,g.of):''])))
+ +part('Evidence for each goal|Bukti bagi setiap matlamat',proofHTML(r,say))
  +part('Lab results|Keputusan makmal',r.lab.length?table('rp-lab',[say('Station|Stesen'),say('Test|Ujian'),say('Prediction|Ramalan'),say('Result|Keputusan'),say('Unit|Unit'),say('Wrong tries|Cubaan salah')],r.lab.map(l=>[l.station,say(l.test),l.prediction??dash,l.samples.map((n,i)=>`${n} ${l.values[i]}`).join(' · '),l.unit,l.wrong])):none('No lab result saved yet. Try stations 08 to 10.|Belum ada keputusan makmal. Cuba stesen 08 hingga 10.'))
  +(r.tickets.length+r.benches.length?part('Other stations|Stesen lain',table('rp-other',[say('Station|Stesen'),say('Task|Tugasan'),say('Result|Keputusan'),say('Wrong tries|Cubaan salah')],[...r.tickets.map(t=>['07',say('Match a ticket|Padankan tiket')+' '+t.id,t.answer,t.wrong]),...r.benches.map(b=>[b.station,say(b.name),b.result,b.wrong])])):'')
  +part('Incidents|Kejadian',r.incidents.length?table('rp-cases',[say('Incident|Kejadian'),say('Evidence|Bukti'),say('Ending|Pengakhiran'),say('How sure|Sejauh mana pasti'),say('Wrong tries|Cubaan salah')],r.incidents.map(c=>[say(c.title),`${c.evidence} / ${c.of}`,c.ending?say(c.ending):say('Not finished|Belum selesai'),c.sure?say(c.sure):dash,c.wrong])):none('No incident investigated yet.|Belum ada kejadian yang disiasat.'))

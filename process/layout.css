@@ -203,3 +203,31 @@
 .pace-tip{display:flex;align-items:center;gap:10px;margin:0;padding:6px 8px 6px 16px;font-size:13px;line-height:1.45;color:#dfe9dc;background:#12302a;border-top:1px solid #ffffff14}
 .pace-tip[hidden]{display:none}.pace-tip span{flex:1}
 .pace-tip button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}
+
+/* ---------- one question at the end of an activity ---------- */
+.proof-card{display:grid;gap:10px;margin:14px 0;padding:16px;border:1px solid #6f9c86;border-radius:14px;background:#12302a;color:#eff4e8}
+.proof-card small{font-size:13px;font-weight:650;color:#b9d8c6}
+.proof-card h3{margin:0;font-size:18px;line-height:1.4}.proof-card h3:focus,.proof-say:focus{outline:0}
+.proof-opts{display:grid;gap:8px}
+.proof-opts button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0;padding:10px 14px;border:1px solid #4d7564;border-radius:11px;background:#0d2420;color:#eff4e8;font-size:16px;line-height:1.35;text-align:left}
+.proof-opts button:not(:disabled):hover{background:#1d463b;color:#eff4e8;border-color:#d9f58a}
+.proof-opts button:disabled{cursor:default;opacity:.62}
+.proof-opts button[data-state=right]{opacity:1;border-color:#b6f08a;background:#2c5230}
+.proof-opts button[data-state=wrong]{border-style:dashed}
+.proof-opts kbd{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1px solid #4d7564;border-radius:6px;font:700 13px system-ui;color:#e8f7cf}
+.proof-card p{margin:0}.proof-say:empty{display:none}
+.proof-say[data-good=true]{color:#d9f58a}.proof-say[data-good=false]{color:#ffd39b}
+.proof-goal{font-size:14px;line-height:1.5;color:#b9d8c6}
+/* ---------- the learner's evidence and the teacher's summary ---------- */
+.lesson-record .rp-proof tbody th{padding-top:12px;text-align:left;color:var(--lime)}
+.rp-next td{font-style:italic}.lesson-record .rp-next td,.lesson-record .rp-gap td{color:var(--muted)}
+.fit-rubric button{display:block;width:auto;min-height:44px;margin-top:8px;padding:8px 14px;border-radius:999px;font-size:14px}
+#learn [data-print]{margin-top:16px}
+#learn details h4{margin:20px 0 6px}#learn .fit-acts td:first-child{width:30%}#learn .fit-acts td:nth-child(2){width:18%}
+.fit-acts small{color:var(--muted);font-size:14px}
+.fit-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}.fit-row button{width:auto;min-height:44px}
+.fit-file{display:grid;gap:6px;max-width:100%}.fit-file input{max-width:100%;min-height:44px;font-size:14px}
+.fit-empty{padding:14px 16px;border:1px dashed #4d7564;border-radius:12px}
+@media(max-width:800px){.layout.role-game :is(.game-over,.proof-card){scroll-margin-top:calc(38svh + 28px)}.proof-card{padding:14px}}
+@media screen and (max-width:700px){#learn :is(.fit-rubric,.fit-goals,.fit-acts){min-width:0}#learn :is(.fit-rubric,.fit-goals,.fit-acts) :is(tbody,tr,td){display:block;width:auto!important}#learn :is(.fit-rubric,.fit-goals,.fit-acts) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#learn :is(.fit-rubric,.fit-goals,.fit-acts) tr{padding:14px 0;border-bottom:1px solid #42605a}#learn :is(.fit-rubric,.fit-goals,.fit-acts) td{padding:4px 0;border:0}#learn :is(.fit-rubric,.fit-goals,.fit-acts) td:not(:first-child)::before{content:attr(data-h) ': ';color:var(--muted)}}
+@media print{.print-sheet p{color:#333!important}.print-sheet .guide-table :is(td,th){color:#000!important}.print-sheet .muted{color:#333!important}.print-sheet .fit-rubric td:first-child{width:26%}.print-sheet .fit-goals td:first-child{width:18%}.print-sheet .fit-class td:first-child{width:16%}.print-sheet .fit-acts td:nth-child(2){white-space:nowrap}.print-sheet .guide-scroll{overflow:visible}.print-sheet h4{font-size:10.5pt;margin:8pt 0 2pt;break-after:avoid}.print-sheet .fit-goals td,.print-sheet .fit-rubric td,.print-sheet .fit-acts td{font-size:9pt}.print-sheet .rp-proof th[colspan]{background:#f4f8f5}.print-sheet .rp-next{display:none}}

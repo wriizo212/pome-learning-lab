@@ -4,9 +4,11 @@
  problem, one condition) that ticks as the learner writes, in Malay or English.
  It checks the structure only, not whether the science is right.
 */
+import {keep} from './proof-card.mjs?v=lab75';
 const box=document.getElementById('reason');
 if(box)build();
 function build(){
+ let wait=0,kept=null;
  const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
  const wrap=document.createElement('div');wrap.className='dec-help';box.before(wrap);
  const list=document.createElement('ul');list.className='dec-check';box.after(list);
@@ -22,7 +24,9 @@ function build(){
   check();
  }
  function check(){const t=box.value.toLowerCase();const done=CRIT.map(([,f])=>f(t));
-  list.innerHTML=CRIT.map(([[en,ms]],i)=>`<li class="${done[i]?'ok':''}">${done[i]?'✔':'○'} ${T(en,ms)}</li>`).join('')+`<li class="dec-score">${done.filter(Boolean).length} / 4</li>`}
+  list.innerHTML=CRIT.map(([[en,ms]],i)=>`<li class="${done[i]?'ok':''}">${done[i]?'✔':'○'} ${T(en,ms)}</li>`).join('')+`<li class="dec-score">${done.filter(Boolean).length} / 4</li>`;
+  // Which parts are there is kept a moment after the last key, never the words themselves.
+  clearTimeout(wait);const n=done.filter(Boolean).length;if(t.trim()&&n!==kept)wait=setTimeout(()=>{keep('decision',kept=n,4,true)},700)}
  wrap.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const [en,ms]=STARTERS[+b.dataset.s];const s=T(en,ms);const pos=box.selectionStart??box.value.length;box.value=box.value.slice(0,pos)+s+box.value.slice(pos);box.focus();const c=pos+s.length-1;box.setSelectionRange(c,c+1);check()});
  box.addEventListener('input',check);document.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>setTimeout(check)));
  window.addEventListener('pome-lang',render);render();

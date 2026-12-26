@@ -4,11 +4,11 @@
  so "Open all tools" shows everything at once without loading again.
 */
 import {pick} from './words.mjs?v=lab55';
-import {store,demo,OWN} from './learner.mjs?v=lab62';
+import {store,demo,OWN} from './learner.mjs?v=lab75';
 import {recordCase} from './records-state.mjs?v=lab49';
 import {lightCase} from './light-state.mjs?v=lab49';
 import {scenarios} from './settling-state.mjs?v=lab49';
-import {steps,read,write,fresh,reach,starts,finished,ids} from './first-path-state.mjs?v=lab61';
+import {steps,read,write,fresh,reach,starts,finished,ids} from './first-path-state.mjs?v=lab75';
 
 const names=['A','B'],BOOK='pome.evidence.v1',root=document.documentElement,q=s=>document.querySelector(s);
 const pair=recordCase(lightCase(...names.map(n=>scenarios.find(s=>s.name===n)))),[a,b]=pair.rows;
