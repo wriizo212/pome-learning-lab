@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {windify} from './life.mjs?v=lab72';
+import {windify} from './life.mjs?v=lab74';
 import {readGlb,picture} from './asset.mjs?v=lab70';
 
 /*

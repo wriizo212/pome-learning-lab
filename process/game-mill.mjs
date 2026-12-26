@@ -1,9 +1,9 @@
-import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,marker,onScreen,clamp,calm,grains,shade} from './game-kit.mjs?v=lab72';
-import {sky,grass,asphalt,texture} from './life.mjs?v=lab72';
+import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,marker,onScreen,clamp,calm,grains,shade} from './game-kit.mjs?v=lab74';
+import {sky,grass,asphalt,texture} from './life.mjs?v=lab74';
 import {river} from './river.mjs?v=lab70';
 import {aged} from './surface.mjs?v=lab70';
 import {figure,POSE} from './figures.mjs?v=lab70';
-import {millYard,kampung,shoreline,groves} from './game-land.mjs?v=lab72';
+import {millYard,kampung,shoreline,groves} from './game-land.mjs?v=lab74';
 /*
  The manager's mill. It starts with two open ponds; every card that is bought is built here, and
  taken away again when the card is taken back. River, air, windows and people follow the meters.
@@ -25,7 +25,7 @@ export async function world({tier,env,emit,pause,nature:N=null,folk:staff=[]}){
  const waterMat=new T.MeshStandardMaterial({envMapIntensity:1.5}),stream=river(waterMat,{middle:5.27,half:1.36,pace:.4,scale:.85});put(new T.PlaneGeometry(80,2.9,200,10).rotateX(-Math.PI/2),waterMat,0,-.03,5.27,false);shoreline(scene,N,F,put,[3.78,6.78]);
  await pause();
  // The mill: press hall, boiler house, chimney and lit windows.
- const mill=new T.Group();mill.position.set(-5.25,0,-2.9);scene.add(mill);const windows=[];millYard(mill,F,windows);
+ const mill=new T.Group();mill.position.set(-5.25,0,-2.9);scene.add(mill);const windows=[];await millYard(mill,F,windows,pause);
  const smoke=grains(scene,16,new T.SphereGeometry(1,10,8),F.flat(0xf2f2ee,.16),(o,d,t)=>{const k=(d.p+t*.09)%1;o.position.set(-4.2+k*1.9+(d.a-.5)*.3,3.9+k*1.6,-3.65+(d.b-.5)*.3);o.scale.setScalar(.14+k*.5)});
  await pause();
  // Two open ponds, there from the first day.
@@ -35,7 +35,7 @@ export async function world({tier,env,emit,pause,nature:N=null,folk:staff=[]}){
  const builds={},add=(id,g,scale=1)=>{const h=new T.Group();h.position.set(PLOT[id][0],.05,PLOT[id][1]);g.scale.multiplyScalar(scale);h.add(g);h.visible=false;scene.add(h);builds[id]={h,g,k:0,v:0};return g};
  await pause();
  {const g=new T.Group(),m=maker(g),skinMat=new T.MeshStandardMaterial({color:0xe9efe6,roughness:.42,metalness:.05,side:T.DoubleSide});const dome=m.put(new T.SphereGeometry(1,56,24,0,6.283,0,1.571),skinMat,0,.1,0);dome.scale.set(1.24,.74,.92);for(let i=0;i<5;i++){const a=m.put(new T.TorusGeometry(1,.012,8,60,Math.PI),F.grey,0,.1,0);a.scale.set(1.245,.745,1);a.rotation.y=0;a.position.z=0;a.scale.z=1;a.rotation.y=i*Math.PI/5;a.scale.x=1/Math.hypot(Math.cos(a.rotation.y)/1.245,Math.sin(a.rotation.y)/.925)}const rim=m.put(new T.TorusGeometry(1,.05,12,64).rotateX(Math.PI/2),F.darkSteel,0,.12,0);rim.scale.set(1.25,1,.93);m.tube([[1.05,.35,0],[1.35,.35,0],[1.35,.1,.7],[1.35,.1,1.1]],.05,F.yellow);g.userData.tick=t=>{dome.scale.y=.74+.02*Math.sin(t*1.3)};add('cover',g,1)}
- add('uasb',UNITS.digester(),1.42);add('engine',UNITS.engine(),1.18);add('aeration',UNITS.aeration(),1.3);add('compost',UNITS.compost(),1.2);
+ for(const [id,unit,size] of [['uasb','digester',1.42],['engine','engine',1.18],['aeration','aeration',1.3],['compost','compost',1.2]]){add(id,UNITS[unit](),size);await pause()}
  await pause();
  {const g=new T.Group(),m=maker(g);m.box(1.95,.1,1.3,F.stone);for(let i=0;i<4;i++){const c=m.put(new T.CylinderGeometry(.11,.11,1.3,28).rotateZ(Math.PI/2),F.white,-.12,.32+(i%2)*.32,-.34+Math.floor(i/2)*.32);m.put(new T.CylinderGeometry(.125,.125,.08,28).rotateZ(Math.PI/2),F.blue,-.78,c.position.y,c.position.z);m.put(new T.CylinderGeometry(.125,.125,.08,28).rotateZ(Math.PI/2),F.blue,.54,c.position.y,c.position.z)}for(const x of [-.82,.6])for(const z of [-.5,.14])m.box(.05,.85,.05,F.steel,x,.1,z,.01);m.cyl(.27,.27,.95,F.teal,.72,.1,.36);m.lathe([[0,.1],[.16,.08],[.27,0]],F.teal,.72,1.05,.36);m.tube([[.54,.64,-.02],[.74,.64,-.02],[.74,.64,.1]],.035,F.blue);m.box(.36,.55,.2,F.white,-.55,.1,.48,.03);const s=m.put(new T.PlaneGeometry(.24,.2),F.glow(0x7fd8a0),-.55,.5,.585,false);s.receiveShadow=false;add('membrane',g,1.12)}
  await pause();
@@ -51,9 +51,9 @@ export async function world({tier,env,emit,pause,nature:N=null,folk:staff=[]}){
  const links=[[['cover','engine'],[[-.5,.5,-2.2],[-.5,.5,-1.5],[4.35,.5,-1.5],[4.35,.5,-2]],F.yellow],[['uasb','engine'],[[1.55,2.35,-3.6],[1.55,2.35,-4.2],[4.35,2.35,-4.2],[4.35,.9,-4.2],[4.35,.9,-3.2]],F.yellow],[['aeration','membrane'],[[-.75,.35,.35],[-.1,.35,.35]],F.blue],[['membrane','membrane'],[[1.9,.3,1.1],[1.9,.3,1.75],[-6.9,.3,1.75],[-6.9,.3,-1.9],[-6.7,.3,-2.6]],F.blue]].map(([need,pts,mat])=>{const m=tube(pts,.055,mat,.18);m.visible=false;return {m,need}});
  await pause();
  // Village, estate palms and people by the river.
- const lit=[];for(const [x,z,c,a] of [[7.9,-3.3,0xe3c9a0,-.25],[9.1,-1.2,0xbfd8d2,-.4],[8.6,2.2,0xe6b8a0,-.5]])kampung(scene,F,[x,z,a],c,lit);
+ const lit=[];for(const [x,z,c,a] of [[7.9,-3.3,0xe3c9a0,-.25],[9.1,-1.2,0xbfd8d2,-.4],[8.6,2.2,0xe6b8a0,-.5]]){kampung(scene,F,[x,z,a],c,lit);await pause()}
  await pause();
- const folk=[[6.1,3.3,0xc85a8a,-2.6],[6.5,3.1,0x4f8fd0,-2.9],[5.4,3.45,0x6fae5a,-3.3],[7,3.4,0xe0a040,-2.4],[4.8,3.3,0x9a6fc0,-3]].map(([x,z,c,a],i)=>{const p=person(c,0,i,['wave','stand','hold','wave','stand'][i]);p.position.set(x,0,z);p.rotation.y=a+Math.PI;p.scale.setScalar(staff.length?.86:.72);scene.add(p);return p});
+ const folk=[];for(const [i,[x,z,c,a]] of [[6.1,3.3,0xc85a8a,-2.6],[6.5,3.1,0x4f8fd0,-2.9],[5.4,3.45,0x6fae5a,-3.3],[7,3.4,0xe0a040,-2.4],[4.8,3.3,0x9a6fc0,-3]].entries()){const p=person(c,0,i,['wave','stand','hold','wave','stand'][i]);p.position.set(x,0,z);p.rotation.y=a+Math.PI;p.scale.setScalar(staff.length?.86:.72);scene.add(p);folk.push(p);await pause()}
  await pause();
  const O=new T.Object3D(),spots=[];for(let r=0;r<4;r++)for(let i=0;i<17;i++)spots.push([-17+i*2.15+(r%2)*1.07,-7.7-r*2.05]);const close=[[-9.7,-3.9],[-10.2,-.9],[-9.3,2.3],[-11,3.1],[10.9,-3.9],[11.3,.4],[-11.6,-2.4],[-7.6,2.9],[10.4,3.2]];groves(scene,N,spots,close);if(N)scene.add(N.view(70,-.4));
  await pause();

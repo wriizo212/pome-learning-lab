@@ -229,7 +229,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab73'),
+      import('./mill-gpu.mjs?v=lab74'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

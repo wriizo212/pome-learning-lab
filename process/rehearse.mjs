@@ -27,20 +27,23 @@ function list(scene){const all=[];scene.traverse(o=>{if(drawable(o))all.push(o)}
 // scene.userData.build names the view, so that a loading card follows only its own.
 const tell=(scene,stage,part)=>globalThis.window?.dispatchEvent?.(new CustomEvent('pome-build',{detail:{kind:scene.userData.build,stage,part}}));
 // Batches grow while they are quick and shrink when one was slow.
-async function batches(items,renderer,done,run,kind){
- let size=6;
+async function batches(items,renderer,done,run,kind,calm){
+ let size=6;const hold=calm?5:HOLD;
  for(let i=0;i<items.length;){
   if(gone(renderer))return false;
   const part=items.slice(i,i+size),from=performance.now();i+=part.length;run(part);
   const took=performance.now()-from;
   done?.(i/items.length);
-  size=took>HOLD?Math.max(1,size>>1):took<HOLD/3?Math.min(64,size*2):size;
-  await turn();await myTurn(kind)
+  size=took>hold?Math.max(1,size>>1):took<hold/3?Math.min(calm?40:64,size*2):size;
+  if(calm)await nextFrame();else{await turn();await myTurn(kind)}
  }
  return !gone(renderer)
 }
 
-export async function uploadMaps(renderer,scene){
+// The end of the next picture. Hidden pages get no pictures, so a timer stands in.
+export const nextFrame=()=>new Promise(go=>{let done=false;const end=()=>{if(!done){done=true;setTimeout(go)}};requestAnimationFrame(end);setTimeout(end,250)});
+
+export async function uploadMaps(renderer,scene,calm){
  const maps=new Set();
  for(const {material:m} of list(scene))for(const map of [m.map,m.normalMap,m.roughnessMap,m.emissiveMap])if(map?.image&&!map.isRenderTargetTexture)maps.add(map);
  await caughtUp(renderer);
@@ -48,20 +51,32 @@ export async function uploadMaps(renderer,scene){
  for(const map of maps){
   if(gone(renderer))return;
   renderer.initTexture(map);tell(scene,'maps',++n/maps.size);
-  if(performance.now()-from>HOLD/2){await turn();from=performance.now()}
+  if(performance.now()-from>(calm?3:HOLD/2)){await (calm?nextFrame():turn());from=performance.now()}
  }
 }
 
-export async function linkInParts(renderer,scene,camera){
+export async function linkInParts(renderer,scene,camera,calm){
  const waiting=[],all=list(scene);let ready=0;
  await batches(all,renderer,null,part=>{
   // Only these two methods are used by compile() on the object it is given.
   const group={traverse:fn=>part.forEach(fn),traverseVisible(){}};
   if(renderer.compileAsync)waiting.push(renderer.compileAsync(group,camera,scene).catch(e=>console.warn('Shader link',e)).then(()=>tell(scene,'link',(ready+=part.length)/all.length)));
   else renderer.compile(group,camera,scene)
- },scene.userData.build);
- if(!gone(renderer))waiting.push(linkShadows(renderer,scene,camera));
+ },scene.userData.build,calm);
+ if(!gone(renderer))waiting.push(linkShadows(renderer,scene,camera),linkSky(renderer,scene,camera));
  await Promise.all(waiting)
+}
+
+// Three.js makes the shader of a flat picture behind the scene only when it first shows it. This
+// stand-in is described in the same way, so it gets the same shader, early.
+async function linkSky(renderer,scene,camera){
+ const back=scene.background,sky=T.ShaderLib.background;
+ if(!back?.isTexture||back.isCubeTexture||back.isRenderTargetTexture||back.mapping===T.CubeUVReflectionMapping||back.mapping===T.EquirectangularReflectionMapping||!renderer.compileAsync)return;
+ const geometry=new T.PlaneGeometry(2,2),material=new T.ShaderMaterial({name:'BackgroundMaterial',uniforms:T.UniformsUtils.clone(sky.uniforms),vertexShader:sky.vertexShader,fragmentShader:sky.fragmentShader,side:T.FrontSide,depthTest:false,depthWrite:false,fog:false});
+ geometry.deleteAttribute('normal');material.uniforms.t2D.value=back;Object.defineProperty(material,'map',{get(){return this.uniforms.t2D.value}});
+ material.toneMapped=T.ColorManagement.getTransfer(back.colorSpace)!==T.SRGBTransfer;
+ const mesh=new T.Mesh(geometry,material);
+ await renderer.compileAsync({traverse:fn=>fn(mesh),traverseVisible(){}},camera,scene).catch(e=>console.warn('Sky link',e));geometry.dispose()
 }
 
 // Shadows have small shaders of their own, which compile() leaves out. Three.js picks them
@@ -78,16 +93,17 @@ export function shadowKinds(scene){
 async function linkShadows(renderer,scene,camera){
  if(!renderer.shadowMap.enabled||!renderer.compileAsync)return;
  const kinds=shadowKinds(scene);if(!kinds.length)return;
- const kept=renderer.getRenderTarget(),target=new T.WebGLRenderTarget(1,1);let ready;
+ // Shadows are drawn without haze, and that is part of a shader's key too.
+ const kept=renderer.getRenderTarget(),target=new T.WebGLRenderTarget(1,1),haze=scene.fog;let ready;scene.fog=null;
  renderer.setRenderTarget(target);/* the key also holds where the picture goes */
- try{ready=renderer.compileAsync({traverse:fn=>kinds.forEach(fn),traverseVisible(){}},camera,scene)}finally{renderer.setRenderTarget(kept)}
+ try{ready=renderer.compileAsync({traverse:fn=>kinds.forEach(fn),traverseVisible(){}},camera,scene)}finally{renderer.setRenderTarget(kept);scene.fog=haze}
  await ready.catch(e=>console.warn('Shadow link',e));target.dispose()
 }
 
-export async function drawInParts(renderer,scene,camera){
+export async function drawInParts(renderer,scene,camera,calm){
  const everything=[];scene.traverse(o=>everything.push(o));
  const draw=(part,shadows)=>{
-  const chosen=new Set(part),kept=everything.map(o=>[o.layers.mask,o.visible,o.frustumCulled]);
+  const again=calm&&renderer.shadowMap.needsUpdate,chosen=new Set(part),kept=everything.map(o=>[o.layers.mask,o.visible,o.frustumCulled]);
   try{
    for(const o of everything){
     if(o.isLight)continue;
@@ -99,11 +115,18 @@ export async function drawInParts(renderer,scene,camera){
    renderer.setScissorTest(false);
    everything.forEach((o,i)=>{[o.layers.mask,o.visible,o.frustumCulled]=kept[i]});
    // The shadow map now holds only this batch: the real view must rebuild it.
-   renderer.shadowMap.needsUpdate=true
+   // A second scene has a sun of its own, so the shadow of the view in use is still right.
+   renderer.shadowMap.needsUpdate=calm?again:true
   }
  };
  // Three.js draws shadows before it registers the lights. Register them once first, or
  // the first shadow shaders are keyed to an unlit scene and get built twice.
  draw([],false);
- return batches(list(scene),renderer,n=>tell(scene,'draw',n),part=>draw(part,true),scene.userData.build)
+ return batches(list(scene),renderer,n=>tell(scene,'draw',n),part=>draw(part,true),scene.userData.build,calm)
+}
+
+// Gets a second scene ready while another view is in use: a little after each picture, so the
+// view keeps its pace. The first look at the new scene then has nothing left to prepare.
+export async function readyBeside(renderer,scene,camera){
+ await uploadMaps(renderer,scene,true);await linkInParts(renderer,scene,camera,true);await drawInParts(renderer,scene,camera,true)
 }

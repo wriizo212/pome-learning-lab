@@ -217,10 +217,16 @@ export function normalFromImage(img,strength=2.2,max=512){
  const w=Math.min(max,img.width||max),h=Math.min(max,img.height||max),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,h);
  const src=g.getImageData(0,0,w,h).data,out=g.createImageData(w,h),L=new Float32Array(w*h);
  for(let i=0;i<w*h;i++)L[i]=(src[i*4]*.3+src[i*4+1]*.59+src[i*4+2]*.11)/255;
- const at=(x,y)=>L[((y+h)%h)*w+((x+w)%w)];
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const dx=(at(x+1,y-1)+2*at(x+1,y)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x-1,y)+at(x-1,y+1)),dy=(at(x-1,y+1)+2*at(x,y+1)+at(x+1,y+1))-(at(x-1,y-1)+2*at(x,y-1)+at(x+1,y-1));
-  let nx=-dx*strength,ny=-dy*strength,nz=1;const l=Math.hypot(nx,ny,nz);const i=(y*w+x)*4;out.data[i]=(nx/l*.5+.5)*255;out.data[i+1]=(ny/l*.5+.5)*255;out.data[i+2]=(nz/l*.5+.5)*255;out.data[i+3]=255}
+ // The rows above and below, and the columns either side, wrap round. Kept in plain numbers: this runs for each of 260,000 pixels.
+ const D=out.data;
+ for(let y=0,i=0;y<h;y++){
+  const u=(y+h-1)%h*w,m=y*w,d=(y+1)%h*w;
+  for(let x=0;x<w;x++,i+=4){
+   const a=x?x-1:w-1,b=x+1<w?x+1:0,ua=L[u+a],ub=L[u+b],da=L[d+a],db=L[d+b];
+   const nx=-((ub+2*L[m+b]+db)-(ua+2*L[m+a]+da))*strength,ny=-((da+2*L[d+x]+db)-(ua+2*L[u+x]+ub))*strength,l=Math.sqrt(nx*nx+ny*ny+1);
+   D[i]=(nx/l*.5+.5)*255;D[i+1]=(ny/l*.5+.5)*255;D[i+2]=(1/l*.5+.5)*255;D[i+3]=255
+  }
+ }
  g.putImageData(out,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t;
 }
 export function premiumSurfaces(scene,tier,renderer){

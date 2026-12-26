@@ -3,33 +3,33 @@ import * as T from './three.module.min.js';
 import {put,repaint} from './board.mjs?v=lab60';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab73';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab72';
-import {loadNature} from './nature.mjs?v=lab72';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab74';
+import {loadNature} from './nature.mjs?v=lab74';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
-import {frameBudget} from './frame-budget.mjs?v=lab59';
-import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab72';
+import {frameBudget} from './frame-budget.mjs?v=lab74';
+import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
-import {populateInSteps} from './crew.mjs?v=lab72';
+import {populateInSteps} from './crew.mjs?v=lab74';
 import {explore} from './explore.mjs?v=lab60';
 import {pondsPlay} from './play.mjs?v=lab73';
-import {finishPlant} from './pond-detail.mjs?v=lab72';
-import {pondSection} from './pond-section.mjs?v=lab59';
+import {finishPlant} from './pond-detail.mjs?v=lab74';
+import {pondSection} from './pond-section.mjs?v=lab74';
 import {signs} from './signs.mjs?v=lab70';
 import {aged,weather} from './surface.mjs?v=lab70';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab72';
-import {pondSurface} from './pond-surface.mjs?v=lab72';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab74';
+import {pondSurface} from './pond-surface.mjs?v=lab74';
 import {pondClues} from './pond-clues.mjs?v=lab58';
 import {routeShift} from './route-shift.mjs?v=lab62';
 import {skillsButton} from './skills-panel.mjs?v=lab62';
-import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab73';
-import {earlyLook} from './early-look.mjs?v=lab72';
+import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab74';
+import {earlyLook} from './early-look.mjs?v=lab74';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondCurrents,pondWater} from './pond-water.mjs?v=lab72';
-import {fieldWork} from './pond-work.mjs?v=lab72';
+import {pondCurrents,pondWater} from './pond-water.mjs?v=lab74';
+import {fieldWork} from './pond-work.mjs?v=lab74';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
@@ -699,8 +699,9 @@ async function mount(){
   fps.textContent=f+' FPS';
   if(!auto||section.active)return;
   // Lower scenery cost only for sustained renderer load. Keep controls and labels crisp.
-  const cost=Math.max(stats.cpuMs,stats.gpuMs??0);
-  heavy=f<58&&cost>11?heavy+1:0;light=f>=59&&cost<9?light+1:0;
+  // While the browser itself holds the page at 30, each frame has twice the time.
+  const k=stats.pace,cost=Math.max(stats.cpuMs,stats.gpuMs??0)/k;
+  heavy=f*k<58&&cost>11?heavy+1:0;light=f*k>=59&&cost<9?light+1:0;
   if(heavy>=2&&!reduced){reduced=true;budget.flight(true,false)}
   if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}
  },{cap:tier.pixels});
@@ -710,12 +711,12 @@ async function mount(){
  await step(378);
  early.settle();early.refresh();
  await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
- let visible=false,last=performance.now(),time=0,close=false;new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting}).observe(view);
+ let visible=false,last=performance.now(),time=0,close=false,calmFrames=0;new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting}).observe(view);
  
  function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(new T.Vector3(-10,16,9))}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.set(-10,16,9)}cam.updateProjectionMatrix();budget.refreshShadows()}
  let lastFit=new T.Vector3(1e9,0,0);
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden){budget.idle();last=now;return}
-  budget.tick(now);const dt=Math.min(.08,(now-last)/1000);last=now;
+  if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;
   const w=canvasEl.clientWidth,h=canvasEl.clientHeight;if(canvasEl.width!==Math.floor(w*renderer.getPixelRatio())||canvasEl.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   if(section.active){section.render(dt,w,h);budget.end();return}
   time+=dt;wind.value=time;atmosphere.update(time);
@@ -748,6 +749,7 @@ async function mount(){
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
   const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
   camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
+  if(calmFrames<150&&++calmFrames===150)section.prepare().catch(e=>console.warn('Inside view not prepared',e));
  }
  home();sy=yaw;sp2=pitch;sd=dist;look.copy(goal);
  {const turned=early.end();if(turned){yaw=sy=turned.yaw;pitch=sp2=turned.pitch}view.removeAttribute('aria-busy')}

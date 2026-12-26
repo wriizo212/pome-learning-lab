@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {linkInParts,uploadMaps} from './rehearse.mjs?v=lab72';
+import {linkInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 /*
  Shows a 3D view while it is still being built. The first parts appear as soon as the
  graphics card knows them; more join when they are ready, so a part is never drawn half made

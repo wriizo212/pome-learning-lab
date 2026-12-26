@@ -1,5 +1,5 @@
-import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,canvas,texture,onScreen,clamp,calm,grains} from './game-kit.mjs?v=lab72';
-import {sky,oilPalm} from './life.mjs?v=lab72';
+import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,canvas,texture,onScreen,clamp,calm,grains} from './game-kit.mjs?v=lab74';
+import {sky,oilPalm} from './life.mjs?v=lab74';
 /*
  The biogas control desk: four dials that move like real ones, two hand wheels to turn, a lime
  hopper with a push button and a scrubber lever. The digester and the engine stand behind glass,
@@ -8,11 +8,14 @@ import {sky,oilPalm} from './life.mjs?v=lab72';
 const say=t=>window.pomeT?.(t)??t;
 // The estate beyond the tanks never moves behind the glass, so it is drawn once, large and
 // with every leaf, and shown as a backdrop. That leaves the graphics card free for the desk.
-function estate(renderer,env,parent,tier,N){
+async function estate(renderer,env,parent,tier,N){
  const S=new T.Scene(),at=[],W=32,H=8,cam=new T.OrthographicCamera(-W/2,W/2,H,0,.1,60);S.environment=env;S.environmentIntensity=.6;for(let r=0;r<4;r++)for(let i=0;i<16;i++)at.push([-17+i*2.2+(r%2)*1.1,-r*2.6]);
  const h=new T.HemisphereLight(0xdfeeff,0x6d6a55,1.05),d=new T.DirectionalLight(0xffe6c0,2.6);d.position.set(-4,9,9);S.add(h,d);
  const geo=N?N.palm(1,{height:2.6,seed:6}):oilPalm({lod:1,height:2.6,seed:6,fronds:26}),mat=N?N.palmMaterial(1,{vary:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.82,side:T.DoubleSide}),m=new T.InstancedMesh(geo,mat,at.length),o=new T.Object3D();at.forEach(([x,z],i)=>{o.position.set(x,-.25*z*.35,z);o.rotation.y=i*1.9;o.scale.setScalar(.9+.35*((i*37%10)/10));o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;S.add(m);cam.position.set(0,0,20);cam.updateMatrixWorld();
- const px=innerWidth<760||!tier.shadows?2048:4096,look={colorSpace:T.SRGBColorSpace},draft=new T.WebGLRenderTarget(px,px/4,{...look,samples:4}),rt=new T.WebGLRenderTarget(px,px/4,{...look,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:4}),alpha=renderer.getClearAlpha(),shadow=renderer.shadowMap.needsUpdate;
+ const px=innerWidth<760||!tier.shadows?2048:4096,look={colorSpace:T.SRGBColorSpace},draft=new T.WebGLRenderTarget(px,px/4,{...look,samples:4}),rt=new T.WebGLRenderTarget(px,px/4,{...look,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:4});
+ // Its shader is made first, for a picture of this kind, while the page goes on.
+ if(renderer.compileAsync){const was=renderer.getRenderTarget();let ready;renderer.setRenderTarget(draft);try{ready=renderer.compileAsync(S,cam)}finally{renderer.setRenderTarget(was)}await Promise.race([ready,new Promise(go=>setTimeout(go,3000))])}
+ const alpha=renderer.getClearAlpha(),shadow=renderer.shadowMap.needsUpdate;
  renderer.setClearAlpha(0);renderer.setRenderTarget(draft);renderer.clear();renderer.render(S,cam);
  // Keep only the finished picture: the smoothing buffers are many times larger.
  const page=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({map:draft.texture,transparent:true,blending:T.NoBlending,depthTest:false,toneMapped:false})),flat=new T.OrthographicCamera(-1,1,1,-1,0,2);page.position.z=-1;renderer.setRenderTarget(rt);renderer.clear();renderer.render(page,flat);renderer.setRenderTarget(null);draft.dispose();page.geometry.dispose();page.material.dispose();
@@ -31,9 +34,9 @@ export async function world({renderer,tier,env,emit,pause,nature:N=null}){
  await pause();
  const yard=new T.Group();yard.position.set(0,1.02,-5.4);scene.add(yard);const Y=maker(yard);const lawn=Y.put(new T.PlaneGeometry(70,40).rotateX(-Math.PI/2),N?new T.MeshLambertMaterial({map:N.ground('turf',35,20),color:N.tint.turf}):F.paint(0x6c8f4c,.95,0),0,0,-16.4,false);lawn.receiveShadow=true;Y.box(11,.06,4.2,F.stone,0,0,0,.03);
  await pause();
- const tank=UNITS.digester();tank.scale.setScalar(1.75);tank.position.set(-2.7,.05,.1);yard.add(tank);const wash=UNITS.scrubber();wash.scale.setScalar(1.35);wash.position.set(.55,.05,.1);yard.add(wash);const engine=UNITS.engine();engine.scale.setScalar(1.5);engine.position.set(3.35,.05,.1);yard.add(engine);
+ await pause();const tank=UNITS.digester();tank.scale.setScalar(1.75);tank.position.set(-2.7,.05,.1);yard.add(tank);await pause();const wash=UNITS.scrubber();wash.scale.setScalar(1.35);wash.position.set(.55,.05,.1);yard.add(wash);await pause();const engine=UNITS.engine();engine.scale.setScalar(1.5);engine.position.set(3.35,.05,.1);yard.add(engine);
  Y.tube([[-1.7,3.08,-1],[-.9,3.08,-.4],[-.9,2.2,0],[.4,2.2,0]],.07,F.brass);Y.tube([[1.05,.8,-.35],[1.7,.8,-.35],[1.7,.7,.1],[2.3,.7,.1]],.07,F.brass);
- estate(renderer,env,yard,tier,N);const liquid=tank.userData.liquid;liquid.material=liquid.material.clone();const sour=new T.Color(0xb07c5a),good=new T.Color(0x7d7d38);
+ await pause();await estate(renderer,env,yard,tier,N);const liquid=tank.userData.liquid;liquid.material=liquid.material.clone();const sour=new T.Color(0xb07c5a),good=new T.Color(0x7d7d38);
  await pause();
  // The desk itself leans back like a lectern.
  const desk=new T.Group();desk.position.set(0,-.35,.55);desk.rotation.x=-.3;scene.add(desk);const D=maker(desk);

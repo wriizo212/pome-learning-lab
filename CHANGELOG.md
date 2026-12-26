@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab74, 26 December
+- When the browser saves battery it holds every page at about 30 FPS. The ponds then lowered their sharpness on Auto quality, down to 68 % in each direction, for no gain. They now stay sharp, and one line under the view explains the 30 FPS.
+- "Inside ponds" is prepared while the ponds are in view, so opening it no longer stops the picture for about a third of a second.
+- "Compare two systems" and four Mill Arcade games are built in smaller pieces between pictures.
+- Shadow shaders and flat sky pictures are prepared in the form that is really drawn, in every world.
+- Relief textures are worked out three times faster, with the same result for every pixel.
+- High quality is unchanged. No new downloads, models or libraries.
+
 ## lab73, 25 December
 - Three numbered parts: choose, change, see and save. The results and the Save button appear once, and a slider that cannot work is one line that says how to open it.
 - The tools under the 3D picture stand on shelves (Explore, Missions, More tools). One shelf is open at a time.

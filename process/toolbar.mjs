@@ -1,4 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
+import {paceTip} from './pace.mjs?v=lab74';
 /* The learning tools of a 3D view stand together at the start of its toolbar. */
 export function learnTools(bar,buttons){
  const box=document.createElement('div'),name=document.createElement('b');box.className='tool-group';box.dataset.noi18n='';box.setAttribute('role','group');
@@ -23,7 +24,7 @@ export function lookTools(view,buttons){
 const KEY='pome-tools';
 export function tidyTools(view,visitor){
  const frame=view.querySelector('.reactor-frame'),bar=view.querySelector('.play-bar'),row=document.createElement('div'),more=document.createElement('button');
- row.className='tools-main';frame.after(row);row.append(bar);
+ row.className='tools-main';frame.after(row);row.append(bar);row.after(paceTip());
  const go=bar.querySelector('.play-go'),trail=bar.querySelector('.learn-trail-btn'),wide=view.querySelector('.wide');
  if(trail)go.after(trail);
  if(wide)bar.querySelector('.play-sound').after(wide);

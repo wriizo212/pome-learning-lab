@@ -1,5 +1,5 @@
-import {oilPalm,palmMaterial,mergeStatic,texture,canvas,normalFromImage} from './life.mjs?v=lab72';
-import {T,maker} from './game-kit.mjs?v=lab72';
+import {oilPalm,palmMaterial,mergeStatic,texture,canvas,normalFromImage} from './life.mjs?v=lab74';
+import {T,maker} from './game-kit.mjs?v=lab74';
 import {aged} from './surface.mjs?v=lab70';
 /*
  The land around the small game places: a palm oil mill, kampung houses on stilts, a natural river
@@ -21,7 +21,7 @@ function gable(m,w,d,rise,mat,end,x,y,z,over=.12){
  const t=new T.BufferGeometry(),e=w/2-.01;t.setAttribute('position',new T.Float32BufferAttribute([e,0,d/2,e,0,-d/2,e,rise,0,-e,0,-d/2,-e,0,d/2,-e,rise,0],3));t.setAttribute('uv',new T.Float32BufferAttribute([0,0,d,0,d/2,rise,0,0,d,0,d/2,rise],2));t.computeVertexNormals();m.put(t,end,x,y,z);
  const cap=m.put(new T.CylinderGeometry(.035,.035,w+over*2,12).rotateZ(Math.PI/2),mat,x,y+rise+.015,z);cap.scale.y=.6
 }
-export function millYard(mill,F,windows){
+export async function millYard(mill,F,windows,pause){
  const K=skins(F),m=maker(mill),{put,box,cyl,tube}=m;
  // Press hall under two roofs, on a concrete base.
  box(3.12,.2,2.42,F.stone,0,.05,0,.02);box(3,1.42,2.3,K.white,0,.25,0,.02);box(3.03,.2,2.33,K.teal,0,.25,0,.02);
@@ -29,22 +29,25 @@ export function millYard(mill,F,windows){
  for(let i=0;i<6;i++){const x=-1.22+i*.4;box(.33,.41,.03,F.darkSteel,x,.92,1.15,.01);const w=put(new T.BoxGeometry(.28,.36,.03),new T.MeshStandardMaterial({color:0x2a3836,emissive:0xffd27a,emissiveIntensity:.15,roughness:.2}),x,1.125,1.165,false);windows.push(w);box(.02,.36,.02,F.darkSteel,x,.945,1.185,.004)}
  // Loading door with a ramp, and a small door with a lamp.
  box(.76,.62,.05,F.dark,-.85,.25,1.15,.01);for(let i=0;i<5;i++)box(.72,.015,.02,F.grey,-.85,.33+i*.11,1.185,.004);const ramp=box(.8,.05,.5,F.stone,-.85,.1,1.42,.01);ramp.rotation.x=.32;box(.26,.5,.04,F.blue,.1,.25,1.155,.01);
+ await pause();
  // Boiler house, its duct and the chimney with bands and a ladder.
  box(1.1,.95,1.3,K.brick,1.4,.05,1.55,.02);gable({put},1.1,1.3,.26,K.zinc,K.brick,1.4,1,1.55,.08);for(let i=0;i<4;i++)box(.6,.03,.03,F.dark,1.4,.36+i*.09,2.2,.005);
  tube([[1.4,1.2,1.0],[1.4,1.95,1.0],[1.4,1.95,-.75],[1.05,1.95,-.75]],.1,K.steel,.18);
  cyl(.17,.25,3.15,K.tank,1.05,.6,-.75,32);for(const [y,r] of [[1.9,.225],[2.5,.21],[3.1,.195]])cyl(r,r,.05,F.darkSteel,1.05,y,-.75,28);cyl(.183,.188,.22,F.red,1.05,3.4,-.75,28);for(const x of [.99,1.11])box(.012,2.3,.012,F.yellow,x,1.4,-.5,.003);for(let i=0;i<14;i++)box(.12,.012,.012,F.yellow,1.05,1.45+i*.16,-.5,.003);
+ await pause();
  // Three sterilisers lying side by side, with cages of fruit waiting on the rails.
  box(1.15,.06,3.9,F.stone,-2.1,0,.55,.02);
  for(let i=0;i<3;i++){const y=.34+(i===2?.42:0),x=-2.38+(i%2)*.5+(i===2?.25:0);put(new T.CylinderGeometry(.2,.2,1.5,36).rotateX(Math.PI/2),K.steel,x,y,-.45);const door=put(new T.SphereGeometry(.2,30,12,0,6.283,0,1.571).rotateX(Math.PI/2),F.red,x,y,.3);door.scale.z=.4;put(new T.TorusGeometry(.2,.022,10,36),F.darkSteel,x,y,.3);for(const z of [-.95,-.45,.05])put(new T.TorusGeometry(.203,.012,8,36),F.darkSteel,x,y,z)}
  for(const x of [-2.46,-2.3,-1.96,-1.8])box(.025,.03,2.05,F.darkSteel,x,.06,1.4,.004);
  const fruit=[];for(const [x,z] of [[-2.38,.75],[-1.88,.75],[-2.38,1.25],[-1.88,1.25],[-2.38,1.75]]){box(.32,.22,.4,F.orange,x,.12,z,.02);for(const s of [-.12,.12])put(new T.CylinderGeometry(.045,.045,.36,14).rotateZ(Math.PI/2),F.dark,x,.105,z+s);for(let i=0;i<14;i++)fruit.push([x+((i*.37)%1-.5)*.24,.34+((i*.61)%1)*.07,z+((i*.73)%1-.5)*.32])}
  const pile=new T.InstancedMesh(new T.IcosahedronGeometry(.055,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.55}),fruit.length),o=new T.Object3D(),c=new T.Color();fruit.forEach(([x,y,z],i)=>{o.position.set(x,y,z);o.rotation.set(i,i*2,0);o.scale.set(1,.8,1.15);o.updateMatrix();pile.setMatrixAt(i,o.matrix);pile.setColorAt(i,c.setHex([0xa8321c,0x7c2015,0xc4551f,0x3b1a14][i%4]))});pile.castShadow=true;mill.add(pile);
+ await pause();
  // Covered belt that lifts cooked fruit into the hall.
  const belt=box(.26,.2,1.5,K.zinc,-1.72,.95,.05,.02);belt.rotation.set(0,Math.PI/2-.35,0);belt.rotation.order='YXZ';belt.rotation.x=0;belt.scale.z=.55;
  // Oil storage: two tanks with roofs, bands and a shared pipe.
  for(const [x,z] of [[-2.35,2.1],[-1.72,2.1]]){cyl(.27,.27,.78,K.tank,x,.06,z,40);m.lathe([[0,.1],[.16,.07],[.285,0]],K.tank,x,.84,z,40);for(const y of [.3,.6])put(new T.TorusGeometry(.272,.009,8,44).rotateX(Math.PI/2),F.darkSteel,x,y,z);box(.012,.8,.012,F.yellow,x+.05,.06,z+.28,.003);box(.012,.8,.012,F.yellow,x-.05,.06,z+.28,.003);for(let i=0;i<6;i++)box(.1,.01,.01,F.yellow,x,.14+i*.12,z+.28,.002)}
  tube([[-1.72,.2,1.8],[-1.72,.2,1.5],[-1.25,.2,1.5],[-1.25,.6,1.5],[-1.25,.6,1.15]],.03,F.yellow,.06);
- mergeStatic(mill,new Set(windows))
+ await pause();mergeStatic(mill,new Set(windows))
 }
 export function kampung(scene,F,[x,z,a],color,lit){
  const K=skins(F),g=new T.Group();g.position.set(x,0,z);g.rotation.y=a;g.scale.setScalar(.86);scene.add(g);const m=maker(g);K['w'+color]??=K.board(color);const wall=K['w'+color];

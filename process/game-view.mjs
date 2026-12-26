@@ -1,7 +1,6 @@
-import {T,calm,finishes} from './game-kit.mjs?v=lab72';
-import {uploadMaps,linkInParts,drawInParts} from './rehearse.mjs?v=lab72';
-import {turn} from './build-steps.mjs?v=lab72';
-import {wind} from './life.mjs?v=lab72';
+import {T,calm,finishesInParts} from './game-kit.mjs?v=lab74';
+import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
+import {wind} from './life.mjs?v=lab74';
 import {weather,damp} from './surface.mjs?v=lab70';
 import {liquidClock} from './molecules.mjs?v=lab59';
 /*
@@ -12,10 +11,10 @@ import {liquidClock} from './molecules.mjs?v=lab59';
  ('pick:digester', 'feed:1'). Every action also exists as a button, so nothing depends on 3D.
 */
 const WORLDS={
- train:()=>import('./game-train.mjs?v=lab72'),
- biogas:()=>import('./game-desk.mjs?v=lab72'),
- rescue:()=>import('./game-storm.mjs?v=lab72'),
- manager:()=>import('./game-mill.mjs?v=lab72')
+ train:()=>import('./game-train.mjs?v=lab74'),
+ biogas:()=>import('./game-desk.mjs?v=lab74'),
+ rescue:()=>import('./game-storm.mjs?v=lab74'),
+ manager:()=>import('./game-mill.mjs?v=lab74')
 };
 export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();
@@ -23,11 +22,12 @@ export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,na
  const veil=document.createElement('div');veil.className='game-veil';veil.dataset.noi18n='';veil.setAttribute('role','status');veil.hidden=true;viewport.append(veil);
  const words=()=>window.pomeLang?.()==='ms'?'Menyediakan paparan 3D…':'Getting the 3D view ready…';
  async function build(id){
-  const file=await WORLDS[id]();await turn();finishes();
-  // Work in short pieces, so the plant and the briefing stay smooth meanwhile.
-  let from=performance.now();const pause=async()=>{if(performance.now()-from<6)return;await turn();from=performance.now()};
+  const file=await WORLDS[id]();
+  // Work in short pieces, one after each picture, so the plant and the briefing stay smooth meanwhile.
+  let from=performance.now();const pause=async()=>{if(performance.now()-from<4)return;await nextFrame();from=performance.now()};
+  await nextFrame();await finishesInParts(pause);
   const w=await file.world({nature,folk:folk?.()||[],renderer,tier:tier(),env:plant.environment,emit,pause});w.id=id;w.rig.frame(1,1.4);w.scene.userData.build='game';
-  await uploadMaps(renderer,w.scene);await linkInParts(renderer,w.scene,w.camera);await drawInParts(renderer,w.scene,w.camera);return w
+  await readyBeside(renderer,w.scene,w.camera);return w
  }
  function show(w){
   now=w;held=false;from=null;viewport.dataset.world=w?.id||'';if(!w)delete viewport.dataset.world;canvas.style.cursor='';

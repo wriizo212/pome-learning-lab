@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {chemistry,seeds} from './molecules.mjs?v=lab59';
 import {layers} from './pond-layers.mjs?v=pond37';
+import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
 
 // A small separate scene reuses the WebGL renderer. The full mill is not drawn behind it.
 export function pondSection({view,renderer,canvas,play,select,visitor,waterMaps}){
@@ -43,7 +44,7 @@ export function pondSection({view,renderer,canvas,play,select,visitor,waterMaps}
   }
   // Visible cut face, a moving top sheet and settled material on the bed.
   water=box(6,.035,2.42,0,1.232,0,0xffffff);
-  water.material.transparent=true;water.material.opacity=.8;water.material.roughness=.22;
+  water.material.map=waterMaps[0];water.material.transparent=true;water.material.opacity=.8;water.material.roughness=.22;
   bed=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x6d4a32}),126);
   const tmp=new T.Object3D();
   seeds(126,3,22).forEach(([x,y,z],i)=>{
@@ -142,5 +143,7 @@ export function pondSection({view,renderer,canvas,play,select,visitor,waterMaps}
   }
   C.end();renderer.render(scene,camera)
  }
- return {get active(){return !ui.hidden},render,close}
+ // Built while the ponds are in view, before anyone asks for it.
+ async function prepare(){if(scene)return;build();await nextFrame();await readyBeside(renderer,scene,camera)}
+ return {get active(){return !ui.hidden},render,close,prepare}
 }

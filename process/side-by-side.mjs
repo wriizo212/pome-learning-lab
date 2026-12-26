@@ -2,7 +2,8 @@ import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab55';
 import {partGlow} from './guide-kit.mjs?v=lab58';
 import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock,addWaves} from './molecules.mjs?v=lab59';
-import {canvas as draw,texture,concrete,wind} from './life.mjs?v=lab72';
+import {canvas as draw,texture,concrete,wind} from './life.mjs?v=lab74';
+import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
 /*
  "Compare two systems": an open pond and a UASB reactor, each on its own cut block of land, side by
  side in one picture. The learner predicts which system fits a question, then both show the answer at
@@ -44,27 +45,33 @@ export function sideBySide({view,canvas,renderer,main,nature:N,tier,sound,visito
  let worlds=null,active=false,busy=false,turn=.24,tilt=0,drag=null,clock=0,since=0,dirty=0,topic=0,shown=null,answers=[],finished=false,opener=null,after=null,cover=0,head=46;
 
  /* ---------- the two blocks of land ---------- */
- let kit=null;
- function materials(){
-  if(kit)return kit;
-  const soil=texture(draw(512,(g,s)=>{
+ // The pictures are painted one at a time, so the page is never held for long.
+ let kit=null;const maps={};
+ function*paintMaps(){
+  maps.soil=texture(draw(512,(g,s)=>{
    let seed=5;const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
    const bands=[[0,'#3a2a1b'],[.07,'#4b3421'],[.16,'#7d4e2c'],[.42,'#96603a'],[.62,'#8a5a3a'],[.8,'#77543c'],[1,'#665043']],G=g.createLinearGradient(0,0,0,s);for(const [k,c] of bands)G.addColorStop(k,c);g.fillStyle=G;g.fillRect(0,0,s,s);
    for(let i=0;i<9000;i++){g.fillStyle=r()>.5?`rgba(255,214,160,${.03+.07*r()})`:`rgba(30,16,8,${.05+.1*r()})`;g.fillRect(r()*s,r()*s,1+r()*3,1+r()*1.6)}
    for(let i=0;i<9;i++){g.strokeStyle=`rgba(40,22,12,${.1+.12*r()})`;g.lineWidth=1+r()*2;const y=s*(.14+.09*i);g.beginPath();for(let x=0;x<=s;x+=16)g.lineTo(x,y+5*Math.sin(x*Math.PI*4/s+i)+2*Math.sin(x*Math.PI*10/s+i*2));g.stroke()}
    for(let i=0;i<90;i++){const x=r()*s,y=s*(.3+.7*r()),a=2+r()*7,k=95+r()*70|0;g.fillStyle='rgba(20,12,8,.35)';g.beginPath();g.ellipse(x+1.5,y+2,a,a*.7,r()*3,0,7);g.fill();g.fillStyle=`rgb(${k+16},${k+4},${k-10})`;g.beginPath();g.ellipse(x,y,a,a*.7,r()*3,0,7);g.fill()}
    for(let i=0;i<70;i++){g.strokeStyle='rgba(205,176,130,.35)';g.lineWidth=.8;let x=r()*s,y=r()*s*.1;g.beginPath();g.moveTo(x,y);for(let k=0;k<5;k++){x+=(r()-.5)*16;y+=6+r()*10;g.lineTo(x,y)}g.stroke()}
-  }),{repeat:[1/2.3,1/2.3]});soil.anisotropy=8;
+  }),{repeat:[1/2.3,1/2.3]});maps.soil.anisotropy=8;
+  yield;maps.slab=texture(concrete(512,{base:'#b4aea0'}),{repeat:[.45,.45]});yield;
   const cloud=(base,film,amount)=>texture(draw(256,(g,s)=>{
    let seed=91+amount*50;const r=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),f=new Float32Array(s*s);
-   for(const [n,w] of [[4,.5],[9,.3],[21,.22],[50,.14]]){const v=Float32Array.from({length:n*n},r);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const u=x/s*n,t=y/s*n,i=u|0,j=t|0,a=smooth(u-i),b=smooth(t-j),k=(p,o)=>v[(o%n)*n+p%n];f[y*s+x]+=w*((k(i,j)*(1-a)+k(i+1,j)*a)*(1-b)+(k(i,j+1)*(1-a)+k(i+1,j+1)*a)*b-.5)}}
+   for(const [n,w] of [[4,.5],[9,.3],[21,.22],[50,.14]]){const v=Float32Array.from({length:n*n},r),I=new Uint8Array(s),J=new Uint8Array(s),A=new Float64Array(s);for(let x=0;x<s;x++){const u=x/s*n,i=u|0;I[x]=i%n;J[x]=(i+1)%n;A[x]=smooth(u-i)}
+     for(let y=0;y<s;y++){const p=I[y]*n,q=J[y]*n,b=A[y];for(let x=0;x<s;x++){const a=A[x],i=I[x],j=J[x];f[y*s+x]+=w*((v[p+i]*(1-a)+v[p+j]*a)*(1-b)+(v[q+i]*(1-a)+v[q+j]*a)*b-.5)}}}
    const im=g.createImageData(s,s);for(let i=0;i<f.length;i++){const k=T.MathUtils.smoothstep(f[i]+(r()-.5)*.06,.12-amount*.2,.3-amount*.2),n=(r()-.5)*14;for(let c=0;c<3;c++)im.data[i*4+c]=base[c]+(film[c]-base[c])*k+n;im.data[i*4+3]=255}g.putImageData(im,0,0)}),{repeat:[1,1]});
-  const std=(o)=>new T.MeshStandardMaterial(o),slabMap=texture(concrete(512,{base:'#b4aea0'}),{repeat:[.45,.45]});
+  maps.scum=cloud([58,36,22],[158,120,74],.8);yield;maps.green=cloud([48,74,44],[128,130,62],.45);yield;maps.teal=cloud([24,86,78],[88,150,104],.2)
+ }
+ function materials(){
+  if(kit)return kit;
+  const std=(o)=>new T.MeshStandardMaterial(o),{soil,slab:slabMap}=maps;
   const sky=draw(256,(g,s)=>{const G=g.createLinearGradient(0,0,0,s);G.addColorStop(0,'#173f40');G.addColorStop(.55,'#2d6660');G.addColorStop(1,'#123231');g.fillStyle=G;g.fillRect(0,0,s,s)}),back=new T.CanvasTexture(sky);back.colorSpace=T.SRGBColorSpace;
   return kit={back,
    soil:std({map:soil,bumpMap:soil,bumpScale:.8,roughness:.96}),grass:N?std({map:N.ground('turf',1,1),color:N.tint.turf,roughness:.95}):std({color:0x5f7a3c,roughness:.95}),
-   slab:std({map:slabMap,bumpMap:slabMap,bumpScale:.3,roughness:.88}),sludge:std({color:0x2b1c12,roughness:.62}),scum:std({map:cloud([58,36,22],[158,120,74],.8),roughness:.55}),
-   green:std({map:cloud([48,74,44],[128,130,62],.45),roughness:.22}),teal:std({map:cloud([24,86,78],[88,150,104],.2),roughness:.16}),pipe:std({color:0x2c8783,roughness:.38,metalness:.25}),post:std({color:0x55605c,roughness:.5,metalness:.5}),
+   slab:std({map:slabMap,bumpMap:slabMap,bumpScale:.3,roughness:.88}),sludge:std({color:0x2b1c12,roughness:.62}),scum:std({map:maps.scum,roughness:.55}),
+   green:std({map:maps.green,roughness:.22}),teal:std({map:maps.teal,roughness:.16}),pipe:std({color:0x2c8783,roughness:.38,metalness:.25}),post:std({color:0x55605c,roughness:.5,metalness:.5}),
    spill:std({color:0x5a3a20,roughness:.18,transparent:true,opacity:0,depthWrite:false})}
  }
  // Picture coordinates in metres, so soil layers line up on every face.
@@ -198,9 +205,9 @@ export function sideBySide({view,canvas,renderer,main,nature:N,tier,sound,visito
   view.querySelector('.play-talk:not([hidden]) .close')?.click();view.querySelector('.play-card:not([hidden]) .close')?.click();
   ui.hidden=false;view.classList.add('in-guide','in-look','in-versus');button.setAttribute('aria-pressed','true');frame.scrollIntoView({block:'center'});answers=[];finished=false;topic=0;turn=.24;tilt=0;
   if(!worlds){
-   busy=true;show();const rest=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
-   try{await rest();materials();await rest();const a=pondWorld();await rest();const b=uasbWorld();await rest();
-    for(const w of [a,b]){w.goal=AIM.rest[w===a?0:1];w.now={at:new T.Vector3(...w.goal.at),dist:w.goal.dist,pitch:w.goal.pitch};w.update(0,0,state);w.glow.prepare(Object.values(w.glows).flat());if(renderer.compileAsync)await Promise.race([renderer.compileAsync(w.scene,w.camera),new Promise(r=>setTimeout(r,15e3))])}
+   busy=true;show();
+   try{await nextFrame();for(const _ of paintMaps())await nextFrame();materials();await nextFrame();const a=pondWorld();await nextFrame();const b=uasbWorld();await nextFrame();
+    for(const w of [a,b]){w.goal=AIM.rest[w===a?0:1];w.now={at:new T.Vector3(...w.goal.at),dist:w.goal.dist,pitch:w.goal.pitch};w.update(0,0,state);w.glow.prepare(Object.values(w.glows).flat());await Promise.race([readyBeside(renderer,w.scene,w.camera),new Promise(r=>setTimeout(r,15e3))])}
     worlds=[a,b]}
    catch(e){console.warn('Comparison not built',e);busy=false;close();return}
    busy=false;if(ui.hidden)return

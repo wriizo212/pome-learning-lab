@@ -199,3 +199,7 @@
 @media(max-height:480px){.lesson-bar{position:static}.sc-part{scroll-margin-top:12px}}
 /* The bar is 95 % solid, so its blur could not be seen, yet it was worked out again for every 3D frame below it. */
 .lesson-bar{background:#0c211b;backdrop-filter:none}
+/* Shown only while the browser holds the page at 30 FPS to save battery. */
+.pace-tip{display:flex;align-items:center;gap:10px;margin:0;padding:6px 8px 6px 16px;font-size:13px;line-height:1.45;color:#dfe9dc;background:#12302a;border-top:1px solid #ffffff14}
+.pace-tip[hidden]{display:none}.pace-tip span{flex:1}
+.pace-tip button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;cursor:pointer}

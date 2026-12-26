@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas,texture,concrete,normalFromImage,mergeStatic,blobShadow} from './life.mjs?v=lab72';
+import {canvas,texture,concrete,normalFromImage,mergeStatic,blobShadow} from './life.mjs?v=lab74';
 import {aged} from './surface.mjs?v=lab70';
 import {pick} from './words.mjs?v=lab55';
 /*
@@ -17,25 +17,26 @@ export const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seed=4211;const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 
 /* ---------- finishes ---------- */
-let set=null;
-export function finishes(){
- if(set)return set;
+let set=null,making=null;
+export function finishes(){if(!set){making??=paintFinishes();while(!making.next().done);}return set}
+// The same in short pieces, with a pause after each.
+export async function finishesInParts(pause){while(!set){making??=paintFinishes();if(making.next().done)break;await pause()}return set}
+function*paintFinishes(){
  // Fine scratches, dust and dried drops: read as roughness and as a shallow relief.
  const worn=canvas(512,(g,s)=>{g.fillStyle='#9a9a9a';g.fillRect(0,0,s,s);
   for(let i=0;i<2600;i++){const a=rnd();g.fillStyle=a>.5?'rgba(255,255,255,.05)':'rgba(0,0,0,.06)';g.beginPath();g.arc(rnd()*s,rnd()*s,1+rnd()*9,0,7);g.fill()}
   for(let i=0;i<240;i++){g.strokeStyle=rnd()>.5?'rgba(255,255,255,.16)':'rgba(20,20,20,.14)';g.lineWidth=.5+rnd();const x=rnd()*s,y=rnd()*s,a=rnd()*6.3,l=6+rnd()*40;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});
- const brushed=canvas(512,(g,s)=>{g.fillStyle='#8d8d8d';g.fillRect(0,0,s,s);for(let i=0;i<5200;i++){g.fillStyle=rnd()>.5?'rgba(255,255,255,.09)':'rgba(0,0,0,.09)';g.fillRect(rnd()*s,rnd()*s,20+rnd()*120,.7)}});
- const linear=c=>{const t=texture(c,{srgb:false,aniso:8});return t},rough=linear(worn),streak=linear(brushed),relief=normalFromImage(worn,.55,512),grain=normalFromImage(brushed,.5,512);
+ yield;const brushed=canvas(512,(g,s)=>{g.fillStyle='#8d8d8d';g.fillRect(0,0,s,s);for(let i=0;i<5200;i++){g.fillStyle=rnd()>.5?'rgba(255,255,255,.09)':'rgba(0,0,0,.09)';g.fillRect(rnd()*s,rnd()*s,20+rnd()*120,.7)}});yield;
+ const linear=c=>{const t=texture(c,{srgb:false,aniso:8});return t},rough=linear(worn),streak=linear(brushed),relief=normalFromImage(worn,.55,512);yield;const grain=normalFromImage(brushed,.5,512);yield;
  const paint=(color,roughness=.52,metalness=.12)=>new T.MeshStandardMaterial({color,roughness:Math.min(1,roughness*1.65),metalness,roughnessMap:rough,normalMap:relief,normalScale:new T.Vector2(.5,.5)});
  const bare=(color,roughness=.34)=>new T.MeshStandardMaterial({color,roughness:Math.min(1,roughness*1.8),metalness:.92,roughnessMap:streak,normalMap:grain,normalScale:new T.Vector2(.3,.3)});
- const slab=texture(concrete(512,{base:'#b0aa9c'}),{repeat:[1,1],aniso:8});
+ const slab=texture(concrete(512,{base:'#b0aa9c'}),{repeat:[1,1],aniso:8});yield;
  const stone=aged(new T.MeshStandardMaterial({map:slab,normalMap:normalFromImage(slab.image,1.6,512),roughness:.9}),{dirt:.45,moss:.25,runs:.5,pools:.6});
  const glass=new T.MeshStandardMaterial({color:0xd8f0ea,roughness:.05,metalness:.1,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide,envMapIntensity:2.2});
  const glow=color=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.4,roughness:.4});
  const flat=(color,opacity=1)=>new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity>=1});
  set={paint,bare,glow,flat,stone,glass,steel:bare(0xc3cac8),darkSteel:bare(0x5b6664,.45),brass:bare(0xd6a550,.3),teal:paint(0x2f8f86),green:paint(0x4f9a63),white:paint(0xe9eee8,.42),grey:paint(0x7d8a86),dark:paint(0x25332f,.6),yellow:paint(0xf0b429,.45),red:paint(0xc8402f,.42),blue:paint(0x2f78b7,.45),orange:paint(0xe07a33,.45),rubber:new T.MeshStandardMaterial({color:0x1b201f,roughness:.92}),wood:paint(0x9a6b3f,.8,0),soil:paint(0x5a3d24,.95,0),grass:paint(0x5f8a3c,.95,0),
-  raw:liquid(0x5b3716),mid:liquid(0x8a7a3f),fresh:liquid(0x3f9aa0)};
- return set
+  raw:liquid(0x5b3716),mid:liquid(0x8a7a3f),fresh:liquid(0x3f9aa0)}
 }
 function liquid(color){return new T.MeshStandardMaterial({color,roughness:.08,metalness:.05,transparent:true,opacity:.92,envMapIntensity:1.6})}
 
