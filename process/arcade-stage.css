@@ -1,0 +1,24 @@
+/* Round AC: the Arcade stage. One title row, a larger picture, and the same first and last screen in every game. */
+.world>.toolbar:first-child{flex-wrap:nowrap;padding:8px 10px 8px 16px;gap:14px;min-height:56px}
+.world>.toolbar:first-child small{margin-left:auto;text-align:right;line-height:1.35}
+.world .camera-bar{flex:none;padding:0;border:0;background:none;gap:6px}.world .camera-bar button{min-width:40px;min-height:40px;margin:0}
+.world .unit-bar{flex-wrap:nowrap;align-items:flex-start;justify-content:flex-start;gap:14px;border-top:1px solid #35584d}
+.world .unit-bar select{flex:none;width:auto;max-width:42%;min-height:44px}
+.world.own-place .unit-bar{display:none}
+/* While a game runs. A learner who is walking keeps the way out. */
+.world.game-on .mill-gpu:not(.walking) :is(.play-go,.learn-trail-btn,.play-keys){display:none}
+@media(min-width:1100px){
+ main:has(>.layout)>.layout{grid-template-columns:minmax(0,1.62fr) minmax(370px,1fr)}
+ .world{position:sticky;top:10px}
+ .mill-gpu:not(:fullscreen,.walking)>.reactor-frame{height:clamp(400px,calc(100dvh - 176px),760px)!important}
+}
+@media(min-width:801px){.mill-gpu .tools-main .play-bar{flex-wrap:nowrap}.mill-gpu .tools-main button{white-space:nowrap}}
+/* first screen */
+.game-stage .g-intro{grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+.g-intro>*{grid-column:1/-1}.g-intro>.g-intro-icon{grid-column:1;font-size:36px}.g-intro>.role-job{grid-column:2;font-size:17px}
+.game-stage .g-intro :is(p,ol,small){margin:0;line-height:1.45}
+/* last screen */
+.game-over{gap:10px;padding:18px}
+.over-stars{display:flex;gap:6px;font-size:38px;line-height:1}.over-stars i{font-style:normal;color:#50695c}.over-stars i.on{color:#ffd34d}
+.over-stars[hidden]{display:none}.game-over .g-row{margin-top:4px}.game-over .g-row button{min-height:46px;margin:0;width:auto}
+@media(max-width:800px){.over-stars{font-size:32px}.game-over .g-row button{flex:1 1 44%}}

@@ -40,7 +40,6 @@
   stationPicker.onchange = () => inspect(stationPicker.value);
   const cameraBar = document.createElement('div');
   cameraBar.className = 'camera-bar';
-  cameraBar.append(stationPicker);
   for (const [title, glyph, run] of [
     ['Zoom out','−',() => model.zoom(-.12)],
     ['Zoom in','+',() => model.zoom(.12)],
@@ -53,7 +52,16 @@
     control.onclick = run;
     cameraBar.append(control);
   }
-  el('plant').after(cameraBar);
+  // Zoom beside the title, the unit list beside its description: the picture gets the rest.
+  const world = document.querySelector('.world'), title = world.querySelector('.toolbar b'), hint = world.querySelector('.toolbar small');
+  title.parentElement.append(cameraBar);
+  el('inspect').before(stationPicker); el('inspect').parentElement.classList.add('unit-bar');
+  // What the picture shows, and how to use it, in each game.
+  const PLACE = {rescue: 'The pond on a stormy night|Kolam pada malam ribut', train: 'The building table|Meja binaan', biogas: 'The control room|Bilik kawalan', manager: 'Your mill site|Tapak kilang anda'};
+  function caption() {
+    put(title, PLACE[active.id] || 'Mill grounds|Kawasan kilang');
+    put(hint, active.group === 'role' ? 'Drag to turn · Choose a numbered marker or a button beside it|Seret untuk putar · Pilih penanda bernombor atau butang di sebelah' : 'Drag to turn · Scroll to zoom|Seret untuk putar · Skrol untuk zum');
+  }
   const track = document.createElement('div');
   track.className = 'mission-track';
   track.setAttribute('aria-hidden','true');
@@ -110,6 +118,8 @@
     sound,
     feedback(text, tone){ const f = el('feedback'); f.replaceChildren(...[].concat(text || []).filter(Boolean).map(part => Object.assign(document.createElement('span'), {textContent: part + ' '}))); f.className = 'result' + (tone ? ' ' + tone : ''); f.hidden = !text; },
     progress(label, step, total){
+      // While a game runs, the picture keeps only the controls the game needs.
+      world.classList.toggle('game-on', !/^Ready/.test(label));
       put(el('progress'), join(active.title, label));
       track.replaceChildren(...Array.from({length: total}, (_, index) => {
         const segment = document.createElement('span');
@@ -125,8 +135,14 @@
       window.stopCamera?.(true);
       const banner = document.createElement('div');
       banner.className = 'game-over';
-      banner.innerHTML = '<b></b><p></p>';
-      put(banner.querySelector('b'), summary);
+      banner.innerHTML = '<span class="over-stars" role="img" data-noi18n></span><b></b><p></p><div class="g-row"><button type="button" class="g-cta over-again"></button><button type="button" class="g-ghost over-other"></button></div>';
+      world.classList.remove('game-on');
+      // Every game ends the same way: stars, the result, what was learned, and what to do next.
+      const won = (summary.match(/^[★☆]{3}/) || [''])[0], count = (won.match(/★/g) || []).length, stars = banner.querySelector('.over-stars');
+      stars.hidden = !won; stars.replaceChildren(...[...won].map(s => Object.assign(document.createElement('i'), {className: s === '★' ? 'on' : '', textContent: s}))); stars.setAttribute('aria-label', count + ' / 3');
+      put(banner.querySelector('b'), summary.split('|').map(t => t.replace(/^[★☆]{3}\s*/, '')).join('|'));
+      put(banner.querySelector('.over-again'), 'Play again|Main semula'); banner.querySelector('.over-again').onclick = () => start(active.id);
+      put(banner.querySelector('.over-other'), 'Choose another game|Pilih permainan lain'); banner.querySelector('.over-other').onclick = () => { document.querySelector('.arc-top').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.querySelector('.games [aria-pressed=true]')?.focus({preventScroll: true}); };
       put(banner.querySelector('p'), lesson || '');
       stage.prepend(banner);
       el('next').textContent = 'View mission record';
@@ -151,6 +167,7 @@
     put(el('brief'), active.subtitle);
     document.querySelector('.layout').classList.add('role-game');
     stage.closest('article').dataset.game = id;
+    caption();
     game = null; game = Missions.mount(id, stage, api);
     window.PomeMission.game = game;
     paintTurn();
@@ -230,7 +247,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab79'),
+      import('./mill-gpu.mjs?v=lab81'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

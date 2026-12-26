@@ -18,7 +18,9 @@ export function arrange(list,view,blocks=[]){
  const taken=[];
  return list.map(s=>{
   const box=i=>{const x=s.cx+PLACES[i][0]*s.w,y=s.cy+PLACES[i][1]*s.h;return[x-s.w/2,y-s.h/2,x+s.w/2,y+s.h/2]};
-  const free=(i,gap=2)=>{const r=box(i);return(!i||r[0]>=0&&r[2]<=view.w&&r[1]>=0&&r[3]<=view.h)&&!taken.some(q=>hits(r,q,gap))&&!blocks.some(b=>b.d<s.d&&hits(r,b.r,gap))};
+  // A sign whose own place is in the picture is not cut by the edge if it can stand beside it.
+  const out=s.cx<0||s.cx>view.w||s.cy<0||s.cy>view.h;
+  const free=(i,gap=2)=>{const r=box(i);return(!i&&out||r[0]>=0&&r[2]<=view.w&&r[1]>=0&&r[3]<=view.h)&&!taken.some(q=>hits(r,q,gap))&&!blocks.some(b=>b.d<s.d&&hits(r,b.r,gap))};
   let at=-1;
   if(free(0,s.place>0?10:2))at=0;else if(s.place>0&&free(s.place))at=s.place;else at=PLACES.findIndex((_,i)=>i&&free(i));
   // Behind a tank with no room beside it: its own place is still better than no sign.
@@ -27,7 +29,8 @@ export function arrange(list,view,blocks=[]){
   return at
  })
 }
-export function signs({scene,camera,list,blocks=[],limit=3.4,tall=22}){
+// keep(): parts of the picture under readings and buttons, as [x0,y0,x1,y1] in px. No sign goes there.
+export function signs({scene,camera,list,blocks=[],limit=3.4,tall=22,keep}){
  const all=[],tags=[],at=new T.Vector3();let clock=0;
  const add=o=>all.push({o,w:o.userData.width||o.scale.x,ratio:o.scale.y/o.scale.x,at:new T.Vector3(),d:0,place:0,test:o.material.depthTest});
  if(list)list.forEach(add);
@@ -58,7 +61,7 @@ export function signs({scene,camera,list,blocks=[],limit=3.4,tall=22}){
     }
     s.o.material.visible=show
    }
-   if(check&&!walking&&turn.length)arrange(turn,{w,h},blocks.map(b=>cover(b,w,h)).filter(Boolean)).forEach((i,k)=>{const {s}=turn[k];if(s.place<0||i<0)s.fresh=true;s.place=i;s.o.material.visible=i>=0});
+   if(check&&!walking&&turn.length)arrange(turn,{w,h},[...blocks.map(b=>cover(b,w,h)).filter(Boolean),...(keep?.()||[]).map(r=>({r,d:-1}))]).forEach((i,k)=>{const {s}=turn[k];if(s.place<0||i<0)s.fresh=true;s.place=i;s.o.material.visible=i>=0});
    if(check)for(const t of tags){t.o.getWorldPosition(at);t.o.material.visible=t.w/unit/Math.max(.01,at.distanceTo(camera.position))>=84}
   }
  }

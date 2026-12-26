@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {put,repaint,word} from './board.mjs?v=lab78';
+import {plaque,repaint,word} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab79';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab59';
@@ -19,10 +19,11 @@ export function arcadeScenery(scene,{steel,brass,dark,concrete,teal,roof},{isPon
  const cyl=(x,y,z,r,h,m,p,r2=r)=>add(new T.CylinderGeometry(r,r2,h,18),m,x,y+h/2,z,p);
  function pipe(a,b,r,m,p){const s=new T.Vector3(...a),e=new T.Vector3(...b),d=e.clone().sub(s);const o=add(new T.CylinderGeometry(r,r,d.length(),12),m,...s.clone().lerp(e,.5).toArray(),p);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
  const line=(pts,r,m,p)=>pts.slice(1).forEach((q,i)=>pipe(pts[i],q,r,m,p));
- function label(text,x,y,z,w,color='#e3ead9'){
-  const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);const draw=()=>{g.clearRect(0,0,512,96);g.fillStyle='rgba(23,45,43,.92)';g.beginPath();g.roundRect(4,4,504,88,14);g.fill();
-  g.fillStyle=color;g.font='bold 44px Arial';g.textAlign='center';put(g,text,256,63,480)};draw();
-  const tex=repaint(new T.CanvasTexture(c),draw);tex.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthWrite:false}));s.position.set(x,y,z);s.scale.set(w,w*96/512,1);s.userData.info=text.toLowerCase();scene.add(s);return s;
+ // As wide as its words. signs.mjs keeps the size readable and the names apart.
+ function label(text,x,y,z,color='#e3ead9'){
+  const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
+  const s=new T.Sprite(new T.SpriteMaterial({depthWrite:false})),draw=()=>{s.userData.fit=plaque(g,text,{color})};draw();
+  const tex=repaint(new T.CanvasTexture(c),draw);tex.colorSpace=T.SRGBColorSpace;s.material.map=tex;s.position.set(x,y,z);s.scale.set(1.5,1.5*96/512,1);s.userData.info=text.toLowerCase();scene.add(s);return s;
  }
 
  /* ---- palm oil mill: press house, boiler chimney, FFB bin ---- */
@@ -33,7 +34,7 @@ export function arcadeScenery(scene,{steel,brass,dark,concrete,teal,roof},{isPon
  cyl(-6.15,1.0,-3.0,.14,2.35,dark,scene,.18);cyl(-6.15,2.95,-3.0,.155,.12,rust);
  for(let k=0;k<4;k++){const a=k*Math.PI/2;pipe([-6.15,2.2,-3.0],[-6.15+Math.cos(a)*.9,0,-3.0+Math.sin(a)*.9],.008,steel)}
  box(-7.75,0,-2.0,.6,.45,.55,rust);for(let k=0;k<9;k++)add(new T.SphereGeometry(.07,7,5),mat(k%2?0x7a2d1d:0x4e2a18,.7),-7.95+(k%3)*.2,.5,-2.15+Math.floor(k/3)*.15);
- label('PALM OIL MILL',-6.7,1.95,-2.6,1.6);
+ label('PALM OIL MILL',-6.7,1.95,-2.6);
  // Hot raw POME feed line from the mill's clarification station.
  const feed=[[-5.95,.75,-2.2],[-5.95,.75,-.1],[-4.85,.75,-.1],[-4.85,.48,-.1]];line(feed,.06,steel);
  for(const z of [-1.6,-.8])pipe([-5.95,0,z],[-5.95,.72,z],.022,dark);
@@ -44,15 +45,15 @@ export function arcadeScenery(scene,{steel,brass,dark,concrete,teal,roof},{isPon
  const flameMat=mat(0xffa43a,.4,0,{emissive:0xff7a1a,emissiveIntensity:2.2,transparent:true,opacity:.92});
  const flame=add(new T.ConeGeometry(.1,.42,10),flameMat,.9,2.95,-3.6);flame.castShadow=false;
  const core=add(new T.ConeGeometry(.05,.22,8),mat(0xfff0a0,.4,0,{emissive:0xffe27a,emissiveIntensity:2.5}),.9,2.86,-3.6);core.castShadow=false;
- const flareTag=label('FLARE',.9,3.45,-3.6,.75,'#ffd39b');
+ const flareTag=label('FLARE',.9,3.45,-3.6,'#ffd39b');
  box(1.78,.45,-3.45,.12,.3,.25,mat(0x3d5552));for(let k=0;k<5;k++)box(1.71,.5+k*.05,-3.45,.01,.015,.22,steel);
  cyl(5.0,0,-3.3,.05,1.85,mat(0x7b6a52,.9,0));box(5.0,1.72,-3.3,.07,.05,.55,dark);for(const dz of [-.22,0,.22])cyl(5.0,1.77,-3.3+dz,.025,.08,mat(0xdfe8e2,.3,.1));
  const cable=[[4.35,.95,-3.1],[5.0,1.8,-3.3],[5.0,1.8,-4.55]];line(cable,.012,mat(0x151a1a,.8,0));
- label('TO MILL GRID',5.0,2.2,-3.3,1.15,'#ffe27a');
+ label('TO MILL GRID',5.0,2.2,-3.3,'#ffe27a');
 
  /* ---- unit labels and pipe flow parcels ---- */
- label('INTAKE',-4,1.0,-.7,.95);label('DIGESTER',-.9,3.15,-1.65,1.2);label('GAS ENGINE',3.1,2.0,-3.1,1.3);
- label('POLISHING',3,1.05,-.35,1.3);label('SLUDGE YARD',-2.6,1.05,2.55,1.4);label('RIVER',-3.2,.6,4.75,.9,'#bfe8f0');
+ label('INTAKE',-4,1.0,-.7);label('DIGESTER',-.9,3.15,-1.65);label('GAS ENGINE',3.1,2.0,-3.1);
+ label('POLISHING',3,1.05,-.35);label('SLUDGE YARD',-2.6,1.05,2.55);label('RIVER',-3.2,.6,4.75,'#bfe8f0');
  const streams=[
   {pts:[[-3,.36,-.8],[-2.5,.36,-.8],[-2.5,.36,-1.65]],r:.08,tint:0x9a6a38},
   {pts:[[.46,.38,-1.65],[.99,.38,-1.65],[.99,.38,-.35],[1.6,.38,-.35]],r:.08,tint:0x8f9a58},

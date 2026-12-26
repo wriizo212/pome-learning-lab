@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab81, 27 December
+
+- Mill Arcade: a larger picture beside the game, with zoom in the title row and the unit list beside its description.
+- The title of the picture names the place each game is played in. Games with a place of their own no longer show the unit list, and a running game hides the walking tools.
+- Unit names in the Arcade picture are as wide as their words, keep apart, stay clear of the readings and are not cut by the edge.
+- Every game starts with the same first screen and ends with the same last one: stars, result, what was learned, then "Play again" or "Choose another game".
+
 ## lab80, 26 December
 - Compare: each way of treating POME has a picture from its own 3D model, and a tap opens that model.
 - Compare: bars show the pollution still leaving, the methane caught and the water used again, for a small, medium or large mill. They use the simulator's own model (`process/compare-model.mjs`), with a table of the numbers.

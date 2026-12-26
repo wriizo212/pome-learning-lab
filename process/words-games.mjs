@@ -321,6 +321,7 @@ const rows=[
 ["{} needs {} first.","{} perlukan {} dahulu."],
 ["needs {}","perlukan {}"],
 ["~{} or {}","{} atau {}"],
+["Income from your plant: +{} money.","Pendapatan loji anda: +{} wang."],
 ["{}: {} Income from your plant: +{} money.","{}: {} Pendapatan loji anda: +{} wang."],
 ["+{}/yr","+{}/tahun"],
 ["Combo ×{}","Kombo ×{}"],

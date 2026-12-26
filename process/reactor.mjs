@@ -15,7 +15,7 @@ import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
 import {loadNature} from './nature.mjs?v=lab78';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
-import {signs} from './signs.mjs?v=lab78';
+import {signs} from './signs.mjs?v=lab81';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
 import {crownLOD} from './pond-grove.mjs?v=lab78';
 import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab78';
