@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab80, 26 December
+- Compare: each way of treating POME has a picture from its own 3D model, and a tap opens that model.
+- Compare: bars show the pollution still leaving, the methane caught and the water used again, for a small, medium or large mill. They use the simulator's own model (`process/compare-model.mjs`), with a table of the numbers.
+- The last three saved runs become bars, with a line that says what was changed. More than one change is pointed out.
+- Your decision: the same runs stand beside the answer box. A button puts a run into the answer as evidence. The checklist does not count that sentence as a reason.
+- The bar colours pass a colour-blind check, and every bar carries its name and number.
+
 ## lab79, 26 December
 
 - Playing as a worker makes the picture grow to the height of the window. The play button becomes "Stop playing".

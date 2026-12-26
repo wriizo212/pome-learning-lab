@@ -5,6 +5,7 @@
  It checks the structure only, not whether the science is right.
 */
 import {keep} from './proof-card.mjs?v=lab75';
+import {evidenceLine} from './compare-model.mjs?v=lab80';
 const box=document.getElementById('reason');
 if(box)build();
 function build(){
@@ -23,7 +24,7 @@ function build(){
   wrap.innerHTML=`<p>${T('Build your answer: tap a starter, then finish the sentence.','Bina jawapan anda: tekan permulaan ayat, kemudian lengkapkan.')}</p><div class="dec-starters">${STARTERS.map(([en,ms],i)=>`<button type="button" data-s="${i}">${T(en,ms).trim()}</button>`).join('')}</div>`;
   check();
  }
- function check(){const t=box.value.toLowerCase();const done=CRIT.map(([,f])=>f(t));
+ function check(){const t=box.value.replace(evidenceLine,'').toLowerCase();const done=CRIT.map(([,f])=>f(t));
   list.innerHTML=CRIT.map(([[en,ms]],i)=>`<li class="${done[i]?'ok':''}">${done[i]?'✔':'○'} ${T(en,ms)}</li>`).join('')+`<li class="dec-score">${done.filter(Boolean).length} / 4</li>`;
   // Which parts are there is kept a moment after the last key, never the words themselves.
   clearTimeout(wait);const n=done.filter(Boolean).length;if(t.trim()&&n!==kept)wait=setTimeout(()=>{keep('decision',kept=n,4,true)},700)}

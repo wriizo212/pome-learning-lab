@@ -1,0 +1,33 @@
+/* Round AB: Compare and Your decision. One colour per way, checked for colour-blind readers. */
+#compare,#challenge{--way-ponds:#c98500;--way-uasb:#199e70;--way-full:#3987e5}
+[data-way=ponds]{--way:var(--way-ponds)}[data-way=uasb]{--way:var(--way-uasb)}[data-way=full]{--way:var(--way-full)}
+:is(#compare,#challenge)>h1{font-size:clamp(28px,3.6vw,46px);margin-block:6px 18px}
+@media(min-width:900px){:is(#compare,#challenge)>h1>br{display:none}:is(#compare,#challenge)>h1>em{margin-left:.28em}}
+:is(.cmp-board,.cmp-runs){scroll-margin-top:84px}
+.cmp-card.cmp-card{padding-top:0;overflow:hidden;border-top:4px solid var(--way)}
+.cmp-photo{position:relative;display:block;width:calc(100% + 48px);margin:0 -24px 18px;padding:0;border:0;border-radius:0;background:#183b34;cursor:pointer;overflow:hidden}
+.cmp-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .4s}
+.cmp-photo:hover img{transform:scale(1.03)}.cmp-photo:focus-visible{outline:3px solid #d9f58a;outline-offset:-3px}
+.cmp-photo span{position:absolute;right:10px;bottom:10px;padding:8px 13px;border-radius:10px;background:#0f2622;border:1px solid #4c7a68;color:#eff4e8;font:650 14px/1.4 system-ui}
+.cmp-card h2{margin-top:0}
+.cmp-board{margin-top:20px}.cmp-board h2{margin:0 0 14px}
+.cmp-mills{display:flex;flex-wrap:wrap;gap:8px}.cmp-mills button{min-height:52px;padding:7px 16px;text-align:left;border:1px solid #4c7a68;border-radius:12px;background:#12302a;color:var(--ink);font-weight:700}
+.cmp-mills small{display:block;font-weight:400;color:#bcd0c5;font-size:13px}.cmp-mills [aria-checked=true]{background:#d9f58a;color:#102b27;border-color:#d9f58a}.cmp-mills [aria-checked=true] small{color:#2c463e}
+.cmp-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:20px 0 10px}
+.cmp-plot{margin:0;min-width:0}.cmp-plot figcaption{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin-bottom:10px}.cmp-plot figcaption b{flex-basis:100%;font-size:16px}.cmp-plot figcaption small{color:#bcd0c5;font-size:13px}.cmp-plot .cmp-best{margin-left:auto}
+.cmp-rows{display:grid;gap:10px}
+.cmp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:end}
+.cmp-name{font-size:14px;color:#dfeae0}.cmp-row>b{font-size:15px;font-variant-numeric:tabular-nums}.cmp-row.zero>b{font-weight:500;color:#bcd0c5}
+.cmp-track{grid-column:1/-1;grid-row:2;display:block;height:14px;border-bottom:0;background:linear-gradient(#35584d,#35584d) left/1px 100% no-repeat;overflow:hidden}
+.cmp-track i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--way);transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cmp-foot{color:#bcd0c5;font-size:14px;margin:14px 0 8px}
+.cmp-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#d9f58a;font-weight:650}.cmp-more{overflow-x:auto}.cmp-more th small{display:block;font-weight:400}
+.cmp-runs{margin:14px 0 18px}.cmp-runs>:is(h3,h4){margin:0 0 8px}.cmp-runs>p{margin:0 0 10px}
+.cmp-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.cmp-list li{display:flex;align-items:center;gap:12px}.cmp-list span{flex:1;min-width:0}.cmp-list small{display:block;color:#bcd0c5;font-size:13px}
+.cmp-dot{flex:none;width:14px;height:14px;border-radius:4px;background:var(--way)}.cmp-list button{min-height:44px;padding:8px 14px}
+.cmp-evidence{padding:14px 16px;border:1px solid #35584d;border-radius:14px;background:#0d2420}.cmp-evidence .cmp-charts{gap:18px;margin:8px 0}
+@media(min-width:1000px){.dec-two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:22px;align-items:start}.cmp-evidence{margin:0}.cmp-evidence .cmp-charts{grid-template-columns:1fr;gap:16px}.cmp-evidence .cmp-list li{flex-wrap:wrap}.cmp-evidence .cmp-list button{width:100%}}
+@media(max-width:560px){.cmp-mills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cmp-mills button{padding:8px 10px;font-size:14px;line-height:1.3}}
+@media(max-width:800px){.cmp-charts{grid-template-columns:1fr;gap:22px}.cmp-list li{flex-wrap:wrap}.cmp-list button{width:100%}.cmp-photo{width:calc(100% + 48px)}}
+@media(prefers-reduced-motion:reduce){.cmp-track i,.cmp-photo img{transition:none}}
+@media(forced-colors:active){.cmp-track i,.cmp-dot{background:CanvasText}}
