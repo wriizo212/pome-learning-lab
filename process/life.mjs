@@ -1,6 +1,7 @@
 import * as T from './three.module.min.js';
 import {put,repaint,word} from './board.mjs?v=lab60';
 import {skyProbe} from './light-cost.mjs?v=lab64';
+import {skyCube} from './sky-cube.mjs?v=lab77';
 
 /*
  Shared "alive scene" helpers: a global wind clock that sways foliage on the GPU,
@@ -195,7 +196,7 @@ export function ahead(run){const keep=seed,from=calls;run();let n=calls-from;see
 export function environment(renderer,scene,{intensity=.55,zenith=0x4d7f99,horizon=0xb7c9c0,ground=0x55624f,sunDir=new T.Vector3(-6,11,8)}={}){
  const env=new T.Scene();sky(env,{zenith,horizon,ground,sunDir});
  const pm=new T.PMREMGenerator(renderer);const rt=pm.fromScene(env,.03);pm.dispose();
- scene.environment=rt.texture;scene.environmentIntensity=intensity;skyProbe(renderer,scene,rt.texture);return rt.texture;
+ scene.environment=rt.texture;scene.environmentIntensity=intensity;skyProbe(renderer,scene,rt.texture);scene.environment=skyCube(renderer,rt.texture)||rt.texture;return rt.texture;
 }
 
 // Tileable ripple normal map (sum of waves) for moving water.

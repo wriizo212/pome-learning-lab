@@ -1,6 +1,6 @@
-import {T,calm,finishesInParts} from './game-kit.mjs?v=lab74';
+import {T,calm,finishesInParts} from './game-kit.mjs?v=lab77';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
-import {wind} from './life.mjs?v=lab74';
+import {wind} from './life.mjs?v=lab77';
 import {weather,damp} from './surface.mjs?v=lab70';
 import {liquidClock} from './molecules.mjs?v=lab59';
 /*
@@ -11,10 +11,10 @@ import {liquidClock} from './molecules.mjs?v=lab59';
  ('pick:digester', 'feed:1'). Every action also exists as a button, so nothing depends on 3D.
 */
 const WORLDS={
- train:()=>import('./game-train.mjs?v=lab74'),
- biogas:()=>import('./game-desk.mjs?v=lab74'),
- rescue:()=>import('./game-storm.mjs?v=lab74'),
- manager:()=>import('./game-mill.mjs?v=lab74')
+ train:()=>import('./game-train.mjs?v=lab77'),
+ biogas:()=>import('./game-desk.mjs?v=lab77'),
+ rescue:()=>import('./game-storm.mjs?v=lab77'),
+ manager:()=>import('./game-mill.mjs?v=lab77')
 };
 export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();

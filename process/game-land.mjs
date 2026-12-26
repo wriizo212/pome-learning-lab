@@ -1,5 +1,5 @@
-import {oilPalm,palmMaterial,mergeStatic,texture,canvas,normalFromImage} from './life.mjs?v=lab74';
-import {T,maker} from './game-kit.mjs?v=lab74';
+import {oilPalm,palmMaterial,mergeStatic,texture,canvas,normalFromImage} from './life.mjs?v=lab77';
+import {T,maker} from './game-kit.mjs?v=lab77';
 import {aged} from './surface.mjs?v=lab70';
 /*
  The land around the small game places: a palm oil mill, kampung houses on stilts, a natural river

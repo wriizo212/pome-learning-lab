@@ -1,17 +1,17 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab74';
 import {stopped} from './process/keep.mjs?v=lab75';
-import {populateInSteps} from './process/crew.mjs?v=lab74';
+import {populateInSteps} from './process/crew.mjs?v=lab77';
 import {explore} from './process/explore.mjs?v=lab60';
 import {tidyTools} from './process/toolbar.mjs?v=lab74';
 import {graphicsAwake,trustShaders,shaderReport} from './process/swift-start.mjs?v=lab72';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab59';
 import {legend} from './process/molecules.mjs?v=lab59';
-import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab74';
+import {arcadeScenery,arcadeExtras,arcadeDetails,arcadeWorld} from './process/arcade-scenery.mjs?v=lab77';
 import {TIERS,resolveTier,savedChoice,saveChoice,lower,canRaise} from './process/quality.mjs?v=lab59';
-import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab74';
-import {loadNature} from './process/nature.mjs?v=lab74';
+import {windify,texture,concrete as concreteCanvas,grass,oilPalm,palmMaterial,environment,rippleNormal,premiumSurfaces,contactShadow} from './process/life.mjs?v=lab77';
+import {loadNature} from './process/nature.mjs?v=lab77';
 import {loadPeople,peopleKit} from './process/people.mjs?v=lab70';
-import {crownLOD} from './process/pond-grove.mjs?v=lab74';
+import {crownLOD} from './process/pond-grove.mjs?v=lab77';
 import {inTime} from './process/asset.mjs?v=lab70';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
 import {arcadePlay} from './process/play.mjs?v=lab75';
@@ -25,7 +25,7 @@ import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab74
 import {builder} from './process/build-steps.mjs?v=lab72';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
-import {gameView} from './process/game-view.mjs?v=lab74';
+import {gameView} from './process/game-view.mjs?v=lab77';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {

@@ -1,5 +1,5 @@
-import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,canvas,texture,onScreen,clamp,calm,shade,grains} from './game-kit.mjs?v=lab74';
-import {oilPalm,palmMaterial} from './life.mjs?v=lab74';
+import {T,V,UNITS,finishes,maker,rbox,rig,lights,label,canvas,texture,onScreen,clamp,calm,shade,grains} from './game-kit.mjs?v=lab77';
+import {oilPalm,palmMaterial} from './life.mjs?v=lab77';
 /*
  The builder's table: ten models on a workbench and eight empty pads on three lines. The learner
  lifts a model and sets it down on a pad; switching on sends water, gas and sludge down the lines.

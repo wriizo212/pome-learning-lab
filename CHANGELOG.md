@@ -2,6 +2,11 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab77, 26 December
+- The UASB plant runs 7 to 16% faster on a small graphics chip, in High and Balanced, with the same models, textures and resolution.
+- Big models are drawn in two steps, depth first, so pixels behind a tank or wall are never lit (`process/depth-first.mjs`). No pixel changes.
+- Shiny surfaces read the sky from a cube picture made once at start (`process/sky-cube.mjs`). The largest change of any colour value is 3 of 255.
+
 ## lab76, 26 December
 - Ready to present: the lecturer demo checks this computer (saved files, graphics, charger, backup pictures), prints a cue card for 5, 8 or 10 minutes, and says what to do when something goes wrong.
 - Each 3D part of the demo has a backup picture with three points. It opens by itself when 3D cannot start. The demo was run from start to end with the network off.
