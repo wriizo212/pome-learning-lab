@@ -1,5 +1,6 @@
 import * as T from './three.module.min.js';
 import {gestures} from './visitor-hands.mjs?v=lab60';
+import {onTouch,stickAt} from './by-touch.mjs?v=lab79';
 
 /*
  Walk the plant as one of the workers. Orbit, first-person and third-person views;
@@ -37,7 +38,18 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  calm.onclick=()=>{steady=!steady;try{localStorage.setItem('pome-steady',steady?'1':'0')}catch{}paintCalm()};paintCalm();window.addEventListener('pome-lang',paintCalm);tagButton.after(calm);
  const picker=controls.querySelector('select'),pad=controls.querySelector('.walkpad'),keys=new Set();
  // On a touch screen the walking buttons sit on the picture, under the left thumb.
- if(!arcade&&matchMedia('(pointer:coarse)').matches){frameEl.append(pad);frameEl.classList.add('touch');pad.oncontextmenu=e=>e.preventDefault()}
+ const push={x:0,y:0,run:false};
+ if(onTouch()){
+  frameEl.append(pad);frameEl.classList.add('touch');pad.oncontextmenu=e=>e.preventDefault();
+  // The four arrows stand on one thumb stick. A screen reader still finds and presses each of them.
+  const stick=document.createElement('div'),knob=document.createElement('i');stick.className='stick';knob.className='knob';stick.append(...pad.querySelectorAll('[data-key=w],[data-key=a],[data-key=s],[data-key=d]'),knob);pad.prepend(stick);
+  const set=(x,y,run)=>{push.x=x;push.y=y;push.run=run;knob.style.transform=`translate(${(x*34).toFixed(1)}px,${(-y*34).toFixed(1)}px)`;stick.classList.toggle('run',run)};
+  let finger=null;const move=e=>{const r=stick.getBoundingClientRect(),s=stickAt(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.42);set(s.x,s.y,s.run)};
+  stick.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();finger=e.pointerId;stick.setPointerCapture(finger);move(e)},true);
+  stick.addEventListener('pointermove',e=>{if(e.pointerId===finger)move(e)});
+  const free=e=>{if(e.pointerId===finger){finger=null;set(0,0,false)}};stick.addEventListener('pointerup',free);stick.addEventListener('pointercancel',free);stick.addEventListener('lostpointercapture',free);
+  for(const b of stick.querySelectorAll('button'))b.addEventListener('click',e=>{if(e.detail)return;keys.add(b.dataset.key);setTimeout(()=>keys.delete(b.dataset.key),420)})
+ }
  let player=world.roles[0].actor,pos=player.g.position;
  const label=document.createElement('label');label.textContent='Play as ';const role=document.createElement('select');world.roles.forEach((r,i)=>role.add(new Option((r.person?r.person+' · ':'')+r.name,i)));label.append(role);picker.parentElement.after(label);
  const listeners={};const on=(name,fn)=>(listeners[name]||=[]).push(fn),emit=(name,...a)=>(listeners[name]||[]).forEach(fn=>fn(...a));
@@ -103,7 +115,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  function frame(dt){
   if(picker.value==='orbit'){orbit(turn*dt,vertical*dt);if(forward)zoom(-forward*dt*1.5);return false}
   look(turn*dt,vertical*dt);
-  let f=Number(keys.has('w'))-Number(keys.has('s'))+forward,s=Number(keys.has('d'))-Number(keys.has('a'));
+  let f=Number(keys.has('w'))-Number(keys.has('s'))+forward+push.y,s=Number(keys.has('d'))-Number(keys.has('a'))+push.x;
   if(subject){
    const bearing=Math.atan2(pos.x-subject.x,pos.z-subject.z);
    const k=1-Math.exp(-dt*9);
@@ -113,9 +125,9 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   }
   zoomIn+=((subject?1:0)-zoomIn)*(1-Math.exp(-dt*6));
   if(action){f=s=0}
-  const len=Math.hypot(f,s),sprint=keys.has('shift')&&f>0&&!winded&&stamina>.02&&(grounded||pace>.5),top=(sprint?3.15:1.5)*(f<0&&!s?.7:1);
+  const len=Math.hypot(f,s),part=push.x||push.y?Math.min(1,len):1,sprint=(keys.has('shift')||push.run)&&f>0&&!winded&&stamina>.02&&(grounded||pace>.5),top=(sprint?3.15:1.5)*(f<0&&!s?.7:1);
   const ix=len?(-Math.sin(heading)*f+Math.cos(heading)*s)/len:0,iz=len?(-Math.cos(heading)*f-Math.sin(heading)*s)/len:0;
-  const k=1-Math.exp(-dt*(grounded?(len?9:12):1.5));vel.x+=(ix*top-vel.x)*k;vel.y+=(iz*top-vel.y)*k;
+  const k=1-Math.exp(-dt*(grounded?(len?9:12):1.5));vel.x+=(ix*top*part-vel.x)*k;vel.y+=(iz*top*part-vel.y)*k;
   const ox=pos.x,oz=pos.z,dx=vel.x*dt,dz=vel.y*dt;
   if(allowed(pos.x+dx,pos.z))pos.x+=dx;else vel.x*=.2;if(allowed(pos.x,pos.z+dz))pos.z+=dz;else vel.y*=.2;
   // A short, interruptible approach aligns the worker with the selected bench.

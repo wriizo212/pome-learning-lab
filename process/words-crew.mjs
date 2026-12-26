@@ -786,6 +786,7 @@ const rows=[
 ["{} (Illustrative values.)","{} (Nilai contoh.)"],
 ["E · {}","E · {}"],
 ["Shift operator","Operator syif"],
+["Talk to a worker to get your first job.","Bercakap dengan pekerja untuk mendapat tugasan pertama."],
 ["PALM OIL MILL","KILANG MINYAK SAWIT"],
 ["TO MILL GRID","KE GRID KILANG"],
 ["FLARE","SUAR GAS"],

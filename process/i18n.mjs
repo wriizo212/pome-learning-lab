@@ -9,6 +9,8 @@
  window.pomeT(text) and listen for the "pome-lang" event.
 */
 import './words-page.mjs?v=lab76';
+import {byTouch,onTouch} from './by-touch.mjs?v=lab79';
+const TOUCH=onTouch();
 const KEY='pome-lang';
 let lang;try{lang=localStorage.getItem(KEY)||'ms'}catch{lang='ms'}
 const D=new Map(Object.entries({
@@ -91,7 +93,7 @@ const D=new Map(Object.entries({
  'Save scenario for comparison':'Simpan senario untuk dibandingkan','Reset inputs':'Set semula input',
  // 3D controls (labels outside the canvas)
  'Inspect':'Lihat','Plant overview':'Gambaran loji','Pond overview':'Gambaran kolam','Cutaway':'Keratan','Pause flow':'Jeda aliran','Resume flow':'Sambung aliran','Molecules':'Molekul','Reset view':'Set semula pandangan','Quality':'Kualiti',
- '▶ Play as a worker':'▶ Main sebagai pekerja','Play as a worker':'Main sebagai pekerja','Sound off':'Bunyi tutup','Sound on':'Bunyi buka','Camera view':'Pandangan kamera','Orbit model':'Orbit model','First person':'Orang pertama','Third person':'Orang ketiga','Play as':'Main sebagai','Fullscreen':'Skrin penuh','Task tags':'Label tugas','Movement & gestures':'Pergerakan & gerak isyarat','Start gesture camera':'Mula kamera gerak isyarat',
+ '▶ Play as a worker':'▶ Main sebagai pekerja','■ Stop playing':'■ Berhenti main','Stop playing':'Berhenti main','Play as a worker':'Main sebagai pekerja','Sound off':'Bunyi tutup','Sound on':'Bunyi buka','Camera view':'Pandangan kamera','Orbit model':'Orbit model','First person':'Orang pertama','Third person':'Orang ketiga','Play as':'Main sebagai','Fullscreen':'Skrin penuh','Task tags':'Label tugas','Movement & gestures':'Pergerakan & gerak isyarat','Start gesture camera':'Mula kamera gerak isyarat',
  '🌧️ Storm test':'🌧️ Ujian ribut','CH₄ bubbles':'Gelembung CH₄','Conventional ponds · open to the air':'Kolam konvensional · terbuka kepada udara',
  // Compare
  'Evaluate the trade-offs':'Nilai kebaikan dan keburukan','Different mills.':'Kilang berbeza.','Different decisions.':'Keputusan berbeza.',
@@ -287,7 +289,8 @@ function apply(root=document.body){
  root.querySelectorAll?.('[placeholder],[aria-label],[title]').forEach(doAttrs);if(root.nodeType===1)doAttrs(root);
 }
 function doText(n){
- if(lang==='ms'){const mine=originals.has(n)&&written.get(n)===n.nodeValue,src=mine?originals.get(n):n.nodeValue,t=translate(src,'ms');if(t!==null&&t!==n.nodeValue){originals.set(n,src);written.set(n,t);n.nodeValue=t}}
+ const hand=TOUCH&&n.parentElement?.closest('.play-hud,.learn-hud');
+ if(lang==='ms'||hand){const mine=originals.has(n)&&written.get(n)===n.nodeValue,src=mine?originals.get(n):n.nodeValue;let t=lang==='ms'?translate(src,'ms'):src;if(hand)t=byTouch(t??src);if(t!==null&&t!==n.nodeValue){originals.set(n,src);written.set(n,t);n.nodeValue=t}}
  else if(originals.has(n)){const o=originals.get(n);originals.delete(n);written.set(n,o);if(n.nodeValue!==o)n.nodeValue=o}
 }
 function doAttrs(el){if(!el.getAttribute||el.closest?.('script,style,#learn .panel,[data-noi18n]'))return;let store=attrOrig.get(el);

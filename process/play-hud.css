@@ -1,0 +1,63 @@
+/*
+ Round AA: the picture while a learner walks. One strip at the top, messages below it, the prompt
+ at the bottom. On a touch screen: a thumb stick on the left, only the useful buttons on the right.
+*/
+:is(.reactor-view,.mill-gpu).walking:not(:fullscreen){--play-h:clamp(380px,calc(100dvh - 148px - var(--bar,0px)),640px)}
+html:not(.easy) .reactor-view.walking:not(:fullscreen,.mill-gpu,.in-look) .reactor-frame>canvas{height:var(--play-h)}
+@media(min-width:761px){.mill-gpu.walking:not(:fullscreen)>.reactor-frame{height:var(--play-h)!important}}
+
+.play-hud .hud-strip{position:absolute;top:10px;left:10px;right:64px;display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+.hud-strip>:is(.chem-legend,.play-status,.learn-level,.play-quests){position:static;inset:auto;transform:none;box-sizing:border-box;min-width:0;min-height:40px;width:auto;max-width:none;margin:0;padding:0 12px;border:1px solid #4c7a68;border-radius:12px;background:#0f2622;flex:none;contain:none}
+.hud-strip>.chem-legend{pointer-events:auto;padding:0 12px}
+.hud-strip :is(.chem-legend,.play-quests) summary{min-height:0;padding:0;line-height:38px;font-size:13px;white-space:nowrap}
+/* An open list drops down over the picture and does not push the others aside. */
+.hud-strip>:is(.chem-legend,.play-quests)[open]{align-self:flex-start;padding-bottom:10px;z-index:3}
+.hud-strip>.chem-legend[open]{position:absolute;left:0;top:0;width:min(300px,88%);max-height:min(60vh,420px);overflow:auto}
+.hud-strip>.play-quests{margin-left:auto}
+.hud-strip>.play-quests[open]{position:absolute;right:0;top:0;width:min(320px,88%);max-height:min(60vh,420px);overflow:auto}
+.hud-strip .play-quests li.none{list-style:none;margin-left:-18px;color:#cfe0d5}
+.hud-strip>.play-status{flex-direction:row;align-items:center;gap:10px;min-width:0;white-space:nowrap}.hud-strip .play-stamina{width:64px}
+.hud-strip>.learn-level{display:flex;align-items:center;gap:10px;white-space:nowrap}.hud-strip .learn-level .bar{width:64px}.hud-strip .learn-level small{color:#cfe0d5}
+.hud-notes{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:min(520px,calc(100% - 24px));pointer-events:none}
+.walking .hud-notes{top:60px}
+.hud-notes>:is(.play-toast,.learn-guide){position:static;transform:none;max-width:100%;box-sizing:border-box}
+.hud-notes .learn-guide{white-space:normal}
+.reactor-view .hud-notes>.play-toast{transform:translateY(-6px);background:#0f2622}.reactor-view .hud-notes>.play-toast.show{transform:none}
+.walking .learn-stages{top:60px}
+.walking .play-prompt.play-prompt{bottom:18px}
+.play-bar .play-go.stop{background:#12302a!important;color:var(--ink)!important;border:1px solid #d9f58a!important}
+
+/* ---------- touch ---------- */
+.stick{position:relative;width:124px;height:124px;border:1px solid #d9f58ab0;border-radius:50%;background:#102b27b8;touch-action:none;pointer-events:auto}
+.stick.run{border-color:#d9f58a;box-shadow:inset 0 0 0 5px #d9f58a55}
+.stick .knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#d9f58a;box-shadow:0 3px 10px #0008;pointer-events:none}
+.reactor-frame.touch .walkpad.walkpad:not([hidden]){left:10px;right:10px;bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.reactor-frame.touch .walkpad .stick>button{position:absolute;width:26px;height:26px;border:0;background:none;color:#e9fbb8;font-size:15px;pointer-events:none}
+.stick>[data-key=w]{left:49px;top:3px}.stick>[data-key=s]{left:49px;bottom:3px}.stick>[data-key=a]{left:3px;top:49px}.stick>[data-key=d]{right:3px;top:49px}
+/* Pushing the stick to its edge runs. The button stays for a screen reader. */
+.reactor-frame.touch .walkpad .run{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0}
+.reactor-frame.touch .walkpad .jump{width:60px;height:60px;border-radius:50%;font-size:12.5px!important;pointer-events:auto}
+.reactor-frame.touch .play-actions.play-actions:not([hidden]){right:10px;bottom:80px;display:flex;flex-direction:column-reverse;gap:8px}
+.reactor-frame.touch .play-actions.play-actions button{width:60px;height:60px;min-width:60px;min-height:60px;padding:0;border-radius:50%;font-size:13px}
+.reactor-frame.touch .play-actions [data-k=KeyE]{background:#d9f58a!important;color:#102b27!important}
+.reactor-frame.touch .play-prompt.play-prompt{left:50%;right:auto;bottom:146px;transform:translateX(-50%);max-width:calc(100% - 172px);white-space:normal;text-align:center;border-radius:14px;pointer-events:auto;padding:9px 14px}
+.reactor-frame.touch .play-status.quiet{display:none}
+.reactor-frame.touch:has(.walkpad:not([hidden])) .play-toast{top:auto}
+@media(max-width:760px){
+ :is(.reactor-view,.mill-gpu).walking:not(:fullscreen){--play-h:clamp(360px,calc(100dvh - 176px - var(--bar,0px)),620px)}
+ .layout:not(.role-game) .mill-gpu.walking:not(:fullscreen)>.reactor-frame{height:var(--play-h)!important}
+ .play-hud .hud-strip{right:10px}.walking .hd-badge{display:none!important}
+ .hud-strip>.learn-level{display:none!important}
+ .hud-strip>:is(.chem-legend,.play-status,.play-quests){padding-inline:10px}
+ .hud-strip>.play-status{transform:translateZ(0);flex:0 1 auto;overflow:hidden}.hud-strip .play-held{overflow:hidden;text-overflow:ellipsis}
+ .hud-strip .play-stamina{position:absolute;left:10px;right:10px;bottom:4px;width:auto;height:3px}
+ /* With a tool in hand the molecule key is three small atoms, so its name has the room. */
+ .holding>.chem-legend:not([open]) summary{width:26px;height:38px;list-style:none;font-size:0!important;background:radial-gradient(circle at 5px 24px,#fff 4px,#0000 5px),radial-gradient(circle at 13px 16px,#e2502e 6px,#0000 7px),radial-gradient(circle at 21px 24px,#fff 4px,#0000 5px)}
+}
+/* In the laboratory the strip holds only the hands; the room has its own buttons on top. */
+.near-lab .hud-strip{top:62px}
+/* A question or the notebook has the picture to itself. */
+.reactor-frame.touch:has(:is(.learn-quiz,.learn-book):not([hidden])) :is(.walkpad,.play-actions,.play-prompt){display:none!important}
+@media(min-width:761px){.walking .reactor-frame:has(.learn-stages:not([hidden])) .hud-notes{left:272px;right:12px;width:auto;transform:none}}
+.play-hud{container-type:inline-size}
+@container(max-width:780px){.hud-strip .learn-level small{display:none}.hud-strip{gap:6px}}

@@ -3,6 +3,7 @@ import {createSound} from './sound.mjs?v=lab58';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
 import {createLearning} from './learn.mjs?v=lab75';
+import {showStage,stickyTop} from './play-stage.mjs?v=lab79';
 import {levelPanel} from './sound-levels.mjs?v=lab58';
 
 /*
@@ -134,7 +135,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
 
  /* ---------- HUD ---------- */
  const hud=document.createElement('div');hud.className='play-hud';hud.innerHTML=`
-  <div class="play-toast" role="status" aria-live="polite"></div>
+  <div class="hud-strip"></div><div class="hud-notes"><div class="play-toast" role="status" aria-live="polite"></div></div>
   <div class="play-cross" aria-hidden="true"></div>
   <div class="play-tip" hidden></div>
   <div class="play-prompt" hidden></div>
@@ -153,6 +154,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   // The device's own Malay voice reads the Malay text; otherwise the English recording plays.
   sound.say(using?shownCard.map(t=>window.pomeT?.(t)??t).join('. '):text,{using})};
  function renderQuests(){const list=Object.values(quests);const ol=questEl.querySelector('ol');ol.replaceChildren(...list.filter(q=>q.on||q.done).map(q=>{const li=document.createElement('li');li.className=q.done?'done':'';li.innerHTML=`<b></b><small></small>`;li.querySelector('b').textContent=q.title;li.querySelector('small').textContent=q.done?'Done':q.hint;return li}));
+  if(!ol.children.length){const li=document.createElement('li');li.className='none';li.textContent='Talk to a worker to get your first job.';ol.append(li)}
   questEl.querySelector('summary b').textContent=list.filter(q=>q.done).length+'/'+list.length;}
  function complete(id){const q=quests[id];if(!q||q.done)return;q.done=true;q.on=true;renderQuests();sound.fx.success();say('Job done: '+q.title+' ✓ (+30 XP)',4200);learn?.award(30,'job');if(Object.values(quests).every(x=>x.done))learn?.badge('jobs')}
  for(const b of actions.querySelectorAll('button'))b.onclick=()=>key(b.dataset.k);
@@ -165,11 +167,15 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  const mixer=levelPanel({sound,setSound});soundBtn.after(mixer.button);bar.append(mixer.panel);
  // Buttons without their own effect get one quiet tick, a moment later so a real effect wins.
  viewport.parentElement.addEventListener('click',e=>{if(e.target.closest('button,summary'))setTimeout(sound.tap,24)});
- bar.querySelector('.play-go').onclick=()=>{setSound(true);visitor.setMode('third');say('You are '+who()+'. Walk up to a worker and press E to talk.',5200)};
- const who=()=>{const r=world.roles[visitor.roleIndex()];return r.person+', '+r.name.toLowerCase()};
+ bar.querySelector('.play-go').onclick=()=>{if(visitor.isWalking()){visitor.setMode('orbit');return}setSound(true);visitor.setMode('third');showStage(viewport);const you=who();say(malay()?`Anda ialah ${you}. Hampiri seorang pekerja dan ${visitor.touch?'ketik Buat':'tekan E'} untuk bercakap.${visitor.touch?' Tolak kayu bedik hingga ke tepi untuk berlari.':''}`:`You are ${you}. Walk up to a worker and ${visitor.touch?'tap Interact':'press E'} to talk.${visitor.touch?' Push the stick to its edge to run.':''}`,6200)};
+ const who=()=>{const r=world.roles[visitor.roleIndex()];return r.person+', '+(window.pomeT?.(r.name)??r.name).toLowerCase()};
+ const go=bar.querySelector('.play-go'),paintGo=on=>{go.textContent=on?'■ Stop playing':'▶ Play as a worker';go.classList.toggle('stop',on)};
  learn=createLearning({viewport,bar,sound,scene,camera,visitor,key:cfg.key,trail:cfg.trail,stages:cfg.stages,say});
- let held=null,sample=null,lastPrompt='',tick=0;
- visitor.on('mode',m=>{const walking=m!=='orbit';status.hidden=!walking;prompt.hidden=true;lastPrompt='';questEl.hidden=!walking;actions.hidden=!walking||!matchMedia('(pointer:coarse)').matches;cross.classList.toggle('show',m==='first');if(!walking)endTalk();else viewport.querySelector('.chem-legend')?.removeAttribute('open');renderQuests()});
+ // Everything a player reads stands in one strip at the top; messages share one place below it.
+ const strip=$('.hud-strip'),notes=$('.hud-notes'),place=viewport.querySelector('.learn-guide');strip.append(status,viewport.querySelector('.learn-level'),questEl);if(place)notes.prepend(place);
+ prompt.onclick=()=>{if(prompt.dataset.key)key(prompt.dataset.key)};
+ let held=null,sample=null,lastPrompt='',lastHands=null,tick=0;
+ visitor.on('mode',m=>{const walking=m!=='orbit';status.hidden=!walking;prompt.hidden=true;lastPrompt='';questEl.hidden=!walking;actions.hidden=!walking||!matchMedia('(pointer:coarse)').matches;cross.classList.toggle('show',m==='first');if(!walking)endTalk();else viewport.querySelector('.chem-legend')?.removeAttribute('open');paintGo(walking);if(walking)stickyTop(viewport);lastHands=null;const legend=viewport.querySelector('.chem-legend');if(legend)walking?strip.prepend(legend):viewport.append(legend);renderQuests()});
  visitor.on('role-change',()=>{if(held)drop(true);sound.hush();endTalk()});
 
  /* ---------- world items ---------- */
@@ -188,7 +194,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   const job=visitor.job;
   hands.update(dt,{on:visitor.isWalking()&&visitor.mode()==='first'&&!viewport.matches('.using-handover,.using-rotor'),kind:held?.kind,mesh:held?.mesh,job,τ:visitor.jobTime,speed:visitor.speed,steady:visitor.steady})
  }
- function pick(it){if(held)drop();it.held=true;it.mesh.visible=false;held=it;world.equip(visitor.player,it.kind);visitor.setHeld(it.kind);sound.fx.pickup();if(malay())say(tr(it.name)+' diambil. Tekan F untuk guna, Q untuk letak.',4200);else say('Picked up the '+it.name.toLowerCase()+'. '+(info[it.kind==='extinguisher'?'extinguisher-item':it.kind]?.[1]||''),4800)}
+ function pick(it){if(held)drop();it.held=true;it.mesh.visible=false;held=it;world.equip(visitor.player,it.kind);visitor.setHeld(it.kind);sound.fx.pickup();if(malay())say(tr(it.name)+(visitor.touch?' diambil. Butang Guna dan Letak ada di sebelah kanan.':' diambil. Tekan F untuk guna, Q untuk letak.'),4200);else say('Picked up the '+it.name.toLowerCase()+'. '+(info[it.kind==='extinguisher'?'extinguisher-item':it.kind]?.[1]||''),4800)}
  // Q puts a tool back where it belongs if that is close, or on clear ground in front.
  function drop(silent){
   if(!held)return;const it=held,p=visitor.position,h=visitor.heading,back=!silent&&atHome();
@@ -366,8 +372,10 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
   const free=talking===null&&!visitor.busy(),t=free?target():null,u=free?useSpot():null,m=free&&!u&&(!t||t.item)?missing():null,home=free&&held&&atHome()?held:null;
   if(m&&m.kind===t?.item?.kind)m.label=null;
   const text=[t?.label,u?.label,m?.label,home&&'Q · '+tr('Put back')].filter(Boolean).join('   ·   ');
-  if(text!==lastPrompt){lastPrompt=text;prompt.textContent=visitor.touch?text.replace('E · ',''):text;prompt.hidden=!text}
-  const what=held?tr('Holding')+': '+tr(held.name)+(held.kind==='bottle'?' ('+tr(sample?cfg.sampleNames[sample]:'empty')+')':''):tr('Hands free');
+  if(text!==lastPrompt){lastPrompt=text;prompt.textContent=visitor.touch?text.replace(/\b[EFQ] · /g,''):text;prompt.hidden=!text;prompt.dataset.key=visitor.touch?t?'KeyE':u?'KeyF':home?'KeyQ':'':''}
+  // Only the buttons that do something now are on the picture.
+  if(visitor.touch){const can=(t?'E':'')+(held?'FQ':'');if(can!==lastHands){lastHands=can;for(const b of actions.children)b.hidden=!can.includes(b.dataset.k.slice(3))}strip.classList.toggle('holding',!!held);status.classList.toggle('quiet',!held&&visitor.stamina>.99)}
+  const what=held?(visitor.touch?'':tr('Holding')+': ')+tr(held.name)+(held.kind==='bottle'?' ('+tr(sample?cfg.sampleNames[sample]:'empty')+')':''):tr('Hands free');
   if(what!==lastHeld)heldEl.textContent=lastHeld=what;
   cue={item:t?.item,place:t?.place||t?.item&&visitor.mode()==='first'&&{x:t.item.mesh.position.x,y:t.item.mesh.position.y+.36,z:t.item.mesh.position.z}||u?.place||m?.place,ready:!!(t?.place||t?.item||u?.place),home}
  }

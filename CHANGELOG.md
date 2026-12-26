@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab79, 26 December
+
+- Playing as a worker makes the picture grow to the height of the window. The play button becomes "Stop playing".
+- One strip at the top holds the molecule key, the hands, the level and the jobs. Messages share one place below it, so no box covers another.
+- Phones have a thumb stick. A gentle push walks and a push to the edge runs. Interact, Use and Drop show only when they do something.
+- On a touch screen every instruction names the button on the picture ("tap Use") and no longer a key ("press F").
+- An empty job list says how to get the first job. The worker's role in the welcome message is translated.
+
 ## lab78, 26 December
 - The 3D model is on the first screen: at 1366 × 768 the whole picture and its main button show without scrolling, and on a phone the picture comes before the settings.
 - The cover is now a strip. It holds the lesson, the easy path and one "For teachers" list with the teacher's guide, lecturer demo, computer check, offline use and learner trial. Nothing was removed.
