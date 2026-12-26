@@ -3,7 +3,7 @@ import {KEY,fresh,read,write,reach,starts,finished,ids} from './first-path-state
 const mem=(o={})=>({getItem:k=>k in o?o[k]:null,setItem:(k,v)=>{o[k]=v},o}),own=['pome-poster','pome.evidence.v1',KEY];
 assert(starts({store:mem(),own}),'a new learner starts here');
 assert(!starts({store:mem({'pome-poster':'{}'}),own}),'saved progress goes to the full site');
-assert(!starts({store:mem(),own,hash:'#uasb'})&&!starts({store:mem(),own,demo:5})&&!starts({store:mem(),own,search:'?debug=1'}));
+assert(!starts({store:mem(),own,hash:'#uasb'})&&!starts({store:mem(),own,demo:5})&&!starts({store:mem(),own,search:'?debug=1'})&&!starts({store:mem(),own,search:'?go=clues'}));
 assert(starts({store:mem({'pome-poster':'{}'}),own,search:'?easy=1&debug=1'}),'can be opened again by link');
 {const s=mem();write(s,{...fresh(),step:1,guess:'B'});assert(starts({store:s,own}),'an unfinished path is resumed');write(s,{...fresh(),done:true});assert(!starts({store:s,own}))}
 {const blocked={getItem(){throw Error('blocked')},setItem(){throw Error('full')}};assert(!starts({store:blocked,own}));assert(!write(blocked,fresh()));assert.deepEqual(read(blocked),fresh())}

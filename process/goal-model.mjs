@@ -1,0 +1,54 @@
+/*
+ Three goals, one way of counting. A goal is reached after three different activities that the
+ learner passed; everything already saved counts. Nothing is added up along the way, so doing an
+ activity twice never counts twice. Text is 'English|Bahasa Melayu'.
+*/
+export const NEED=3;
+export const SHORT={harm:'Harm to the river|Kesan kepada sungai',systems:'How the systems work|Cara sistem berfungsi',choose:'Choose with reasons|Pilih dengan alasan'};
+// One word each, for a narrow phone.
+export const WORD={harm:'River|Sungai',systems:'Systems|Sistem',choose:'Choice|Pilihan'};
+// "Done when": the end of every activity, in one short line.
+export const UNTIL={
+ clues:'you answer 5 clues|anda menjawab 5 petunjuk',
+ lab:'you finish three readings with their units|anda siapkan tiga bacaan dengan unitnya',
+ trust:'you check the ticket, the instrument and the records|anda semak tiket, alat dan rekod',
+ incident:'you find 3 pieces of evidence and choose the cause|anda jumpa 3 bukti dan pilih puncanya',
+ courier:'you deliver the samples and answer 1 question|anda hantar sampel dan jawab 1 soalan',
+ rescue:'the storm ends and you answer 1 question|ribut berakhir dan anda jawab 1 soalan',
+ tour:'you see 8 steps and answer 3 questions|anda lihat 8 langkah dan jawab 3 soalan',
+ recovery:'you follow the resources and answer 2 questions|anda jejak sumber dan jawab 2 soalan',
+ 'trail-ponds':'you visit every stop and answer its question|anda singgah di semua hentian dan jawab soalannya',
+ 'trail-reactor':'you visit every stop and answer its question|anda singgah di semua hentian dan jawab soalannya',
+ 'trail-arcade':'you visit every stop and answer its question|anda singgah di semua hentian dan jawab soalannya',
+ treated:'you compare the water before and after treatment|anda banding air sebelum dan selepas rawatan',
+ shift:'you solve two cases|anda selesaikan dua kes',
+ adventure:'you finish the trip and answer 3 questions|anda tamatkan perjalanan dan jawab 3 soalan',
+ flow:'you follow the water and the gas, then answer 1 question|anda ikut air dan gas, kemudian jawab 1 soalan',
+ train:'the plant runs and you answer 1 question|loji berjalan dan anda jawab 1 soalan',
+ biogas:'the shift ends and you answer 1 question|syif tamat dan anda jawab 1 soalan',
+ arena:'you answer 10 questions|anda menjawab 10 soalan',
+ versus:'you make 5 predictions and see the results|anda buat 5 ramalan dan lihat keputusannya',
+ live:'you make 3 predictions and see the 3D picture answer|anda buat 3 ramalan dan gambar 3D menjawabnya',
+ runs:'you save 3 runs and answer 1 question|anda simpan 3 larian dan jawab 1 soalan',
+ evidence:'you judge every claim and answer 1 question|anda nilai setiap dakwaan dan jawab 1 soalan',
+ manager:'three years pass and you answer 1 question|tiga tahun berlalu dan anda jawab 1 soalan',
+ viva:'you explain what your results show and cannot show|anda terangkan apa yang keputusan anda tunjukkan dan tidak',
+ decision:'your answer has a choice, two reasons, one problem and one condition|jawapan anda ada pilihan, dua sebab, satu masalah dan satu syarat'
+};
+// Which activity is offered first for each goal: short and easy ones before long ones.
+export const ORDER={
+ harm:['clues','courier','incident','rescue','lab','trust'],
+ systems:['live','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
+ choose:['versus','runs','manager','evidence','decision','viva']
+};
+export const passed=r=>!!r&&r.of>0&&r.last/r.of>=.6;
+// list: shown(store) from proof.mjs. goals: align.mjs, in their order.
+export function standing(list,goals){
+ return goals.map(g=>{const mine=list.filter(a=>a.goal===g.id),have=mine.filter(a=>passed(a.result)).length;return{id:g.id,goal:g.goal,have:Math.min(NEED,have),passed:have,done:have>=NEED,mine}})
+}
+// The weakest goal decides, then the first activity of it that is not passed yet.
+export function advise(list,goals){
+ const open=standing(list,goals).filter(g=>!g.done);if(!open.length)return null;
+ const g=open.reduce((a,b)=>b.have<a.have?b:a),left=ORDER[g.id].map(id=>g.mine.find(a=>a.id===id)).filter(a=>a&&!passed(a.result));
+ return left.find(a=>!a.result)||left[0]||null
+}

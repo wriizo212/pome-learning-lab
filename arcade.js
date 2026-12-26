@@ -171,6 +171,7 @@
     game = null; game = Missions.mount(id, stage, api);
     window.PomeMission.game = game;
     paintTurn();
+    window.dispatchEvent(new CustomEvent('pome-game-start', {detail: id}));
   }
   function finish() {
     el('record').hidden = false;
@@ -247,7 +248,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab83'),
+      import('./mill-gpu.mjs?v=lab84'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

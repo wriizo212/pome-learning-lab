@@ -20,7 +20,7 @@ export const reach=s=>s.guess===null?1:s.pair===null?2:3;
 export function starts({store,own,search='',hash='',demo=0}){
  const q=new URLSearchParams(search);if(demo)return false;
  if(q.has('easy'))return true;
- if(q.has('debug')||hash.length>1)return false;
+ if(q.has('debug')||q.has('go')||hash.length>1)return false;
  let v;try{v=store.getItem(KEY)}catch{return false}
  if(v!==null){const s=read(store);return !s.done}
  try{return !own.some(k=>k!==KEY&&k!=='pome.proof.v1'&&store.getItem(k)!==null)}catch{return false}

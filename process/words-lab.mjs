@@ -318,6 +318,7 @@ const rows=[
 ["FIELD SHIFT / CASE {} OF 08","FIELD SHIFT / KES {} DARIPADA 08"],
 ["MIRA / DISPATCH","MIRA / PUSAT KAWALAN"],
 ["Your assignment","Tugasan anda"],
+["Goal:","Matlamat:"],["Describe how three treatment systems work.","Huraikan cara tiga sistem rawatan berfungsi."],["Done when","Siap apabila"],["you solve two cases.","anda selesaikan dua kes."],
 ["▷ Mira’s briefing","▷ Taklimat Mira"],
 ["Weather preview","Pratonton cuaca"],
 ["Day","Siang"],

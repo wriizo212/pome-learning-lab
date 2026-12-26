@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab84, 27 December
+
+- One bar for three goals, on the simulator page and in the Mill Arcade. A goal is reached after three different activities that were passed (60% or more on the latest try). Work saved before this version counts.
+- The bar suggests the next activity from the weakest goal and opens it, also from the other page (`?go=clues`). A goal opens the list of its activities.
+- Every activity starts with its goal and "Done when…". In the 3D views the line stands under the picture, so it covers nothing.
+- The folded briefing no longer shows a second count. The bar is hidden in the easy path, the class lesson and the teacher's demo, which already say what comes next.
+
 ## lab83, 27 December
 
 - Working lab: the sliders and the results now stand right under the 3D picture, so all three are on one screen.

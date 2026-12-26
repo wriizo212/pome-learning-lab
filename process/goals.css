@@ -1,0 +1,35 @@
+/* Three goals and the next activity, in one bar. */
+.goal-bar{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 22px;align-items:center;margin:0 0 12px;padding:4px 14px 4px 6px;border:1px solid #3d5c50;border-radius:16px;background:#142a24}
+.gb-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gb-goal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-items:center;width:100%;min-height:46px;margin:0;padding:4px 12px;border:1px solid transparent;border-radius:12px;background:none;color:#eaf3e4;text-align:left}
+.gb-goal:hover{background:#1f3f35;color:#fff;border-color:#5f8574}.gb-goal.next{background:#1b3a31;border-color:#5f8574}
+.gb-name,.gb-word{grid-column:1/-1;font-size:14.5px;font-weight:700;line-height:1.3}.gb-word{display:none}.gb-n{font-size:13px;color:#b9d0c0}
+.gb-pips{display:flex;gap:4px}.gb-pips i{width:18px;height:7px;border-radius:4px;background:#3a564b}.gb-pips i.on{background:var(--lime,#d9f58a)}
+.gb-goal.done .gb-n{color:var(--lime,#d9f58a);font-weight:700}
+.gb-next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center}.gb-next p{margin:0;font-size:15.5px;line-height:1.4;color:#eef5e6}.gb-next small{grid-column:1;font-size:13.5px;line-height:1.4;color:#b9d0c0}
+.gb-next .gb-go{grid-column:2;grid-row:1/3;width:auto;min-height:44px;margin:0;padding:6px 24px;border-radius:12px;font-weight:800;font-size:15.5px;background:var(--lime,#d9f58a);color:#14342b;border-color:var(--lime,#d9f58a)}
+.goal-bar[aria-busy=true] .gb-go{opacity:.55}
+@media(prefers-reduced-motion:no-preference){.gb-goal.grew .gb-pips i.on:last-of-type,.gb-goal.grew .gb-pips i.on{animation:gb-grow .7s ease-out}@keyframes gb-grow{0%{transform:scale(1)}40%{transform:scale(1.35,1.9);background:#fff}100%{transform:scale(1)}}}
+.goal-dialog{width:min(720px,calc(100vw - 24px));max-height:min(86dvh,820px);padding:0;border:1px solid #4d7163;border-radius:18px;background:#122620;color:#eef5e6;overflow:auto}
+.goal-dialog::backdrop{background:#04100dcc}
+.goal-dialog header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;background:#122620;border-bottom:1px solid #2f4b41}.goal-dialog h2{margin:0;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:0}
+.goal-dialog button{width:auto;min-height:44px;margin:0;padding:8px 16px}.gd-lead{margin:14px 20px 4px;font-size:15px;color:#cfe0cf}
+.goal-dialog ul{list-style:none;margin:0;padding:6px 20px 20px}.goal-dialog li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid #26423a}.goal-dialog li:last-child{border:0}
+.goal-dialog li b{display:block;font-size:16px}.goal-dialog li small{font-size:14px;line-height:1.45;color:#b9d0c0}.gd-state{font-size:13.5px;color:#b9d0c0}.goal-dialog li.ok .gd-state{color:var(--lime,#d9f58a);font-weight:700}.goal-dialog li.part .gd-state{color:#ffd39b}
+.aim{display:grid;gap:2px;margin:8px 0 10px;padding:8px 12px;border-left:3px solid var(--lime,#d9f58a);border-radius:0 8px 8px 0;background:#ffffff0d;font-size:14px;line-height:1.45;color:#dbe8da}.aim[hidden]{display:none}.aim b{color:#f3fbe6}
+/* The bar counts for the whole activity, so the folded briefing no longer shows a second count. */
+.brief.folded .brief-mini{display:none}
+@media(max-width:1000px){.goal-bar{grid-template-columns:1fr}}
+@media(max-width:620px){
+ .goal-bar{gap:4px;margin-bottom:10px;padding:6px 10px 8px}.gb-goals{gap:4px}.gb-goal{grid-template-columns:1fr;min-height:44px;padding:5px 10px;gap:4px}.gb-name{display:none}.gb-word{display:block;font-size:14px;line-height:1.2}.gb-next{padding-left:4px}.gb-pips i{flex:1;width:auto}.gb-n{display:none}
+ .gb-next p{font-size:15px}.gb-next .gb-go{padding-inline:18px}.goal-dialog li{grid-template-columns:minmax(0,1fr) auto}.goal-dialog li>div{grid-column:1/-1}
+}
+@media print{.goal-bar{display:none}}
+.aim-card{margin:0;padding:9px 16px;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;border-radius:0;background:#14322a;color:#eef5e6}.reactor-view:fullscreen>.aim-card{display:none}
+.aim-card.on-top{position:absolute;z-index:30;top:64px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 28px));border-radius:12px;background:#0f2822f2}
+.aim-card>span{grid-column:1}.aim-card .aim-shut{grid-column:2;grid-row:1/3;align-self:center;width:auto;min-width:52px;min-height:44px;margin:0;padding:6px 12px;font-weight:750}
+.sh-dialog .aim,.sh-dialog .aim b{color:#17342a}.sh-dialog .aim{background:#e4efd8;border-left-color:#5f8a2f}
+/* The guided first steps and the class lesson already say what comes next. */
+html.easy .goal-bar,html.in-lesson .goal-bar{display:none}
+.gb-goal .gb-n,.gb-goal .gb-name{line-height:1.2}.goal-bar{margin-bottom:10px}
+@media(max-width:620px){.goal-bar{gap:2px;margin-bottom:8px;padding:3px 10px 5px}.field-cover:not(.crew){padding:10px 14px;gap:8px;margin-bottom:10px}.field-cover:not(.crew) p{line-height:1.35;margin-top:2px}}

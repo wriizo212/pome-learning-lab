@@ -1,7 +1,7 @@
 import {stopped} from './keep.mjs?v=lab75';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
-import './words-lab.mjs?v=lab60';
+import './words-lab.mjs?v=lab84';
 import './words-crew.mjs?v=lab79';
 import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab82';
 import {loadNature} from './nature.mjs?v=lab82';

@@ -3,7 +3,7 @@ import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab78';
 import {labModelInSteps} from './lab-model.mjs?v=lab78';
 import {shiftWeather} from './shift-weather.mjs?v=lab82';
-import {fieldShift} from './field-shift.mjs?v=lab75';
+import {fieldShift} from './field-shift.mjs?v=lab84';
 import {createAdventure} from './adventure.mjs?v=lab83';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {processDetail} from './reactor-detail.mjs?v=lab82';
@@ -27,7 +27,7 @@ import {reactorPlay} from './play.mjs?v=lab83';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {builder} from './build-steps.mjs?v=lab72';
-import './words-lab.mjs?v=lab60';
+import './words-lab.mjs?v=lab84';
 import './words-crew.mjs?v=lab79';
 
 import {batchStations} from './batch.mjs';
@@ -223,7 +223,7 @@ async function build(){
  await step('crew');
  dynamic.push(t=>live.step(t));
  const flows=reactorProcess(scene,{bare:!made,plain:!kit,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier,live});dynamic.push(flows.update);
- const plume=methanePlume(scene,{sites:[[x,4.3,0,.5],[x-.35,4.2,.3,.25],[x+.3,4.25,-.3,.25]]});dynamic.push(t=>plume.step(t,Math.min(1,live.now.escape/1.25)));
+ const plume=methanePlume(scene,{sites:[[x+1,4.35,-.1,.2],[x+1.25,4.3,.15,.2],[x+1.1,4.4,-.35,.2]]});dynamic.push(t=>plume.step(t,Math.min(1,live.now.escape/1.25)));
  await step('flows');
  const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,kit,nature,emit:e=>world.emit(e)});dynamic.push(scenery.update);
  await step('scenery');

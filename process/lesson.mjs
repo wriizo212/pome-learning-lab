@@ -54,7 +54,7 @@ const shut=()=>{const d=bar.querySelector('.teach[open]');if(d)d.open=false};
 document.addEventListener('click',e=>{if(!e.target.closest?.('.teach'))shut()});
 bar.addEventListener('keydown',e=>{const d=bar.querySelector('.teach[open]');if(e.key==='Escape'&&d){d.open=false;d.querySelector('summary').focus()}});
 function render(){
- place();if(!S.on){bar.innerHTML=`<button class="lesson-start" aria-label="${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}"><span class="nav-long">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</span><span class="nav-short">${tx('Lesson','Pelajaran')}</span></button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="easy-start">${tx('Easy path','Laluan mudah')}</button>${teach()}${S.pre!==null||S.post!==null||Object.keys(proofs(store)).length?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
+ document.documentElement.classList.toggle('in-lesson',!!S.on);place();if(!S.on){bar.innerHTML=`<button class="lesson-start" aria-label="${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}"><span class="nav-long">🎓 ${tx('Start the 40-minute lesson','Mula pelajaran 40 minit')}</span><span class="nav-short">${tx('Lesson','Pelajaran')}</span></button><span class="lesson-sub">${tx('Five steps, a timer for the teacher and a quiz before and after.','Lima langkah, pemasa untuk guru dan kuiz sebelum dan selepas.')}</span><button class="easy-start">${tx('Easy path','Laluan mudah')}</button>${teach()}${S.pre!==null||S.post!==null||Object.keys(proofs(store)).length?`<button class="lesson-rec">📄 ${tx('Learning record','Rekod pembelajaran')}</button>`:''}`;bar.setAttribute('aria-label',tx('Lesson mode','Mod pelajaran'));return}
  const st=STEPS[S.step],left=S.left??st.min*60,low=left<=60;
  bar.innerHTML=`<ol class="lesson-steps">${STEPS.map((s,i)=>`<li><button data-step="${i}" class="${i<S.step?'past':''}" aria-current="${i===S.step?'step':'false'}"><span>${i+1}</span>${tx(s.en,s.ms)}<small>${s.min} min</small></button></li>`).join('')}</ol>
   <div class="lesson-now"><p><b>${tx('Now','Sekarang')}:</b> ${tx(st.goEn,st.goMs)}</p>
@@ -127,6 +127,7 @@ function showRecord(){
  rec.querySelector('[data-dl]').onclick=()=>{const blob=new Blob([JSON.stringify({title:'POME Lab learning record',learner:demo?'Demo example':'Learner '+learner.slot,...gather(),assumptions:'Illustrative educational model; not plant predictions or compliance evidence.'},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='pome-learning-record.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
  if(!rec.open)rec.showModal();
 }
+window.pomeRecord=showRecord;
 // The printed page is built when printing starts, so Ctrl+P gives the same page as the button.
 addEventListener('beforeprint',()=>{if(!rec.open)return;
  const form=rec.querySelector('form').cloneNode(true),name=rec.querySelector('#lr-name').value.trim();form.querySelector('label').remove();form.querySelector('.lesson-test-btns').remove();form.querySelectorAll('.lesson-sub').forEach(p=>p.remove());form.querySelector('h2').remove();
