@@ -32,7 +32,9 @@ export function hdZoom({renderer,budget,chem,sun,flows,details,getTier,near=8,fa
    else if(hd&&focus.distanceToSquared(lastFocus)>refit*refit){fit(focus,4.2)}
    if(hd&&focus.distanceToSquared(lastFocus)>refit*refit)lastFocus.copy(focus);
   },
-  refresh(){set(hd,lastFocus)}
+  refresh(){set(hd,lastFocus)},
+  // The sun has moved: its shadows are drawn once from there.
+  turn(direction){shadowDir.copy(direction);fit(hd?lastFocus:new T.Vector3(),hd?4.2:0)}
  };
 }
 

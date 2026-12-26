@@ -8,7 +8,8 @@ export function shiftWeather(scene,sun,rim,scenery,flows){
  const dusk=[0x5779a1,0xffc8a0,0xc99b80].map(c=>new T.Color(c));
  const wet=[0x243e57,0x6d838d,0x68808a].map(c=>new T.Color(c));
  const targets=[sky.zen.value,sky.hor.value,scene.fog.color];
- const density=scene.fog.density,brightness=[sun.intensity,hemi.intensity,rim.intensity];
+ // This scene's own haze: the space flight puts another one in its place for a while.
+ const fog=scene.fog,density=fog.density,noon=[sun.intensity,hemi.intensity,rim.intensity],brightness=[sun.intensity,hemi.intensity,rim.intensity];
  const water=[];
  scene.traverse(o=>{if(o.material?.uniforms?.weather)water.push(o.material.uniforms.weather.value)});
  const pts=new Float32Array(1600*6);
@@ -32,7 +33,7 @@ export function shiftWeather(scene,sun,rim,scenery,flows){
  const lamp=new T.Mesh(new T.SphereGeometry(.073,12,8),new T.MeshBasicMaterial({color:0xff8836}));
  lamp.position.set(1.6,1.85,1.52);lamp.visible=false;scene.add(lamp);
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let storm=0,evening=0,fault=false,alarm=false,mode='day',previous=0;
+ let storm=0,evening=0,fault=false,alarm=false,mode='day',previous=0,haze=1,low=0;
  function update(t){
   const dt=Math.min(.1,Math.max(0,t-previous));previous=t;
   if(!storm&&!evening&&!alarm&&!fault&&mode==='day')return;
@@ -43,14 +44,22 @@ export function shiftWeather(scene,sun,rim,scenery,flows){
   if(evening<.001&&mode!=='dusk')evening=0;
   rain.visible=storm>.01;mat.uniforms.time.value=t;mat.uniforms.amount.value=storm;
   lamp.visible=alarm;lamp.material.color.setRGB(1,.18+(reduce.matches?.2:.16*Math.sin(t*4)),.025);
-  for(let i=0;i<3;i++)targets[i].copy(daylight[i]).lerp(dusk[i],evening).lerp(wet[i],storm);
-  scene.fog.density=density*(1+1.7*storm+.32*evening);
-  sun.intensity=brightness[0]*(1-.68*storm-.57*evening);
-  hemi.intensity=brightness[1]*(1-.29*storm-.3*evening);
-  rim.intensity=brightness[2]*(1-.5*storm+.14*evening);
-  for(const w of water)w.set(storm,evening,+fault)
+  paint()
  }
- return {update,get mode(){return mode},set(value,alert=false,lowAir=false){
+ function paint(){
+  // At dusk there is less daylight left for a task's own evening to take away.
+  const evening_=evening*(1-.8*low);
+  for(let i=0;i<3;i++)targets[i].copy(daylight[i]).lerp(dusk[i],evening_).lerp(wet[i],storm);
+  fog.density=density*haze*(1+1.7*storm+.32*evening_);
+  sun.intensity=brightness[0]*(1-.68*storm-.57*evening_);
+  hemi.intensity=brightness[1]*(1-.29*storm-.3*evening_);
+  rim.intensity=brightness[2]*(1-.5*storm+.14*evening_);
+  for(const w of water)w.set(storm,Math.max(evening,.7*low),+fault)
+ }
+ return {update,get mode(){return mode},
+ // The light of the day that weather and tasks work on.
+ light(v){[v.zen,v.hor,v.fog].forEach((c,i)=>daylight[i].copy(c));[v.key,v.fill,v.rim].forEach((k,i)=>{brightness[i]=noon[i]*k});haze=v.haze;low=v.low;paint()},
+ set(value,alert=false,lowAir=false){
   mode=value;alarm=alert;fault=lowAir;lamp.visible=alert;flows.setAirFault(fault);
   for(const w of water)w.z=+fault;
   if(reduce.matches)update(previous)

@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {blobShadow} from './life.mjs?v=lab78';
+import {blobShadow} from './life.mjs?v=lab82';
 
 // The far plantation is a set of crossed, alpha-tested fronds. The nearest palms
 // keep their individual 3D leaves. Each atlas tile is drawn once, never per frame.
@@ -144,7 +144,7 @@ export function visibleMolecules(pools,frustum,ball){
  }
 }
 
-export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details,getTier}){
+export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details,getTier,day}){
  const chemicals=Object.values(flows.chem.pools),ball=new T.Sphere();
  const sky=scene.children.find(m=>m.material?.uniforms?.zen)?.material.uniforms;
  const hemi=scene.children.find(m=>m.isHemisphereLight);
@@ -159,6 +159,7 @@ export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details
   details.visible=close
  }
  function enter(){
+  day?.hold(true);
   Object.assign(old,{hemi:hemi.intensity,key:sun.intensity,rim:rim.intensity,sky:sky?.zen.value.clone(),hor:sky?.hor.value.clone(),exposure:renderer.toneMappingExposure,details:details.visible,world:scene.matrixWorldAutoUpdate});
   if(far){old.geo=far.geometry;old.mat=far.material;far.geometry=trees.geometry;far.material=trees.material}
   if(sky){sky.zen.value.setHex(0x72b9e3).convertSRGBToLinear();sky.hor.value.setHex(0xe2eeeb).convertSRGBToLinear()}
@@ -173,7 +174,7 @@ export function flightWorld(scene,renderer,{sun,rim,flows,scenery,budget,details
   hemi.intensity=old.hemi;sun.intensity=old.key;rim.intensity=old.rim;renderer.toneMappingExposure=old.exposure;
   budget.flight(false,false);
   const tier=getTier();
-  details.visible=old.details;flows.setHD(old.details);flows.chem.setDetail(old.details?2:tier.detail);flows.chem.setDensity(old.details?1:tier.molecules)
+  details.visible=old.details;flows.setHD(old.details);flows.chem.setDetail(old.details?2:tier.detail);flows.chem.setDensity(old.details?1:tier.molecules);day?.hold(false)
  }
  function prepare(camera,on,craft){
   const near=camera.position.y<3.8&&Math.abs(camera.position.z)<3.2;

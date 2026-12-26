@@ -63,5 +63,6 @@ export function earlyLook({renderer,scene,camera,view,canvas,active,flat,at,far,
    view.classList.remove('is-early');if(!on){view.inert=true;return}
    for(const el of [...view.children,...frame.children])if(el!==frame&&el!==pad&&!el.inert&&!el.matches('.load3d')){el.inert=true;locked.push(el)}
   },
-  end(){ended=true;pad.remove();view.inert=false;for(const el of locked)el.inert=false;view.classList.remove('is-early');known.clear();return moved?{yaw,pitch}:null/* only a view the student turned is kept */}}
+  // melt: the last early picture fades over the first film frame.
+  end(melt=false){ended=true;if(melt&&on&&!moved){pad.classList.add('leaving');setTimeout(()=>pad.remove(),800)}else pad.remove();view.inert=false;for(const el of locked)el.inert=false;view.classList.remove('is-early');known.clear();return moved?{yaw,pitch}:null/* only a view the student turned is kept */}}
 }

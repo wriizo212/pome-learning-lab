@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab82, 27 December
+
+- Time of day: Morning, Midday or Dusk for the plant and the ponds, in the Explore shelf. Only the light, the sky and the lamps change; midday is the light as it was. The choice lasts until the page is closed.
+- Opening: the first time a 3D view is seen, the camera comes in over the site for four seconds. Any press or key, or "Skip", ends it. It is left out with reduced motion, on the Lite quality and in the teacher's demo.
+- The space flight keeps its own daylight and hands the chosen time of day back.
+- A melt from the early picture to the first moving frame.
+
 ## lab81, 27 December
 
 - Mill Arcade: a larger picture beside the game, with zoom in the title row and the unit list beside its description.

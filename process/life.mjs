@@ -126,7 +126,7 @@ export function sky(scene,{zenith=0x4d7f99,horizon=0xb7c9c0,ground=0x55624f,sunD
   // Keep the soft edge white. Otherwise each cloud gets a grey rim against a bright sky.
   g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,s,s)}));
  const clouds=Array.from({length:9},(_,i)=>{const sp=new T.Sprite(new T.SpriteMaterial({map:cloudTex,transparent:true,opacity:.75,depthWrite:false,fog:false}));const s=14+rnd()*16;sp.scale.set(s,s*.42,1);sp.userData={a:rnd()*6.28,r:55+rnd()*25,y:20+rnd()*16,sp:.004+rnd()*.004};scene.add(sp);return sp});
- return {dome,update(t){for(const c of clouds){const a=c.userData.a+t*c.userData.sp;c.position.set(Math.cos(a)*c.userData.r,c.userData.y,Math.sin(a)*c.userData.r)}}};
+ return {dome,clouds,update(t){for(const c of clouds){const a=c.userData.a+t*c.userData.sp;c.position.set(Math.cos(a)*c.userData.r,c.userData.y,Math.sin(a)*c.userData.r)}}};
 }
 
 /*

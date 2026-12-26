@@ -2,8 +2,8 @@ import {whole,inParts} from './build-steps.mjs?v=lab72';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
-import {wind,windify,texture,concrete,grass,gravel,asphalt,corrugated,sign,platformDecal,blobShadow,mergeStatic,sky,oilPalm,palmMaterial} from './life.mjs?v=lab78';
-import {fauna} from './fauna.mjs?v=lab78';
+import {wind,windify,texture,concrete,grass,gravel,asphalt,corrugated,sign,platformDecal,blobShadow,mergeStatic,sky,oilPalm,palmMaterial} from './life.mjs?v=lab82';
+import {fauna} from './fauna.mjs?v=lab82';
 
 /*
  Surroundings for the main UASB + aerobic simulator: ground, road and plantation,

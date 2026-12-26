@@ -3,8 +3,8 @@ import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab60';
 import './words-crew.mjs?v=lab79';
-import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab78';
-import {loadNature} from './nature.mjs?v=lab78';
+import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab82';
+import {loadNature} from './nature.mjs?v=lab82';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {inTime,loadModel,packMaps,modelKit} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
@@ -12,24 +12,26 @@ import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
-import {populateInSteps} from './crew.mjs?v=lab78';
+import {populateInSteps} from './crew.mjs?v=lab82';
 import {explore} from './explore.mjs?v=lab79';
 import {pondsPlay} from './play.mjs?v=lab79';
-import {finishPlant} from './pond-detail.mjs?v=lab78';
+import {finishPlant} from './pond-detail.mjs?v=lab82';
 import {pondSection} from './pond-section.mjs?v=lab74';
 import {signs} from './signs.mjs?v=lab81';
 import {aged,weather} from './surface.mjs?v=lab70';
-import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab78';
-import {pondSurface} from './pond-surface.mjs?v=lab78';
+import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab82';
+import {pondSurface} from './pond-surface.mjs?v=lab82';
 import {pondClues} from './pond-clues.mjs?v=lab75';
 import {routeShift} from './route-shift.mjs?v=lab75';
 import {skillsButton} from './skills-panel.mjs?v=lab75';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab74';
-import {earlyLook} from './early-look.mjs?v=lab74';
+import {earlyLook} from './early-look.mjs?v=lab82';
+import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab82';
+import {openingShot} from './opening.mjs?v=lab82';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick as words} from './words.mjs?v=lab55';
-import {pondCurrents,pondWater} from './pond-water.mjs?v=lab78';
-import {fieldWork} from './pond-work.mjs?v=lab78';
+import {pondCurrents,pondWater} from './pond-water.mjs?v=lab82';
+import {fieldWork} from './pond-work.mjs?v=lab82';
 import {chemistryLens} from './pond-chemistry.mjs?v=lab59';
 import {fieldNotes,pondTalk} from './pond-voices.mjs?v=lab56';
 
@@ -665,7 +667,7 @@ async function mount(){
  // The comparison lives with the plant, whose reactor model it uses. Closing it leads back here.
  const compare=document.createElement('button');compare.dataset.noi18n='';compare.dataset.versus='';const nameCompare=()=>compare.textContent=words('Compare two systems|Banding dua sistem');addEventListener('pome-lang',nameCompare);nameCompare();
  compare.onclick=async()=>{const pick=i=>document.querySelector(`[data-option="${i}"]`)?.click();visitor.setMode('orbit');pick(1);await window.pomeLoad3D?.('reactor');if(document.querySelector('[data-option="1"]')?.classList.contains('active'))window.pomeCompare?.(compare,()=>pick(0))};
- lookTools(view,[compare]);
+ lookTools(view,[compare]);lightTools(view,id=>day.set(id));
  tidyTools(view,visitor);
  const chat=view.querySelector('.play-talk');
  await step(351);
@@ -711,10 +713,13 @@ async function mount(){
  await step(378);
  early.settle();early.refresh();
  await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
+ const lit={key:1,fill:1},sunAt=new T.Vector3(-10,16,9);
  let visible=false,last=performance.now(),time=0,close=false,calmFrames=0;new IntersectionObserver(es=>{visible=es.at(-1).isIntersecting}).observe(view);
  
- function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(new T.Vector3(-10,16,9))}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.set(-10,16,9)}cam.updateProjectionMatrix();budget.refreshShadows()}
+ function fitShadow(on){close=on;hdBadge.hidden=!on;const cam=sun.shadow.camera;if(on){Object.assign(cam,{left:-6,right:6,top:6,bottom:-6});sun.target.position.copy(look);sun.position.copy(look).add(sunAt)}else{Object.assign(cam,WIDE);sun.target.position.set(0,0,0);sun.position.copy(sunAt)}cam.updateProjectionMatrix();budget.refreshShadows()}
  let lastFit=new T.Vector3(1e9,0,0);
+ const day=dayLight({scene,sun,hemi,sky:atmosphere,write(v){/* open ground with less light of its own than the plant: dusk stays readable */Object.assign(lit,{key:v.key*(1+.45*v.low),fill:v.fill*(1+.45*v.low)});scene.environmentIntensity*=1+.35*v.low;const u=atmosphere.dome.material.uniforms;u.zen.value.copy(v.zen);u.hor.value.copy(v.hor);scene.fog.color.copy(v.fog);scene.fog.density=.011*v.haze},turn(d){sunAt.copy(d).multiplyScalar(20.9);fitShadow(close)}});day.set(savedLight(),true);
+ const first=openingShot({kind:'ponds',frame:view.querySelector('.reactor-frame'),canvas:canvasEl,shot:{yaw:.7,pitch:-.2,far:-.36},allowed:tierName!=='lite'});
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden){budget.idle();last=now;return}
   if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;
   const w=canvasEl.clientWidth,h=canvasEl.clientHeight;if(canvasEl.width!==Math.floor(w*renderer.getPixelRatio())||canvasEl.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -723,7 +728,7 @@ async function mount(){
   ripple.offset.set(time*.01,-time*.03);rippleRiver.offset.set(time*.01,-time*.08);
   stormT=Math.max(0,Math.min(1,stormT+(storm?dt/18:-dt/10)));
   if(storm){rainGeo.setDrawRange(0,reduced?RN:2*RN);const p=rainGeo.attributes.position;for(let i=0;i<RN;i++){let y=p.array[i*6+1]-dt*14;if(y<0)y+=12;p.array[i*6+1]=y;p.array[i*6+4]=y-.45}p.needsUpdate=true}
-  sun.intensity=2.2*(1-.55*stormT);hemi.intensity=1.02*(1-.3*stormT);
+  day.step(dt);sun.intensity=2.2*lit.key*(1-.55*stormT);hemi.intensity=1.02*lit.fill*(1-.3*stormT);
   for(const p of ponds)p.surf.position.y=p.surf.userData.base+stormT*.12;
   crust.visible=!lens.C.root.visible;
   const over=stormT>.7;spill.material.opacity=Math.max(0,(stormT-.7)*2.7);alert.hidden=!over;
@@ -740,6 +745,7 @@ async function mount(){
   world.animate(time);const walking=visitor.frame(dt);play.update(dt);works.step(dt,time,visitor,play.sound);lens.step(dt,stormT);
   lift(time);
   const k=1-Math.exp(-dt*6);sy+=(yaw-sy)*k;sp2+=(pitch-sp2)*k;sd+=(dist-sd)*k;look.lerp(goal,k);
+  const film=first.step(dt,{yaw,pitch,dist},walking||clues.active||incident.active||lens.C.root.visible);if(film){sy=film.yaw;sp2=film.pitch;sd=film.dist}
   if(!walking){camera.position.set(look.x+sd*Math.cos(sp2)*Math.sin(sy),look.y+sd*Math.sin(sp2),look.z+sd*Math.cos(sp2)*Math.cos(sy));camera.lookAt(look)}else look.copy(visitor.position);
   // Slide the picture up while a question panel covers the lower part of the view.
   const side=walking?null:incident.cover,cover=clues.active?clues.cover/2:side?side.y/2:0;lift2+=(cover-lift2)*k;slide+=((side?side.x/2:0)-slide)*k;incident.step(time,camera);
@@ -747,15 +753,15 @@ async function mount(){
   // HD when close: shadows fitted tightly around what you are looking at.
   const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
-  const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
+  const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet&&!first.on;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
   camera.updateMatrixWorld();updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
   if(calmFrames<150&&++calmFrames===150)section.prepare().catch(e=>console.warn('Inside view not prepared',e));
  }
  home();sy=yaw;sp2=pitch;sd=dist;look.copy(goal);
- {const turned=early.end();if(turned){yaw=sy=turned.yaw;pitch=sp2=turned.pitch}view.removeAttribute('aria-busy')}
+ {const melt=first.start({yaw,pitch,dist}),turned=early.end(melt);if(turned){first.end();yaw=sy=turned.yaw;pitch=sp2=turned.pitch}view.removeAttribute('aria-busy')}
  requestAnimationFrame(frame);
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display='';stopped(panel,'lost','#ponds')});
- if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={day,first,surface,clues,incident,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }

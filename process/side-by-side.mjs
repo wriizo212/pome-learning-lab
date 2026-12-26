@@ -3,7 +3,7 @@ import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab55';
 import {partGlow} from './guide-kit.mjs?v=lab58';
 import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock,addWaves} from './molecules.mjs?v=lab59';
-import {canvas as draw,texture,concrete,wind} from './life.mjs?v=lab78';
+import {canvas as draw,texture,concrete,wind} from './life.mjs?v=lab82';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
 /*
  "Compare two systems": an open pond and a UASB reactor, each on its own cut block of land, side by
@@ -82,7 +82,7 @@ export function sideBySide({view,canvas,renderer,main,nature:N,tier,sound,visito
   scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,1.25));
   const sun=new T.DirectionalLight(0xffe3b5,3.3),size=tier().shadowSize||1024;sun.position.set(-6,11,9);sun.castShadow=!!tier().shadows;sun.shadow.mapSize.set(size,size);Object.assign(sun.shadow.camera,{left:-8.5,right:8.5,top:8.5,bottom:-8.5,near:.5,far:36});sun.shadow.normalBias=.015;scene.add(sun,sun.target);
    // The same kinds of light and haze as the plant, so its shaders fit here as they are.
-  const rim=new T.DirectionalLight(0x9adbe9,1.5);rim.position.set(5,4,-8);scene.add(rim);main.traverse(o=>{if(o.isLightProbe){const p=o.clone();p.intensity=o.intensity*1.15;scene.add(p)}});scene.fog=new T.FogExp2(0x1c4a4a,.0004);
+  const rim=new T.DirectionalLight(0x9adbe9,1.5);rim.position.set(5,4,-8);scene.add(rim);main.traverse(o=>{if(o.isLightProbe){const p=o.clone(),n=o.userData.noon;p.intensity=(n?.intensity??o.intensity)*1.15;scene.add(p)}});scene.fog=new T.FogExp2(0x1c4a4a,.0004);
   const camera=new T.PerspectiveCamera(30,1,.3,90);
   const add=(g,mat,x=0,y=0,z=0)=>{const o=new T.Mesh(g,mat);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o};
   const land=(x0,x1,z0,z1,y0,y1)=>add(metres(new T.BoxGeometry(x1-x0,y1-y0,z1-z0).translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2)),m.soil);

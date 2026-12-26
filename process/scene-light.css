@@ -1,0 +1,11 @@
+/* Round AD: the time of day, and the first look at a 3D view. */
+.light-tools button{display:inline-flex;align-items:center;gap:8px}
+.reactor-view .light-tools button svg.light-ico{height:20px;min-height:0;width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.light-tools small{color:#bcd0bf;font-size:13px;line-height:1.4}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.walking,.in-section) .look-tools+.reactor-controls{border-bottom:0;border-radius:0;margin-bottom:0;padding-bottom:6px}
+.reactor-view.tools-tidy[data-shelf=explore] .light-tools{border:1px solid #3a5a4f;border-top:0;border-radius:0 0 14px 14px;padding-top:6px;padding-bottom:12px;margin-bottom:14px}
+.opening-skip{position:absolute;z-index:31;right:14px;bottom:14px;min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid #cfe8b0;background:#0d2a24e6;color:#f2ffd9;font:700 14px/1.2 system-ui;cursor:pointer}
+.opening-skip:hover,.opening-skip:focus-visible{background:#cff18e;color:#15342a}
+.is-opening>.hd-badge{visibility:hidden}
+.reactor-frame>canvas.early-pad.leaving{opacity:0;transition:opacity .7s;pointer-events:none}
+@media(max-width:620px){.look-tools.light-tools{grid-template-columns:repeat(3,1fr)}.light-tools button{flex-direction:column;gap:4px;padding:8px 4px!important;justify-content:center}.light-tools small{grid-column:1/-1}}
