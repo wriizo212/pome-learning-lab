@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=lab58';
+import {createSound} from './sound.mjs?v=lab86';
 import {malay,pick as inWords} from './words.mjs?v=lab55';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
 import {createLearning} from './learn.mjs?v=lab85';
@@ -166,7 +166,7 @@ export function createPlay({scene,camera,canvas,viewport,world,visitor,flows,wat
  soundBtn.onclick=()=>setSound(!sound.enabled);
  const mixer=levelPanel({sound,setSound});soundBtn.after(mixer.button);bar.append(mixer.panel);
  // Buttons without their own effect get one quiet tick, a moment later so a real effect wins.
- viewport.parentElement.addEventListener('click',e=>{if(e.target.closest('button,summary'))setTimeout(sound.tap,24)});
+ // The press sound of every button is in finish.mjs, the same on both pages.
  bar.querySelector('.play-go').onclick=()=>{if(visitor.isWalking()){visitor.setMode('orbit');return}setSound(true);visitor.setMode('third');showStage(viewport);const you=who();say(malay()?`Anda ialah ${you}. Hampiri seorang pekerja dan ${visitor.touch?'ketik Buat':'tekan E'} untuk bercakap.${visitor.touch?' Tolak kayu bedik hingga ke tepi untuk berlari.':''}`:`You are ${you}. Walk up to a worker and ${visitor.touch?'tap Interact':'press E'} to talk.${visitor.touch?' Push the stick to its edge to run.':''}`,6200)};
  const who=()=>{const r=world.roles[visitor.roleIndex()];return r.person+', '+(window.pomeT?.(r.name)??r.name).toLowerCase()};
  const go=bar.querySelector('.play-go'),paintGo=on=>{go.textContent=on?'■ Stop playing':'▶ Play as a worker';go.classList.toggle('stop',on)};

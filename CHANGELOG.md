@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab86, 27 December
+
+- One press sound and one press motion for every button, on the main page and in the Arcade. The sound follows the sound button and the "action" slider, and stays quiet when a scene has just made its own sound.
+- Sections and dialogs open with a short fade. Nothing moves when the device asks for less motion.
+- The learning record starts with a summary: three goals, activities passed, right first time, the quiz before and after, the decision and the next step.
+- On paper the record leaves out empty parts, has page numbers and ends with a place for the teacher's feedback, signature and date.
+
 ## lab85, 27 December
 
 - Big case, "Save the river", in the 3D ponds: fill three bottles, match them to a colour chart, find the cause, choose a system and one thing to go with it, then watch a year pass with a big storm.

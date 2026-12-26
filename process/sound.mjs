@@ -31,11 +31,11 @@ export function createSound(){
   if(!enabled||!ctx)return;const src=ctx.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=rate;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
   if(to)f.frequency.exponentialRampToValueAtTime(to,now()+dur);const g=ctx.createGain(),p=ctx.createStereoPanner();p.pan.value=pan;
   g.gain.setValueAtTime(0,now());g.gain.linearRampToValueAtTime(gain*scale,now()+attack);g.gain.exponentialRampToValueAtTime(.0008,now()+(decay??dur));p.pan.value=Math.max(-1,Math.min(1,pan+panAt));
-  src.connect(f).connect(g).connect(p).connect(bus.action);lastFx=now();src.start(now(),Math.random()*1.5);src.stop(now()+dur+.05);
+  src.connect(f).connect(g).connect(p).connect(bus.action);lastFx=now();globalThis.pomeFx=performance.now();src.start(now(),Math.random()*1.5);src.stop(now()+dur+.05);
  }
  function tone(freq,dur,{type='sine',gain=.2,to,attack=.005,pan=0}={}){
   if(!enabled||!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner();o.type=type;o.frequency.setValueAtTime(freq,now());if(to)o.frequency.exponentialRampToValueAtTime(to,now()+dur);
-  p.pan.value=Math.max(-1,Math.min(1,pan+panAt));g.gain.setValueAtTime(0,now());g.gain.linearRampToValueAtTime(gain*scale,now()+attack);g.gain.exponentialRampToValueAtTime(.0008,now()+dur);o.connect(g).connect(p).connect(bus.action);lastFx=now();o.start();o.stop(now()+dur+.05);
+  p.pan.value=Math.max(-1,Math.min(1,pan+panAt));g.gain.setValueAtTime(0,now());g.gain.linearRampToValueAtTime(gain*scale,now()+attack);g.gain.exponentialRampToValueAtTime(.0008,now()+dur);o.connect(g).connect(p).connect(bus.action);lastFx=now();globalThis.pomeFx=performance.now();o.start();o.stop(now()+dur+.05);
  }
  const fx={
   ratchet(){tone(1050,.04,{gain:.045,to:680});noise(.11,{freq:3600,q:2,gain:.11})},
@@ -244,7 +244,7 @@ export function createSound(){
   // Negotiate the output device during plant loading. Stay silent and suspended
   // until an explicit play or sound gesture resumes the same context.
   prime(){if(!ctx){try{init(true)}catch{ctx=null}}},
-  enable(on=true){enabled=on;if(on){init();if(master)master.gain.value=.7;duck(ducked);ctx?.resume()}else{hush();ctx?.suspend()}},
+  enable(on=true){enabled=on;globalThis.dispatchEvent?.(new CustomEvent('pome-sound',{detail:on}));if(on){init();if(master)master.gain.value=.7;duck(ducked);ctx?.resume()}else{hush();ctx?.suspend()}},
   pause(value){if(enabled){if(value)ctx?.suspend();else ctx?.resume()}},
   room,
   get indoors(){return indoors},

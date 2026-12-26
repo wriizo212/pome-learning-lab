@@ -3,6 +3,7 @@ import {cases,clean,SURE,endings} from './route-cases.mjs?v=lab58';
 import {progress,skills,tasks} from './skills.mjs?v=lab75';
 import {shown,places} from './proof.mjs?v=lab85';
 import {goals,byGoal} from './align.mjs?v=lab75';
+import {standing,advise,passed,NEED,SHORT} from './goal-model.mjs?v=lab85';
 /*
  The learner's report: what was tried, what was found, in which unit, and what the
  simulation cannot say. Everything is read from saved work. Nothing is estimated.
@@ -40,8 +41,18 @@ function proofHTML(r,say){
   const all=r.proof.filter(p=>p.goal===g.id),done=all.filter(p=>p.result),next=all.find(p=>!p.result);
   return `<tbody><tr><th scope="rowgroup" colspan="3">${esc(say(g.goal))}</th></tr>${done.map(p=>row('td',[say(p.name),p.teacher?say('Teacher reads it|Guru membacanya'):`${p.result.first} / ${p.result.of}`,`${p.result.last} / ${p.result.of}`+(p.teacher?say(' parts| bahagian'):'')])).join('')}${done.length?'':`<tr class="rp-gap"><td colspan="3">${esc(say('Nothing tried yet for this goal.|Belum ada yang dicuba untuk matlamat ini.'))}</td></tr>`}${next?`<tr class="rp-next"><td colspan="3">${esc(say('Try next: |Cuba seterusnya: ')+say(next.name)+' ('+say(places[next.place])+')')}</td></tr>`:''}</tbody>`}).join('')}</table>`
 }
+// The first thing a teacher reads: three goals, three numbers, the decision and the next step.
+export function summaryHTML(r,say,{choice='',reason='',pre=null,post=null}={}){
+ const list=standing(r.proof,goals),did=r.proof.filter(p=>p.result&&!p.teacher),n=k=>did.reduce((a,p)=>a+p.result[k],0),next=advise(r.proof,goals),t=v=>esc(say(v));
+ const fact=(name,v)=>`<div><dt>${t(name)}</dt><dd>${esc(v)}</dd></div>`;
+ return `<section class="rp-sum"><h3>${t('Summary|Ringkasan')}</h3><div class="rp-row">${list.map(g=>`<div class="rp-goal${g.done?' done':''}"><b>${t(SHORT[g.id])}</b><span class="rp-pips" aria-hidden="true">${Array.from({length:NEED},(_,i)=>`<i${i<g.have?' class="on"':''}></i>`).join('')}</span><small>${g.done?t('Reached|Tercapai'):t(`${g.have} of ${NEED} activities|${g.have} daripada ${NEED} aktiviti`)}</small></div>`).join('')}</div>
+  <dl class="rp-facts">${fact('Activities passed|Aktiviti lulus',r.proof.filter(p=>passed(p.result)).length+' / '+r.proof.length)}${fact('Right first time|Betul kali pertama',did.length?n('first')+' / '+n('of'):'–')}${fact('Quiz before and after|Kuiz sebelum dan selepas',pre==null&&post==null?say('Not done yet|Belum dibuat'):(pre??'–')+' → '+(post??'–')+' / 5')}</dl>
+  ${choice||reason.trim()?`<div class="rp-say"><b>${t('My decision|Keputusan saya')}${choice?': '+esc(choice):''}</b>${esc(reason.trim())}</div>`:''}
+  ${next?`<p class="rp-then"><b>${t('Next step|Langkah seterusnya')}:</b> ${t(next.name)}</p>`:''}</section>`
+}
+export const teacherHTML=say=>`<section class="rp-teacher"><h3>${esc(say('Teacher feedback|Maklum balas guru'))}</h3><i></i><i></i><i></i><p><span>${esc(say('Signature|Tandatangan'))}: ______________________</span><span>${esc(say('Date|Tarikh'))}: ________________</span></p></section>`;
 export function reportHTML(r,say){
- const dash='–',none=t=>`<p class="rp-none">${esc(say(t))}</p>`,h=t=>`<h3>${esc(say(t))}</h3>`,part=(t,body)=>`<section class="rp-part">${h(t)}${body}</section>`;
+ const dash='–',none=t=>`<p class="rp-none">${esc(say(t))}</p>`,h=t=>`<h3>${esc(say(t))}</h3>`,part=(t,body)=>`<section class="rp-part${body.startsWith('<p class="rp-none')?' empty':''}">${h(t)}${body}</section>`;
  const score=(n,of)=>of?n==null?dash:`${n} / ${of}`:say('Teacher reads the decision|Guru membaca keputusan');
  return part('Goals and quiz|Matlamat dan kuiz',table('rp-goals',[say('Goal|Matlamat'),say('Before|Sebelum'),say('After|Selepas')],r.goals.map(g=>[say(g.goal),score(g.before,g.of),g.of?score(g.after,g.of):''])))
  +part('Evidence for each goal|Bukti bagi setiap matlamat',proofHTML(r,say))

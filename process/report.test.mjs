@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {goals,rubric,byGoal} from './align.mjs';
-import {learnerReport,reportHTML,limits} from './report.mjs';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML,limits} from './report.mjs';
 import {evidenceBook} from './evidence.mjs';
 import {routeCases,cases} from './route-cases.mjs';
 import {parts,plans,lesson,links,outcome} from './demo-plan.mjs';
@@ -21,6 +21,10 @@ assert.equal(byGoal([true,false,true,true,false],[2,3,4]),2);assert.equal(byGoal
  assert.deepEqual(r.lab,[{record:'PR-001',station:'10',test:'COD|COD',unit:'mg O₂/L',samples:['B','A'],values:[680,420],prediction:'B',wrong:2}]);
  assert.equal(r.incidents[0].evidence,1);assert.equal(r.incidents[0].ending,null);assert.equal(r.incidents[0].wrong,1);
  for(const i of [0,1]){const h=reportHTML(r,t=>t.split('|')[i]??t);assert.ok(h.includes('B 680 · A 420')&&h.includes('mg O₂/L')&&!h.includes('<img>'));assert.ok(!/undefined|NaN|\|/.test(h))}}
+// The summary: counts only what was passed, keeps typed text as text, and an empty record says so.
+{const s=mem(),one=(first,last,of)=>({first,last,of,runs:1});s.setItem('pome.proof.v1',JSON.stringify({v:1,done:{clues:one(4,5,5),courier:one(1,1,1),rescue:one(0,0,1)}}));const r=learnerReport(s);
+ for(const i of [0,1]){const say=t=>t.split('|')[i]??t,h=summaryHTML(r,say,{choice:'UASB',reason:'<b>x</b>',pre:2,post:4});assert.equal(h.split('class="on"').length-1,2);assert.ok(h.includes('2 / '+r.proof.length)&&h.includes('5 / 7')&&h.includes('2 → 4 / 5')&&h.includes('&lt;b&gt;x')&&!/undefined|NaN|\|/.test(h+teacherHTML(say)))
+  const none=summaryHTML(learnerReport(mem()),say);assert.ok(!none.includes('class="on"')&&!none.includes('rp-say')&&none.includes(i?'Belum dibuat':'Not done yet')&&!/undefined|null|NaN|\|/.test(none))}}
 // Demo: totals, both languages, numbers from the station rules, and a separate store.
 for(const [n,p] of Object.entries(plans)){assert.equal(p.reduce((a,x)=>a+x[1],0),n*60,n+' minutes');assert.equal(p.at(-1)[0],'close');assert.ok(p.some(([id])=>id==='lab'));p.forEach(([id])=>assert.ok(parts[id]))}
 for(const p of Object.values(parts))[p.title,p.say,p.show].forEach(two);links.flat().forEach(two);two(outcome);

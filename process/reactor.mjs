@@ -23,7 +23,7 @@ import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
 import {hdZoom,hardware} from './hd.mjs?v=lab82';
-import {reactorPlay} from './play.mjs?v=lab85';
+import {reactorPlay} from './play.mjs?v=lab86';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {builder} from './build-steps.mjs?v=lab72';

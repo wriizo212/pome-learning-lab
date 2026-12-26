@@ -84,6 +84,7 @@
       audio ||= new AudioContext();
       audio.resume().catch(() => {});
     }
+    dispatchEvent(new CustomEvent('pome-sound', {detail: audible}));
     el('sound').textContent = audible ? 'Sound on' : 'Sound off';
     el('sound').setAttribute('aria-pressed', String(audible));
   };
@@ -91,6 +92,7 @@
   const SOUNDS = {good:[[660,.09],[880,.12]], bad:[[240,.18]], tick:[[520,.04]], alarm:[[740,.08],[520,.08],[740,.08]], win:[[523,.1],[659,.1],[784,.1],[1047,.22]]};
   function sound(kind) {
     if (!audible || audio?.state !== 'running') return;
+    window.pomeFx = performance.now();
     let t = audio.currentTime;
     for (const [freq, len] of SOUNDS[kind] || SOUNDS.tick) {
       const tone = audio.createOscillator(), volume = audio.createGain();
@@ -248,7 +250,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab85'),
+      import('./mill-gpu.mjs?v=lab86'),
       import('./process/progress.mjs?v=lab60')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');
