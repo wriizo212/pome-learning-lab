@@ -36,6 +36,7 @@ export const activities=[
   'Bacteria use oxygen to break the waste down. Fish need that oxygen.|Bakteria menggunakan oksigen untuk menguraikan sisa. Ikan memerlukan oksigen itu.'),
  {id:'tour',goal:'systems',place:'plant',name:'Step by step in the UASB plant|Langkah demi langkah di loji UASB',ask:'Three questions about water, gas and air in the tanks.|Tiga soalan tentang air, gas dan udara di dalam tangki.'},
  {id:'recovery',goal:'systems',place:'whole',name:'Follow the resources|Jejak sumber',ask:'Two questions: count each resource only once.|Dua soalan: kira setiap sumber sekali sahaja.'},
+ {id:'bunch',goal:'systems',place:'mill',name:'Follow one bunch|Ikut satu tandan',ask:'Eight stations in the mill: what comes out, and which part becomes POME?|Lapan stesen di kilang: apakah yang keluar, dan bahagian manakah menjadi POME?'},
  {id:'trail-ponds',goal:'systems',place:'ponds',name:'POME trail at the ponds|Jejak POME di kolam',ask:'One question at every stop.|Satu soalan di setiap hentian.'},
  {id:'trail-reactor',goal:'systems',place:'plant',name:'POME trail at the plant|Jejak POME di loji',ask:'One question at every stop.|Satu soalan di setiap hentian.'},
  {id:'trail-arcade',goal:'systems',place:'arcade',name:'POME trail in the Arcade|Jejak POME di Arcade',ask:'One question at every stop.|Satu soalan di setiap hentian.'},
@@ -67,7 +68,7 @@ export const activities=[
  {id:'river',goal:'choose',place:'ponds',name:'Big case: save the river|Kes besar: selamatkan sungai',ask:'Seven answers: where to sample, three colours, the cause, a prediction and the evidence.|Tujuh jawapan: tempat sampel, tiga warna, punca, ramalan dan bukti.'},
  {id:'decision',goal:'choose',place:'decide',name:'Your decision for the mill manager|Keputusan anda untuk pengurus kilang',read:true,ask:'A choice, two reasons, one problem, one condition. The teacher reads the reasons.|Satu pilihan, dua sebab, satu masalah, satu syarat. Guru membaca sebabnya.'}
 ];
-export const places={ponds:'3D ponds|Kolam 3D',plant:'3D plant|Loji 3D',whole:'3D plant, Integrated recovery|Loji 3D, Pemulihan bersepadu',lab:'Lab|Makmal',incident:'Any 3D model|Mana-mana model 3D',design:'Design your scenario|Reka senario',arcade:'Mill Arcade|Mill Arcade',decide:'Your decision|Keputusan anda'};
+export const places={mill:'Palm oil mill|Kilang sawit',ponds:'3D ponds|Kolam 3D',plant:'3D plant|Loji 3D',whole:'3D plant, Integrated recovery|Loji 3D, Pemulihan bersepadu',lab:'Lab|Makmal',incident:'Any 3D model|Mana-mana model 3D',design:'Design your scenario|Reka senario',arcade:'Mill Arcade|Mill Arcade',decide:'Your decision|Keputusan anda'};
 export const question=a=>a.check?.q||a.ask;
 // What this learner has shown for each activity. null: not tried yet.
 export function shown(store){

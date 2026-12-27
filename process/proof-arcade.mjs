@@ -1,4 +1,4 @@
-import {proofCard,keep} from './proof-card.mjs?v=lab85';
+import {proofCard,keep} from './proof-card.mjs?v=lab88';
 /* When a game ends: Quiz Arena keeps its own score, every other game asks one question. */
 let card=null;
 window.pomeCheck=n=>{if(card?.box.isConnected)card.key(n)};

@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {papers,kinds,figures,licences,licenceState,ai,aiNot,aiGroup} from './sources.mjs?v=lab87';
+import {papers,kinds,figures,licences,licenceState,ai,aiNot,aiGroup} from './sources.mjs?v=lab88';
 /* Two parts of the teacher's guide: where the numbers come from, and the licences with the use of AI. */
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),p=t=>esc(pick(t));
 const table=(cls,head,rows)=>`<div class="guide-scroll"><table class="guide-table ${cls}"><thead><tr>${head.map(h=>`<th scope="col">${p(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-h="${p(head[i])}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;

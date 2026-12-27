@@ -2,11 +2,12 @@ import * as T from './three.module.min.js';
 import {finish,clearPanel} from './asset.mjs?v=lab70';
 import {canvas,texture,concrete,rippleNormal,contactShadow} from './life.mjs?v=lab82';
 import {pieces,path,puffs,flame,mound,SHAPE,hash,mod} from './mill-parts.mjs?v=lab87';
-import {STREAMS,PLACE,ROUND,HALF,cage,hoist,doors,pressure,lorry,flows} from './mill-model.mjs?v=lab87';
+import {STREAMS,PLACE,ROUND,HALF,cage,hoist,doors,pressure,lorry,flows} from './mill-model.mjs?v=lab88';
 /*
  The inside of the mill. The machines were modelled in Blender (tools/mill/millset.py) and stand still;
  here they get their turning parts and everything that passes through them: bunches, fruit, mash, oil,
- fibre, nuts, fire, steam and the three streams of POME. All of it follows one clock.
+ fibre, nuts, fire, steam and the three streams of POME. The machines follow one clock. Lorry, cages,
+ doors and steam follow a second one, the yard: it normally keeps pace, but can wait or be set.
 */
 const {sin,cos,PI,floor,min,max}=Math,step01=T.MathUtils.smoothstep;
 const GLSL=`float mh(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract(p.x*p.y);}
@@ -25,7 +26,7 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  const part=(name,to=root,cast=true)=>{const m=new T.Mesh(model.shapes[name],name==='hall-C'?of.wall:of[name.split('-')[1]]);m.name=name;m.castShadow=cast&&!name.endsWith('glass');m.receiveShadow=true;to.add(m);return m};
  const group=(x=0,y=0,z=0,to=root)=>{const g=new T.Group();g.position.set(x,y,z);to.add(g);return g};
  for(const n of ['hall-C','hall-D','s1-C','s1-D','s2-C','s2-D','s3-C','s3-D','s4-C','s4-D','s5-C','s5-E','s6-C','s6-E','s6-glass','s7-C','s7-E','s8-C','s8-E','s8-glass','drain-E']){part(n);await step('part')}
- const time={value:0},run=[],std=(color,rough=.8,metal=0,o={})=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...o}),flat=std(0xffffff,.62,0,{vertexColors:true}),dry=std(0xffffff,.92,0,{vertexColors:true,side:T.DoubleSide});
+ const time={value:0},yard={value:0},now=()=>yard.value,run=[],std=(color,rough=.8,metal=0,o={})=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...o}),flat=std(0xffffff,.62,0,{vertexColors:true}),dry=std(0xffffff,.92,0,{vertexColors:true,side:T.DoubleSide});
  const say=[],P=new T.Vector3(),Q=new T.Vector3();
  const steam=puffs(scene,hi?190:110);
  /* ---------- floor: a slab with a covered channel for the three drains ---------- */
@@ -42,7 +43,7 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  {const g=[];for(let i=0;i<9;i++)g.push([-19.7+i*.32]);const m=pieces(root,lay(-.05,.05,-.62,.62,0).rotateY(.6),line,9);g.forEach(([x],i)=>m.set(i,x,.0045,1.15));m.rest()}
  await step('floor');
  {const c=texture(canvas(256,(g,s)=>{g.fillStyle='#f4f1e4';g.fillRect(0,0,s,s);g.translate(s/2,s/2);g.strokeStyle='#22302e';g.lineWidth=5;for(let i=0;i<=8;i++){const a=2.36+i*.589;g.beginPath();g.moveTo(Math.cos(a)*96,Math.sin(a)*96);g.lineTo(Math.cos(a)*(i%2?110:84),Math.sin(a)*(i%2?110:84));g.stroke()}g.strokeStyle='#c8452c';g.lineWidth=12;g.beginPath();g.arc(0,0,112,2.36+6.6*.589,2.36+8*.589);g.stroke();g.fillStyle='#22302e';g.font='bold 34px Arial';g.textAlign='center';g.fillText('bar',0,62)})),face=new T.Mesh(new T.CircleGeometry(.096,30),std(0xffffff,.4,0,{map:c})),pin=new T.Mesh(new T.PlaneGeometry(.010,.074).translate(0,.030,0),std(0xc8291f,.5));
-  face.position.set(-15.75,2.006,.168);face.rotation.x=-.197;pin.position.set(0,0,.004);face.add(pin);root.add(face);run.push(t=>{pin.rotation.z=2.36-4.0*pressure(t)-.02*sin(t*9)*pressure(t)})}
+  face.position.set(-15.75,2.006,.168);face.rotation.x=-.197;pin.position.set(0,0,.004);face.add(pin);root.add(face);run.push(t=>{pin.rotation.z=2.36-4.0*pressure(now())-.02*sin(t*9)*pressure(now())})}
  /* ---------- moving steel ---------- */
  const lorryG=group(-24.2,1.5,0),bedG=new T.Group();lorryG.rotation.y=PI;const tip=part('tip-D',lorryG,false);bedG.position.set(-1.36,.64,0);lorryG.add(bedG);part('bed-D',bedG,false).position.x=.835;
  const lorryShade=contactShadow(scene,-24.2,1.51,0,3.7,2.0,.5);
@@ -69,8 +70,8 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  const empties=pieces(root,SHAPE.empty(),std(0xffffff,.93,0,{vertexColors:true}),TUMBLE+10+16),shed=path([[-6.4,2.2,.1],[-5.75,1.95,.1],[-5.45,1.86,.25],[-5.45,1.60,2.4],[-5.45,1.1,2.85]]);
  for(let i=0;i<16;i++)empties.set(TUMBLE+10+i,-5.95+(i%4)*.33+.06*hash(i),.30+floor(i/8)*.24+.06*hash(i+3),2.78+(floor(i/4)%2)*.42+.1*hash(i+1),hash(i)*6,hash(i+2)*6);
  function bunches(t,far){
-  let n=0;const L=lorry(t);
-  for(let c=0;c<2;c++){const s=cage(t,c),g=cages[c];g.position.set(s.x,s.y,0);g.rotation.z=0;
+  let n=0;const w=now(),L=lorry(w);
+  for(let c=0;c<2;c++){const s=cage(w,c),g=cages[c];g.position.set(s.x,s.y,0);g.rotation.z=0;
    // It turns about the pins it hangs from.
    g.matrixAutoUpdate=false;g.matrix.makeTranslation(s.x,s.y+.8,0).multiply(m4.makeRotationZ(s.tilt)).multiply(seatM.makeTranslation(0,-.8,0));g.matrixWorldNeedsUpdate=true;carried[c].copy(g.matrix);
    tone.copy(fresh).lerp(cooked,s.heat);const show=s.full*CAGE;
@@ -80,9 +81,9 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
    // Those nearest the tail leave first, sliding along the bed into the hopper.
    place(q[0]-out*(q[0]+1.0),q[1]-.1*out,q[2]*(1-.3*out),q[3]+out*4,q[3]);many.put(n,m4.multiplyMatrices(bedG.matrixWorld,seatM));}
   for(let i=0;i<HEAP;i++,n++){const q=heapSeat[i];many.set(n,q[0],q[1],q[2],q[3],q[3]*2,0)}
-  const open=[0,1].some(i=>{const p=cage(t,i).p;return p>.3&&p<4.4});gate.position.y+=((open?.42:0)-gate.position.y)*.12;
+  const open=[0,1].some(i=>{const p=cage(w,i).p;return p>.3&&p<4.4});gate.position.y+=((open?.42:0)-gate.position.y)*.12;
   for(let i=0;i<FALL;i++,n++){const f=mod(t*1.15+i/FALL,1);if(open||f>.9&&0){toCage.at(f,P);many.set(n,P.x,P.y,(hash(i+floor(t*1.15+i/FALL)*7)-.5)*.62,f*5+i,i,0)}else many.hide(n)}
-  const pouring=[0,1].some(i=>{const p=cage(t,i).p;return p>34.5&&p<37.2});
+  const pouring=[0,1].some(i=>{const p=cage(w,i).p;return p>34.5&&p<37.2});
   for(let i=0;i<POUR;i++,n++){const f=mod(t*.75+i/POUR,1);if(pouring){toDrum.at(f,P);many.set(n,P.x,P.y+.1*sin(i*3),(hash(i)-.5)*.7,f*6+i,i*2,0);many.tint(n,cooked)}else many.hide(n)}
   // In the drum: up with the bars, then down again, a little further along each time.
   for(let i=0;i<TUMBLE;i++,n++){const life=9,f=mod(t/life+i/TUMBLE,1),x=-8.5+f*2.05,c=mod(t*.62+i*.37,1);let y,z;
@@ -166,36 +167,41 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  // Coals in front of the flames.
  {const c=pieces(root,new T.IcosahedronGeometry(.05,0),new T.MeshStandardMaterial({color:0x2a1009,emissive:0xff5a12,emissiveIntensity:1.5,roughness:1}),26);for(let i=0;i<26;i++)c.set(i,(i%2?14.13:13.07)+(hash(i)-.5)*.6,.68+.04*hash(i+2),-.86+.20*hash(i+4),i,i,i,.6+.8*hash(i+6));c.rest()}
  /* ---------- POME tank: three streams meet ---------- */
- const mixU={uT:time,uCond:{value:1},c1:{value:new T.Color(STREAMS.cond.color)},c2:{value:new T.Color(0x7a4526)},c3:{value:new T.Color(STREAMS.wash.color)}},ripple=rippleNormal(256);ripple.repeat.set(3,2.4);
+ const mixU={uT:time,uCond:{value:1},uSl:{value:1},uWa:{value:1},c1:{value:new T.Color(STREAMS.cond.color)},c2:{value:new T.Color(0x7a4526)},c3:{value:new T.Color(STREAMS.wash.color)}},ripple=rippleNormal(256);ripple.repeat.set(3,2.4);
  // Each stream keeps its own colour near its pipe and loses it as it mixes to brown.
  const pome=mixed({roughness:.10,normalMap:ripple,normalScale:new T.Vector2(.5,.5)},mixU,`vec2 p=vIn.xz;p+=.22*vec2(mf(p*1.7+uT*.16)-.5,mf(p*1.7+7.-uT*.14)-.5)*2.;float far=(p.x+1.82)/3.64,go=smoothstep(.62,.02,far);vec3 base=mix(vec3(.165,.085,.036),vec3(.29,.155,.066),mf(p*1.3+uT*.07));
-  float w=.34+.42*far;float a=exp(-pow((p.y+.75)/w,2.)*1.6)*go*uCond,b=exp(-pow(p.y/w,2.)*1.6)*go,c=exp(-pow((p.y-.75)/w,2.)*1.6)*go;vec3 q=mix(base,c1,a*.92);q=mix(q,c2,b*.92);q=mix(q,c3,c*.88);float scum=smoothstep(.60,.72,mf(p*3.1+vec2(uT*.05,0.)));q=mix(q,vec3(.56,.41,.22),scum*.34);diffuseColor.rgb=vInN.y>.5?q:mix(q*.52,vec3(.075,.038,.017),clamp(-vIn.y*1.6+.1,0.,1.));`);
+  float w=.34+.42*far;float a=exp(-pow((p.y+.75)/w,2.)*1.6)*go*uCond,b=exp(-pow(p.y/w,2.)*1.6)*go,c=exp(-pow((p.y-.75)/w,2.)*1.6)*go;vec3 q=mix(base,c1,a*.92);q=mix(q,c2,b*.92*uSl);q=mix(q,c3,c*.88*uWa);float scum=smoothstep(.60,.72,mf(p*3.1+vec2(uT*.05,0.)));q=mix(q,vec3(.56,.41,.22),scum*.34);diffuseColor.rgb=vInN.y>.5?q:mix(q*.52,vec3(.075,.038,.017),clamp(-vIn.y*1.6+.1,0.,1.));`);
  const water=new T.Mesh(new T.BoxGeometry(3.64,.92,2.86,1,1,1),pome);water.position.set(22.2,.52,.01);water.receiveShadow=true;root.add(water);
- const jets=[[-.75,STREAMS.cond.color],[0,0x7a4526],[.75,STREAMS.wash.color]].map(([z,c],i)=>{const m=std(c,.12),g=new T.TubeGeometry(new T.CatmullRomCurve3([[20.62,1.60,z],[20.80,1.52,z],[20.93,1.28,z],[20.98,.96,z]].map(p=>new T.Vector3(...p))),14,.052,9);const o=new T.Mesh(g,m);root.add(o);return o});
+ const jets=[[-.75,STREAMS.cond.color],[0,0x7a4526],[.75,STREAMS.wash.color]].map(([z,c],i)=>{const m=std(c,.12),g=new T.TubeGeometry(new T.CatmullRomCurve3([[20.62,1.60,z],[20.80,1.52,z],[20.93,1.28,z],[20.98,.96,z],[21.0,.10,z]].map(p=>new T.Vector3(...p))),20,.052,9);const o=new T.Mesh(g,m);root.add(o);return o});
  const splash=pieces(root,new T.SphereGeometry(.014,6,4),std(0xffffff,.15,0,{transparent:true,opacity:.85}),30,{colour:true});for(let i=0;i<30;i++)splash.tint(i,new T.Color([STREAMS.cond.color,0x8a5230,STREAMS.wash.color][i%3]));
+ // How full the tank is, and which streams have arrived. Following one bunch changes both.
+ const tank={level:1,feeds:[1,1,1]};
  // The fall of condensate out of the steriliser follows its steam.
- run.push((t,f)=>{jets[0].scale.set(1,1,1);const k=.35+.65*f.cond;jets[0].scale.z=1;jets[0].material.opacity=1;jets[0].visible=f.cond>.05;mixU.uCond.value=k;
-  ripple.offset.set(-t*.05,t*.02);for(let i=0;i<30;i++){const q=mod(t*1.7+hash(i),1),a=i*2.4;splash.set(i,20.99+cos(a)*.2*q,.985+.30*q*(1-q)*2-.02,[-.75,0,.75][i%3]+sin(a)*.2*q)}splash.done()});
+ run.push((t,f)=>{jets[0].scale.set(1,1,1);const k=.35+.65*f.cond;jets[0].scale.z=1;jets[0].material.opacity=1;const [a0,a1,a2]=tank.feeds,top=.06+.92*tank.level;jets[0].visible=f.cond>.05&&a0>.02;jets[1].visible=a1>.02;jets[2].visible=a2>.02;mixU.uCond.value=k*a0;mixU.uSl.value=a1;mixU.uWa.value=a2;water.scale.y=Math.max(.02,tank.level);water.position.y=.06+.46*tank.level;
+  ripple.offset.set(-t*.05,t*.02);for(let i=0;i<30;i++){const q=mod(t*1.7+hash(i),1),a=i*2.4;if(tank.feeds[i%3]<.02){splash.hide(i);continue}splash.set(i,20.99+cos(a)*.2*q,top+.005+.30*q*(1-q)*2-.02,[-.75,0,.75][i%3]+sin(a)*.2*q)}splash.done()});
  /* ---------- steam and smoke ---------- */
- steam.add({at:[-12.4,7.5,-2.2],n:14,life:4.2,rise:1.25,wind:[.55,0,.1],from:.3,to:2.5,wide:.12,alpha:.5,far:75,on:()=>{const u=mod(time.value,HALF);return u<2.4?1:.16+.2*pressure(time.value)}});
- steam.add({at:[-17.4,1.5,.1],n:9,life:1.9,rise:.75,wind:[-.32,0,.12],from:.35,to:1.5,wide:.34,alpha:.55,far:30,on:()=>{const u=mod(time.value,HALF);return u>3&&u<6.5?1-abs(u-4.4)/2.2:0}});
- steam.add({at:[-11.1,1.5,.1],n:12,life:2.0,rise:.85,wind:[.42,0,.12],from:.35,to:1.7,wide:.34,alpha:.62,far:30,on:()=>{const u=mod(time.value,HALF);return u>1.9&&u<7?1-abs(u-3.6)/3.4:0}});
- steam.add({at:[-14.3,1.0,.42],n:18,life:2.6,rise:.10,wind:[.05,0,.02],from:.5,to:1.05,wide:.74,alpha:.75,far:30,on:()=>pressure(time.value)});
- steam.add({at:()=>{const h=[0,1].map(i=>cage(time.value,i)).find(c=>c.p>27.6&&c.p<37);return h?[h.x,h.y+1.0,0]:[0,-9,0]},n:7,life:1.8,rise:.55,wind:[.1,0,0],from:.35,to:1.0,wide:.3,alpha:.30,far:26});
+ steam.add({at:[-12.4,7.5,-2.2],n:14,life:4.2,rise:1.25,wind:[.55,0,.1],from:.3,to:2.5,wide:.12,alpha:.5,far:75,on:()=>{const u=mod(now(),HALF);return u<2.4?1:.16+.2*pressure(now())}});
+ steam.add({at:[-17.4,1.5,.1],n:9,life:1.9,rise:.75,wind:[-.32,0,.12],from:.35,to:1.5,wide:.34,alpha:.55,far:30,on:()=>{const u=mod(now(),HALF);return u>3&&u<6.5?1-abs(u-4.4)/2.2:0}});
+ steam.add({at:[-11.1,1.5,.1],n:12,life:2.0,rise:.85,wind:[.42,0,.12],from:.35,to:1.7,wide:.34,alpha:.62,far:30,on:()=>{const u=mod(now(),HALF);return u>1.9&&u<7?1-abs(u-3.6)/3.4:0}});
+ steam.add({at:[-14.3,1.0,.42],n:18,life:2.6,rise:.10,wind:[.05,0,.02],from:.5,to:1.05,wide:.74,alpha:.75,far:30,on:()=>pressure(now())});
+ steam.add({at:()=>{const h=[0,1].map(i=>cage(now(),i)).find(c=>c.p>27.6&&c.p<37);return h?[h.x,h.y+1.0,0]:[0,-9,0]},n:7,life:1.8,rise:.55,wind:[.1,0,0],from:.35,to:1.0,wide:.3,alpha:.30,far:26});
  steam.add({at:[-2.7,3.75,.25],n:5,life:2.2,rise:.35,wind:[.06,0,.05],from:.2,to:.7,wide:.2,alpha:.22,far:16});
  steam.add({at:[2.35,3.45,.3],n:6,life:2.8,rise:.3,wind:[.06,0,.04],from:.35,to:1.1,wide:.5,alpha:.20,far:18});
- steam.add({at:[22.1,1.1,0],n:12,life:3.4,rise:.34,wind:[.10,0,.05],from:.5,to:1.6,wide:.9,alpha:.26,far:34});
+ steam.add({at:[22.1,1.1,0],n:12,life:3.4,rise:.34,wind:[.10,0,.05],from:.5,to:1.6,wide:.9,alpha:.26,far:34,on:()=>tank.level});
  steam.add({at:[16.35,8.95,-2.6],n:15,life:6,rise:1.0,wind:[.85,0,.18],from:.5,to:3.3,wide:.1,alpha:.34,tint:0xb9b7b0,far:90});
  await step('steam');
  // The clock can be set from outside: jumping to a station shows it at a good moment.
- let clock=9,pace=1;
- function wheels(t,dt){
+ let clock=9,pace=1,yardPace=1;yard.value=clock;
+ function wheels(t,dt){const w=now();
   drumG.rotation.x=-t*1.35;auger.rotation.x=-t*3.2;arms.rotation.y=t*.9;screwA.rotation.x=t*2.2;screwB.rotation.x=t*2.2;skim.rotation.y=t*.14;sieve.position.set(.10+.012*sin(t*34),1.5,.010*cos(t*31));turb.rotation.x=t*17;crack.rotation.x=t*11;swirl.rotation.y=t*6;
-  const d=doors(t);front.rotation.y=-1.85*d.front;far.rotation.y=1.55*d.far;
-  const h=hoist(t);trolley.position.x=h.x;hook.position.set(h.x,h.y+.80,0);const top=4.72,low=h.y+1.55,l=max(.05,top-low);chains.set(0,h.x-.045,low+l/2,0,0,0,0,1,l,1);chains.set(1,h.x+.045,low+l/2,0,0,0,0,1,l,1);chains.done();
-  const L=lorry(t),X=L.x,axle=x=>x>-27?1.5:max(0,1.5*(x+32.2)/5.2),a=axle(X+.95),b=axle(X-1.05);lorryG.visible=lorryShade.visible=L.here;if(L.here){lorryG.position.set(X,(a+b)/2,0);lorryG.rotation.z=-Math.atan2(a-b,2.0)*1;bedG.rotation.z=.92*L.bed;lorryShade.position.set(X,(a+b)/2+.012,0);lorryShade.rotation.set(-PI/2,Math.atan2(a-b,2)*-1,0)}
+  const d=doors(w);front.rotation.y=-1.85*d.front;far.rotation.y=1.55*d.far;
+  const h=hoist(w);trolley.position.x=h.x;hook.position.set(h.x,h.y+.80,0);const top=4.72,low=h.y+1.55,l=max(.05,top-low);chains.set(0,h.x-.045,low+l/2,0,0,0,0,1,l,1);chains.set(1,h.x+.045,low+l/2,0,0,0,0,1,l,1);chains.done();
+  const L=lorry(w),X=L.x,axle=x=>x>-27?1.5:max(0,1.5*(x+32.2)/5.2),a=axle(X+.95),b=axle(X-1.05);lorryG.visible=lorryShade.visible=L.here;if(L.here){lorryG.position.set(X,(a+b)/2,0);lorryG.rotation.z=-Math.atan2(a-b,2.0)*1;bedG.rotation.z=.92*L.bed;lorryShade.position.set(X,(a+b)/2+.012,0);lorryShade.rotation.set(-PI/2,Math.atan2(a-b,2)*-1,0)}
  }
- return {root,time,steam,layers,mix:mixU,parts:{drumG,cages,skim},of,
-  get clock(){return clock},set clock(v){clock=v},get pace(){return pace},set pace(v){pace=v},
-  step(dt,eye){clock+=dt*pace;const t=clock,f=flows(t);time.value=t;fire.u.time.value=glow.u.time.value=t;wheels(t,dt);for(const go of run)go(t,f);steam.step(t,eye);return f}}
+ return {root,tank,ripe:{shape:ripe,material:ripeMat},
+  // A point on the bed of the lorry, or on top of the first cage.
+  spot(where,out){if(where==='bed'){bedG.updateWorldMatrix(true,false);return out.set(.75,.84,.12).applyMatrix4(bedG.matrixWorld)}return out.set(0,1.16,.20).applyMatrix4(carried[0])},
+  get yard(){return yard.value},set yard(v){yard.value=v},get yardPace(){return yardPace},set yardPace(v){yardPace=v},time,steam,layers,mix:mixU,parts:{drumG,cages,skim},of,
+  get clock(){return clock},set clock(v){clock=yard.value=v},get pace(){return pace},set pace(v){pace=v},
+  step(dt,eye){clock+=dt*pace;yard.value+=dt*pace*yardPace;const t=clock,f=flows(now());time.value=t;fire.u.time.value=glow.u.time.value=t;wheels(t,dt);for(const go of run)go(t,f);steam.step(t,eye);return f}}
 }

@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-crew.mjs?v=lab79';
-import './words-mill.mjs?v=lab87';
+import './words-mill.mjs?v=lab88';
 import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab82';
 import {loadNature} from './nature.mjs?v=lab82';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
@@ -18,10 +18,11 @@ import {signs} from './signs.mjs?v=lab81';
 import {createSound} from './sound.mjs?v=lab87';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 import {pick} from './words.mjs?v=lab55';
-import {millWorks} from './mill-build.mjs?v=lab87';
-import {millLand} from './mill-land.mjs?v=lab87';
-import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab87';
-import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest,pressure} from './mill-model.mjs?v=lab87';
+import {millWorks} from './mill-build.mjs?v=lab88';
+import {millLand} from './mill-land.mjs?v=lab88';
+import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab88';
+import {followBunch} from './mill-follow.mjs?v=lab88';
+import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest,pressure} from './mill-model.mjs?v=lab88';
 /*
  The palm oil mill as a place to look at and to walk through. mill-open.mjs opens it in a dialog
  that fills the screen; the pictures in the page rest meanwhile, so only one world is drawn at a time.
@@ -53,14 +54,17 @@ export async function buildMill(view,{close}){
   const draw=()=>{g.clearRect(0,0,512,96);fit=plaque(g,pick(text),{color,ground:'#092b2bef',ink:'#f4fff9'});if(s)s.userData.fit=fit};draw();const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
   s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.renderOrder=9;w*=1.47;s.scale.set(w,w*96/512,1);Object.assign(s.userData,{fit,station:key,info:'mill'});scene.add(s);labels.push(s);return s}
  const TOP=[2.9,2.65,4.55,5.35,4.55,5.1,6.35,2.55];
+ // The name that travels with the bunch. It is written again whenever the bunch becomes something else.
+ function hero(){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);let now='';const s=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));const draw=()=>{g.clearRect(0,0,512,96);if(now)plaque(g,pick(now),{color:'#d9f58a',ground:'#0d3029f7',ink:'#ffffff'})};s.material.map=repaint(new T.CanvasTexture(c),draw);s.material.map.colorSpace=T.SRGBColorSpace;s.renderOrder=12;return {sprite:s,say(t){if(t===now)return;now=t;draw();s.material.map.needsUpdate=true}}}
  STATIONS.forEach((s,i)=>label(s.name.split('|').map(t=>s.n+'  '+t).join('|'),s.at[0]-(i===7?1.2:0),TOP[i],i===0?.6:.2,1.5,'#d9f58a',i));
  const hex=c=>'#'+c.toString(16).padStart(6,'0');label(STREAMS.cond.short,-13.2,.42,2.15,.95,hex(STREAMS.cond.color),1);label(STREAMS.sludge.short,4.85,.42,2.15,.95,hex(STREAMS.sludge.color),4);label(STREAMS.wash.short,10.75,.42,2.15,.95,hex(STREAMS.wash.color),5);
  /* ---------- words and buttons ---------- */
  const card=view.querySelector('.mill-card'),list=view.querySelector('.mill-stops'),tools=view.querySelector('.mill-tools');let at=-1,named=true,sound=null,loud=false;
- const stops=STATIONS.map((s,i)=>{const li=el('li'),b=press('','',()=>go(i));b.append(el('b','',String(s.n)),el('span'));li.append(b);list.append(li);return b});
+ const stops=STATIONS.map((s,i)=>{const li=el('li'),b=press('','',()=>go(i));b.dataset.name=s.name;b.append(el('b','',String(s.n)),el('span'));li.append(b);list.append(li);return b});
  const chips=(title,rows)=>{const d=el('div','mill-flow'),u=el('ul');d.append(el('h4','',title),u);for(const [t,k] of rows){const li=el('li','',t);if(k){li.className='pome';li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','','part of POME|sebahagian POME'))}u.append(li)}return d};
  const walkB=press('','',()=>visitor.isWalking()?visitor.setMode('orbit'):walk()),wholeB=press('','',()=>go(-1)),nameB=press('','',()=>{named=!named;words()}),soundB=press('','',()=>{loud=!loud;hear();words()});tools.append(wholeB,walkB,nameB,soundB);
  function words(){
+  if(trip.on){trip.draw();return}
   const s=STATIONS[at],walking=visitor.isWalking(),body=el('div','mill-body'),nav=el('nav');
   stops.forEach((b,i)=>{b.lastChild.textContent=pick(STATIONS[i].name);b.setAttribute('aria-label',STATIONS[i].n+'. '+pick(STATIONS[i].name));b.toggleAttribute('aria-current',i===at);b.classList.toggle('feeds',STATIONS[i].out.some(q=>q[1]))});
   if(s){body.append(el('p','mill-say',s.say),chips('Goes in|Masuk',s.into),chips('Comes out|Keluar',s.out),el('p','mill-why',s.why));
@@ -68,7 +72,7 @@ export async function buildMill(view,{close}){
    const next=STATIONS[at+1],back=press('back',at?'Back|Kembali':'Whole mill|Seluruh kilang',()=>go(at-1));nav.append(back,next?press('primary',next.name.split('|').map((t,i)=>['Next: ','Seterusnya: '][i]+t).join('|'),()=>go(at+1)):press('primary','See the whole mill|Lihat seluruh kilang',()=>go(-1)))}
   else{body.append(el('p','mill-say','Fruit bunches come in on the left. Palm oil, kernels and POME come out on the right.|Tandan buah masuk dari kiri. Minyak sawit, isirong dan POME keluar di sebelah kanan.'));
    const u=el('ul','mill-three');for(const k in STREAMS){const li=el('li','',STREAMS[k].name);li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','',STATIONS[STREAMS[k].from-1].name.split('|').map((t,i)=>['from station ','dari stesen '][i]+STREAMS[k].from+', '+t.toLowerCase()).join('|')));u.append(li)}
-   body.append(el('p','mill-why','Three of the eight stations send dirty water to the POME tank:|Tiga daripada lapan stesen menghantar air kotor ke tangki POME:'),u);nav.append(press('primary','Start at station 1|Mula di stesen 1',()=>go(0)))}
+   body.append(el('p','mill-why','Three of the eight stations send dirty water to the POME tank:|Tiga daripada lapan stesen menghantar air kotor ke tangki POME:'),u);body.append(el('p','mill-say mill-ask','Follow one bunch of 25 kg and predict what it turns into.|Ikut satu tandan seberat 25 kg dan ramal apa yang akan terhasil.'));nav.append(press('','Look around|Lihat stesen',()=>go(0)),press('primary','Follow one bunch|Ikut satu tandan',()=>trip.start()))}
   const h=el('h3','',s?s.name:'How a palm oil mill makes POME|Bagaimana kilang sawit menghasilkan POME');if(s)h.prepend(el('b','',String(s.n)));
   const held=card.contains(document.activeElement);card.replaceChildren(h,body,nav);if(held)card.querySelector('.primary')?.focus({preventScroll:true});
   view.classList.toggle('walking',walking);for(const [k,t] of [['jump','Jump|Lompat'],['w','Forward|Ke hadapan'],['s','Back|Ke belakang'],['a','Left|Ke kiri'],['d','Right|Ke kanan'],['shift','Run|Lari']]){const b=view.querySelector(`.walkpad [data-key=${k}]`);if(!b)continue;b.setAttribute('aria-label',pick(t));if(k==='jump'||k==='shift')b.textContent=pick(t)}
@@ -79,12 +83,15 @@ export async function buildMill(view,{close}){
  const goal=new T.Vector3(...WHOLE.at),look=goal.clone(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let yaw=WHOLE.yaw,pitch=WHOLE.pitch,dist=40,sy=yaw,sp=pitch,sd=dist,near=dist,W=1,H=1;
  const far=()=>W<H*1.45?ALONG:WHOLE,fit=s=>reach(s,camera.fov,W/Math.max(1,H));
  function aim(){const s=STATIONS[at]||far();goal.set(...s.at);yaw=s.yaw;pitch=s.pitch;dist=near=fit(s)}
- function go(i){if(visitor.isWalking()){if(i<0)visitor.setMode('orbit');else{const s=STATIONS[i];at=i;visitor.relocate(s.walk[0],s.walk[1],0);words();canvas.focus({preventScroll:true});return}}
+ function go(i){if(trip.on)trip.stop();if(visitor.isWalking()){if(i<0)visitor.setMode('orbit');else{const s=STATIONS[i];at=i;visitor.relocate(s.walk[0],s.walk[1],0);words();canvas.focus({preventScroll:true});return}}
   at=Math.max(-1,Math.min(STATIONS.length-1,i));words();aim();stops[at]?.scrollIntoView({block:'nearest',inline:'center',behavior:still?'auto':'smooth'});dispatchEvent(new CustomEvent('pome-mill',{detail:{station:at+1}}))}
  function walk(){const s=STATIONS[Math.max(0,at)];at=Math.max(0,at);visitor.setMode('first');visitor.relocate(s.walk[0],s.walk[1],0);if(!loud){loud=true;hear()}words()}
  const orbit=(dx,dy)=>{yaw=Math.max(-1.2,Math.min(1.2,yaw-dx));pitch=Math.max(.03,Math.min(1.2,pitch+dy))},zoom=d=>{dist=Math.max(2.6,Math.min(at<0?near*1.25:near*2.2,dist+d))};
+ const trip=followBunch({scene,works,card,view,wholeB,stops,el,press,hex,label:hero,still,words,
+  see(p,d,a=.10,b=.16){goal.copy(p);dist=d;yaw=a;pitch=b},
+  stand(i){at=i;aim();dispatchEvent(new CustomEvent('pome-mill',{detail:{station:i+1}}))},leave(){at=-1;words();aim()},wide:()=>W/Math.max(1,H)});
  const ray=new T.Raycaster(),spot=new T.Vector2();
- function choose(u,v){ray.setFromCamera(spot.set(u*2-1,1-v*2),camera);const sign=ray.intersectObjects(labels.filter(l=>l.visible&&l.material.visible),false)[0];if(sign)return go(sign.object.userData.station);
+ function choose(u,v){if(trip.on)return;ray.setFromCamera(spot.set(u*2-1,1-v*2),camera);const sign=ray.intersectObjects(labels.filter(l=>l.visible&&l.material.visible),false)[0];if(sign)return go(sign.object.userData.station);
   const hit=ray.intersectObjects(works.root.children.filter(o=>/^s\d-/.test(o.name)),false)[0];if(hit)go(+hit.object.name[1]-1)}
  const visitor=explore(view,canvas,camera,world,orbit,choose,()=>{},zoom);visitor.configure({bounds:{x:27,z0:-3.9,z1:4.6},obstacles:SOLID,ground:()=>0});visitor.selectRole(4);visitor.setMode('orbit');
  visitor.on('mode',m=>{if(m==='orbit'){aim();sd=Math.min(sd,near);look.copy(visitor.position)}words()});visitor.on('step',e=>loud&&sound?.fx.step(e));
@@ -113,13 +120,13 @@ export async function buildMill(view,{close}){
  function frame(now){
   if(!open)return;requestAnimationFrame(frame);if(document.hidden){budget.idle();last=now;return}
   if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;time+=dt;size();
-  wind.value=time;atmosphere.update(time);works.step(dt,camera.position);world.animate(time);const walking=visitor.frame(dt);
+  wind.value=time;atmosphere.update(time);works.step(dt,camera.position);trip.step(dt,camera);world.animate(time);const walking=visitor.frame(dt);
   const k=still?1:1-Math.exp(-dt*3.4);sy+=(yaw-sy)*k;sp+=(pitch-sp)*k;sd+=(dist-sd)*k;
   if(walking){look.copy(visitor.position);sd=6;const s=nearest(visitor.position.x),i=STATIONS.indexOf(s);if(i!==at){at=i;words()}}
   else{look.lerp(goal,k);camera.position.set(look.x+sd*Math.cos(sp)*Math.sin(sy),Math.max(.25,look.y+sd*Math.sin(sp)),look.z+sd*Math.cos(sp)*Math.cos(sy));camera.lookAt(look)}
-  shade();for(const l of labels)l.visible=named&&!walking&&(l.scale.y>0)&&(at<0||l.userData.station===at||at===7||STATIONS.indexOf(STATIONS[l.userData.station])!==at&&sd<near*1.02&&labels.indexOf(l)<8);
+  shade();for(const l of labels)l.visible=named&&!walking&&!trip.moving&&(l.scale.y>0)&&(at<0||l.userData.station===at||at===7||STATIONS.indexOf(STATIONS[l.userData.station])!==at&&sd<near*1.02&&labels.indexOf(l)<8);
   readable.update(dt,{w:W,h:H,on:named,walking});camera.updateMatrixWorld();grove?.(camera);
-  if(loud&&sound){sound.listen(walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,dt);const p=pressure(works.clock);if(hiss>.9&&p<.9&&Math.abs(look.x+14)<9)sound.fx.hiss();hiss=p}
+  if(loud&&sound){sound.listen(walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,dt);const p=pressure(works.yard);if(hiss>.9&&p<.9&&Math.abs(look.x+14)<9)sound.fx.hiss();hiss=p}
   show(camera);budget.end()
  }
  // The big models write their depth first, so nothing behind a tank or a wall is ever lit.
@@ -128,10 +135,10 @@ export async function buildMill(view,{close}){
  const again=()=>words();addEventListener('pome-lang',again);
  const api={
   show(station){open=true;size();words();if(station===undefined)station=at;at=-2;go(station??-1);size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);hear();budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},
-  hide(){open=false;if(visitor.isWalking())visitor.setMode('orbit');visitor.stop();if(document.pointerLockElement===canvas)document.exitPointerLock();sound?.enable(false)},
+  hide(){open=false;if(trip.on)trip.stop(true);if(visitor.isWalking())visitor.setMode('orbit');visitor.stop();if(document.pointerLockElement===canvas)document.exitPointerLock();sound?.enable(false)},
   // Esc leaves the walk first, then the mill.
-  back(){if(!visitor.isWalking())return false;visitor.setMode('orbit');return true},
-  go,walk,visitor,get station(){return at}
+  back(){if(trip.on){trip.stop();return true}if(!visitor.isWalking())return false;visitor.setMode('orbit');return true},
+  go,walk,visitor,trip,get station(){return at}
  };
  canvas.addEventListener('webglcontextlost',()=>{open=false;close('lost')});
  if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__mill=Object.defineProperties(Object.create(api),Object.getOwnPropertyDescriptors({get stats(){return api.stats},works,world,renderer,scene,camera,budget,labels,get cam(){return {yaw:sy,pitch:sp,dist:sd,near}},aimAt(x,y,z,d,a,b){goal.set(x,y,z);dist=d;yaw=a;pitch=b}}));

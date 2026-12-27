@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab88, 27 December
+
+- "Follow one bunch" in the palm oil mill: a 25 kg bunch goes from the lorry to oil, kernel, empty bunch and POME. The learner answers a short question at each of the eight stations before the machine shows the answer.
+- The mass of each product is counted beside the picture. The POME tank fills in the three colours of the streams that make it.
+- The trip counts toward "How the system works". A wrong answer can be tried again and is explained.
+- One paper and two figures were added to the sources: the masses of one bunch, and the 15 litres of POME that come with it. Studies do not agree on which stream is the largest, and the card says so.
+
 ## lab87, 27 December
 
 - A palm oil mill in 3D, opened with "Enter the mill" beside the three pathways or with the link #mill. Eight stations in order: reception, steriliser, thresher, digester and press, clarification, nut and kernel separation, boiler and turbine, POME tank.

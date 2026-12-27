@@ -18,6 +18,7 @@ const PLACES={
  clues:press(0,'[data-clues]'),river:press(0,'[data-river]'),incident:press(0,'[data-route]'),'trail-ponds':press(0,'.learn-trail-btn'),
  tour:press(1,'[data-tour]'),recovery:press(2,'[data-recovery]'),'trail-reactor':press(1,'.learn-trail-btn'),versus:press(1,'[data-versus]'),
  lab,trust:lab,treated:lab,viva:lab,shift:press(1,'.shift-launch'),adventure:press(1,'.voy-launch'),
+ bunch:async()=>{const m=await window.pomeMill?.(q('.mill-entry button'));m?.trip.start();return !!m},
  live:async()=>{const v=await view(way()||1);q('.live-dock .ld-go')?.click();return !!v},
  runs:async()=>{window.tab?.('studio');put(q('.sc-out'));return true},
  decision:async()=>{window.tab?.('challenge');await wait(60);put(q('#challenge .grid'));return true}

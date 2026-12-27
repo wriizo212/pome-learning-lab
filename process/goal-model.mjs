@@ -23,6 +23,7 @@ export const UNTIL={
  treated:'you compare the water before and after treatment|anda banding air sebelum dan selepas rawatan',
  shift:'you solve two cases|anda selesaikan dua kes',
  adventure:'you finish the trip and answer 3 questions|anda tamatkan perjalanan dan jawab 3 soalan',
+ bunch:'you follow one bunch through 8 stations|anda ikut satu tandan melalui 8 stesen',
  flow:'you follow the water and the gas, then answer 1 question|anda ikut air dan gas, kemudian jawab 1 soalan',
  train:'the plant runs and you answer 1 question|loji berjalan dan anda jawab 1 soalan',
  biogas:'the shift ends and you answer 1 question|syif tamat dan anda jawab 1 soalan',
@@ -39,7 +40,7 @@ export const UNTIL={
 // Which activity is offered first for each goal: short and easy ones before long ones.
 export const ORDER={
  harm:['clues','courier','incident','rescue','lab','trust'],
- systems:['live','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
+ systems:['live','bunch','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
  choose:['versus','runs','manager','evidence','decision','viva','river']
 };
 // The closing mission, offered when all three goals are reached. It can be opened at any time.
