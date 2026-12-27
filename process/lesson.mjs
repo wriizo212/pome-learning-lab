@@ -8,14 +8,14 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab92';
-import {classPanels} from './class-panel.mjs?v=lab92';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab95';
+import {classPanels} from './class-panel.mjs?v=lab95';
 import {sourcePanels} from './sources-panel.mjs?v=lab90';
 import {sheet,printPage} from './print.mjs?v=lab76';
-import {read as proofs} from './proof.mjs?v=lab90';
+import {read as proofs} from './proof.mjs?v=lab95';
 import {pick} from './words.mjs?v=lab55';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
-import {QUESTIONS} from './quiz.mjs?v=lab62';
+import {QUESTIONS} from './quiz.mjs?v=lab95';
 import {chooseDemo} from './demo.mjs?v=lab92';
 import {learner,store,tab as brief,demo} from './learner.mjs?v=lab92';
 const $=id=>document.getElementById(id);
@@ -88,7 +88,7 @@ function finishTest(){
  const score=answers.filter(a=>a===0).length;S[mode]=score;S[mode+'A']=answers.map(a=>a===0);save();refresh();
  const gain=S.pre!==null&&S.post!==null?S.post-S.pre:null;
  dlg.innerHTML=`<form method="dialog"><h2>${tx('Your score','Skor anda')}: ${score} / 5</h2>
-  <ol class="lesson-review">${QUESTIONS.map((q,qi)=>`<li class="${answers[qi]===0?'ok':'bad'}">${answers[qi]===0?'✔':'✖'} ${tx(q.en,q.ms)}<small>${tx('Answer','Jawapan')}: ${tx(q.a[0][0],q.a[0][1])}</small></li>`).join('')}</ol>
+  <ol class="lesson-review">${QUESTIONS.map((q,qi)=>`<li class="${answers[qi]===0?'ok':'bad'}">${answers[qi]===0?'✔':'✖'} ${tx(q.en,q.ms)}<small>${tx('Answer','Jawapan')}: ${tx(q.a[0][0],q.a[0][1])}</small>${mode==='post'?`<span class="lr-why"><img src="./${q.pic}" alt="" width="132" height="74" loading="lazy">${tx(...q.why)}</span>`:''}</li>`).join('')}</ol>
   ${mode==='pre'?`<p>${tx('Keep this score in mind. You will answer the same questions at the end of the lesson.','Ingat skor ini. Anda akan menjawab soalan yang sama di akhir pelajaran.')}</p>`:`<p class="lesson-gain">${tx('Warm-up','Pemanasan')} ${S.pre??'–'} / 5 → ${tx('Final','Akhir')} ${score} / 5 ${gain!==null?`<b>${gain>0?'+'+gain:gain}</b>`:''}</p>`}
   <div class="lesson-test-btns"><button type="button" data-ok class="primary">${mode==='pre'?tx('Start the lesson','Mula pelajaran'):tx('See my learning record','Lihat rekod pembelajaran saya')}</button></div></form>`;
  // Act on the button itself (the dialog close event can be delayed in background tabs).

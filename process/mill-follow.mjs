@@ -3,7 +3,7 @@ import {pick} from './words.mjs?v=lab55';
 import {SHAPE,path,hash,mod} from './mill-parts.mjs?v=lab87';
 import {cage,STREAMS} from './mill-model.mjs?v=lab88';
 import {STOPS,GOODS,LITRES,POME_L,filling,shuffled,glide} from './mill-trip.mjs?v=lab88';
-import {keep,tried} from './proof-card.mjs?v=lab92';
+import {keep,tried} from './proof-card.mjs?v=lab95';
 /*
  Follow one bunch. The camera waits at a station, the learner says what will come out, and then the
  camera travels with the bunch, or with the part it has become, to the next station. The words and

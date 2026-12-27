@@ -2,7 +2,7 @@
  The three printed pages of the trial: teacher guide, observer sheet and learner form. The
  text comes from the same lists as the screen, so paper and screen never differ.
 */
-import {QUESTIONS} from './quiz.mjs?v=lab62';
+import {QUESTIONS} from './quiz.mjs?v=lab95';
 import {tasks,marks,ratings,scale,opens,limits} from './trial-state.mjs?v=lab62';
 // A fixed order, so every paper form is the same and the right answer is not always first.
 export const ORDER=[[2,0,3,1],[0,3,1,2],[3,1,2,0],[1,2,0,3],[2,0,1,3]],letters='ABCD';

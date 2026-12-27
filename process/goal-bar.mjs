@@ -1,10 +1,10 @@
 import {pick} from './words.mjs?v=lab55';
 import {store,demo} from './learner.mjs?v=lab92';
 import {goals} from './align.mjs?v=lab92';
-import {shown,places} from './proof.mjs?v=lab90';
-import {NEED,SHORT,WORD,UNTIL,ORDER,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab90';
-import {aim} from './aim.mjs?v=lab92';
-import {go,arrive} from './goal-go.mjs?v=lab90';
+import {shown,places} from './proof.mjs?v=lab95';
+import {NEED,SHORT,WORD,UNTIL,ORDER,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab95';
+import {aim} from './aim.mjs?v=lab95';
+import {go,arrive} from './goal-go.mjs?v=lab95';
 /*
  One bar for the whole activity: three goals and the next thing to do. It reads what is already
  saved, on the simulator page and in the Mill Arcade. A goal opens the list of its activities.

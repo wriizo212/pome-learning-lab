@@ -4,8 +4,8 @@
  numbers are read from a file: no name, no written text. What is missing stays missing.
 */
 import {goals} from './align.mjs?v=lab92';
-import {activities} from './proof.mjs?v=lab90';
-import {learnerReport} from './report.mjs?v=lab92';
+import {activities} from './proof.mjs?v=lab95';
+import {learnerReport} from './report.mjs?v=lab95';
 import {cell} from './skills.mjs?v=lab75';
 const whole=(v,top)=>Number.isInteger(v)&&v>=0&&v<=top?v:null;
 export function row(report,label){

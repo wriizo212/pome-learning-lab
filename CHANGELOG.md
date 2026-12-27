@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab95, 27 December
+
+- "Your decision" is now a meeting at the mill. The learner makes a proposal, then the mill manager, a person who lives by the river and an engineer ask one question each. A reply that is true but answers something else is sent back with the reason. What was agreed stays beside the answer box as notes.
+- Numbers in the replies come from the learner's own saved run, or from the class model if there is none, and the page says which.
+- "Check your understanding" shows one question at a time with a picture from the 3D models. Every answer, right or wrong, gives its reason. The first choice counts.
+- "Compare" starts with three rows: from the mill, through the treatment, to the river, and what comes back to the mill. The pipes are drawn to one scale. The empty table is hidden until a run is saved.
+- The learning record has one more activity: Meeting at the mill.
+
 ## lab94, 27 December
 
 - The page opens faster on a first visit. The browser now learns at once which 159 files and four models the plant needs, instead of finding them one layer after another. The models arrive while the graphics card wakes up.

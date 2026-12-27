@@ -36,13 +36,14 @@ export const UNTIL={
  manager:'three years pass and you answer 1 question|tiga tahun berlalu dan anda jawab 1 soalan',
  viva:'you explain what your results show and cannot show|anda terangkan apa yang keputusan anda tunjukkan dan tidak',
  river:'you see what your choice does to the river|anda melihat kesan pilihan anda kepada sungai',
+ meeting:'you answer the manager, the resident and the engineer|anda menjawab pengurus, penduduk dan jurutera',
  decision:'your answer has a choice, two reasons, one problem and one condition|jawapan anda ada pilihan, dua sebab, satu masalah dan satu syarat'
 };
 // Which activity is offered first for each goal: short and easy ones before long ones.
 export const ORDER={
  harm:['clues','courier','incident','millshift','rescue','lab','trust'],
  systems:['live','bunch','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
- choose:['versus','runs','manager','evidence','decision','viva','river']
+ choose:['versus','runs','meeting','manager','evidence','decision','viva','river']
 };
 // The closing mission, offered when all three goals are reached. It can be opened at any time.
 export const FINALE='river';

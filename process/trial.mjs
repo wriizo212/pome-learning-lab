@@ -4,11 +4,11 @@
  summary. Rules, files and sums are in trial-state.mjs. Nothing leaves this device.
 */
 import {pick} from './words.mjs?v=lab55';
-import {QUESTIONS} from './quiz.mjs?v=lab62';
+import {QUESTIONS} from './quiz.mjs?v=lab95';
 import {learner,store,OWN} from './learner.mjs?v=lab92';
-import {learnerReport} from './report.mjs?v=lab92';
+import {learnerReport} from './report.mjs?v=lab95';
 import * as T from './trial-state.mjs?v=lab62';
-import {printed} from './trial-print.mjs?v=lab62';
+import {printed} from './trial-print.mjs?v=lab95';
 const main=document.getElementById('trial'),foot=document.querySelector('footer').appendChild(document.createElement('span'));
 const el=(tag,text,cls,...kids)=>{const e=document.createElement(tag);if(text)e.textContent=pick(text);if(cls)e.className=cls;e.append(...kids.filter(Boolean));return e};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};

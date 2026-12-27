@@ -22,6 +22,7 @@ const PLACES={
  bunch:async()=>{const m=await window.pomeMill?.(q('.mill-entry button'));m?.trip.start();return !!m},
  live:async()=>{const v=await view(way()||1);q('.live-dock .ld-go')?.click();return !!v},
  runs:async()=>{window.tab?.('studio');put(q('.sc-out'));return true},
+ meeting:async()=>{window.tab?.('challenge');await wait(60);put(q('.meet'));return true},
  decision:async()=>{window.tab?.('challenge');await wait(60);put(q('#challenge .grid'));return true}
 };
 export const inArcade=id=>GAMES.includes(id)||id==='trail-arcade';

@@ -1,7 +1,9 @@
 import {pick} from './words.mjs?v=lab55';
+import {flowMap} from './flow-map.mjs?v=lab95';
 import {MILLS,WAYS,MEASURES,RUN_MEASURES,START,outcome,changes,wayOf} from './compare-model.mjs?v=lab80';
 /*
- Compare: a picture of each plant from its own 3D model, and bars that grow with the mill.
+ Compare: a picture of each plant from its own 3D model, the way of the waste through each pathway,
+ and bars that grow with the mill.
  Your decision: the learner's last three runs stand beside the answer box, ready to use as evidence.
  One colour belongs to one way of treating POME everywhere on these two pages.
 */
@@ -21,14 +23,15 @@ function build(){
  });
  // 2. the bars
  const board=el('section','panel cmp-board');board.dataset.noi18n='';document.querySelector('#compare .cards').after(board);
- const head=el('h2'),pickMill=el('div','cmp-mills'),charts=el('div','cmp-charts'),more=el('details','cmp-more'),foot=el('p','cmp-foot');
- pickMill.setAttribute('role','radiogroup');board.append(head,pickMill,charts,foot,more);
+ const head=el('h2'),map=flowMap(),mapSay=el('p','fm-say'),numbers=el('h3','fm-more'),pickMill=el('div','cmp-mills'),charts=el('div','cmp-charts'),more=el('details','cmp-more'),foot=el('p','cmp-foot');
+ pickMill.setAttribute('role','radiogroup');board.append(head,pickMill,mapSay,map.box,numbers,charts,foot,more);
  MILLS.forEach((m,i)=>{const b=el('button');b.type='button';b.setAttribute('role','radio');b.onclick=()=>{mill=i;paint()};
   b.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();mill=(mill+d+3)%3;paint();pickMill.children[mill].focus()};pickMill.append(b)});
  const plots=MEASURES.map(q=>{const p=plot(q,WAYS.map(w=>({key:w.key,name:w.name})));charts.append(p.box);return p});
  function paint(){
   const m=MILLS[mill];head.textContent=pick('Same mill, three ways|Kilang sama, tiga cara');pickMill.setAttribute('aria-label',pick('Mill size|Saiz kilang'));
   [...pickMill.children].forEach((b,i)=>{b.textContent=pick(MILLS[i].name);const s=el('small');s.textContent=MILLS[i].flow+pick(' m³ of POME a day| m³ POME sehari');b.append(s);b.setAttribute('aria-checked',String(i===mill));b.tabIndex=i===mill?0:-1});
+  mapSay.textContent=pick('Follow the waste from left to right. A thicker pipe carries more waste.|Ikut sisa dari kiri ke kanan. Paip yang lebih tebal membawa lebih banyak sisa.');numbers.textContent=pick('The same numbers side by side|Nombor yang sama, sebelah-menyebelah');map.set(m.flow);
   plots.forEach((p,k)=>p.set(WAYS.map(w=>outcome(w.id,m.flow)[MEASURES[k].id]),MEASURES[k].max));
   foot.textContent=pick('Teaching model, not measurements from a real mill. Cost, land and trained staff also matter: read the cards above.|Model pengajaran, bukan ukuran kilang sebenar. Kos, tanah dan pekerja terlatih juga penting: baca kad di atas.');
   more.replaceChildren(el('summary','','See the numbers and how they are made|Lihat nombor dan cara ia dikira'),table(),el('p','',`Each way starts with POME at ${fmt(START.cod)} mg/L COD. Methane capture is ${START.capture}% and water reuse is ${START.reuse}% where the way has them. The ways remove 90%, 95% and 98% of the COD.|Setiap cara bermula dengan POME pada ${fmt(START.cod)} mg/L COD. Tangkapan metana ${START.capture}% dan guna semula air ${START.reuse}% jika cara itu memilikinya. Cara ini membuang 90%, 95% dan 98% COD.`))
@@ -36,9 +39,12 @@ function build(){
  function table(){const m=MILLS[mill],t=el('table'),h=t.createTHead().insertRow(),b=t.createTBody();h.append(el('th','',m.name),...MEASURES.map(q=>{const c=el('th','',q.name);c.append(el('small','',q.unit));return c}));WAYS.forEach(w=>{const r=b.insertRow(),n=el('th','',w.name),o=outcome(w.id,m.flow);n.scope='row';r.append(n,...MEASURES.map(q=>{const c=el('td');c.textContent=fmt(o[q.id]);return c}))});return t}
  // 3. the learner's own runs, on both pages
  const mine=runsBoard(false),evidence=runsBoard(true),list=$('runs');
- list.closest('.scroll').before(mine.box);const pane=$('reason').parentElement,two=el('div','dec-two'),answer=el('div','dec-answer'),intro=pane.querySelector('p');while(intro.nextSibling)answer.append(intro.nextSibling);two.append(answer,evidence.box);intro.after(two);
- const all=()=>{cards.forEach(c=>c.querySelector('.cmp-photo').say());paint();mine.paint();evidence.paint()};
- new MutationObserver(()=>{mine.paint();evidence.paint()}).observe(list,{childList:true});
+ list.closest('.scroll').before(mine.box);const pane=$('reason').parentElement,two=el('div','dec-two'),answer=el('div','dec-answer'),intro=pane.querySelector('p');while(intro.nextSibling)answer.append(intro.nextSibling);const side=el('div','dec-side');side.append(evidence.box);two.append(answer,side);intro.after(two);
+ // Without a saved run the table has nothing to show, so it stays away.
+ const page=$('compare');list.closest('.scroll').previousElementSibling?.previousElementSibling?.matches?.('h2')&&list.closest('.scroll').previousElementSibling.previousElementSibling.classList.add('runs-title');
+ const empty=()=>page.classList.toggle('no-runs',!list.children.length);
+ const all=()=>{empty();cards.forEach(c=>c.querySelector('.cmp-photo').say());paint();mine.paint();evidence.paint()};
+ new MutationObserver(()=>{empty();mine.paint();evidence.paint()}).observe(list,{childList:true});
  addEventListener('pome-lang',all);all()
 }
 // A set of bars that starts at zero. The name, the bar and the number share one row.
