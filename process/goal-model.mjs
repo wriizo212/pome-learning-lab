@@ -28,6 +28,8 @@ export const UNTIL={
  flow:'you follow the water and the gas, then answer 1 question|anda ikut air dan gas, kemudian jawab 1 soalan',
  train:'the plant runs and you answer 1 question|loji berjalan dan anda jawab 1 soalan',
  biogas:'the shift ends and you answer 1 question|syif tamat dan anda jawab 1 soalan',
+ sorter:'you sort nine things and answer 1 question|anda asingkan sembilan benda dan jawab 1 soalan',
+ leak:'you stop three leaks and answer 1 question|anda hentikan tiga kebocoran dan jawab 1 soalan',
  arena:'you answer 10 questions|anda menjawab 10 soalan',
  versus:'you make 5 predictions and see the results|anda buat 5 ramalan dan lihat keputusannya',
  live:'you make 3 predictions and see the 3D picture answer|anda buat 3 ramalan dan gambar 3D menjawabnya',
@@ -41,8 +43,8 @@ export const UNTIL={
 };
 // Which activity is offered first for each goal: short and easy ones before long ones.
 export const ORDER={
- harm:['clues','courier','incident','millshift','rescue','lab','trust'],
- systems:['live','bunch','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
+ harm:['clues','courier','incident','millshift','leak','rescue','lab','trust'],
+ systems:['live','bunch','sorter','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
  choose:['versus','runs','meeting','manager','evidence','decision','viva','river']
 };
 // The closing mission, offered when all three goals are reached. It can be opened at any time.

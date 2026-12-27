@@ -2,8 +2,8 @@ import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-crew.mjs?v=lab79';
 import './words-mill.mjs?v=lab88';
-import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab82';
-import {loadNature} from './nature.mjs?v=lab82';
+import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab96';
+import {loadNature} from './nature.mjs?v=lab96';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {inTime,loadModel,packMaps} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
@@ -12,27 +12,29 @@ import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
-import {populateInSteps} from './crew.mjs?v=lab87';
+import {populateInSteps} from './crew.mjs?v=lab96';
 import {explore} from './explore.mjs?v=lab79';
 import {signs} from './signs.mjs?v=lab81';
-import {createSound} from './sound.mjs?v=lab87';
+import {millSound} from './mill-sound.mjs?v=lab96';
+import {wetFloor} from './mill-wet.mjs?v=lab96';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
 import {pick} from './words.mjs?v=lab55';
-import {millWorks} from './mill-build.mjs?v=lab90';
-import {millLand} from './mill-land.mjs?v=lab88';
+import {millWorks} from './mill-build.mjs?v=lab96';
+import {millLand} from './mill-land.mjs?v=lab96';
 import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab88';
-import {followBunch} from './mill-follow.mjs?v=lab95';
+import {followBunch} from './mill-follow.mjs?v=lab96';
 import {millWays} from './mill-ways.mjs?v=lab91';
-import {millShift} from './mill-shift.mjs?v=lab95';
+import {millShift} from './mill-shift.mjs?v=lab96';
 import {store} from './learner.mjs?v=lab92';
 import {ASK,read,save,due,mixed,line} from './mill-check.mjs?v=lab92';
-import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest,pressure} from './mill-model.mjs?v=lab88';
+import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest} from './mill-model.mjs?v=lab88';
 /*
  The palm oil mill as a place to look at and to walk through. mill-open.mjs opens it in a dialog
  that fills the screen; the pictures in the page rest meanwhile, so only one world is drawn at a time.
 */
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=pick(text);return e};
 const press=(cls,text,act)=>{const b=el('button',cls,text);b.type='button';b.onclick=act;return b};
+const both=(a,b)=>{const [x,y]=a.split('|'),[u,v]=b.split('|');return x+' '+u+'|'+y+' '+v},OVERVIEW='Fruit bunches come in on the left. Palm oil, kernels and POME come out on the right. Three of the eight stations send dirty water to the POME tank.|Tandan buah masuk dari kiri. Minyak sawit, isirong dan POME keluar di sebelah kanan. Tiga daripada lapan stesen menghantar air kotor ke tangki POME.';
 export async function buildMill(view,{close,travel}){
  const step=builder('mill',760),tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,sharp=tierName==='high';
  const growing=inTime(loadNature(sharp),45e3).catch(()=>null),coming=inTime(loadPeople(sharp),45e3).catch(()=>null),model=await inTime(loadModel('mill1',['c','d','e'],sharp),9e4);
@@ -47,7 +49,7 @@ export async function buildMill(view,{close,travel}){
  const sun=new T.DirectionalLight(0xfff1d6,2.3),SUN=new T.Vector3(-7,10.5,14);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;sun.shadow.camera.near=1;sun.shadow.camera.far=90;scene.add(sun,sun.target);
  await step('light');
  const N=await growing;await packMaps(renderer,model.maps);await step('maps');
- const works=await millWorks({step,scene,model,nature:N,hi,renderer}),grove=millLand({scene,nature:N,TS:tier.texture,hi});await step('land');
+ const works=await millWorks({step,scene,model,nature:N,hi,renderer}),grove=millLand({scene,nature:N,TS:tier.texture,hi});await step('land');const wet=wetFloor(scene),noise=millSound({works});
  const mat=(color,roughness=.8,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const world=await populateInSteps(step,scene,{steel:mat(0x8f9a98,.4,.6),brass:mat(0xc9a23f,.4,.6),cement:mat(0xa49e89,.85),dark:mat(0x2f3534,.6,.4),base:mat(0x7d8578,.9),leaf:mat(0x506a43,.78),nature:N,people:await peopleKit(renderer,coming)},MILL_CREW);
  await step('crew');premiumSurfaces(scene,tier,renderer);
@@ -63,7 +65,7 @@ export async function buildMill(view,{close,travel}){
  STATIONS.forEach((s,i)=>label(s.name.split('|').map(t=>s.n+'  '+t).join('|'),s.at[0]-(i===7?1.2:0),TOP[i],i===0?.6:.2,1.5,'#d9f58a',i));
  const hex=c=>'#'+c.toString(16).padStart(6,'0');label(STREAMS.cond.short,-13.2,.42,2.15,.95,hex(STREAMS.cond.color),1);label(STREAMS.sludge.short,4.85,.42,2.15,.95,hex(STREAMS.sludge.color),4);label(STREAMS.wash.short,10.75,.42,2.15,.95,hex(STREAMS.wash.color),5);
  /* ---------- words and buttons ---------- */
- const card=view.querySelector('.mill-card'),list=view.querySelector('.mill-stops'),tools=view.querySelector('.mill-tools');let at=-1,named=true,sound=null,loud=false;
+ const card=view.querySelector('.mill-card'),list=view.querySelector('.mill-stops'),tools=view.querySelector('.mill-tools');let at=-1,named=true,loud=false;
  const stops=STATIONS.map((s,i)=>{const li=el('li'),b=press('','',()=>go(i));b.dataset.name=s.name;b.append(el('b','',String(s.n)),el('span'));li.append(b);list.append(li);return b});
  const chips=(title,rows)=>{const d=el('div','mill-flow'),u=el('ul');d.append(el('h4','',title),u);for(const [t,k] of rows){const li=el('li','',t);if(k){li.className='pome';li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','','part of POME|sebahagian POME'))}u.append(li)}return d};
  const walkB=press('','',()=>visitor.isWalking()?visitor.setMode('orbit'):walk()),wholeB=press('','',()=>go(-1)),nameB=press('','',()=>{named=!named;words()}),soundB=press('','',()=>{loud=!loud;hear();words()});tools.append(wholeB,walkB,nameB,soundB);
@@ -81,6 +83,7 @@ export async function buildMill(view,{close,travel}){
   if(trip.on){trip.draw();return}if(shift.on){shift.draw();return}if(quiz&&at<0){ask();return}quiz=null;
   if(ways.going){card.querySelectorAll('button').forEach(b=>b.disabled=true);return}
   const s=STATIONS[at],walking=visitor.isWalking(),body=el('div','mill-body'),nav=el('nav');
+  const how=noise.voice(),aloud=press('mill-read'+(noise.busy?' on':''),noise.busy?'Stop|Henti':how==='english'?'Listen|Dengar (Inggeris)':'Listen|Dengar',()=>{noise.read(at,s?both(s.say,s.why):OVERVIEW);words('.mill-read')});aloud.setAttribute('aria-pressed',String(noise.busy));
   stops.forEach((b,i)=>{b.lastChild.textContent=pick(STATIONS[i].name);b.setAttribute('aria-label',STATIONS[i].n+'. '+pick(STATIONS[i].name));b.toggleAttribute('aria-current',i===at);b.classList.toggle('feeds',STATIONS[i].out.some(q=>q[1]))});
   if(s){body.append(el('p','mill-say',s.say),chips('Goes in|Masuk',s.into),chips('Comes out|Keluar',s.out),el('p','mill-why',s.why));
    if(s.n===2)body.append(el('p','mill-note','Time runs faster here than in a real mill.|Masa di sini berjalan lebih pantas daripada kilang sebenar.'));
@@ -89,7 +92,7 @@ export async function buildMill(view,{close,travel}){
    const u=el('ul','mill-three');for(const k in STREAMS){const li=el('li','',STREAMS[k].name);li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','',STATIONS[STREAMS[k].from-1].name.split('|').map((t,i)=>['from station ','dari stesen '][i]+STREAMS[k].from+', '+t.toLowerCase()).join('|')));u.append(li)}
    body.append(el('p','mill-why','Three of the eight stations send dirty water to the POME tank:|Tiga daripada lapan stesen menghantar air kotor ke tangki POME:'),u);const did=trip.tried(),b1=press(did?'':'primary','Follow one bunch|Ikut satu tandan',()=>trip.start()),b2=press(did?'primary':'','Work one shift|Buat satu syif',()=>shift.start()),ways2=el('div','mill-do'),v=read(kept),d=due(v,did||shift.tried()),b0=d?press('primary',d==='before'?'Three questions first|Tiga soalan dahulu':'The same three questions|Tiga soalan yang sama',()=>{quiz={when:d,i:0,right:0,said:null};asked++;ask()}):null;b1.dataset.go='bunch';b2.dataset.go='shift';if(b0){b0.dataset.go='ask';b0.append(el('small','',d==='before'?'What do you know already? It takes a minute.|Apa yang anda sudah tahu? Hanya seminit.':'See what you have learned.|Lihat apa yang anda telah pelajari.'));b1.classList.remove('primary');b2.classList.remove('primary');ways2.append(b0)}b1.append(el('small','','Predict what 25 kg of fruit turns into.|Ramal apa yang terhasil daripada 25 kg buah.'));b2.append(el('small','','Seven jobs. Mistakes change the POME.|Tujuh kerja. Kesilapan mengubah POME.'));ways2.append(b1,b2);if(line(v)){const l=el('p','mill-note mill-grown',line(v));ways2.append(l)}body.prepend(ways2);nav.append(press('back','Look at the stations|Lihat stesen satu demi satu',()=>go(0)))}
   if(!s&&due(read(kept),trip.tried()||shift.tried())==='before')body.querySelectorAll('.mill-why,.mill-three').forEach(x=>x.remove());
-  const h=el('h3','',ways.on&&s?'One mill, three pathways|Satu kilang, tiga laluan':s?s.name:'How a palm oil mill makes POME|Bagaimana kilang sawit menghasilkan POME');if(s&&!ways.on)h.prepend(el('b','',String(s.n)));
+  const h=el('h3','',ways.on&&s?'One mill, three pathways|Satu kilang, tiga laluan':s?s.name:'How a palm oil mill makes POME|Bagaimana kilang sawit menghasilkan POME');if(s&&!ways.on)h.prepend(el('b','',String(s.n)));if(!ways.on&&(s||trip.tried()||shift.tried()||due(read(kept),false)!=='before'))h.append(aloud);
   const held=card.contains(document.activeElement);card.replaceChildren(h,body,nav);if(held)card.querySelector(typeof focus==='string'&&focus||'.primary')?.focus({preventScroll:true});
   view.classList.toggle('walking',walking);for(const [k,t] of [['jump','Jump|Lompat'],['w','Forward|Ke hadapan'],['s','Back|Ke belakang'],['a','Left|Ke kiri'],['d','Right|Ke kanan'],['shift','Run|Lari']]){const b=view.querySelector(`.walkpad [data-key=${k}]`);if(!b)continue;b.setAttribute('aria-label',pick(t));if(k==='jump'||k==='shift')b.textContent=pick(t)}
   wholeB.textContent=pick('Whole mill|Seluruh kilang');wholeB.setAttribute('aria-pressed',String(at<0&&!walking));walkB.textContent=pick(walking?'Stop walking|Berhenti berjalan':'Walk|Berjalan');walkB.setAttribute('aria-pressed',String(walking));
@@ -99,7 +102,7 @@ export async function buildMill(view,{close,travel}){
  const goal=new T.Vector3(...WHOLE.at),look=goal.clone(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let yaw=WHOLE.yaw,pitch=WHOLE.pitch,dist=40,sy=yaw,sp=pitch,sd=dist,near=dist,W=1,H=1;
  const far=()=>W<H*1.45?ALONG:WHOLE,fit=s=>reach(s,camera.fov,W/Math.max(1,H));
  function aim(){const s=STATIONS[at]||far();goal.set(...s.at);yaw=s.yaw;pitch=s.pitch;dist=near=fit(s)}
- function go(i){if(trip.on)trip.stop();if(shift.on)shift.stop(true);if(ways.on)ways.clear();if(visitor.isWalking()){if(i<0)visitor.setMode('orbit');else{const s=STATIONS[i];at=i;visitor.relocate(s.walk[0],s.walk[1],0);words();canvas.focus({preventScroll:true});return}}
+ function go(i){noise.quiet();if(trip.on)trip.stop();if(shift.on)shift.stop(true);if(ways.on)ways.clear();if(visitor.isWalking()){if(i<0)visitor.setMode('orbit');else{const s=STATIONS[i];at=i;visitor.relocate(s.walk[0],s.walk[1],0);words();canvas.focus({preventScroll:true});return}}
   at=Math.max(-1,Math.min(STATIONS.length-1,i));words();aim();stops[at]?.scrollIntoView({block:'nearest',inline:'center',behavior:still?'auto':'smooth'});dispatchEvent(new CustomEvent('pome-mill',{detail:{station:at+1}}))}
  function walk(){const s=STATIONS[Math.max(0,at)];at=Math.max(0,at);visitor.setMode('first');visitor.relocate(s.walk[0],s.walk[1],0);if(!loud){loud=true;hear()}words()}
  const orbit=(dx,dy)=>{yaw=Math.max(-1.2,Math.min(1.2,yaw-dx));pitch=Math.max(.03,Math.min(1.2,pitch+dy))},zoom=d=>{dist=Math.max(2.6,Math.min(at<0?near*1.25:near*2.2,dist+d))};
@@ -114,7 +117,7 @@ export async function buildMill(view,{close,travel}){
  function choose(u,v){if(trip.on||shift.on)return;ray.setFromCamera(spot.set(u*2-1,1-v*2),camera);const sign=ray.intersectObjects(labels.filter(l=>l.visible&&l.material.visible&&l.userData.way===undefined),false)[0];if(sign)return go(sign.object.userData.station);
   const hit=ray.intersectObjects(works.root.children.filter(o=>/^s\d-/.test(o.name)),false)[0];if(hit)go(+hit.object.name[1]-1)}
  const visitor=explore(view,canvas,camera,world,orbit,choose,()=>{},zoom);visitor.configure({bounds:{x:27,z0:-3.9,z1:4.6},obstacles:SOLID,ground:()=>0});visitor.selectRole(4);visitor.setMode('orbit');
- visitor.on('mode',m=>{if(m==='orbit'){aim();sd=Math.min(sd,near);look.copy(visitor.position)}words()});visitor.on('step',e=>loud&&sound?.fx.step(e));
+ visitor.on('mode',m=>{if(m==='orbit'){aim();sd=Math.min(sd,near);look.copy(visitor.position)}words()});visitor.on('step',e=>noise.step(e));noise.onread(()=>{if(!quiz&&!trip.on&&!shift.on)words()});
  let drag=null,moved=0;const touches=new Map();let gap=0;
  canvas.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=touches.size>1?99:0;gap=0;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag||!touches.has(e.pointerId))return;touches.set(e.pointerId,[e.clientX,e.clientY]);
@@ -126,8 +129,7 @@ export async function buildMill(view,{close,travel}){
  canvas.addEventListener('keydown',e=>{if(visitor.isWalking())return;const k={ArrowLeft:()=>orbit(-.1,0),ArrowRight:()=>orbit(.1,0),ArrowUp:()=>orbit(0,.07),ArrowDown:()=>orbit(0,-.07),'+':()=>zoom(-dist*.12),'=':()=>zoom(-dist*.12),'-':()=>zoom(dist*.12)}[e.key];if(k){k();e.preventDefault()}});
  const readable=signs({scene,camera,list:labels,limit:9,tall:tierName==='lite'?24:27,keep:()=>{const f=frameEl.getBoundingClientRect(),r=tools.getBoundingClientRect();return [[r.left-f.left-4,r.top-f.top-4,r.right-f.left,r.bottom-f.top]]}});
  /* ---------- sound ---------- */
- function hear(){if(loud&&!sound){sound=createSound(true);const a=(kind,x,z,o)=>sound.ambient(kind,{x,z},o);a('hum',-7.5,0,{gain:.10,freq:52,radius:8});a('hum',-2.4,0,{gain:.10,freq:74,radius:7});a('hum',4.5,.6,{gain:.07,freq:138,radius:5});a('hum',8.5,0,{gain:.08,freq:96,radius:6});a('roar',13.6,-.6,{gain:.34,radius:9});a('hum',16.4,1,{gain:.10,freq:120,radius:7});a('water',21,0,{gain:.24,radius:8});a('hum',24.8,0,{gain:.06,freq:88,radius:5})}sound?.enable(loud&&open)}
- let hiss=0;
+ const hear=()=>noise.set(loud,open);
  /* ---------- drawing ---------- */
  let reduced=tierName==='lite',heavy=0,light=0,open=false,last=0,time=0,closeUp=null;const auto=savedChoice()==='auto',fitted=new T.Vector3(1e9,0,0);
  const meter=view.querySelector('.mill-fps');
@@ -146,21 +148,21 @@ export async function buildMill(view,{close,travel}){
   else{look.lerp(goal,k);camera.position.set(look.x+sd*Math.cos(sp)*Math.sin(sy),Math.max(.25,look.y+sd*Math.sin(sp)),look.z+sd*Math.cos(sp)*Math.cos(sy));camera.lookAt(look)}
   shade();for(const l of labels)l.visible=l.userData.way!==undefined?l.userData.way===ways.way&&!trip.on&&!ways.going:named&&!walking&&!trip.moving&&!(shift.on&&shift.stage==='ask')&&!ways.on&&(l.scale.y>0)&&(at<0||l.userData.station===at||at===7||STATIONS.indexOf(STATIONS[l.userData.station])!==at&&sd<near*1.02&&labels.indexOf(l)<8);
   readable.update(dt,{w:W,h:H,on:named,walking});camera.updateMatrixWorld();grove?.(camera);
-  if(loud&&sound){sound.listen(walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,dt);const p=pressure(works.yard);if(hiss>.9&&p<.9&&Math.abs(look.x+14)<9)sound.fx.hiss();hiss=p}
+  noise.frame(dt,walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,look.x);wet.step(time);if(noise.busy&&(trip.on||shift.on||quiz))noise.quiet();
   show(camera);budget.end()
  }
  // The big models write their depth first, so nothing behind a tank or a wall is ever lit.
  const show=depthFirst(renderer,scene,works.root.children.filter(o=>/^(hall|s\d|drain)-[CDE]$/.test(o.name)));
- await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
+ await uploadMaps(renderer,scene);if(tierName!=='lite')wet.mirror(renderer,sharp?512:256);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  const again=()=>words();addEventListener('pome-lang',again);
  const api={
   show(station){open=true;size();words();if(station===undefined)station=at;at=-2;go(station??-1);size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);hear();budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},
-  hide(){open=false;ways.clear();if(shift.on)shift.stop(true);if(trip.on)trip.stop(true);if(visitor.isWalking())visitor.setMode('orbit');visitor.stop();if(document.pointerLockElement===canvas)document.exitPointerLock();sound?.enable(false)},
+  hide(){open=false;ways.clear();if(shift.on)shift.stop(true);if(trip.on)trip.stop(true);if(visitor.isWalking())visitor.setMode('orbit');visitor.stop();if(document.pointerLockElement===canvas)document.exitPointerLock();noise.close()},
   // Esc leaves the walk first, then the mill.
   back(){if(trip.on){trip.stop();return true}if(shift.on){shift.stop();return true}if(!visitor.isWalking())return false;visitor.setMode('orbit');return true},
   go,walk,visitor,trip,ways,shift,get station(){return at}
  };
  canvas.addEventListener('webglcontextlost',()=>{open=false;close('lost')});
- if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__mill=Object.defineProperties(Object.create(api),Object.getOwnPropertyDescriptors({get stats(){return api.stats},works,world,renderer,scene,camera,budget,labels,get cam(){return {yaw:sy,pitch:sp,dist:sd,near}},aimAt(x,y,z,d,a,b){goal.set(x,y,z);dist=d;yaw=a;pitch=b}}));
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__mill=Object.defineProperties(Object.create(api),Object.getOwnPropertyDescriptors({get stats(){return api.stats},noise,wet,works,world,renderer,scene,camera,budget,labels,get cam(){return {yaw:sy,pitch:sp,dist:sd,near}},aimAt(x,y,z,d,a,b){goal.set(x,y,z);dist=d;yaw=a;pitch=b}}));
  return api
 }

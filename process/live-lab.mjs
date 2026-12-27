@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {keep} from './proof-card.mjs?v=lab95';
+import {keep} from './proof-card.mjs?v=lab96';
 import {START} from './live-drive.mjs?v=lab83';
 /*
  The working lab: the sliders and the results stand directly under the 3D picture, so a learner

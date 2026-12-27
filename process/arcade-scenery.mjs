@@ -3,8 +3,8 @@ import {plaque,repaint,word} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab84';
 import './words-crew.mjs?v=lab79';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab83';
-import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab82';
-import {fauna} from './fauna.mjs?v=lab82';
+import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab96';
+import {fauna} from './fauna.mjs?v=lab96';
 
 /*
  Extra life for the Mill Arcade diorama: the mill that produces the POME, the hot feed

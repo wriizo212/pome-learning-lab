@@ -660,8 +660,11 @@
   words.push(['Right on the first try: {n} of {n}', 'Betul pada cubaan pertama: {n} daripada {n}'], ['River health {n}% · {n} alerts solved, {n} missed · score {n}. · Right on the first try: {n} of {n}', 'Kesihatan sungai {n}% · {n} amaran selesai, {n} terlepas · skor {n}. · Betul pada cubaan pertama: {n} daripada {n}'], ['{}! Score {n} · Right on the first try: {n} of {n} · Corrected: {n}', '{}! Skor {n} · Betul pada cubaan pertama: {n} daripada {n} · Dibetulkan: {n}'], ['{}! Score {n} · new best! · Right on the first try: {n} of {n} · Corrected: {n}', '{}! Skor {n} · rekod baharu! · Betul pada cubaan pertama: {n} daripada {n} · Dibetulkan: {n}'], ['Power restored in {n} s · engine health {n}%. · Controls that did not help: {n}', 'Kuasa dipulihkan dalam {n} s · kesihatan enjin {n}%. · Kawalan yang tidak membantu: {n}'], ['Stable {n} / {n} s', 'Stabil {n} / {n} s'], ['Empty slot', 'Petak kosong']);
   ready = true; tell();
   const factories = {rescue, train, biogas, manager, arena};
+  const FOCUS = {rescue: 'intake', train: 'intake', biogas: 'digester', manager: 'intake', arena: 'river'}, FIRST = {};
   window.Missions = {
-    games,
+    games, kit: {h, L, stars, coach},
+    // The games about the mill itself live in mill-games.js and are added here.
+    add(g) { games.push(g); factories[g.id] = g.make; JOB[g.id] = [g.job, g.goal]; HOWTO[g.id] = g.how; FOCUS[g.id] = g.at; FIRST[g.id] = g.first; },
     // Every game opens with a short briefing and a Start button (key 1 / one finger), so timers never run before the player is ready.
     mount(id, root, api) {
       const make = factories[id]; if (!make) throw new Error('Unknown game');
@@ -678,9 +681,9 @@
         h('p', {class: 'role-job'}, h('span', {}, L('Your job:|Tugas anda:')), ' ', h('span', {}, JOB[id][0])),
         h('p', {class: 'role-goal'}, h('b', {}, L('What you’ll learn|Apa yang anda belajar')), ' ', h('span', {}, JOB[id][1])),
         h('ol', {}, HOWTO[id].map(t => h('li', {}, t))), h('div', {class: 'g-row'}, go, pace), note);
-      root.append(intro); api.progress('Ready', 1, 5); api.focus({rescue: 'intake', train: 'intake', biogas: 'digester', manager: 'intake', arena: 'river'}[id]);
+      root.append(intro); api.progress('Ready', 1, 5); api.focus(FOCUS[id]);
       // The game's own place is built while the briefing is read. Without a 3D card the buttons are the game.
-      const first = {rescue: {pond: 52, river: 100, storage: 1, uses: 1, storm: .35, alerts: [], done: []}, train: {placed: {}, names: {}, ok: [], bad: [], cod: null, locked: true}, biogas: {ph: 6.6, temp: 37, gas: 160, power: 320, feed: 27, set: 37, lime: 0, scrub: false, ok: false}, manager: {has: {}, hand: [], m: {river: 40, climate: 30, people: 50}}}[id];
+      const first = {rescue: {pond: 52, river: 100, storage: 1, uses: 1, storm: .35, alerts: [], done: []}, train: {placed: {}, names: {}, ok: [], bad: [], cod: null, locked: true}, biogas: {ph: 6.6, temp: 37, gas: 160, power: 320, feed: 27, set: 37, lime: 0, scrub: false, ok: false}, manager: {has: {}, hand: [], m: {river: 40, climate: 30, people: 50}}}[id] || FIRST[id];
       if (first) api.model({play3d: {id, ...first}});
       function begin() { if (inner) return; intro.remove(); api.sound('tick'); inner = make(root, api); }
       return {

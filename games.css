@@ -1,6 +1,13 @@
 /* Mill Arcade games: shared HUD pieces plus one look per game. */
 article[data-game]{--tone:#9fd8cf;border-top:3px solid var(--tone);transition:border-color .3s}
-article[data-game=rescue]{--tone:#7fc8e8}article[data-game=train]{--tone:#e2c172}article[data-game=biogas]{--tone:#f0a866}article[data-game=manager]{--tone:#a9b8e0}article[data-game=arena]{--tone:#d8a6e0}
+article[data-game=rescue]{--tone:#7fc8e8}article[data-game=train]{--tone:#e2c172}article[data-game=biogas]{--tone:#f0a866}article[data-game=manager]{--tone:#a9b8e0}article[data-game=arena]{--tone:#d8a6e0}article[data-game=sorter]{--tone:#b5d98a}article[data-game=leak]{--tone:#f0c070}
+.games button[data-id=sorter]{--mission-tone:#b5d98a}.games button[data-id=leak]{--mission-tone:#f0c070}
+.games#games{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mg-card{display:grid;gap:2px;padding:14px 18px;border-radius:14px;background:#eff4e8;color:#15342a}.mg-card small{color:#41604f;font-size:14px}.mg-card b{font-size:21px;line-height:1.25}.mg-card span{font-size:15.5px}
+.g-tool.g-yes{background:#d9f58a!important;color:#15342a!important;opacity:1!important}.g-tool.g-yes small{color:#2b4a3a}.g-tool.g-no{opacity:.5;text-decoration:line-through}
+.mg-leak{display:grid;gap:12px}.mg-ask{margin:0;font-size:18px;line-height:1.4;color:#eff4e8}.mg-left{margin:0;font-size:16px;color:#cfe3d6}.mg-left b{color:#d9f58a;font-size:20px}
+.mg-jars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}.mg-jars li{display:grid;gap:3px;padding:9px 11px;border-left:4px solid #4c7a68;border-radius:0 10px 10px 0;background:#12302a;font-size:14.5px;color:#cfe3d6}.mg-jars b{color:#eff4e8;font-size:15.5px}.mg-jars i{font-style:normal;font-weight:700;font-size:16px;color:#eff4e8;white-space:nowrap}.mg-jars .high{border-color:#ffb36b}.mg-jars .high span:last-child i{color:#ffc78e}.mg-jars .same{border-color:#70d9b0}
+.game-stage .mg-fix.g-tools{grid-template-columns:1fr}.mg-fix .g-tool{min-height:52px;text-align:left}
 .games button{min-height:118px}.games button[data-id=rescue]{--mission-tone:#7fc8e8}
 .games .game-icon{font-size:26px;line-height:1;filter:drop-shadow(0 3px 6px #0006)}
 .games button:hover .game-icon{transform:scale(1.12) rotate(-4deg);transition:transform .2s}
@@ -177,3 +184,6 @@ article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee
 .game-stage>*{min-width:0}.game-stage .g-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.game-stage .g-tool em{top:auto;bottom:8px}
 @media(max-width:800px){.game-stage[data-view="3d"] .bio-gauges{position:static;width:auto;height:auto;overflow:visible;clip-path:none;grid-template-columns:repeat(4,minmax(0,1fr))}.game-stage[data-view="3d"] .gauge-dial{display:none}.gauge{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.game-cut canvas{animation:none}}
+
+/* On a phone the names of the two mill games are long: the picture gives way, not the word. */
+@media(max-width:800px){.mg-card+.g-tools .g-tool,.mg-leak .g-tool:has(.g-tool-icon){grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto;gap:0 8px}.mg-card+.g-tools .g-tool kbd,.mg-leak .g-tool:has(.g-tool-icon) kbd{display:none}.mg-card+.g-tools .g-tool-icon,.mg-leak .g-tool-icon{grid-row:auto}}

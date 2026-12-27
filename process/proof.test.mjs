@@ -16,7 +16,7 @@ for(const a of activities){two(a.name);two(question(a));assert.ok(goals.some(g=>
 goals.forEach(g=>{assert.ok(activities.filter(a=>a.goal===g.id).length>=4,g.id);g.kssm.forEach(k=>two(kssm[k]))});
 rubric.forEach(r=>{two(r[3]);assert.ok(['map','lab','easy','offline','demo'].includes(r[4]))});
 // Every game in the Arcade is in the list, and every lab task named here exists.
-{const src=fs.readFileSync(new URL('../missions.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../role-games.js',import.meta.url),'utf8');for(const id of ['rescue','train','biogas','manager','arena','courier','flow','evidence']){assert.ok(src.includes("{id:'"+id+"'"));assert.equal(activities.find(a=>a.id===id)?.place,'arcade',id)}
+{const src=fs.readFileSync(new URL('../missions.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../role-games.js',import.meta.url),'utf8')+fs.readFileSync(new URL('../mill-games.js',import.meta.url),'utf8');for(const id of ['rescue','train','biogas','manager','arena','courier','flow','evidence','sorter','leak']){assert.ok(src.includes("{id:'"+id+"'"));assert.equal(activities.find(a=>a.id===id)?.place,'arcade',id)}
  const known=gather(mem());activities.flatMap(a=>a.tasks||[]).forEach(t=>assert.ok(t in known,t))}
 // The first result is kept; bad or strange data is ignored.
 {const s=mem();record(s,'courier',0,1);record(s,'courier',1,1,true);assert.deepEqual(read(s).courier,{first:0,last:1,of:1,runs:1});record(s,'courier',1,1);assert.deepEqual(read(s).courier,{first:0,last:1,of:1,runs:2});

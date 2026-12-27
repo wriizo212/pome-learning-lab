@@ -26,6 +26,7 @@ html.in-mill{overflow:hidden}
 .mill-close{flex:none}
 .mill-world>:is(.mill-bar,.mill-card,.mill-tools){position:relative;z-index:1}
 .mill-card{grid-area:2/1;display:flex;flex-direction:column;min-height:0;background:#0b2622;border-right:1px solid #24483f}
+.mill-card .mill-read{flex:none;margin:0 0 0 auto;min-height:44px;padding:5px 13px;border:1px solid #4c7a68;border-radius:999px;background:#12302a;color:#d9f58a;font:650 14.5px/1.2 system-ui,sans-serif}.mill-card .mill-read:is(:hover,.on){background:#d9f58a;color:#15342a}
 .mill-card h3{display:flex;align-items:center;gap:11px;margin:0;padding:20px 20px 6px;font-size:22px;line-height:1.25;color:#fff}.mill-card h3 b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d9f58a;color:#15342a;font-size:17px}
 .mill-body{flex:1;overflow-y:auto;padding:4px 20px 14px;scrollbar-width:thin}.mill-body p{margin:6px 0;max-width:none;font-size:15.5px;line-height:1.5;color:#eaf3ea}
 .mill-body .mill-why{padding-left:11px;border-left:3px solid #d9f58a;color:#fff}.mill-body .mill-note{font-size:13.5px;color:#a9c4b8}

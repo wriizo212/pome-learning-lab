@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
-import {texture,grass,gravel,asphalt} from './life.mjs?v=lab82';
-import {outerGrove} from './pond-grove.mjs?v=lab82';
-import {hash} from './mill-parts.mjs?v=lab87';
+import {texture,grass,gravel,asphalt} from './life.mjs?v=lab96';
+import {outerGrove} from './pond-grove.mjs?v=lab96';
+import {hash} from './mill-parts.mjs?v=lab96';
 // The land around the mill: a gravel yard, the road from the plantation and rows of oil palms.
 const YARD=[-37,38,-8.6,13.5],SLAB=[-20.2,19.6,-4.75,5.6],END=[19.6,33,-2.9,3.6];
 export function millLand({scene,nature:N,TS,hi}){

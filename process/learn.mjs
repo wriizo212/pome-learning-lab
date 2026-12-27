@@ -1,4 +1,4 @@
-import {keep} from './proof-card.mjs?v=lab95';
+import {keep} from './proof-card.mjs?v=lab96';
 import * as T from './three.module.min.js';
 
 /*

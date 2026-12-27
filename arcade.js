@@ -57,7 +57,7 @@
   title.parentElement.append(cameraBar);
   el('inspect').before(stationPicker); el('inspect').parentElement.classList.add('unit-bar');
   // What the picture shows, and how to use it, in each game.
-  const PLACE = {rescue: 'The pond on a stormy night|Kolam pada malam ribut', train: 'The building table|Meja binaan', biogas: 'The control room|Bilik kawalan', manager: 'Your mill site|Tapak kilang anda'};
+  const PLACE = {rescue: 'The pond on a stormy night|Kolam pada malam ribut', train: 'The building table|Meja binaan', biogas: 'The control room|Bilik kawalan', manager: 'Your mill site|Tapak kilang anda', sorter: 'The yard behind the mill|Laman di belakang kilang', leak: 'Where the POME comes from|Tempat asal POME'};
   function caption() {
     put(title, PLACE[active.id] || 'Mill grounds|Kawasan kilang');
     put(hint, active.group === 'role' ? 'Drag to turn · Choose a numbered marker or a button beside it|Seret untuk putar · Pilih penanda bernombor atau butang di sebelah' : 'Drag to turn · Scroll to zoom|Seret untuk putar · Skrol untuk zum');
@@ -187,7 +187,7 @@
     }));
     el('record').scrollIntoView();
   }
-  // Role challenges sit in their own row above the five mill games.
+  // Role challenges sit in their own row above the seven mill games.
   const rows = {role: el('roleGames'), mill: el('games')};
   Missions.games.forEach(g => {
     const button = document.createElement('button');
@@ -250,7 +250,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab95'),
+      import('./mill-gpu.mjs?v=lab96'),
       import('./process/progress.mjs?v=lab87')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

@@ -1,8 +1,8 @@
 import {pick} from './words.mjs?v=lab55';
 import {store,demo} from './learner.mjs?v=lab92';
-import {shown} from './proof.mjs?v=lab95';
+import {shown} from './proof.mjs?v=lab96';
 import {goals} from './align.mjs?v=lab92';
-import {advise} from './goal-model.mjs?v=lab95';
+import {advise} from './goal-model.mjs?v=lab96';
 /*
  One next step at the top of Compare, Your decision and the learning guide. The simulator and the
  arcade have the goal bar for this. It reads what is saved and never counts anything itself.

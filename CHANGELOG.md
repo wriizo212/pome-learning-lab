@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab96, 28 December
+
+- Two new Arcade games about the mill. In "Nothing Wasted" nine things leave the machines and each goes to the place where it is useful. In "Oil Detective" the learner takes two samples, compares them with a normal day, finds the machine and chooses the repair. The oil depths are invented class data and the game says so.
+- Water lies on the mill floor where it really drips. It mirrors the hall; the mirror is made once, when the mill is built.
+- Each station has its own sounds: bunches that tumble, the thresher, the screws, nuts that crack, the fire. A sound plays only while its machine works.
+- "Listen" reads the card of each station. The English lines were spoken by the open Kokoro model on our own computer. In Bahasa Melayu a Malay or Indonesian voice on the device is used; without one, the button says that the voice is English.
+
 ## lab95, 27 December
 
 - "Your decision" is now a meeting at the mill. The learner makes a proposal, then the mill manager, a person who lives by the river and an engineer ask one question each. A reply that is true but answers something else is sent back with the reason. What was agreed stays beside the answer box as notes.

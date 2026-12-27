@@ -1,7 +1,7 @@
 /* Opens an activity the way a person would: the right page, the right view, then its own button. */
 const q=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(f,ms=45000)=>{const t=performance.now();while(performance.now()-t<ms){const v=f();if(v)return v;await wait(90)}return null};
-const GAMES=['courier','flow','evidence','rescue','train','biogas','manager','arena'];
+const GAMES=['courier','flow','evidence','rescue','train','biogas','manager','arena','sorter','leak'];
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const put=e=>e?.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
 let job=0;

@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab55';
 import {store} from './learner.mjs?v=lab92';
-import {shown} from './proof.mjs?v=lab95';
-import {passed} from './goal-model.mjs?v=lab95';
+import {shown} from './proof.mjs?v=lab96';
+import {passed} from './goal-model.mjs?v=lab96';
 import {printPage} from './print.mjs?v=lab76';
 /*
  The main path as four places: plantation, mill, treatment, river. Each place opens one activity that

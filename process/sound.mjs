@@ -71,6 +71,11 @@ export function createSound(own=false){
   reel(){for(let i=0;i<8;i++)setTimeout(()=>tone(2400,.015,{type:'square',gain:.03}),i*45)},
   boost(){noise(.7,{freq:500,to:2300,q:.8,gain:.12,attack:.06,decay:.65});tone(90,.5,{gain:.05,to:190,attack:.05})},
   knock(force=1){noise(.2,{type:'lowpass',freq:340,gain:Math.min(.34,.12+force*.07)});tone(96,.22,{gain:.1,to:54});tone(410,.07,{type:'triangle',gain:.025})},
+  // The mill: bunches that tumble, mash in the screws, nuts that break, and a fire of fibre and shell.
+  tumble(){noise(.2,{type:'lowpass',freq:300+Math.random()*160,gain:.26});tone(84+Math.random()*30,.16,{gain:.10,to:52});noise(.09,{freq:1500,q:.8,gain:.05})},
+  squelch(){noise(.5,{type:'lowpass',freq:240,to:620,gain:.16,attack:.16,decay:.48});noise(.3,{freq:900,to:420,q:2.2,gain:.05,attack:.1})},
+  crack(){noise(.035,{freq:2300+Math.random()*1500,q:2.4,gain:.12,attack:.002});tone(620+Math.random()*300,.03,{type:'triangle',gain:.03})},
+  crackle(){noise(.02+Math.random()*.03,{type:'highpass',freq:2600+Math.random()*2200,gain:.05+Math.random()*.07,attack:.001})},
   plop(){tone(700,.12,{type:'sine',gain:.08,to:300});noise(.18,{freq:1400,q:1,gain:.08})}
  };
  // Ambient loops: kind = hum | roar | water | bubbles | birds.
