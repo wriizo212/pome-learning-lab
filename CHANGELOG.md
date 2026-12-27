@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab90, 27 December
+
+- One shift in the mill: seven jobs, each with a control of its own. Send back unripe bunches, stop the steam in time, find the speed of the drum, balance the press, place the skimmer at the oil, part shell from kernel, and keep the boiler steady.
+- The machine shows what a setting does before the learner decides. Oil that escapes makes the POME stronger, and its COD goes up.
+- "Treat this POME" carries that COD along the pipe into the ponds, the UASB plant or the recovery plant.
+- The worst job can be done again. The shift counts toward the goal about harm to the river.
+- One paper and two figures added to the sources. The losses of each mistake are class numbers and are marked as such.
+
 ## lab89, 27 December
 
 - One mill, three pathways: at the POME tank the learner opens one of three valves and sees what comes back to the mill. Open ponds return nothing, a UASB plant returns energy, and integrated recovery returns energy, heat, cleaned water and compost.

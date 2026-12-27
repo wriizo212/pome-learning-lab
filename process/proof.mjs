@@ -36,6 +36,7 @@ export const activities=[
   'Bacteria use oxygen to break the waste down. Fish need that oxygen.|Bakteria menggunakan oksigen untuk menguraikan sisa. Ikan memerlukan oksigen itu.'),
  {id:'tour',goal:'systems',place:'plant',name:'Step by step in the UASB plant|Langkah demi langkah di loji UASB',ask:'Three questions about water, gas and air in the tanks.|Tiga soalan tentang air, gas dan udara di dalam tangki.'},
  {id:'recovery',goal:'systems',place:'whole',name:'Follow the resources|Jejak sumber',ask:'Two questions: count each resource only once.|Dua soalan: kira setiap sumber sekali sahaja.'},
+ {id:'millshift',goal:'harm',place:'mill',name:'One shift in the mill|Satu syif di kilang',ask:'Seven jobs: which mistakes make the POME stronger?|Tujuh kerja: kesilapan manakah menjadikan POME lebih pekat?'},
  {id:'bunch',goal:'systems',place:'mill',name:'Follow one bunch|Ikut satu tandan',ask:'Eight stations in the mill: what comes out, and which part becomes POME?|Lapan stesen di kilang: apakah yang keluar, dan bahagian manakah menjadi POME?'},
  {id:'trail-ponds',goal:'systems',place:'ponds',name:'POME trail at the ponds|Jejak POME di kolam',ask:'One question at every stop.|Satu soalan di setiap hentian.'},
  {id:'trail-reactor',goal:'systems',place:'plant',name:'POME trail at the plant|Jejak POME di loji',ask:'One question at every stop.|Satu soalan di setiap hentian.'},

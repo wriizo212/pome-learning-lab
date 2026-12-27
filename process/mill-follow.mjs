@@ -3,7 +3,7 @@ import {pick} from './words.mjs?v=lab55';
 import {SHAPE,path,hash,mod} from './mill-parts.mjs?v=lab87';
 import {cage,STREAMS} from './mill-model.mjs?v=lab88';
 import {STOPS,GOODS,LITRES,POME_L,filling,shuffled,glide} from './mill-trip.mjs?v=lab88';
-import {keep} from './proof-card.mjs?v=lab88';
+import {keep,tried} from './proof-card.mjs?v=lab90';
 /*
  Follow one bunch. The camera waits at a station, the learner says what will come out, and then the
  camera travels with the bunch, or with the part it has become, to the next station. The words and
@@ -85,5 +85,5 @@ export function followBunch({scene,works,card,view,wholeB,stops,el,press,hex,lab
  }
  // Something else that wants to be followed: a drop of POME on its way to the treatment.
  let guest=null;function carry(at){if(!at){if(guest&&!on)all.visible=false;guest=null;return}if(!guest){guest=new T.Vector3();show('sludge','POME|POME')}guest.copy(at)}
- return {start,stop:end,step,carry,draw,next,answer,travel,get on(){return on},get moving(){return on&&stage==='go'},get at(){return at},get stage(){return stage},get right(){return right},get pos(){return pos}}
+ return {start,stop:end,step,carry,tried:()=>tried('bunch'),draw,next,answer,travel,get on(){return on},get moving(){return on&&stage==='go'},get at(){return at},get stage(){return stage},get right(){return right},get pos(){return pos}}
 }

@@ -13,7 +13,7 @@ export function millLink({view,camera,door,from,ways}){
  const at=new T.Vector3(...door),spot=new T.Vector3(),start=new T.Vector3(...from.at),pose={at:new T.Vector3(),yaw:0,pitch:0,dist:0};let t=-1,fresh=false,px=-1,py=-1,off=0;
  const end=()=>{if(t<0)return;t=-1;off=setTimeout(()=>{note.hidden=true},2600)};
  frame.addEventListener('pointerdown',end,true);frame.addEventListener('wheel',end,{capture:true,passive:true});addEventListener('keydown',()=>end());
- addEventListener('pome-from-mill',({detail:way})=>{if(!ways.includes(way))return;clearTimeout(off);note.textContent=pick('This POME comes from the mill you just visited.|POME ini datang daripada kilang yang baru anda lawati.');note.hidden=false;
+ addEventListener('pome-from-mill',({detail:{way,cod}})=>{if(!ways.includes(way))return;clearTimeout(off);note.textContent=cod?pick(`The POME of your shift has arrived: COD ${cod.toLocaleString('en')} mg/L.|POME syif anda telah tiba: COD ${cod.toLocaleString('en')} mg/L.`):pick('This POME comes from the mill you just visited.|POME ini datang daripada kilang yang baru anda lawati.');note.hidden=false;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){off=setTimeout(()=>{note.hidden=true},6000);return}t=0});
  return {
   get arriving(){return t>=0},

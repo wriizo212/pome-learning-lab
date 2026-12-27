@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab55';
 import {goals} from './align.mjs?v=lab75';
-import {activities} from './proof.mjs?v=lab88';
-import {SHORT,UNTIL} from './goal-model.mjs?v=lab88';
+import {activities} from './proof.mjs?v=lab90';
+import {SHORT,UNTIL} from './goal-model.mjs?v=lab90';
 /* Two short lines at the start of every activity: what it is for, and when it is done. */
 export function aim(id,tag='p'){
  const a=activities.find(x=>x.id===id),g=goals.find(x=>x.id===a?.goal);if(!g)return null;

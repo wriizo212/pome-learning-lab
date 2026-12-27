@@ -37,18 +37,19 @@ export function millWays({scene,works,el,press,hex,label,see,redraw,travel,still
   if(!w.back.length){const s=label('Methane escapes|Metana terlepas',30.4,2.9,w.z,3.6,'#ffd39b');s.userData.way=i;g.add(s)}
   root.add(g);made.set(i,g);return g}
  works.steam.add({at:[31.4,.9,-1.7],n:9,life:3.6,rise:.85,wind:[.12,0,.05],from:.3,to:1.5,wide:.5,alpha:.42,tint:0xe9d9a0,far:90,on:()=>way===0&&root.visible?1:0});
- let way=-1,going=-1,t=0,on=false;const seen=new Set(),pos=new T.Vector3(),A=new T.Vector3();
+ let way=-1,going=-1,t=0,on=false,cod=0;const seen=new Set(),pos=new T.Vector3(),A=new T.Vector3();
  function choose(i){way=i;if(i>=0){seen.add(i);build(i)}for(const [k,g] of made)g.visible=k===i;root.visible=i>=0;if(i>=0)see(i);redraw('[aria-pressed=true]')}
  return {
   get on(){return on},get way(){return way},get going(){return going>=0},seen,choose,
+  load(v){cod=v},get cod(){return cod},
   open(){on=true;see(-1);redraw('.mill-way-row button')},
-  clear(){on=false;if(way>=0){way=-1;for(const g of made.values())g.visible=false;root.visible=false}going=-1;follow(null)},
+  clear(){on=false;cod=0;if(way>=0){way=-1;for(const g of made.values())g.visible=false;root.visible=false}going=-1;follow(null)},
   draw(body){
-   const box=el('div','mill-ways');const row=el('div','mill-way-row');row.setAttribute('role','group');
+   const box=el('div','mill-ways');if(cod){const n=cod.toLocaleString('en');box.append(el('p','mill-say mill-load',`The POME of your shift: COD ${n} mg/L.|POME syif anda: COD ${n} mg/L.`))}const row=el('div','mill-way-row');row.setAttribute('role','group');
    WAYS.forEach((w,i)=>{const b=press('',w.name,()=>choose(i));b.style.setProperty('--way',hex(w.color));b.setAttribute('aria-pressed',String(i===way));row.append(b)});box.append(row);
    box.append(way>=0?el('p','mill-why',WAYS[way].say):el('p','mill-say','Open one valve and watch what comes back to the mill.|Buka satu injap dan lihat apa yang kembali ke kilang.'));
    const d=el('dl','mill-back');d.append(el('dt','','What comes back|Apa yang kembali'));WAYS.forEach((w,i)=>{const r=el('dd',i===way?'now':'');r.append(el('b','',w.name));const u=el('ul');if(!seen.has(i))u.append(el('li','unknown','?'));else if(!w.back.length)u.append(el('li','none','Nothing|Tiada'));else for(const k of w.back){const li=el('li','',BACK[k].name);li.style.setProperty('--stream',hex(BACK[k].color));li.title=pick(BACK[k].for);u.append(li)}r.append(u);d.append(r)});box.append(d);body.append(box)},
-  button(){return way<0?null:press('primary',WAYS[way].to.split('|').map((t,i)=>['Follow the pipe ','Ikut paip '][i]+t).join('|'),()=>{if(still){travel(way);return}going=way;t=0;redraw()})},
-  step(dt){for(const f of run)f(dt);if(going<0)return;t+=dt;const p=pipeOut(WAYS[going].z),k=Math.min(1,t/4.2)*(p.length-1),i=Math.min(p.length-2,Math.floor(k));pos.set(...p[i]).lerp(A.set(...p[i+1]),k-i);follow(pos);if(t>=4.3){const w=going;going=-1;follow(null);travel(w)}}
+  button(){return way<0?null:press('primary',WAYS[way].to.split('|').map((t,i)=>['Follow the pipe ','Ikut paip '][i]+t).join('|'),()=>{if(still){travel(way,cod);return}going=way;t=0;redraw()})},
+  step(dt){for(const f of run)f(dt);if(going<0)return;t+=dt;const p=pipeOut(WAYS[going].z),k=Math.min(1,t/4.2)*(p.length-1),i=Math.min(p.length-2,Math.floor(k));pos.set(...p[i]).lerp(A.set(...p[i+1]),k-i);follow(pos);if(t>=4.3){const w=going;going=-1;follow(null);travel(w,cod)}}
  }
 }

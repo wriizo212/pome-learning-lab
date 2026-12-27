@@ -87,11 +87,15 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
   for(let i=0;i<POUR;i++,n++){const f=mod(t*.75+i/POUR,1);if(pouring){toDrum.at(f,P);many.set(n,P.x,P.y+.1*sin(i*3),(hash(i)-.5)*.7,f*6+i,i*2,0);many.tint(n,cooked)}else many.hide(n)}
   // In the drum: up with the bars, then down again, a little further along each time.
   for(let i=0;i<TUMBLE;i++,n++){const life=9,f=mod(t/life+i/TUMBLE,1),x=-8.5+f*2.05,c=mod(t*.62+i*.37,1);let y,z;
-   if(c<.62){const a=-PI/2-.5-c/.62*2.15;z=cos(a)*.60*-1;y=2.75+sin(a)*.60;const b=-.45+c/.62*2.3;z=-sin(b)*.62;y=2.75-cos(b)*.62}else{const k=(c-.62)/.38,b=1.85;z=-sin(b)*.62*(1-k)+.28*k;y=2.75-cos(b)*.62+.12*k-.91*k*k+.0}
+   if(job.drum>1.32){const b=-turned*1.0+i*.7;z=-sin(b)*.70;y=2.75-cos(b)*.70}
+   else if(job.drum<.74){const b=.50+.30*sin(t*1.1+i);z=-sin(b)*.66;y=2.75-cos(b)*.66+.1*(i%3)}
+   else if(c<.62){const a=-PI/2-.5-c/.62*2.15;z=cos(a)*.60*-1;y=2.75+sin(a)*.60;const b=-.45+c/.62*2.3;z=-sin(b)*.62;y=2.75-cos(b)*.62}else{const k=(c-.62)/.38,b=1.85;z=-sin(b)*.62*(1-k)+.28*k;y=2.75-cos(b)*.62+.12*k-.91*k*k+.0}
    if(f<.52){many.set(n,x,y,z,t*2+i,i,0);many.tint(n,cooked);empties.hide(i)}else{many.hide(n);empties.set(i,x,y,z,t*2+i,i,0)}}
   for(let i=0;i<10;i++){const f=mod(t/7+i/10,1);shed.at(f,P);empties.set(TUMBLE+i,P.x+.12*(hash(i)-.5),P.y,P.z,i*2+f*(f<.25||f>.92?7:0),i,0)}
   many.done(true);empties.done()
  }
+ // What a shift can change. drum: its speed, 1 is right. juice: how much the screws squeeze out, 1 is normal.
+ const job={drum:1,juice:1,heat:1};
  run.push(bunches);await step('bunches');
  /* ---------- loose fruit: through the bars, along the trough, up the lift ---------- */
  const DROP=54,TROUGH=130,CHUTE=16,MASH=26,fruit=pieces(root,SHAPE.fruit(),std(0xffffff,.42,0,{vertexColors:true}),DROP+TROUGH+CHUTE+MASH);
@@ -100,7 +104,7 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  const BUCKETS=10,buckets=pieces(root,bucketGeo,std(0x6f7a77,.45,.5,{side:T.DoubleSide}),BUCKETS),heaps=pieces(root,(()=>{const one=SHAPE.fruit(.036),P0=one.attributes.position,pos=[],nor=[],col=[],idx=[];for(let k=0;k<14;k++){const o=pos.length/3,x=(k%7-3)*.066,z=(floor(k/7)-.5)*.07+.0,y=.06+.03*hash(k),c=cos(k),s=sin(k);for(let i=0;i<P0.count;i++){const X=P0.getX(i),Y=P0.getY(i);pos.push(x+X*c-Y*s,y+X*s+Y*c,z+P0.getZ(i));nor.push(one.attributes.normal.getX(i)*c-one.attributes.normal.getY(i)*s,one.attributes.normal.getX(i)*s+one.attributes.normal.getY(i)*c,one.attributes.normal.getZ(i));col.push(one.attributes.color.getX(i),one.attributes.color.getY(i),one.attributes.color.getZ(i))}for(const j of one.index.array)idx.push(j+o)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);return g})(),fruit.mesh.material,BUCKETS);
  function fruits(t){
   let n=0;
-  for(let i=0;i<DROP;i++,n++){const f=mod(t*1.35+hash(i),1),k=floor(t*1.35+hash(i)),x=-8.55+hash(i*3+k)*2.0,z=(hash(i*7+k*3)-.5)*1.0;fruit.set(n,x,1.95-.85*f*f,z*(1-.72*f),f*7,i,0)}
+  for(let i=0;i<DROP;i++,n++){const f=mod(t*1.35+hash(i),1),k=floor(t*1.35+hash(i)),x=-8.55+hash(i*3+k)*2.0,z=(hash(i*7+k*3)-.5)*1.0;if((job.drum<.74||job.drum>1.32)&&i%6){fruit.hide(n);continue}fruit.set(n,x,1.95-.85*f*f,z*(1-.72*f),f*7,i,0)}
   for(let i=0;i<TROUGH;i++,n++){const f=mod(t*.055+hash(i)*.02+i/TROUGH,1),x=-8.85+f*4.0,h=hash(i+40),fill=step01(x,-8.8,-7.4);fruit.set(n,x,.92+.13*h*(.4+fill)+abs(h-.5)*.05+.008*sin(t*9+i),(hash(i+80)-.5)*.36,i+x*5,i*2,0,.45+.55*fill)}
   for(let i=0;i<CHUTE;i++,n++){const f=mod(t*.8+i/CHUTE,1);up.at(f,P);fruit.set(n,P.x,P.y-.05+.05*sin(f*9+i),P.z+(hash(i)-.5)*.28,f*9,i,0)}
   for(let i=0;i<MASH;i++,n++){const a=t*.9*(.7+.3*hash(i))+i*2.4,r=.14+.40*hash(i+4),y=3.36+.06*sin(t*2+i);fruit.set(n,-2.7+cos(a)*r,y,sin(a)*r,i,a,0)}
@@ -118,7 +122,7 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  const pour=(x,y0,y1,z,r,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r*.72,y0-y1,10,1,true),m);o.position.set(x,(y0+y1)/2,z);root.add(o);return o};pour(.10,1.52,.96,.0,.05,juiceMat);
  run.push(t=>{
   for(let i=0;i<LUMP;i++){const f=mod(t*.16+i/LUMP,1),s=i%2?1:-1,a=t*2.2*s+i*2.1,x=-2.60+f*1.22;lumps.set(i,x,1.12+abs(sin(a))*.135+.02,s*.17+cos(a)*.13,a,i,0,1-.45*f)}
-  for(let i=0;i<JUICE;i++){const f=mod(t*1.7+hash(i),1),k=floor(t*1.7+hash(i)),x=-2.58+hash(i*5+k)*1.2,z=0;juice.set(i,x,.93-.17*f*f,.33+.16*hash(i*3+k),0,0,0,1,2.1,1)}
+  for(let i=0;i<JUICE;i++){const f=mod(t*1.7+hash(i),1),k=floor(t*1.7+hash(i)),x=-2.58+hash(i*5+k)*1.2,z=0;if(i>=JUICE*job.juice){juice.hide(i);continue}juice.set(i,x,.93-.17*f*f,.33+.16*hash(i*3+k),0,0,0,1,2.1,1)}
   lumps.done();juice.done()});
  /* ---------- cake belt: fibre and nuts travel to the air column ---------- */
  const beltTex=texture(canvas(128,(g,s)=>{g.fillStyle='#2d2f2e';g.fillRect(0,0,s,s);for(let i=0;i<900;i++){g.fillStyle=hash(i)>.5?'#3a3b39':'#232524';g.fillRect(hash(i+3)*s,hash(i+7)*s,2,2)}g.fillStyle='#474946';g.fillRect(0,0,6,s)}));
@@ -191,14 +195,14 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  steam.add({at:[16.35,8.95,-2.6],n:15,life:6,rise:1.0,wind:[.85,0,.18],from:.5,to:3.3,wide:.1,alpha:.34,tint:0xb9b7b0,far:90});
  await step('steam');
  // The clock can be set from outside: jumping to a station shows it at a good moment.
- let clock=9,pace=1,yardPace=1;yard.value=clock;
+ let clock=9,pace=1,yardPace=1,turned=0;yard.value=clock;
  function wheels(t,dt){const w=now();
-  drumG.rotation.x=-t*1.35;auger.rotation.x=-t*3.2;arms.rotation.y=t*.9;screwA.rotation.x=t*2.2;screwB.rotation.x=t*2.2;skim.rotation.y=t*.14;sieve.position.set(.10+.012*sin(t*34),1.5,.010*cos(t*31));turb.rotation.x=t*17;crack.rotation.x=t*11;swirl.rotation.y=t*6;
+  turned+=dt*pace*1.35*job.drum;drumG.rotation.x=-turned;auger.rotation.x=-t*3.2;arms.rotation.y=t*.9;screwA.rotation.x=t*2.2;screwB.rotation.x=t*2.2;skim.rotation.y=t*.14;sieve.position.set(.10+.012*sin(t*34),1.5,.010*cos(t*31));turb.rotation.x=t*17;crack.rotation.x=t*11;swirl.rotation.y=t*6;
   const d=doors(w);front.rotation.y=-1.85*d.front;far.rotation.y=1.55*d.far;
   const h=hoist(w);trolley.position.x=h.x;hook.position.set(h.x,h.y+.80,0);const top=4.72,low=h.y+1.55,l=max(.05,top-low);chains.set(0,h.x-.045,low+l/2,0,0,0,0,1,l,1);chains.set(1,h.x+.045,low+l/2,0,0,0,0,1,l,1);chains.done();
   const L=lorry(w),X=L.x,axle=x=>x>-27?1.5:max(0,1.5*(x+32.2)/5.2),a=axle(X+.95),b=axle(X-1.05);lorryG.visible=lorryShade.visible=L.here;if(L.here){lorryG.position.set(X,(a+b)/2,0);lorryG.rotation.z=-Math.atan2(a-b,2.0)*1;bedG.rotation.z=.92*L.bed;lorryShade.position.set(X,(a+b)/2+.012,0);lorryShade.rotation.set(-PI/2,Math.atan2(a-b,2)*-1,0)}
  }
- return {root,tank,ripe:{shape:ripe,material:ripeMat},
+ return {root,tank,job,blaze(v){fire.u.heat.value=.55+.55*v;glow.u.heat.value=.40+.42*v},ripe:{shape:ripe,material:ripeMat},
   // A point on the bed of the lorry, or on top of the first cage.
   spot(where,out){if(where==='bed'){bedG.updateWorldMatrix(true,false);return out.set(.75,.84,.12).applyMatrix4(bedG.matrixWorld)}return out.set(0,1.16,.20).applyMatrix4(carried[0])},
   get yard(){return yard.value},set yard(v){yard.value=v},get yardPace(){return yardPace},set yardPace(v){yardPace=v},time,steam,layers,mix:mixU,parts:{drumG,cages,skim},of,

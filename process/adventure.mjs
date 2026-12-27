@@ -1,4 +1,4 @@
-import {keep} from './proof-card.mjs?v=lab88';
+import {keep} from './proof-card.mjs?v=lab90';
 import {tab} from './learner.mjs?v=lab75';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import * as T from './three.module.min.js';
