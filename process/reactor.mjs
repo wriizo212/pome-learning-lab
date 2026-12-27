@@ -18,7 +18,7 @@ import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {signs} from './signs.mjs?v=lab81';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
 import {crownLOD} from './pond-grove.mjs?v=lab82';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab82';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab89';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
@@ -49,6 +49,7 @@ import {liveDrive} from './live-drive.mjs?v=lab83';
 import {methanePlume} from './live-plume.mjs?v=lab83';
 import {earlyLook} from './early-look.mjs?v=lab82';
 import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab82';
+import {millLink} from './mill-link.mjs?v=lab89';
 import {openingShot} from './opening.mjs?v=lab82';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
@@ -394,6 +395,7 @@ async function build(){
   const dd=cd*Math.max(1,1.52/camera.aspect);
   camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)
  }
+ const link=millLink({view,camera,door:[-10.5,1.0,-7.6],from:{at:[-9.9,1.9,-6.2],yaw:.30,pitch:.20,dist:9.6},ways:[1,2]});
  const big=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&/^(yard|shell|u\d|f\d|front|cut)\b.*-[A-D]$/.test(o.name))big.push(o)});const show=depthFirst(renderer,scene,big);
  view.setAttribute('aria-busy','true');early.settle();early.refresh();
  try{
@@ -451,7 +453,7 @@ async function build(){
  if(lab.machine.active){
   lab.inspectRotor(dt);renderer.render(roomScene(),lab.machine.cam);budget.end();return
  }
- if(versus.active){versus.render(dt,w,h);budget.end();return}
+ link.begin();if(versus.active){versus.render(dt,w,h);budget.end();return}
  if(adventure.active?!adventure.paused:!paused)t+=dt;const hiddenPlant=!adventure.active&&lab.isolated;
  for(const step of dynamic){
   if(step===flows.update)step(t,hiddenPlant);else step(t)
@@ -459,9 +461,10 @@ async function build(){
  if(adventure.active){tour.refresh();peel.refresh();ride.close(false);versus.close(false);recovery.close(false);incident.close(false);if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  if(ride.active)ride.step(dt);focus.lerp(goal,1-Math.exp(-dt*(ride.active?5:9)));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
- const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;const film=first.step(dt,{yaw,pitch,dist},visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated);if(film){cy=film.yaw;cp=film.pitch;cd=film.dist}day.step(dt);
+ const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;const film=first.step(dt,{yaw,pitch,dist},visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated||link.arriving);if(film){cy=film.yaw;cp=film.pitch;cd=film.dist}const taken=visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated,came=link.step(dt,{at:goal,yaw,pitch,dist},!!taken);if(came){focus.copy(came.at);cy=came.yaw;cp=came.pitch;cd=came.dist}day.step(dt);
  const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover||incident.cover||peel.cover||ride.cover,w,h,dt);if(peel.active)peel.step(dt,camera,w,h);incident.step(t,camera);if(!lab.isolated)readSigns(dt,walking);soaked.value=0;trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
  if(hiddenPlant&&!lab.isolated)flows.update(t);
+ camera.updateMatrixWorld();link.place(w,h,!taken&&!walking&&!first.on);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
  if(harvestLOD&&!lab.isolated)harvestLOD(camera,false);

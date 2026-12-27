@@ -29,12 +29,20 @@ export async function open(button,station){
  from=button||null;if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!mill){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('mill');
-  try{loading??=import('./mill3d.mjs?v=lab88').then(m=>m.buildMill(view,{close:failed}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./mill3d.mjs?v=lab89').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
  if(dlg.open)mill.show(station?station-1:undefined);return mill
 }
 window.pomeMill=open;
+// From the POME tank to one of the three pathways: the mill fades, the page shows that pathway, and its camera starts at the mill.
+async function travel(way){
+ const veil=el('div','mill-veil');view.append(veil);void veil.offsetWidth;veil.classList.add('on');await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?0:420));
+ from=null;window.tab?.('studio');document.querySelector(`[data-option="${way}"]`)?.click();dlg.close();veil.remove();const stage=document.querySelector('.stage');stage?.scrollIntoView({block:'center'});
+ try{await window.pomeLoad3D?.(way?'reactor':'ponds')}catch{return}
+ const sel=way?'.reactor-view:not(.ponds-view):not([hidden])':'.ponds-view:not([hidden])';for(let i=0;i<300;i++){const v=document.querySelector(sel);if(v&&!v.hasAttribute('aria-busy')){v.querySelector('.reactor-frame').scrollIntoView({block:'center'});v.querySelector('canvas').focus({preventScroll:true});break}await new Promise(r=>setTimeout(r,60))}
+ dispatchEvent(new CustomEvent('pome-from-mill',{detail:way}))
+}
 /* ---------- the entry beside the three pathways ---------- */
 const options=document.querySelector('#studio .options');
 if(options){

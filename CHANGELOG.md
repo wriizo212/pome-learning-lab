@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab89, 27 December
+
+- One mill, three pathways: at the POME tank the learner opens one of three valves and sees what comes back to the mill. Open ponds return nothing, a UASB plant returns energy, and integrated recovery returns energy, heat, cleaned water and compost.
+- "Follow the pipe" leaves the mill with the POME and arrives in the ponds, the UASB plant or the recovery plant. The camera there starts at the mill.
+- The mill now stands beside the inlet in the 3D plant, joined to it by the hot POME pipe. Before, it stood far behind the camera and could not be seen.
+- An "Enter the mill" button stands at the mill in the ponds and in the plant.
+
 ## lab88, 27 December
 
 - "Follow one bunch" in the palm oil mill: a 25 kg bunch goes from the lorry to oil, kernel, empty bunch and POME. The learner answers a short question at each of the eight stations before the machine shows the answer.

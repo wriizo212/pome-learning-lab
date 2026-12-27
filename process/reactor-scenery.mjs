@@ -49,7 +49,9 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  // Units that exist only in the integrated resource-recovery pathway (Part A poster, stages 1-5).
  yield 21;
  const integ=new T.Group();integ.visible=false;scene.add(integ);
- const plainRoute=new T.Group();scene.add(plainRoute);if(kit){for(const n of ['yard-C','yard-D'])kit.part(n,scene);for(const n of ['mill-C'])kit.part(n,scene).castShadow=false;for(const n of ['integ-C','integ-D'])kit.part(n,integ);kit.part('mode1-D',plainRoute)}
+ // The mill stands behind the inlet, so that a learner sees where the hot POME comes from. byMill: a place in the model's own numbers, on this site.
+ const MILL={k:kit?.72:1,turn:kit?.35:0,at:kit?[-11.3,-9.7]:[22,-24]},byMill=(x,z)=>{const c=Math.cos(MILL.turn),s=Math.sin(MILL.turn),u=x-22,w=z+24;return [MILL.at[0]+MILL.k*(u*c+w*s),MILL.at[1]+MILL.k*(w*c-u*s)]};
+ const plainRoute=new T.Group();scene.add(plainRoute);if(kit){for(const n of ['yard-C','yard-D'])kit.part(n,scene);{const far=kit.part('mill-C',scene);far.castShadow=false;far.scale.setScalar(MILL.k);far.rotation.y=MILL.turn;const [x,z]=byMill(0,0);far.position.set(x,-.29+.29*MILL.k,z);far.frustumCulled=false;for(const [a,b] of [[[-9.35,2.2,-7.6],[-9.05,2.2,1.45]],[[-9.05,2.2,1.45],[-6.2,2.2,1.45]],[[-6.2,2.2,1.45],[-6.2,1.28,1.45]]])pipe(a,b,.07,mat(0xc4632c,.45,.25),stat);for(const [px,pz] of [[-9.29,-5.6],[-9.18,-2.4],[-9.05,1.45]])pipe([px,-.29,pz],[px,2.2,pz],.035,dark,stat);}for(const n of ['integ-C','integ-D'])kit.part(n,integ);kit.part('mode1-D',plainRoute)}
  yield 22;
  const hitBox=(key,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.info=key;return m};
 
@@ -130,7 +132,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  const spots=[];
  // Keep the camera's line of sight (in front of the plant) clear of trees.
  yield 77;
- const free=(x,z)=>!(x>-21&&x<-11&&z>-7.5&&z<6.6)&&!(x>12.5&&x<28&&z>-19&&z<-4.5)&&!(x>11&&x<16.5&&z>-1.5&&z<5.4)&&!(Math.abs(x)<11.5&&z>-9&&z<9)&&!(Math.abs(x)<30&&z>4)&&!(z>4.6&&z<8.4)&&!(Math.abs(x)<19&&z>-17.5&&z<-9.5);
+ const free=(x,z)=>!(x>-21&&x<-11&&z>-7.5&&z<6.6)&&!(x>12.5&&x<28&&z>-19&&z<-4.5)&&!(x>11&&x<16.5&&z>-1.5&&z<5.4)&&!(Math.abs(x)<11.5&&z>-9&&z<9)&&!(Math.abs(x)<30&&z>4)&&!(z>4.6&&z<8.4)&&!(Math.abs(x)<19&&z>-17.5&&z<-9.5)&&!(x>-17&&x<-6&&z>-13&&z<-6);
  yield 78;
  for(let gx=-46;gx<=46;gx+=4.6)for(let gz=-40;gz<=34;gz+=4.6){const x=gx+(rnd()-.5)*1.6+(Math.round(gz/4.6)%2)*2.3,z=gz+(rnd()-.5)*1.6;if(free(x,z)&&Math.hypot(x,z)<52)spots.push([x,z])}
  yield 79;
@@ -284,7 +286,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 162;
  if(bare){box(22,-.29,-24,10,5,6,millWall);box(22,4.71,-24,10.4,.3,6.4,dark);box(16,-.29,-21,3,3.2,3,millWall);cyl(26,-.29,-22,.55,11,mat(0x7d7f78,.8),stat,.7,14);cyl(26,10.71,-22,.6,.4,mat(0xa3412d,.7));}
  yield 163;
- if(bare)for(let k=0;k<3;k++)cyl(18+k*2,-.29,-28.5,1,3.5,mat(0xb6bcb3,.5,.4),stat,1,18);label('PALM OIL MILL',22,6.3,-24,4.5);
+ if(bare)for(let k=0;k<3;k++)cyl(18+k*2,-.29,-28.5,1,3.5,mat(0xb6bcb3,.5,.4),stat,1,18);{const [x,z]=byMill(22,-24);label('PALM OIL MILL',x,6.1*MILL.k,z,kit?2.3:4.5)}const [chimX,chimZ]=byMill(26,-22);
  yield 164;
  const puffTex=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(235,235,230,.9)');gr.addColorStop(1,'rgba(235,235,230,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c})());
  yield 165;
@@ -488,7 +490,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
   for(const f of fans)f.rotation.z=-t*18;acFan.rotation.z=t*14;beacon.material.emissiveIntensity=(t%1.6)<.15?3:.2;
   level.scale.y=.78+.12*Math.sin(t*.05);level.position.y=-.25+.7*level.scale.y;
   const dir=.6+.35*Math.sin(t*.11);sock.rotation.y=dir+.12*Math.sin(t*1.7);sock.rotation.z=-.25+.18*Math.sin(t*.9)+.05*Math.sin(t*7);sockBody.scale.y=1+.05*Math.sin(t*9);
-  puffs.forEach((p,i)=>{const f=(p.userData.o+t*.035)%1;p.position.set(26+f*6*Math.cos(dir),11.2+f*7,-22+f*4*Math.sin(dir));const s=1.2+f*5.5;p.scale.set(s,s,1);p.material.opacity=.55*(1-f)})
+  puffs.forEach((p,i)=>{const f=(p.userData.o+t*.035)%1;p.position.set(chimX+MILL.k*f*6*Math.cos(dir),MILL.k*(11.2+f*7),chimZ+MILL.k*f*4*Math.sin(dir));const s=MILL.k*(1.2+f*5.5);p.scale.set(s,s,1);p.material.opacity=.55*(1-f)})
   const cycle=34,ph=(t%cycle)/cycle;const lx=-48+ph*96;lorry.position.set(lx,-.29,6.05);lorry.visible=ph<.98;for(const w of wheels)w.rotation.y=-lx/.24;lorry.position.y=-.29+.008*Math.sin(t*23);
   for(const b of birds){const a=b.a+t*b.s;b.g.position.set(Math.cos(a)*b.R,b.h+.4*Math.sin(t*.6+b.a),-2+Math.sin(a)*b.R*.6);b.g.rotation.y=-a;const flap=.7*Math.sin(t*10+b.a*5);if(b.modelled){b.g.rotation.y=-a+Math.PI;b.l.rotation.z=flap*.75+.1;b.r.rotation.z=-flap*.75-.1}else{b.l.rotation.x=flap;b.r.rotation.x=-flap}}
   for(const f of flies){const k=t*.5+f.ph;f.g.position.set(f.cx+1.2*Math.sin(k*.7)+.3*Math.sin(k*3.1),-.05+.25*Math.abs(Math.sin(k*1.3)),f.cz+.5*Math.sin(k*.9));f.g.rotation.y=k;const flap=1.1*Math.sin(t*28+f.ph);f.l.rotation.y=flap;f.r.rotation.y=Math.PI-flap}

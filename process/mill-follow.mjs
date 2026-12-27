@@ -68,6 +68,7 @@ export function followBunch({scene,works,card,view,wholeB,stops,el,press,hex,lab
  const stationName=(i=at)=>stops[i].dataset.name?pick(stops[i].dataset.name):'';
  /* ---------- every frame ---------- */
  function step(dt,camera){
+  if(guest&&!on){clock+=dt;if(!still){mid.copy(guest);mid.y=max(.9,mid.y);see(mid,wide()<1.2?6.4:6,-.35,.24)}pos.copy(guest);place(camera);return}
   if(!on||stage==='end')return;clock+=dt;const t=works.clock,s=stop();
   if(at===0&&stage!=='go'&&works.yard>=44.4){works.yard=44.4;works.yardPace=0}
   if(stage==='go'){const l=s.legs[leg];since+=dt;const d=min(1,since/l.secs);
@@ -75,9 +76,14 @@ export function followBunch({scene,works,card,view,wholeB,stops,el,press,hex,lab
    if(!l.fill&&!still){mid.copy(pos);mid.y=max(1.15,mid.y);see(mid,wide()<1.2?5.6:5.2,at<2?.10:.16*sin(clock*.25),.15)}
    if(d>=1){next();return}}
   else rest[s.hold](pos,t);
-  if(!all.visible)return;body.position.copy(pos);body.rotation.y=clock*.9;ring.position.copy(pos);
+  if(all.visible)place(camera)
+ }
+ function place(camera){
+  body.position.copy(pos);body.rotation.y=clock*.9;ring.position.copy(pos);
   // The ring and the name keep their size on the screen, near or far.
   const far=camera.position.distanceTo(pos),k=far*Math.tan(camera.fov*PI/360)*2,r=max(.40,k*.085)*(1+.05*sin(clock*3.4));ring.scale.set(r,r,1);const w=k*(wide()<1.2?.50:.36)*min(1,wide());name.sprite.scale.set(w,w*96/512,1);name.sprite.position.set(pos.x,pos.y+r*.56+w*96/512*.55,pos.z)
  }
- return {start,stop:end,step,draw,next,answer,travel,get on(){return on},get moving(){return on&&stage==='go'},get at(){return at},get stage(){return stage},get right(){return right},get pos(){return pos}}
+ // Something else that wants to be followed: a drop of POME on its way to the treatment.
+ let guest=null;function carry(at){if(!at){if(guest&&!on)all.visible=false;guest=null;return}if(!guest){guest=new T.Vector3();show('sludge','POME|POME')}guest.copy(at)}
+ return {start,stop:end,step,carry,draw,next,answer,travel,get on(){return on},get moving(){return on&&stage==='go'},get at(){return at},get stage(){return stage},get right(){return right},get pos(){return pos}}
 }
