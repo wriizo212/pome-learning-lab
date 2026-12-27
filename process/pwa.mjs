@@ -3,7 +3,7 @@
  the browser allows it, shows when the page is offline, and tells the user when a newer
  version has been downloaded so one reload picks it up.
 */
-import {reload,restore} from './keep.mjs?v=lab98';
+import {reload,restore} from './keep.mjs?v=lab100';
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;
 const headTools=()=>document.querySelector('.head-tools')||document.querySelector('header');
 const css=document.createElement('style');css.textContent=`.pwa-install{margin-left:8px;padding:6px 12px;border-radius:999px;background:var(--lime,#d7f88e);color:#14342b;border:0;font-weight:800}
@@ -11,6 +11,8 @@ const css=document.createElement('style');css.textContent=`.pwa-install{margin-l
 .pwa-banner button{padding:6px 12px;border-radius:999px;background:#d7f88e;color:#14342b;border:0;font-weight:800}.pwa-off{border-color:#ffd39b}`;
 document.head.append(css);
 function banner(text,action,cls=''){document.querySelector('.pwa-banner'+(cls?'.'+cls:''))?.remove();const b=document.createElement('div');b.className='pwa-banner '+cls;b.setAttribute('role','status');b.textContent=text;if(action){const btn=document.createElement('button');btn.textContent=action[0];btn.onclick=action[1];b.append(btn)}document.body.append(b);return b}
+// The check for a newer version below reads this list; the 3D views load more than the usual 250 files.
+performance.setResourceTimingBufferSize?.(1000);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  const hadController=!!navigator.serviceWorker.controller;let quiet=!hadController;
  // Does this page already use the files of that version? Pages are always fetched new when

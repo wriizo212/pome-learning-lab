@@ -78,7 +78,7 @@
 
  /* ---------- Nothing Wasted ---------- */
  function sorter(root,api){
-  const queue=deal(),missed=[],S={at:0,right:0,sent:null,key:0,levels:[0,0,0,0],over:false,busy:false};let item=null,shut=new Set(),timer=0;
+  const queue=deal(()=>ArcadeLevel.random()),missed=[],S={at:0,right:0,sent:null,key:0,levels:[0,0,0,0],over:false,busy:false};let item=null,shut=new Set(),timer=0;
   const card=h('div',{class:'mg-card','aria-live':'polite'}),bins=BINS.map((b,i)=>tool(i,b.icon,b.nameL,b.useL,()=>send(i)));
   const help=coach(root,api,()=>({0:L('Is it dry enough to burn, and not worth more as something else?|Adakah ia cukup kering untuk dibakar, dan tidak lebih berharga sebagai benda lain?'),1:L('It is a wet solid with no oil left. Who could use it?|Ia pepejal basah tanpa minyak. Siapakah yang boleh menggunakannya?'),2:L('Is there still oil in it that somebody would buy?|Adakah masih ada minyak yang ingin dibeli orang?'),3:L('It is dirty water. Can it go anywhere before it is treated?|Ia air kotor. Bolehkah ia ke mana-mana sebelum dirawat?')})[item.bin]);
   root.append(card,h('div',{class:'g-tools'},bins),h('p',{class:'g-tip g-3d'},L('Drag the thing on the belt to its place, or choose a place.|Seret benda di atas tali sawat ke tempatnya, atau pilih tempatnya.')),h('div',{class:'g-row'},help.button));
@@ -87,7 +87,7 @@
    S.busy=false;shut=new Set();bins.forEach(b=>{b.disabled=false;b.classList.remove('g-no','g-yes')});
    if(S.at>=queue.length&&missed.length){queue.push(...missed.splice(0).map(x=>({...x,again:true})));api.feedback(L('These came back. Try them once more.|Ini kembali semula. Cuba sekali lagi.'),'clue')}
    if(S.at>=queue.length)return end();
-   item=queue[S.at];card.replaceChildren(h('small',{},item.again?L('One more time|Sekali lagi'):L('On the belt|Di atas tali sawat')),h('b',{},item.nameL),h('span',{},item.fromL));S.sent=null;view();
+   item=queue[S.at];card.replaceChildren(h('small',{},item.again?L('One more time|Sekali lagi'):L('On the belt|Di atas tali sawat')),h('b',{},item.nameL),ArcadeLevel.level<3&&h('span',{},item.fromL));S.sent=null;view();
    api.progress(L('Sorted {n} / {n}|Diasing {n} / {n}').replace('{n}',Math.min(S.at,ITEMS.length)).replace('{n}',ITEMS.length),Math.min(5,1+Math.floor(S.at/ITEMS.length*4)),5)
   }
   function send(i){
@@ -111,7 +111,7 @@
 
  /* ---------- Oil Detective ---------- */
  function leak(root,api){
-  const list=cases(),S={n:0,right:0,phase:'sample',jars:{},over:false,key:0,fixed:false};let c=null,shut=new Set(),steps=0,noted=false;
+  const list=cases(()=>ArcadeLevel.random()),S={n:0,right:0,phase:'sample',jars:{},over:false,key:0,fixed:false};let c=null,shut=new Set(),steps=0,noted=false;
   const box=h('div',{class:'mg-leak'});
   const help=coach(root,api,()=>S.phase==='sample'?L('The biggest number is not always the problem. Which one is far from its normal day?|Nombor terbesar tidak semestinya punca. Yang manakah jauh daripada hari biasa?'):S.phase==='who'?(Object.keys(S.jars).length===2&&Object.keys(S.jars).every(k=>S.jars[k]===STREAMS.find(s=>s.id===k).normal)?L('Both jars are normal. So where must the oil come from?|Kedua-dua balang normal. Jadi, dari manakah minyak itu datang?'):L('Compare each jar with its green line.|Bandingkan setiap balang dengan garisan hijaunya.')):L('Stop the oil before it gets into the water.|Hentikan minyak sebelum ia masuk ke dalam air.'));
   root.append(box,h('div',{class:'g-row'},help.button));

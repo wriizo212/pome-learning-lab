@@ -11,6 +11,7 @@
     sludge: 'Sludge yard · Waste sludge drains through sand and gravel and dries in the sun. The cake is shovelled out and composted, and the warm compost heaps steam. Check quality before considering beneficial use.',
     river: 'Receiving river · Clean discharge keeps dissolved O₂ high, so fish and reeds thrive. Organic pollution feeds bacteria that use up that oxygen, so the fish disappear and scum forms.'
   };
+  const Level = window.ArcadeLevel;
   let active, game, history = [], finished = false, result = null;
   const stationPicker = document.createElement('select');
   stationPicker.setAttribute('aria-label', 'Inspect a plant unit');
@@ -114,7 +115,7 @@
   };
   const join = (...parts) => parts.some(p => p.includes('|')) ? [0,1].map(k => parts.map(p => p.split('|')[k] ?? p).join(' · ')).join('|') : parts.join(' · ');
   const api = {
-    get scenario(){ return el('scenario').value; },
+    get scenario(){ return Level.daily ? 'medium' : el('scenario').value; },
     model(change){ model.update({mode: active.id, ...change}); },
     focus(id){ if (!sites[id]) return; stationPicker.value = id; el('inspect').textContent = sites[id]; model.update({mode: active.id, stage: id}); },
     sound,
@@ -134,16 +135,21 @@
       if (finished) return;
       finished = true; result = {summary, lesson};
       if (/^★★/.test(summary)) model.update({celebrate: true});
+      const earned = (summary.match(/^[★☆]{3}/)?.[0].match(/★/g) || []).length;
+      if (earned && !turn.on) { Level.keep(active.id, earned); paintBest(); }
       window.stopCamera?.(true);
       const banner = document.createElement('div');
       banner.className = 'game-over';
-      banner.innerHTML = '<span class="over-stars" role="img" data-noi18n></span><b></b><p></p><div class="g-row"><button type="button" class="g-cta over-again"></button><button type="button" class="g-ghost over-other"></button></div>';
+      banner.innerHTML = '<span class="over-stars" role="img" data-noi18n></span><b></b><p></p><div class="g-row"><button type="button" class="g-cta over-again"></button><button type="button" class="g-ghost over-up"></button><button type="button" class="g-ghost over-other"></button></div>';
       world.classList.remove('game-on');
       // Every game ends the same way: stars, the result, what was learned, and what to do next.
       const won = (summary.match(/^[★☆]{3}/) || [''])[0], count = (won.match(/★/g) || []).length, stars = banner.querySelector('.over-stars');
       stars.hidden = !won; stars.replaceChildren(...[...won].map(s => Object.assign(document.createElement('i'), {className: s === '★' ? 'on' : '', textContent: s}))); stars.setAttribute('aria-label', count + ' / 3');
       put(banner.querySelector('b'), summary.split('|').map(t => t.replace(/^[★☆]{3}\s*/, '')).join('|'));
-      put(banner.querySelector('.over-again'), 'Play again|Main semula'); banner.querySelector('.over-again').onclick = () => start(active.id);
+      put(banner.querySelector('.over-again'), 'Play again|Main semula'); banner.querySelector('.over-again').onclick = () => start(active.id, Level.daily);
+      // Three stars open the way to the next level.
+      const up = banner.querySelector('.over-up'), higher = !Level.daily && count === 3 && Level.LEVELS[Level.level];
+      up.hidden = !higher; if (higher) { put(up, ['Try the level: ', 'Cuba tahap: '].map((t, k) => t + higher.name.split('|')[k]).join('|')); up.onclick = () => { Level.level = higher.n; paintLevels(); start(active.id); }; }
       put(banner.querySelector('.over-other'), 'Choose another game|Pilih permainan lain'); banner.querySelector('.over-other').onclick = () => { document.querySelector('.arc-top').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); document.querySelector('.games [aria-pressed=true]')?.focus({preventScroll: true}); };
       put(banner.querySelector('p'), lesson || '');
       stage.prepend(banner);
@@ -154,7 +160,8 @@
       window.dispatchEvent(new CustomEvent('pome-game-over', {detail: {id: active.id, banner, score}}));
     }
   };
-  function start(id) {
+  function start(id, daily) {
+    Level.play(daily);
     window.stopCamera?.(true);
     game?.destroy?.();
     active = Missions.games.find(g => g.id === id);
@@ -168,7 +175,8 @@
     put(el('mission'), active.title.split('|').map(t => active.icon + ' ' + t).join('|'));
     put(el('brief'), active.subtitle);
     document.querySelector('.layout').classList.add('role-game');
-    stage.closest('article').dataset.game = id;
+    stage.closest('article').dataset.game = id; document.body.dataset.level = Level.level;
+    paintDaily();
     caption();
     game = null; game = Missions.mount(id, stage, api);
     window.PomeMission.game = game;
@@ -187,10 +195,15 @@
     }));
     el('record').scrollIntoView();
   }
-  // Role challenges sit in their own row above the seven mill games.
-  const rows = {role: el('roleGames'), mill: el('games')};
-  Missions.games.forEach(g => {
+  // Games stand under the goal they serve, the same three goals as everywhere on this site.
+  const GROUPS = {harm: ['Harm to the river|Kesan kepada sungai', ['courier', 'leak', 'rescue']], choose: ['Choose with reasons|Pilih dengan alasan', ['evidence', 'manager']], systems: ['How the systems work|Cara sistem berfungsi', ['train', 'flow', 'sorter', 'biogas', 'arena']]};
+  const show = () => document.querySelector('.layout').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+  put(el('gamesTitle'), 'Choose a game|Pilih permainan');
+  for (const [goal, [name, ids]] of Object.entries(GROUPS)) { const box = document.querySelector('.game-groups [data-goal=' + goal + ']'), row = box.querySelector('.games'); put(box.querySelector('h3'), name); ids.forEach(id => {
+    const g = Missions.games.find(x => x.id === id);
     const button = document.createElement('button');
+    const picture = Object.assign(new Image(), {className: 'game-pic', alt: '', loading: 'lazy', decoding: 'async', width: 640, height: 360, src: 'process/games/' + g.id + '.webp'});
+    const best = document.createElement('span'); best.className = 'game-best'; best.hidden = true;
     const icon = document.createElement('span');
     icon.className = 'game-icon';
     icon.textContent = g.icon;
@@ -198,13 +211,40 @@
     put(title, g.title);
     const description = document.createElement('small');
     put(description, g.subtitle);
-    button.append(icon, title, description);
+    button.append(picture, icon, title, description, best);
     button.dataset.id = g.id;
-    button.onclick = () => start(g.id);
-    rows[g.group || 'mill'].append(button);
-  });
+    button.onclick = () => { start(g.id); show(); };
+    row.append(button);
+  }); }
+  const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  // The best stars of this learner, with the level they were earned at.
+  function paintBest() {
+    const best = Level.read().best;
+    document.querySelectorAll('.games button').forEach(b => { const v = best[b.dataset.id], s = b.querySelector('.game-best'); s.hidden = !v; if (v) put(s, Level.LEVELS[Math.floor(v / 10) - 1].name.split('|').map(t => starText(v % 10) + ' ' + t).join('|')); });
+    paintDaily();
+  }
+  function paintLevels() {
+    const box = el('levels'), row = document.createElement('div'), head = document.createElement('h3'), say = document.createElement('small');
+    row.className = 'level-row'; row.setAttribute('role', 'group'); put(head, 'Level|Tahap'); row.setAttribute('aria-label', tr('Level|Tahap')); put(say, Level.LEVELS[Level.chosen - 1].say);
+    const had = box.contains(document.activeElement);
+    for (const l of Level.LEVELS) { const b = document.createElement('button'); b.type = 'button'; put(b, l.name); b.dataset.level = l.n; b.setAttribute('aria-pressed', String(l.n === Level.chosen)); b.onclick = () => { Level.level = l.n; paintLevels(); if (!Level.daily) start(active.id); }; row.append(b); }
+    box.replaceChildren(head, row, say); if (had) box.querySelector('[aria-pressed=true]').focus({preventScroll: true});
+  }
+  // One game a day, dealt the same for everyone who opens this page on that date.
+  function paintDaily() {
+    const box = el('daily'), at = Level.dayOf(), g = Missions.games.find(x => x.id === Level.gameOf(at)), done = Level.read().day, mine = !turn.on && done?.at === at ? done.stars : 0;
+    const [y, m, d] = at.split('-').map(Number), date = l => new Date(y, m - 1, d).toLocaleDateString(l, {day: 'numeric', month: 'long'});
+    box.classList.toggle('on', !!Level.daily); box.classList.toggle('done', !!mine); box.dataset.game = g.id;
+    const pic = Object.assign(new Image(), {alt: '', width: 640, height: 360, src: 'process/games/' + g.id + '.webp'}), text = document.createElement('div'), head = document.createElement('h3'), name = document.createElement('b'), say = document.createElement('small'), go = document.createElement('button');
+    put(head, 'Today’s challenge, ' + date('en-GB') + '|Cabaran hari ini, ' + date('ms-MY')); put(name, g.title.includes('|') ? g.title : g.title);
+    if (!g.title.includes('|')) name.removeAttribute('data-noi18n');
+    put(say, mine ? 'Your first result today: ' + starText(mine) + '|Keputusan pertama anda hari ini: ' + starText(mine) : 'The whole class gets the same questions.|Seluruh kelas mendapat soalan yang sama.');
+    go.type = 'button'; go.className = 'daily-go'; put(go, mine ? 'Play again|Main semula' : 'Play today’s challenge|Main cabaran hari ini'); go.onclick = () => { start(g.id, at); show(); };
+    text.append(head, name, say); box.replaceChildren(pic, text, go);
+  }
+  window.addEventListener('pome-arcade-best', () => paintBest());
   el('next').onclick = () => finished ? finish() : null;
-  el('again').onclick = () => start(active.id);
+  el('again').onclick = () => start(active.id, Level.daily);
   el('print').onclick = () => window.print();
   el('scenario').onchange = () => start(active.id);
   document.addEventListener('keydown', event => {
@@ -246,11 +286,12 @@
     document.querySelectorAll('[data-noi18n]').forEach(node => { if (node._two) node.textContent = tr(node._two); });
     game?.lang?.();
   });
+  paintLevels(); paintBest();
   start(Missions.games[0].id);
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab99'),
+      import('./mill-gpu.mjs?v=lab100'),
       import('./process/progress.mjs?v=lab87')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

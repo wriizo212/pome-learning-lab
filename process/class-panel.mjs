@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {learner,demo,SLOTS} from './learner.mjs?v=lab98';
+import {learner,demo,SLOTS} from './learner.mjs?v=lab100';
 import {goals,rubric,kssm} from './align.mjs?v=lab98';
 import {activities,places,question} from './proof.mjs?v=lab98';
 import {QUESTIONS} from './quiz.mjs?v=lab95';

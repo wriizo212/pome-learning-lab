@@ -1,20 +1,20 @@
 /* Written by tools/preload.cjs: the files of a 3D view that the page does not have yet. */
 export const NEAR={
- ponds:['ponds3d.mjs?v=lab99',
+ ponds:['ponds3d.mjs?v=lab100',
  'pond-detail.mjs?v=lab96',
  'pond-section.mjs?v=lab83',
  'pond-layers.mjs?v=pond37',
  'pond-surface.mjs?v=lab96',
  'pond-route.mjs?v=lab56',
- 'pond-clues.mjs?v=lab98',
- 'river-case.mjs?v=lab98',
+ 'pond-clues.mjs?v=lab100',
+ 'river-case.mjs?v=lab100',
  'river-build.mjs?v=lab98',
  'river-case-state.mjs?v=lab98',
  'pond-water.mjs?v=lab96',
  'pond-work.mjs?v=lab96',
  'pond-chemistry.mjs?v=lab83',
  'pond-voices.mjs?v=lab56'],
- mill:['mill3d.mjs?v=lab99',
+ mill:['mill3d.mjs?v=lab100',
  'words-mill.mjs?v=lab88',
  'mill-sound.mjs?v=lab99',
  'mill-model.mjs?v=lab99',
@@ -24,10 +24,10 @@ export const NEAR={
  'mill-build.mjs?v=lab99',
  'mill-land.mjs?v=lab99',
  'mill-crew.mjs?v=lab88',
- 'mill-follow.mjs?v=lab99',
+ 'mill-follow.mjs?v=lab100',
  'mill-trip.mjs?v=lab88',
  'mill-ways.mjs?v=lab91',
- 'mill-shift.mjs?v=lab98',
+ 'mill-shift.mjs?v=lab100',
  'mill-work.mjs?v=lab90']
 };
 const asked=new Set();

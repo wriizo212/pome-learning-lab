@@ -35,10 +35,10 @@
   }
   /* ---- flow of one turn ---- */
   function begin(withPractice){
-   steps=build(info.id);tally=new Tally(steps);if(withPractice)steps.unshift(practice[info.id]());screen='play';i=0;seconds=0;shift=0;api.sound('tick');open();
+   ArcadeLevel.deal();steps=build(info.id,()=>ArcadeLevel.random());tally=new Tally(steps);if(withPractice)steps.unshift(practice[info.id]());screen='play';i=0;seconds=0;shift=0;api.sound('tick');open();
    last=performance.now();clearInterval(timer);timer=setInterval(()=>{const now=performance.now();if(!document.hidden&&!step?.practice&&!result?.done&&!over){seconds+=(now-last)/1000;shift+=(now-last)/1000}last=now;paintClock()},250);
   }
-  function open(){step=steps[i];if(!step.practice)mine.practised.add(info.id);shut=new Set();read=new Set();held=null;result=null;clue=!!step.practice;shift=0;move=null;readyAt=performance.now()+350;render(true)}
+  function open(){step=steps[i];if(!step.practice)mine.practised.add(info.id);shut=new Set();read=new Set();held=null;result=null;clue=!!step.practice||ArcadeLevel.level===1;shift=0;move=null;readyAt=performance.now()+350;render(true)}
   function choose(n){
    if(screen==='intro'){if(n===0)begin(!mine.practised.has(info.id));return}
    if(over||performance.now()<readyAt)return;
@@ -72,7 +72,7 @@
     const card=el('div','g-intro role-intro');card.append(el('span','g-intro-icon',info.icon),el('p','role-job',tr('Your job: |Tugas anda: ')+tr(info.role)));
     const goal=el('p','role-goal');goal.append(el('b','',tr('What you’ll learn|Apa yang anda belajar')),document.createTextNode(' '+tr(info.goal)));card.append(goal);
     const ol=el('ol');info.how.forEach(t=>ol.append(el('li','',tr(t))));card.append(ol);
-    card.append(el('p','g-tip',tr('First try: 2 points. After a correction: 1 point. Clues are free.|Cubaan pertama: 2 mata. Selepas dibetulkan: 1 mata. Petunjuk percuma.')));
+    card.append(el('p','g-tip',tr(ArcadeLevel.level===3?'First try: 2 points. After a correction: 1 point. No clues at this level.|Cubaan pertama: 2 mata. Selepas dibetulkan: 1 mata. Tiada petunjuk pada tahap ini.':'First try: 2 points. After a correction: 1 point. Clues are free.|Cubaan pertama: 2 mata. Selepas dibetulkan: 1 mata. Petunjuk percuma.')));
     const row=el('div','g-row'),start=el('button','g-cta g-start');start.dataset.answer=0;start.append(el('kbd','','1'),document.createTextNode(tr('▶ Start|▶ Mula')));start.onclick=()=>begin(!mine.practised.has(info.id));
     const clock=el('button','g-ghost role-clock',mine.clock?tr('Clock: on|Jam: hidup'):tr('Clock: off|Jam: tutup'));clock.setAttribute('aria-pressed',String(mine.clock));clock.onclick=()=>{mine.clock=!mine.clock;render();box.querySelector('.role-clock').focus()};
     row.append(start,clock);if(mine.practised.has(info.id)){const again=el('button','g-ghost',tr('Practise again|Berlatih semula'));again.onclick=()=>begin(true);row.append(again)}
@@ -102,7 +102,7 @@
    else say.hidden=true;
    const row=el('div','g-row');
    if(result?.done){const b=el('button','g-cta role-next');b.dataset.answer=0;b.append(el('kbd','','1'),document.createTextNode(i+1<steps.length?(step.practice?tr('Start the challenge|Mula cabaran'):tr('Next|Seterusnya')):tr('See my result|Lihat keputusan saya')));b.onclick=()=>choose(0);row.append(b)}
-   else if(!clue){const b=el('button','g-ghost role-clue',tr('Show a clue|Tunjuk petunjuk'));b.onclick=()=>{clue=true;if(result&&!result.done)result=null;render()};row.append(b)}
+   else if(!clue&&ArcadeLevel.level<3){const b=el('button','g-ghost role-clue',tr('Show a clue|Tunjuk petunjuk'));b.onclick=()=>{clue=true;if(result&&!result.done)result=null;render()};row.append(b)}
    if(row.childNodes.length)box.append(row);
    view();
    if(had||fresh&&screen==='play'&&i>0){const to=result?.done?box.querySelector('.role-next'):fresh?ask:box.querySelector(`[data-answer="${key}"]:not(:disabled)`)||box.querySelector('.role-slip .g-cta')||ask;to?.focus({preventScroll:true})}

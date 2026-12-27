@@ -9,15 +9,15 @@
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
 import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab98';
-import {classPanels} from './class-panel.mjs?v=lab98';
+import {classPanels} from './class-panel.mjs?v=lab100';
 import {sourcePanels} from './sources-panel.mjs?v=lab90';
 import {sheet,printPage} from './print.mjs?v=lab76';
 import {read as proofs} from './proof.mjs?v=lab98';
 import {pick} from './words.mjs?v=lab55';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {chooseDemo} from './demo.mjs?v=lab98';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab98';
+import {chooseDemo} from './demo.mjs?v=lab100';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab100';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -117,7 +117,7 @@ function showRecord(){
   <table class="rp-work"><tbody>
   <tr><th>${tx('Prediction','Ramalan')}</th><td>${r.prediction||'–'}</td></tr>
   <tr><th>${tx('Mission tasks','Tugasan misi')}</th><td>${r.missionTasks} / 5</td></tr>
-  <tr><th>${tx('Saved runs','Larian disimpan')}</th><td>${r.runs.length?r.runs.map((v,i)=>`${i+1}. ${v.mill} · ${v.pathway} · COD ${v.residualCOD} mg/L · CH₄ ${v.methane} m³/d · ${tx('water','air')} ${v.waterReused} m³/d`).join('<br>'):'–'}</td></tr>
+  <tr><th>${tx('Saved runs','Larian disimpan')}</th><td>${r.runs.length?r.runs.map((v,i)=>`${i+1}. ${({small:tx('Small mill','Kilang kecil'),medium:tx('Medium mill','Kilang sederhana'),large:tx('Large mill','Kilang besar')})[v.mill]||v.mill} · ${v.pathway} · COD ${v.residualCOD} mg/L · CH₄ ${v.methane} m³/d · ${tx('water','air')} ${v.waterReused} m³/d`).join('<br>'):'–'}</td></tr>
   ${window.pomeGraphHTML?.()?`<tr class="rp-graph"><td colspan="2"><b>${tx('My graph and conclusion','Graf dan kesimpulan saya')}</b>${window.pomeGraphHTML()}</td></tr>`:''}
   <tr data-up><th>${tx('Decision','Keputusan')}</th><td>${r.choice||'–'}</td></tr>
   <tr data-up><th>${tx('Reasons','Hujah')}</th><td>${(r.recommendation||'–').replace(/</g,'&lt;')}</td></tr>

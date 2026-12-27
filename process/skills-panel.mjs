@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab98';
+import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab100';
 import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab75';
 
 /* My skills: what the learner has shown, why it earned points, what fixes a mistake, and

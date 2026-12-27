@@ -2,7 +2,6 @@
 article[data-game]{--tone:#9fd8cf;border-top:3px solid var(--tone);transition:border-color .3s}
 article[data-game=rescue]{--tone:#7fc8e8}article[data-game=train]{--tone:#e2c172}article[data-game=biogas]{--tone:#f0a866}article[data-game=manager]{--tone:#a9b8e0}article[data-game=arena]{--tone:#d8a6e0}article[data-game=sorter]{--tone:#b5d98a}article[data-game=leak]{--tone:#f0c070}
 .games button[data-id=sorter]{--mission-tone:#b5d98a}.games button[data-id=leak]{--mission-tone:#f0c070}
-.games#games{grid-template-columns:repeat(4,minmax(0,1fr))}
 .mg-card{display:grid;gap:2px;padding:14px 18px;border-radius:14px;background:#eff4e8;color:#15342a}.mg-card small{color:#41604f;font-size:14px}.mg-card b{font-size:21px;line-height:1.25}.mg-card span{font-size:15.5px}
 .g-tool.g-yes{background:#d9f58a!important;color:#15342a!important;opacity:1!important}.g-tool.g-yes small{color:#2b4a3a}.g-tool.g-no{opacity:.5;text-decoration:line-through}
 .mg-leak{display:grid;gap:12px}.mg-ask{margin:0;font-size:18px;line-height:1.4;color:#eff4e8}.mg-left{margin:0;font-size:16px;color:#cfe3d6}.mg-left b{color:#d9f58a;font-size:20px}
@@ -130,7 +129,6 @@ article[data-game=rescue]{--tone:#7fc8e8}article[data-game=train]{--tone:#e2c172
 
 /* Role challenges and taking turns */
 .games-title{margin:22px 0 -6px;font-size:18px;color:#e2fba1}
-.games.role-games{grid-template-columns:repeat(3,minmax(0,1fr))}
 .games button[data-id=courier]{--mission-tone:#c7ee6e}.games button[data-id=flow]{--mission-tone:#67d3ee}.games button[data-id=evidence]{--mission-tone:#e5b98a}
 article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee}article[data-game=evidence]{--tone:#e5b98a}
 .role-on .plant-hud{display:none}

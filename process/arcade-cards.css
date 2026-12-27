@@ -1,0 +1,44 @@
+/* Mill Arcade: the challenge of the day, the level, and game cards with a picture, under three goals. */
+.arc-pick{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin:0}
+.arc-pick section{border:1px solid #46584f;border-radius:14px;background:#16281f;min-width:0}
+.arc-pick h3{margin:0;font-size:15px;font-weight:600;line-height:1.3;color:#cfe0cf}
+.arc-pick small{font-size:14px;line-height:1.4;color:#c1cdc3}
+.daily{display:grid;grid-template-columns:168px minmax(0,1fr) auto;align-items:center;gap:16px;padding-right:16px;overflow:hidden}
+.daily img{width:100%;height:100%;min-height:88px;object-fit:cover;display:block}
+.daily div{display:grid;gap:2px;padding:12px 0}.daily b{font-size:19px;line-height:1.25;color:#f2f6e4}
+.daily.on{border-color:#d9eab0;box-shadow:0 0 0 1px #d9eab0}
+.daily .daily-go{min-height:46px;padding:10px 16px;border:1px solid #b9d68a;border-radius:10px;background:#203a2d;color:#e2fba1;font-weight:650}.daily .daily-go:hover{background:#2c4c3b}
+.levels{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:baseline;gap:6px 10px;padding:8px 14px}.level-row{grid-column:1/-1;grid-row:2}.levels small{grid-column:2;grid-row:1}
+.level-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:#0c1b16}
+.level-row button{min-height:44px;padding:8px 6px;border:0;border-radius:8px;background:none;color:#dbe6d6;font-size:15px;line-height:1.2}
+.level-row button:hover{background:#223a30}.level-row button[aria-pressed=true]{background:#d9eab0;color:#1c3025;font-weight:650}
+.game-groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 12px;margin:0 0 20px}
+.game-groups section{min-width:0;display:grid;grid-template-rows:auto 1fr}
+.game-groups [data-goal=harm]{grid-column:span 3}.game-groups [data-goal=choose]{grid-column:span 2}.game-groups [data-goal=systems]{grid-column:1/-1}
+.game-groups h3{margin:10px 0 6px;font-size:17px;line-height:1.3;color:#e2fba1}
+.game-groups .games{display:grid;gap:12px;margin:0;padding:0;overflow:visible;grid-template-columns:repeat(3,minmax(0,1fr))}
+.game-groups #choiceGames{grid-template-columns:repeat(2,minmax(0,1fr))}.game-groups #games{grid-template-columns:repeat(5,minmax(0,1fr))}
+.game-groups .games button{display:grid;grid-template-columns:22px minmax(0,1fr);align-content:start;gap:4px 9px;min-width:0;max-width:none;min-height:0;padding:0 14px 13px;border-width:1px;border-radius:14px;overflow:hidden;background:#1a2c24}
+.game-groups .game-pic{grid-column:1/-1;width:calc(100% + 28px);max-width:none;height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 -14px 9px;display:block}
+.game-groups .game-icon{font-size:20px;align-self:center;filter:none;color:var(--mission-tone,#b5d98a)}.game-groups button:hover .game-icon{transform:none}
+.game-groups strong{font-size:16px;align-self:center}.game-groups .games small{grid-column:1/-1;font-size:14px}
+.game-groups .game-best{grid-column:1/-1;font-size:14px;color:#f3d27a}
+.game-groups .games button:hover{background:#263f34;color:inherit}.game-groups .games button:hover .game-pic{filter:brightness(1.1)}
+.game-groups .games button[aria-pressed=true]{background:#dcebb9;border-color:#dcebb9;color:#1c3025}.game-groups .games button[aria-pressed=true] .game-best{color:#5b4300}.game-groups .games button[aria-pressed=true] .game-icon{color:#1c3025}
+.taking-turns .game-best{display:none}.g-none{display:none!important}.layout{scroll-margin-top:10px}
+@media(max-width:1100px){
+ .arc-pick{grid-template-columns:1fr}
+ .game-groups [data-goal]{grid-column:1/-1}.game-groups #games{grid-template-columns:repeat(6,minmax(0,1fr))}.game-groups #games button{grid-column:span 2}.game-groups #games button:nth-child(n+4){grid-column:span 3}
+}
+@media(max-width:700px){
+ .arc-pick{gap:8px;margin:0}
+ .daily{grid-template-columns:96px minmax(0,1fr);gap:0 12px;padding-right:10px}.daily img{grid-row:1/3;min-height:0}.daily div{padding:8px 0 6px;gap:0}.daily:not(.done) small{display:none}.daily b{font-size:17px}.daily .daily-go{min-height:44px;padding:6px 10px;margin:0 0 9px}
+ .levels{gap:4px 8px;padding:8px 10px}
+ .level-row button{font-size:14px;padding:8px 2px}
+ .game-groups h3{margin:8px 0 6px}
+ .game-groups .games,.game-groups #games,.game-groups #choiceGames{grid-template-columns:1fr;gap:8px}.game-groups #games button,.game-groups #games button:nth-child(n+4){grid-column:auto}
+ .game-groups .games button{grid-template-columns:112px 22px minmax(0,1fr);align-content:center;padding:0 12px 0 0;min-height:66px;gap:0 9px}
+ .game-groups .game-pic{grid-column:1;grid-row:1/3;width:112px;height:100%;min-height:66px;margin:0}
+ .game-groups .game-icon{grid-row:1/3}.game-groups .games button:has(.game-best[hidden]) strong{grid-row:1/3}.game-groups .games small{display:none}.game-groups .game-best{grid-column:3;align-self:start}
+}
+@media print{.arc-pick,.game-groups{display:none}}

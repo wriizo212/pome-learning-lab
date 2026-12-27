@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab100, 28 December
+
+- Every game in the Mill Arcade has a picture of its own 3D place on its card.
+- The ten games stand in three groups, one for each goal: harm to the river, choose with reasons, how the systems work.
+- Three levels: with help, normal, hard. The best level passed is kept for each learner.
+- A game of the day that is the same for the whole class on that day, with the same questions. It is worked out from the date; nothing is sent anywhere.
+- The mill size in the learning record follows the page language.
+- The check for a newer version of the site looks at up to 1000 files; before, it stopped at 250.
+
 ## lab99, 28 December
 
 - The mill opens closer by and from the corner, with the POME tank in the picture.

@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab55';
-import {demo,store,DEMO} from './learner.mjs?v=lab98';
+import {demo,store,DEMO} from './learner.mjs?v=lab100';
 import {evidenceBook} from './evidence.mjs?v=lab55';
 import {parts,plans,lengths,lesson,links,outcome,pairs} from './demo-plan.mjs?v=lab92';
 import {checkPanel,cueCard,backup,pictureFor,showPicture,closePicture,webgl} from './demo-ready.mjs?v=lab92';

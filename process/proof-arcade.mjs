@@ -1,4 +1,7 @@
-import {proofCard,keep} from './proof-card.mjs?v=lab98';
+import {proofCard,keep} from './proof-card.mjs?v=lab100';
+import {store} from './learner.mjs?v=lab100';
+// The stars of the games belong to the learner who is using this device.
+ArcadeLevel.use(store);dispatchEvent(new Event('pome-arcade-best'));
 /* When a game ends: Quiz Arena keeps its own score, every other game asks one question. */
 let card=null;
 window.pomeCheck=n=>{if(card?.box.isConnected)card.key(n)};

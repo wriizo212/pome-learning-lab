@@ -41,7 +41,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // Write text only when it changes (loops run every frame; rewriting would rebuild icons and translations).
   const setText = (el, v) => { if (el._t !== v) { el._t = v; el.textContent = v; } };
-  const shuffle = list => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+  const shuffle = list => { const c = list.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(ArcadeLevel.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
   const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   function meter(label, icon) {
     const fill = h('i'), value = h('b');
@@ -60,13 +60,16 @@
   window.addEventListener('pome-pass', () => { clockOn = false; });
   // Clue button and the list of things to review, the same in every game.
   function coach(root, api, clue) {
-    const notes = new Map();
+    const notes = new Map(), level = ArcadeLevel.level, line = document.getElementById('feedback'); let told = '', seen = '', since = 0;
     const button = h('button', {class: 'g-ghost g-clue', onclick: () => { const c = clue(); if (c) api.feedback([L('Clue:|Petunjuk:'), c], 'clue'); }}, L('Show a clue|Tunjuk petunjuk'));
+    // Level 1 tells the clue by itself when nothing else is being said; level 3 has none.
+    if (level === 3) { button.remove(); button.classList.add('g-none'); }
+    const watch = level === 1 ? setInterval(() => { if (!button.isConnected) { clearInterval(watch); return; } const said = line.textContent.trim(), now = performance.now(); if (said !== seen) { seen = said; since = now; } if (button.hidden) return; const c = clue(); if (c && (!said || c !== told && now - since > 4500 && !line.classList.contains('bad'))) { told = c; api.feedback([L('Clue:|Petunjuk:'), c], 'clue'); } }, 500) : 0;
     return {
-      button, get size() { return notes.size; },
+      button, stop() { clearInterval(watch); }, get size() { return notes.size; },
       wrong(title, why) { if (!notes.has(title)) notes.set(title, why); },
       finish() {
-        button.remove(); if (!notes.size) return;
+        clearInterval(watch); button.remove(); if (!notes.size) return;
         root.append(h('section', {class: 'g-review'}, h('h3', {}, L('Look at these again|Lihat semula perkara ini')), h('ul', {}, [...notes].slice(0, 6).map(([t, w]) => h('li', {}, h('b', {}, t), h('span', {}, w))))));
       }
     };
@@ -150,7 +153,7 @@
       S.pond += storm * dt * 1.15;
       if (S.pond >= 100) { S.pond = 100; S.river -= 5 * dt; riverM.root.classList.add('shake'); } else riverM.root.classList.remove('shake');
       if (S.pond > 86 && S.storage > 0 && !S.active.some(a => a.tool === 0)) spawn({at: 'full', stage: 'intake', icon: '🌊', need: L('The pond needs room now, before it spills into the river.|Kolam memerlukan ruang sekarang, sebelum melimpah ke sungai.'), title: 'Pond almost full!', tool: 0, urgent: true, fact: 'Storage buys time in a storm. An overflow sends untreated POME straight to the river.'});
-      S.next -= dt; if (S.next <= 0) { spawn(); S.next = clockOn ? 8 + Math.random() * 4 - S.t / 30 : 5; }
+      S.next -= dt; if (S.next <= 0) { spawn(); S.next = clockOn ? 8 + ArcadeLevel.random() * 4 - S.t / 30 : 5; }
       for (const a of S.active.slice()) {
         a.left -= dt; a.card.querySelector('.rescue-timer').style.setProperty('--p', clamp(a.left / a.total, 0, 1));
         if (a.left <= 0) {
@@ -674,7 +677,8 @@
       const go = h('button', {class: 'g-cta g-start', 'data-answer': 0, onclick: begin}, h('kbd', {}, '1'), '▶ Start');
       // Only the games with a running clock offer the choice.
       const timed = {rescue: L('The clock is on: alerts run out.|Jam hidup: amaran akan tamat masa.'), biogas: L('The clock is on: 150 seconds to finish.|Jam hidup: 150 saat untuk selesai.'), arena: L('The clock is on: 20 seconds a question, with bonus points.|Jam hidup: 20 saat setiap soalan, dengan mata bonus.')}[id];
-      const pace = timed && h('button', {class: 'g-ghost g-pace', onclick: () => { clockOn = !clockOn; label(); }}), note = h('small', {class: 'role-note'});
+      if (timed && (ArcadeLevel.level !== 2 || ArcadeLevel.daily)) clockOn = ArcadeLevel.level === 3; else if (timed && root._was === 3) clockOn = false; root._was = ArcadeLevel.level;
+      const pace = timed && ArcadeLevel.level === 2 && !ArcadeLevel.daily && h('button', {class: 'g-ghost g-pace', onclick: () => { clockOn = !clockOn; label(); }}), note = h('small', {class: 'role-note'});
       const label = () => { if (pace) { pace.textContent = clockOn ? L('Clock: on|Jam: hidup') : L('Clock: off|Jam: tutup'); pace.setAttribute('aria-pressed', String(clockOn)); } note.textContent = timed && clockOn ? timed : L('No time limit. Take as long as you need.|Tiada had masa. Ambil seberapa lama yang anda perlu.'); };
       label();
       const intro = h('div', {class: 'g-intro'}, h('span', {class: 'g-intro-icon'}, info.icon),
@@ -685,7 +689,7 @@
       // The game's own place is built while the briefing is read. Without a 3D card the buttons are the game.
       const first = {rescue: {pond: 52, river: 100, storage: 1, uses: 1, storm: .35, alerts: [], done: []}, train: {placed: {}, names: {}, ok: [], bad: [], cod: null, locked: true}, biogas: {ph: 6.6, temp: 37, gas: 160, power: 320, feed: 27, set: 37, lime: 0, scrub: false, ok: false}, manager: {has: {}, hand: [], m: {river: 40, climate: 30, people: 50}}}[id] || FIRST[id];
       if (first) api.model({play3d: {id, ...first}});
-      function begin() { if (inner) return; intro.remove(); api.sound('tick'); inner = make(root, api); }
+      function begin() { if (inner) return; intro.remove(); api.sound('tick'); ArcadeLevel.deal(); inner = make(root, api); }
       return {
         key(i) { if (!inner) { if (i === 0) begin(); return; } inner.key?.(i); },
         spot(w) {
