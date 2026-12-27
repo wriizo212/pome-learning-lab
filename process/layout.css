@@ -325,3 +325,49 @@ main:has(>#studio:not(.hidden)),body:has(#roleGames) main{padding-top:14px}
 html.easy .next-step{display:none}
 button.act .ico{display:none}
 @media(max-width:700px){.reactor-view .tools-speed{grid-column:1/-1;justify-self:end}}
+
+/* ==================== Round DA: one way to start ==================== */
+/* One filled button outside the choices: "Start" in the goal bar. The others are outlined. */
+.reactor-view .tools-main .play-go,.ld-row .ld-go.ld-first{background:#173b31!important;color:#effbd9!important;border:1px solid #8fb89c!important}
+.reactor-view .tools-main .play-go:hover,.ld-row .ld-go.ld-first:hover{background:#235244!important;border-color:var(--lime)!important}
+.sc-mills.shut button.on{background:#173b31;color:#eef7e4;border-color:#6f9c86}.sc-mills.shut button.on::after{color:#cfe8b0}
+/* The list of other ways: for learners first, for teachers below. */
+.teach-sub{margin:6px 14px 0;padding-top:10px;border-top:1px solid #3d6257;font-size:14px;font-weight:650;color:#cfe8b0}
+.lesson-bar .teach-list small{font-size:14px}
+/* The briefing opens from that list and from the lesson; shut, it takes no room. */
+#studio .brief.folded{display:none}
+.controls .mill-entry{display:none}
+/* The colour key of the molecules belongs to the activities, not to the first look. */
+.reactor-view.tools-tidy[data-shelf='']:not(.walking,:fullscreen) .chem-legend{display:none}
+footer .pwa-what{display:none}
+.is-opening>.reactor-caption{visibility:hidden}
+/* Three goals are one button with three parts. */
+button.gb-goals{width:100%;margin:0;padding:0;border:0;border-radius:12px;background:none;text-align:left}button.gb-goals .gb-goal{box-sizing:border-box}button.gb-goals:hover{background:none}
+.gd-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 16px 12px}.goal-dialog .gd-tabs button{width:100%;min-height:44px;margin:0;padding:8px 6px;border:1px solid #5f8574;border-radius:11px;background:none;color:#eaf3e4;font-weight:700}.goal-dialog .gd-tabs button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#14342b}
+.sc-say{display:none}
+.lesson-bar .teach-list button:is(.lesson-start,.easy-start,.brief-start,.mill-start,[data-teach]){padding:9px 14px;border:0;border-radius:10px;background:none!important;font-size:15px;font-weight:400}.lesson-bar .teach-list button:is(.lesson-start,.easy-start,.brief-start,.mill-start,[data-teach]):is(:hover,:focus-visible){background:#1d4236!important}.teach-list{max-height:calc(100dvh - 205px)}.lesson-bar .teach-sub.teach-sub{margin:6px 14px 2px;padding-top:12px}
+/* nothing a learner must read is smaller than 14 px */
+.sc-tags span,.controls .options .sc-trade,.sc-live div,.metric small,.sc-live small,.sc-hint,.sc-off,.sc-help,.live-dock .sc-off:not([hidden]),.live-dock .sc-live div,.live-dock .sc-live small,.ld-note,.gb-n,.gb-next small,.st-text small,.sc-mills.shut button::after,.reactor-view .reactor-caption,.sc-info,.lesson-steps button span,.sc-out .notice{font-size:14px!important}
+.reactor-view .tools-speed{font-size:14px}
+.controls .options button.active :is(small,.sc-trade){color:#24402f;opacity:1}
+/* The choice stays beside the picture while the page moves. */
+@media(min-width:801px) and (min-height:820px){#studio>.grid.sc-ready{align-items:start}#studio>.grid.sc-ready>aside{position:sticky;top:14px}}
+@media(max-width:800px){
+ /* 1 choose, the picture, 2 change, 3 save: in the order of their numbers. */
+ .grid.sc-ready .sc-setup{order:-1;padding:12px}.grid.sc-ready .stage{order:0}.grid.sc-ready .sc-change{order:1}.grid.sc-ready .brief{order:2}.grid.sc-ready .sc-out{order:3}
+ .sc-setup>h3,.sc-setup>label,.sc-setup .sc-tags{display:none}
+ .sc-setup .sc-step{margin-bottom:8px}.sc-setup .sc-mills{margin-top:0}
+ .sc-setup .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+ .controls .sc-setup .options button{display:grid;place-items:center;min-height:52px;margin:0;padding:6px 5px;font-size:14px;line-height:1.25;text-align:center}
+ .controls .sc-setup .options button :is(small,.sc-trade){display:none}
+ .sc-say{display:block;margin:0 0 10px;font-size:14px;line-height:1.45;color:#dbe9dc}
+ .live-dock .sc-step span{display:grid!important}
+ .live-dock[data-ask] .sc-say{display:none}
+ /* The page begins with the work: title and other ways on one line. */
+ .field-cover:not(.crew){display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:6px 8px 6px 14px}.field-cover:not(.crew) p{display:none}.field-cover:not(.crew) h1{font-size:clamp(17px,5vw,20px);white-space:nowrap}
+ .field-cover .lesson-bar.at-rest{width:auto}
+ .stage.has-3d .stagehead{display:none}
+ .reactor-view .tools-main .play-bar>.play-go{grid-column:auto}
+ .grid.sc-ready .sc-setup{padding:10px 12px}.sc-setup .sc-step{margin-bottom:6px}.sc-setup .options{margin-top:6px}
+}
+@media(max-width:620px){.st-text small{font-size:13.5px!important}}

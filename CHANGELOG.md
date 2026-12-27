@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab97, 28 December
+
+- One way to start. "Start" is the only filled button on the first screen. The lesson, the easy path, the briefing, the mill and everything for teachers stand in one list, "More ways".
+- The main page has 26 controls instead of 34. The three goals are one button; its list has a tab for each goal.
+- On a phone the page follows its numbers: choose the mill and the treatment, look at the model, change one thing, save. Before, step 1 stood below step 2.
+- Words on the main page are at least 14 px, name tags of the workers can be read, and the sign of the laboratory no longer stands behind a lamp post.
+
 ## lab96, 28 December
 
 - Two new Arcade games about the mill. In "Nothing Wasted" nine things leave the machines and each goes to the place where it is useful. In "Oil Detective" the learner takes two samples, compares them with a normal day, finds the machine and chooses the repair. The oil depths are invented class data and the game says so.

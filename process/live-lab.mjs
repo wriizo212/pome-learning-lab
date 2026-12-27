@@ -76,7 +76,7 @@ export function liveLab({change,live,inputs}){
    row.append(button(pick('Stop|Henti'),'ld-stop',stop))
   }else{
    say.textContent=pick(see||'Move a slider and watch the 3D picture change.|Gerakkan gelangsar dan lihat gambar 3D berubah.');
-   row.append(button(pick('Predict first (3 questions)|Ramal dahulu (3 soalan)'),'ld-go',()=>{score=0;next()}))
+   row.append(button(pick('Predict first (3 questions)|Ramal dahulu (3 soalan)'),'ld-go ld-first',()=>{score=0;next()}))
   }
   const note=el('small','ld-note');note.textContent=pick('A teaching model. It does not predict a real plant.|Model pendidikan. Ia bukan ramalan loji sebenar.');
   say.setAttribute('role','status');foot.replaceChildren(say,row,note);

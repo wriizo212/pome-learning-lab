@@ -176,7 +176,7 @@ function* labModelParts(scene,light=null){
   print(c,'01',28,89,66,'#0d393e');print(c,'WATER QUALITY LAB',158,91,76)
  }));
  yield 53;
- panel(shell,-2.54,1.14,-.106,1.15,.69,texture(512,304,c=>{
+ panel(shell,2.62,1.14,-.106,1.15,.69,texture(512,304,c=>{
   c.fillStyle='#f4f6e6';c.fillRect(0,0,512,304);print(c,'POME  /  LAB',30,64,44,'#105854');
   print(c,'Sample reception',30,149,47,'#17343d');print(c,'PPE required',30,226,41,'#375b59');
   c.fillStyle='#eeaf32';c.fillRect(0,278,512,26)

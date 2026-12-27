@@ -14,7 +14,7 @@
  Conversions are illustrative and state their assumption.
 */
 import {proofCard,tried} from './proof-card.mjs?v=lab96';
-import {liveLab} from './live-lab.mjs?v=lab96';
+import {liveLab} from './live-lab.mjs?v=lab97';
 const $=id=>document.getElementById(id);
 const panel=document.querySelector('.panel.controls');
 if(panel&&$('scenario')&&typeof values==='function')build();
@@ -49,6 +49,7 @@ function build(){
 
  /* ---- 4. pathway trade-offs ---- */
  document.querySelectorAll('.controls [data-option]').forEach(b=>{const t=document.createElement('span');t.className='sc-trade';t.textContent=PATH[+b.dataset.option].join(' · ');b.append(t)});
+ const say=document.createElement('p');say.className='sc-say';
 
  /* ---- 7. second section heading ---- */
  const h2=document.createElement('h4');h2.className='sc-step';h2.innerHTML='<span>2</span> Change one thing at a time';
@@ -87,8 +88,9 @@ function build(){
  coach.innerHTML='<p class="sc-task"></p><p class="sc-warn" hidden></p><div class="sc-btns"><button type="button" class="sc-save">💾 Save run <b>1</b> / 3</button><button type="button" class="sc-reset">↺ Reset</button></div>';
  out.append(coach);
  const dock=liveLab({change:parts[1],live,inputs:Object.fromEntries(Object.entries(rows).map(([k,r])=>[k,r.input]))});
+ dock.prepend(say);
  // The plain page's cards, note and buttons: the cards fold, the note stays, the buttons are used by the ones above.
- const all=document.createElement('details');all.className='sc-all';all.innerHTML='<summary>See all four numbers</summary>';all.append(right.querySelector('.metrics'));
+ const all=document.createElement('details');all.className='sc-all';all.innerHTML='<summary>See all four numbers</summary>';all.append(right.querySelector('.metrics'));all.hidden=true;
  coach.append($('saved'));out.append(right.querySelector('.notice'),all);$('save').closest('.actions').classList.add('sc-gone');grid.classList.add('sc-ready');
  const TASKS=[
   ['Run 1','Keep everything as it is and save. This is your starting point.'],
@@ -115,6 +117,7 @@ function build(){
    if(dis)r.off.innerHTML=`🔒 <span>${OFF[id][1]}</span>`;r.off.title=dis?OFF[id][0]:'';
   }
   // Instant results (same model as the result cards below).
+  say.textContent=PATH[+(document.querySelector('[data-option].active')?.dataset.option??1)].join(' · ');all.hidden=saved<1;
   const kwh=v.gas*3.5;
   live.innerHTML=`<div><span>🧪 Water leaving</span><b>${fmt(v.residual)}</b><small>mg/L COD</small></div>`+
    `<div><span>🔥 Methane caught</span><b>${fmt(v.gas)}</b><small>m³/day${v.gas?` · ≈ ${fmt(kwh)} kWh*`:''}</small></div>`+

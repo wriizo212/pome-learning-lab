@@ -1,7 +1,7 @@
 import {stopped} from './keep.mjs?v=lab92';
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab92';
-import {labModelInSteps} from './lab-model.mjs?v=lab78';
+import {labModelInSteps} from './lab-model.mjs?v=lab97';
 import {shiftWeather} from './shift-weather.mjs?v=lab82';
 import {fieldShift} from './field-shift.mjs?v=lab92';
 import {createAdventure} from './adventure.mjs?v=lab96';
@@ -15,7 +15,7 @@ import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
 import {loadNature} from './nature.mjs?v=lab96';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
-import {signs} from './signs.mjs?v=lab81';
+import {signs} from './signs.mjs?v=lab97';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
 import {crownLOD} from './pond-grove.mjs?v=lab96';
 import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab96';
