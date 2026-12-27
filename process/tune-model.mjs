@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {soft,palette,chassis,sheet,fit,ease} from './bench-kit.mjs?v=lab55';
 import {tolerance,scale,detent} from './tune-state.mjs?v=lab55';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 
 // Station 11. A free-standing optical trainer: a dial, one trim knob and a port.
 export const base=.598,knobAt=[.036,.077,.136],pivot=[-.21,.196,-.012],reach=.13,port=[.036,.146,-.03],parks=[[.15,.003,-.005],[.25,.003,-.005]],capHeight=.106;

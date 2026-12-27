@@ -8,7 +8,7 @@
  The same scene object is used for every batch: its light list is part of each shader's key.
 */
 import * as T from './three.module.min.js';
-import {turn,myTurn} from './build-steps.mjs?v=lab72';
+import {turn,myTurn} from './build-steps.mjs?v=lab101';
 const HOLD=9;
 // The canvas may not be on the page yet (Mill Arcade adds it when it is ready).
 const gone=renderer=>renderer.getContext().isContextLost();

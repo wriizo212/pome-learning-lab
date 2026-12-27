@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {canvas,texture,concrete,normalFromImage,mergeStatic,blobShadow} from './life.mjs?v=lab96';
 import {aged} from './surface.mjs?v=lab70';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 /*
  Shared parts for the Mill Arcade game worlds: finishes, rounded boxes, labels, a camera that
  fits its subject, and one small model of every treatment unit. The builder's table and the

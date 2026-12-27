@@ -1,4 +1,4 @@
-import {pick,malay} from './words.mjs?v=lab55';
+import {pick,malay} from './words.mjs?v=lab101';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 /*
  Getting ready for the presentation: a check of this computer, a plan for when something goes
@@ -41,7 +41,7 @@ const slow=n=>/swiftshader|llvmpipe|basic render|software/i.test(n);
 // Each row: [state, name, result, what to do]. State is ok, warn or info.
 export async function check(){
  const rows=[],add=(...r)=>rows.push(r);
- try{const {savedNow}=await import('./offline.mjs?v=lab76'),s=await savedNow(),full=s.app.have>=s.app.all,ruled=!!navigator.serviceWorker?.controller;
+ try{const {savedNow}=await import('./offline.mjs?v=lab101'),s=await savedNow(),full=s.app.have>=s.app.all,ruled=!!navigator.serviceWorker?.controller;
   add(full&&ruled?'ok':'warn','Works without internet|Berfungsi tanpa internet',`${Math.min(s.app.have,s.app.all)} / ${s.app.all}`,full&&ruled?'Pages, 3D models and the lab are saved here.|Halaman, model 3D dan makmal disimpan di sini.':full?'Saved. Reload the page once so the saved copy is used.|Sudah disimpan. Muat semula laman sekali supaya salinan itu digunakan.':'Still saving. Keep this page open with the internet on, then check again.|Masih menyimpan. Biarkan laman ini terbuka dengan internet, kemudian semak semula.');
   add(s.voices.have>=s.voices.all?'ok':'info','Voices without internet|Suara tanpa internet',`${s.voices.have} / ${s.voices.all}`,s.voices.have>=s.voices.all?'':'Optional. Without them, the captions still show every line. Save them from the offline list.|Pilihan. Tanpa suara, sari kata masih dipaparkan. Simpan melalui senarai luar talian.')
  }catch{add('warn','Works without internet|Berfungsi tanpa internet','','This browser cannot save the site. Use Chrome or Edge with a normal window.|Pelayar ini tidak dapat menyimpan laman. Gunakan Chrome atau Edge dalam tetingkap biasa.')}

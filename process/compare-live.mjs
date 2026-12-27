@@ -1,5 +1,5 @@
-import {pick} from './words.mjs?v=lab55';
-import {flowMap} from './flow-map.mjs?v=lab98';
+import {pick} from './words.mjs?v=lab101';
+import {flowMap} from './flow-map.mjs?v=lab101';
 import {MILLS,WAYS,MEASURES,RUN_MEASURES,START,outcome,changes,wayOf} from './compare-model.mjs?v=lab98';
 /*
  Compare: a picture of each plant from its own 3D model, the way of the waste through each pathway,

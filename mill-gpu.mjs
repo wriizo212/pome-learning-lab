@@ -1,8 +1,8 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab74';
 import {stopped} from './process/keep.mjs?v=lab100';
-import {populateInSteps} from './process/crew.mjs?v=lab96';
+import {populateInSteps} from './process/crew.mjs?v=lab101';
 import {explore} from './process/explore.mjs?v=lab99';
-import {tidyTools} from './process/toolbar.mjs?v=lab93';
+import {tidyTools} from './process/toolbar.mjs?v=lab101';
 import {graphicsAwake,trustShaders,shaderReport} from './process/swift-start.mjs?v=lab94';
 import {arcadeProcess} from './process/arcade-flows.mjs?v=lab83';
 import {legend} from './process/molecules.mjs?v=lab83';
@@ -14,18 +14,18 @@ import {loadPeople,peopleKit} from './process/people.mjs?v=lab70';
 import {crownLOD} from './process/pond-grove.mjs?v=lab96';
 import {inTime} from './process/asset.mjs?v=lab70';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
-import {arcadePlay} from './process/play.mjs?v=lab100';
+import {arcadePlay} from './process/play.mjs?v=lab101';
 import {river,wakes} from './process/river.mjs?v=lab83';
 import {signs} from './process/signs.mjs?v=lab97';
 import {aged,weather} from './process/surface.mjs?v=lab70';
 import {addWaves} from './process/molecules.mjs?v=lab83';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab82';
-import {frameBudget} from './process/frame-budget.mjs?v=lab74';
-import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab74';
-import {builder} from './process/build-steps.mjs?v=lab72';
+import {frameBudget} from './process/frame-budget.mjs?v=lab101';
+import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab101';
+import {builder} from './process/build-steps.mjs?v=lab101';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
-import {gameView} from './process/game-view.mjs?v=lab96';
+import {gameView} from './process/game-view.mjs?v=lab101';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {

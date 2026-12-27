@@ -1,7 +1,7 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {PEOPLE,TALK,mixed} from './meeting-data.mjs?v=lab95';
 import {START,outcome,wayOf} from './compare-model.mjs?v=lab98';
-import {keep} from './proof-card.mjs?v=lab100';
+import {keep} from './proof-card.mjs?v=lab101';
 /*
  "Your decision" as a meeting at the mill. The learner makes a proposal, then three people ask one
  question each. A reply that is true but answers something else is sent back with the reason.

@@ -1,4 +1,4 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {papers,kinds,figures,licences,licenceState,ai,aiNot,aiGroup} from './sources.mjs?v=lab90';
 /* Two parts of the teacher's guide: where the numbers come from, and the licences with the use of AI. */
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),p=t=>esc(pick(t));

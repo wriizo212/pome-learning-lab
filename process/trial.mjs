@@ -3,10 +3,10 @@
  short form. The teacher's part has the guide, the observer sheet, the printed pages and the
  summary. Rules, files and sums are in trial-state.mjs. Nothing leaves this device.
 */
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
 import {learner,store,OWN} from './learner.mjs?v=lab100';
-import {learnerReport} from './report.mjs?v=lab98';
+import {learnerReport} from './report.mjs?v=lab101';
 import * as T from './trial-state.mjs?v=lab62';
 import {printed} from './trial-print.mjs?v=lab95';
 const main=document.getElementById('trial'),foot=document.querySelector('footer').appendChild(document.createElement('span'));

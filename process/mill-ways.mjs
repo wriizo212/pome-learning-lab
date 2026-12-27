@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {WAYS,BACK} from './mill-paths.mjs?v=lab91';
 /*
  One mill, three pathways. At the POME tank the learner opens one of three valves, sees what comes

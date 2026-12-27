@@ -19,7 +19,7 @@
  frame out: it is checking whether the browser itself holds the page at 30 (see pace.mjs). While
  it does, a frame may take twice as long before anything is made lighter.
 */
-import {paceProbe,paceLimited} from './pace.mjs?v=lab74';
+import {paceProbe,paceLimited} from './pace.mjs?v=lab101';
 export const FULL_HD=1920*1080;
 export function frameBudget(renderer,report,{cap=FULL_HD,onStruggle,onRecover}={}){
  const WARMUP=3500,BUSY=13.5,SLOW_FPS=55,FAST_FPS=58;

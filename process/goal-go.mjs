@@ -20,6 +20,7 @@ const PLACES={
  lab,trust:lab,treated:lab,viva:lab,shift:press(1,'.shift-launch'),adventure:press(1,'.voy-launch'),
  millshift:async()=>{const m=await window.pomeMill?.(q('.mill-entry button'));m?.shift.start();return !!m},
  bunch:async()=>{const m=await window.pomeMill?.(q('.mill-entry button'));m?.trip.start();return !!m},
+ days:async()=>!!await window.pomeRiver?.(document.activeElement),
  live:async()=>{const v=await view(way()||1);q('.live-dock .ld-go')?.click();return !!v},
  runs:async()=>{window.tab?.('studio');put(q('.sc-out'));return true},
  conclude:async()=>{window.tab?.('studio');put(q('.mg-end:not([hidden])')||q('.sc-out'));return true},

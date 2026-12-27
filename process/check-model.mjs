@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {soft,palette,chassis,sheet,fit,barcode,ease} from './bench-kit.mjs?v=lab55';
 import {items} from './check-state.mjs?v=lab55';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 
 // Station 12. Four records on a raised bench, with a sloped note pad in front.
 export const base=.598;

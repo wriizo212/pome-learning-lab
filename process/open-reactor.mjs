@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {panelCover} from './guide-kit.mjs?v=lab58';
 /*
  "Open the reactor": the UASB model comes apart layer by layer, then the learner puts it back by

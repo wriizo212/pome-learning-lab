@@ -1,4 +1,4 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {learner,store,tab,demo,SLOTS} from './learner.mjs?v=lab100';
 import {tasks,skills,progress,skillCSV} from './skills.mjs?v=lab75';
 

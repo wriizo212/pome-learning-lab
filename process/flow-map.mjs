@@ -1,4 +1,4 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {WAYS as SAY,BACK} from './mill-paths.mjs?v=lab91';
 import {WAYS,START,outcome} from './compare-model.mjs?v=lab98';
 /*

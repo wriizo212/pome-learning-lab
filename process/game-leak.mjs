@@ -1,4 +1,4 @@
-import {T,V,finishes,maker,rbox,rig,lights,label,onScreen,clamp,calm,shade,canvas,texture} from './game-kit.mjs?v=lab96';
+import {T,V,finishes,maker,rbox,rig,lights,label,onScreen,clamp,calm,shade,canvas,texture} from './game-kit.mjs?v=lab101';
 import {sky,rippleNormal} from './life.mjs?v=lab96';
 import {puffs,hash,mod} from './mill-parts.mjs?v=lab96';
 /*

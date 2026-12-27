@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 /*
  Morning, midday and dusk. Only the light changes: the sun's place and colour, the sky, the haze
  and the lamps. Midday is the light the scene was built with and stays exactly as it was.

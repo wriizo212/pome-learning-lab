@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 /*
  The mill as seen from a treatment pathway: a button that stands at the mill's door in the picture,
  and the short flight from the mill to the usual view when a learner arrives with the POME.

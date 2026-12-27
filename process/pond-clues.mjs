@@ -1,5 +1,5 @@
-import {keep} from './proof-card.mjs?v=lab100';
-import {pick} from './words.mjs?v=lab55';
+import {keep} from './proof-card.mjs?v=lab101';
+import {pick} from './words.mjs?v=lab101';
 
 /*
  "Water clues": spot what the water looks like, then choose the test that can confirm it.

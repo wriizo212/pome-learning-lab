@@ -1,4 +1,4 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 /*
  Three loudness settings shared by every scene on this device: people talking, the plant
  around you, and the sound of what you do. Stored locally, no personal data.

@@ -1,5 +1,5 @@
-import {pick} from './words.mjs?v=lab55';
-import {paceTip} from './pace.mjs?v=lab74';
+import {pick} from './words.mjs?v=lab101';
+import {paceTip} from './pace.mjs?v=lab101';
 /* The learning tools of a 3D view stand together at the start of its toolbar. */
 export function learnTools(bar,buttons){
  const box=document.createElement('div'),name=document.createElement('b');box.className='tool-group';box.dataset.noi18n='';box.setAttribute('role','group');

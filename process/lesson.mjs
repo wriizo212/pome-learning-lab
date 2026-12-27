@@ -8,15 +8,15 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab98';
-import {classPanels} from './class-panel.mjs?v=lab100';
-import {sourcePanels} from './sources-panel.mjs?v=lab90';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab101';
+import {classPanels} from './class-panel.mjs?v=lab101';
+import {sourcePanels} from './sources-panel.mjs?v=lab101';
 import {sheet,printPage} from './print.mjs?v=lab76';
-import {read as proofs} from './proof.mjs?v=lab98';
-import {pick} from './words.mjs?v=lab55';
+import {read as proofs} from './proof.mjs?v=lab101';
+import {pick} from './words.mjs?v=lab101';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {chooseDemo} from './demo.mjs?v=lab100';
+import {chooseDemo} from './demo.mjs?v=lab101';
 import {learner,store,tab as brief,demo} from './learner.mjs?v=lab100';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
@@ -49,8 +49,8 @@ let tick=0;
 function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // Everything a teacher or lecturer needs stands in one list.
 const item=(cls,name,say)=>`<button type="button" class="${cls}"><b>${name}</b><small>${say}</small></button>`;
-const teach=()=>`<details class="teach"><summary>${tx('More ways','Cara lain')}</summary><div class="teach-list">${item('lesson-start',tx('40-minute lesson','Pelajaran 40 minit'),tx('Five steps with a timer','Lima langkah dengan pemasa'))}${item('easy-start',tx('Easy path','Laluan mudah'),tx('One short step at a time','Satu langkah pendek pada satu masa'))}${item('brief-start',tx('What is POME?','Apa itu POME?'),tx('Four short cards with pictures','Empat kad pendek bergambar'))}${item('mill-start',tx('Enter the mill','Masuk kilang'),tx('Where the dirty water begins','Tempat air kotor bermula'))}<div class="teach-sub">${tx('For teachers','Untuk guru')}</div>${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid'],['print','Print the mill process','Cetak proses kilang','One page, with the three pathways','Satu halaman, dengan tiga laluan'],['blank','Print the worksheet','Cetak lembaran kerja','The same page with blanks','Halaman yang sama dengan tempat kosong']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
-const teachDo={guide(){tab('learn');document.getElementById('guideTabTeacher')?.click();scrollTo('#guideTeacher')},demo:from=>chooseDemo(from),check(from){chooseDemo(from);const go=document.querySelector('.demo-dialog [data-demo=check]');go?.scrollIntoView({block:'nearest'});go?.click()},offline:()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline()),trial(){location.href='./trial.html'},print:()=>window.pomeSheet?.(false),blank:()=>window.pomeSheet?.(true)};
+const teach=()=>`<details class="teach"><summary>${tx('More ways','Cara lain')}</summary><div class="teach-list">${item('lesson-start',tx('40-minute lesson','Pelajaran 40 minit'),tx('Five steps with a timer','Lima langkah dengan pemasa'))}${item('easy-start',tx('Easy path','Laluan mudah'),tx('One short step at a time','Satu langkah pendek pada satu masa'))}${item('brief-start',tx('What is POME?','Apa itu POME?'),tx('Four short cards with pictures','Empat kad pendek bergambar'))}${item('mill-start',tx('Enter the mill','Masuk kilang'),tx('Where the dirty water begins','Tempat air kotor bermula'))}${item('river-start',tx('The river over 14 days','Sungai selama 14 hari'),tx('Watch oxygen and fish day by day','Lihat oksigen dan ikan hari demi hari'))}<div class="teach-sub">${tx('For teachers','Untuk guru')}</div>${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid'],['print','Print the mill process','Cetak proses kilang','One page, with the three pathways','Satu halaman, dengan tiga laluan'],['blank','Print the worksheet','Cetak lembaran kerja','The same page with blanks','Halaman yang sama dengan tempat kosong']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
+const teachDo={guide(){tab('learn');document.getElementById('guideTabTeacher')?.click();scrollTo('#guideTeacher')},demo:from=>chooseDemo(from),check(from){chooseDemo(from);const go=document.querySelector('.demo-dialog [data-demo=check]');go?.scrollIntoView({block:'nearest'});go?.click()},offline:()=>import('./offline.mjs?v=lab101').then(m=>m.openOffline()),trial(){location.href='./trial.html'},print:()=>window.pomeSheet?.(false),blank:()=>window.pomeSheet?.(true)};
 const shut=()=>{const d=bar.querySelector('.teach[open]');if(d)d.open=false};
 document.addEventListener('click',e=>{if(!e.target.closest?.('.teach'))shut()});
 bar.addEventListener('keydown',e=>{const d=bar.querySelector('.teach[open]');if(e.key==='Escape'&&d){d.open=false;d.querySelector('summary').focus()}});
@@ -68,6 +68,7 @@ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.classList.contains('easy-start')){shut();window.pomeEasy?.();return}
  if(b.classList.contains('brief-start')){shut();tab('studio');openBrief();return}
  if(b.classList.contains('mill-start')){const from=bar.querySelector('.teach summary');shut();window.pomeMill?.(from);return}
+ if(b.classList.contains('river-start')){const from=bar.querySelector('.teach summary');shut();window.pomeRiver?.(from);return}
  if(b.dataset.teach){const from=bar.querySelector('.teach summary');shut();teachDo[b.dataset.teach](from);return}
  if(b.classList.contains('lesson-rec')){showRecord();return}
  if(b.dataset.step){goStep(+b.dataset.step);return}
@@ -142,7 +143,7 @@ addEventListener('beforeprint',()=>{if(!rec.open)return;
 /* ---------- how the lesson fits together, for the teacher ---------- */
 const goTo=(id,sel)=>{tab(id);scrollTo(sel)};
 const {fit,results,refresh}=classPanels({
- actions:{lab:()=>goTo('studio','.stage'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab76').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
+ actions:{lab:()=>goTo('studio','.stage'),easy:()=>window.pomeEasy?.(),offline:()=>import('./offline.mjs?v=lab101').then(m=>m.openOffline()),demo:b=>chooseDemo(b)},
  print:printPage
 });
 // The demonstration script is the same data as the lecturer demo, so the two never differ.

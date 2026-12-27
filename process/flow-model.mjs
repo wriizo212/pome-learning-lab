@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {soft,palette,chassis,sheet,fit,ease} from './bench-kit.mjs?v=lab55';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 
 // Station 13. Two reading gauges either side of a small practice basin. The gauge
 // height shows the COD reading, so its scale is printed beside the tube.

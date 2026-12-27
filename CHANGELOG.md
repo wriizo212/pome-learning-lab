@@ -2,6 +2,16 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab101, 28 December
+
+- New: the river over 14 days. A river cut open in 3D, with fish under the water, and a time line to move.
+- Untreated POME enters for three days; then the learner chooses a treatment and sees oxygen, fish and the colour of the water change, and compares it with a second treatment.
+- Three predictions, each made before the days pass. The result counts toward the goal "Harm to the river".
+- What leaves each treatment is the simulator’s own figure. How many days the river needs is invented for the lesson, and the page says so.
+- It is in the list of the first goal and under "More ways", or at index.html#river.
+- While the river or the mill is open, the plant behind it stops building, so the picture in front stays smooth. It goes on after closing.
+- Text stays in the learner’s language even when the language file loads late.
+
 ## lab100, 28 December
 
 - Every game in the Mill Arcade has a picture of its own 3D place on its card.

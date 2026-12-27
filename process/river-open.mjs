@@ -1,0 +1,36 @@
+import {pick} from './words.mjs?v=lab101';
+import {progressCard} from './progress.mjs?v=lab101';
+import {near} from './near.mjs?v=lab101';
+/*
+ The way to "The river over 14 days". The 3D river is loaded only when it is opened. While it is
+ open the 3D pictures in the page rest (window.pomeAway), as they do for the mill.
+*/
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=pick(text);return e};
+const press=(cls,text,act)=>{const b=el('button',cls,text);b.type='button';b.onclick=act;return b};
+let dlg=null,view=null,time=null,loading=null,from=null;
+const progress=progressCard();
+const away=on=>{window.pomeAway=on;dispatchEvent(new CustomEvent('pome-away',{detail:on}))};
+const sheet=()=>document.querySelector('link[data-river]')||(()=>{const l=document.createElement('link');l.rel='stylesheet';l.dataset.river='';l.href=new URL('./river-time.css?v=lab101',import.meta.url).href;document.head.append(l);return l})();
+function shell(){
+ sheet();dlg=el('dialog','mill-dialog river-dialog');dlg.dataset.noi18n='';view=el('div','mill-world river-world');
+ view.innerHTML='<div class="reactor-frame"><canvas tabindex="0"></canvas></div><header class="mill-bar"><h2></h2></header><section class="mill-card"></section><div class="rt-time" role="group"></div>';
+ const shut=press('mill-close','',()=>dlg.close());view.querySelector('.mill-bar').append(shut);view.querySelector('.reactor-frame').append(progress.card);
+ const words=()=>{const name=pick('The river over 14 days|Sungai selama 14 hari');dlg.setAttribute('aria-label',name);view.querySelector('h2').textContent=name;view.querySelector('canvas').setAttribute('aria-label',pick('A river cut open, in 3D, with fish under the water. Drag to turn, scroll to zoom.|Keratan sungai dalam 3D, dengan ikan di bawah air. Seret untuk memusing, skrol untuk zum.'));shut.textContent=pick('Close|Tutup')};
+ words();addEventListener('pome-lang',words);dlg.append(view);document.body.append(dlg);dlg.addEventListener('keydown',e=>e.stopPropagation());
+ dlg.addEventListener('close',()=>{time?.hide();document.documentElement.classList.remove('in-mill');away(false);if(location.hash==='#river')history.replaceState(null,'',location.pathname+location.search);from?.focus?.({preventScroll:true})})
+}
+function failed(why){
+ progress.stop();loading=null;const box=el('div','mill-stop'),p=el('p','',why==='lost'?'The 3D view stopped because the device took back its graphics memory.|Paparan 3D berhenti kerana peranti mengambil semula memori grafik.':'The river could not be loaded. Check the internet connection.|Sungai tidak dapat dimuatkan. Semak sambungan internet.');box.setAttribute('role','alert');
+ box.append(p,press('primary','Open the river again|Buka sungai semula',()=>{dlg.close();dlg.remove();dlg=time=null;open(from)}));view.classList.add('stopped');view.append(box)
+}
+export async function open(button){
+ from=button||null;near('river');if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
+ if(!time){
+  view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('river');
+  try{loading??=import('./river-time.mjs?v=lab101').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
+  progress.stop();view.removeAttribute('aria-busy')
+ }
+ if(dlg.open)time.show();return time
+}
+window.pomeRiver=open;
+{const byLink=()=>{if(location.hash==='#river')open(null)};byLink();addEventListener('hashchange',byLink)}

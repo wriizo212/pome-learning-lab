@@ -1,5 +1,5 @@
-import {createSound} from './sound.mjs?v=lab96';
-import {pick} from './words.mjs?v=lab55';
+import {createSound} from './sound.mjs?v=lab101';
+import {pick} from './words.mjs?v=lab101';
 import {pressure,lorry} from './mill-model.mjs?v=lab99';
 /*
  What the mill sounds like, station by station, and a voice that reads the card.

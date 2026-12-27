@@ -25,6 +25,7 @@ const game=(id,goal,name,q,a,why)=>({id,goal,name,place:'arcade',check:{q,a,why}
    ask: what the check asks, for the teacher. The first answer of a check is the right one. */
 export const activities=[
  {id:'clues',goal:'harm',place:'ponds',name:'Water clues|Petunjuk air',ask:'Five clues: where is it, and which test can confirm it?|Lima petunjuk: di manakah ia, dan ujian manakah dapat mengesahkannya?'},
+ {id:'days',goal:'harm',place:'river',name:'The river over 14 days|Sungai selama 14 hari',ask:'Three predictions: what goes first, what comes back last, and why one river recovers better.|Tiga ramalan: apa yang hilang dahulu, apa yang pulih paling akhir, dan mengapa satu sungai pulih lebih baik.'},
  {id:'lab',goal:'harm',place:'lab',name:'Stations 08 to 10|Stesen 08 hingga 10',tasks:['08','09','10'],ask:'Read three tests with the right unit.|Baca tiga ujian dengan unit yang betul.'},
  {id:'trust',goal:'harm',place:'lab',name:'Stations 07, 11 and 12|Stesen 07, 11 dan 12',tasks:['07','11','12'],ask:'Can this sample, instrument and record be trusted?|Bolehkah sampel, alat dan rekod ini dipercayai?'},
  {id:'incident',goal:'harm',place:'incident',name:'Investigate an incident|Siasat kejadian',tasks:['ponds-brown-outlet','uasb-less-gas','recovery-salty-water'].flatMap(c=>[c+':unit',c+':evidence',c+':sure']),ask:'Three cases: unit, evidence and how sure you are.|Tiga kes: unit, bukti dan tahap keyakinan.'},
@@ -77,7 +78,7 @@ export const activities=[
  {id:'meeting',goal:'choose',place:'decide',name:'Meeting at the mill|Mesyuarat di kilang',ask:'Three people ask about your choice. The score is the questions answered at the first try.|Tiga orang bertanya tentang pilihan anda. Skor ialah soalan yang dijawab pada cubaan pertama.'},
  {id:'decision',goal:'choose',place:'decide',name:'Your decision for the mill manager|Keputusan anda untuk pengurus kilang',read:true,ask:'A choice, two reasons, one problem, one condition. The teacher reads the reasons.|Satu pilihan, dua sebab, satu masalah, satu syarat. Guru membaca sebabnya.'}
 ];
-export const places={mill:'Palm oil mill|Kilang sawit',ponds:'3D ponds|Kolam 3D',plant:'3D plant|Loji 3D',whole:'3D plant, Integrated recovery|Loji 3D, Pemulihan bersepadu',lab:'Lab|Makmal',incident:'Any 3D model|Mana-mana model 3D',design:'Design your scenario|Reka senario',arcade:'Mill Arcade|Mill Arcade',decide:'Your decision|Keputusan anda'};
+export const places={mill:'Palm oil mill|Kilang sawit',river:'3D river|Sungai 3D',ponds:'3D ponds|Kolam 3D',plant:'3D plant|Loji 3D',whole:'3D plant, Integrated recovery|Loji 3D, Pemulihan bersepadu',lab:'Lab|Makmal',incident:'Any 3D model|Mana-mana model 3D',design:'Design your scenario|Reka senario',arcade:'Mill Arcade|Mill Arcade',decide:'Your decision|Keputusan anda'};
 export const question=a=>a.check?.q||a.ask;
 // What this learner has shown for each activity. null: not tried yet.
 export function shown(store){

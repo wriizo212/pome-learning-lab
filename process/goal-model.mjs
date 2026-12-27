@@ -10,6 +10,7 @@ export const WORD={harm:'River|Sungai',systems:'Systems|Sistem',choose:'Choice|P
 // "Done when": the end of every activity, in one short line.
 export const UNTIL={
  clues:'you answer 5 clues|anda menjawab 5 petunjuk',
+ days:'you make 3 predictions and see the river change|anda buat 3 ramalan dan lihat sungai berubah',
  lab:'you finish three readings with their units|anda siapkan tiga bacaan dengan unitnya',
  trust:'you check the ticket, the instrument and the records|anda semak tiket, alat dan rekod',
  incident:'you find 3 pieces of evidence and choose the cause|anda jumpa 3 bukti dan pilih puncanya',
@@ -44,7 +45,7 @@ export const UNTIL={
 };
 // Which activity is offered first for each goal: short and easy ones before long ones.
 export const ORDER={
- harm:['clues','courier','incident','millshift','leak','rescue','lab','trust'],
+ harm:['clues','days','courier','incident','millshift','leak','rescue','lab','trust'],
  systems:['live','bunch','sorter','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
  choose:['versus','runs','conclude','meeting','manager','evidence','decision','viva','river']
 };

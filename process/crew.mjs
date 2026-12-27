@@ -1,4 +1,4 @@
-import {whole,inParts} from './build-steps.mjs?v=lab72';
+import {whole,inParts} from './build-steps.mjs?v=lab101';
 import {fitHelmet,fitGlove,helmetPart} from './helmet.mjs?v=lab66';
 import {buildFace,safetyLens} from './face.mjs?v=lab66';
 import {createExpression} from './expression.mjs?v=lab54';

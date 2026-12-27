@@ -5,7 +5,7 @@
  drawing for a few frames, about a fifth of a second. If the page is still called only 30 times a
  second with nothing to draw, the browser is setting the pace.
 */
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 const SLOW=24,AGAIN=180000,FRAMES=7;
 let limited=false,nextLook=0;
 export const paceLimited=()=>limited;

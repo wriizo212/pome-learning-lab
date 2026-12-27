@@ -291,8 +291,8 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab100'),
-      import('./process/progress.mjs?v=lab87')
+      import('./mill-gpu.mjs?v=lab101'),
+      import('./process/progress.mjs?v=lab101')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');
       const enhanced=await assets.mount(three,el('plant'),touch).finally(()=>loading.card.remove());

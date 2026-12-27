@@ -1,4 +1,4 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 /*
  "Check your understanding", one question at a time: a picture from the 3D models, the answers, and
  the reason for the answer that was chosen, right or wrong. The first choice counts. The page's own

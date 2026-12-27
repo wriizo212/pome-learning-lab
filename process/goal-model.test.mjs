@@ -18,5 +18,5 @@ const st=standing(list({clues:r(1,5)}),goals)[0];assert.equal(st.have,0);assert.
 // More than three passed still shows three; all three goals reached means no advice.
 const all=Object.fromEntries(goals.flatMap(g=>ORDER[g.id].slice(0,4).map(id=>[id,r(1,1)])));for(const g of standing(list(all),goals)){assert.equal(g.have,NEED);assert.ok(g.done)}assert.equal(advise(list(all),goals).id,FINALE);assert.equal(advise(list({...all,[FINALE]:r(7,7)}),goals),null);
 // Only failed ones left: try again.
-const h=Object.fromEntries(ORDER.harm.map(id=>[id,r(0,3)]));h.clues=r(5,5);h.courier=r(1,1);for(const g of ['systems','choose'])for(const id of ORDER[g].slice(0,3))h[id]=r(1,1);assert.equal(advise(list(h),goals).id,'incident');
+const h=Object.fromEntries(ORDER.harm.map(id=>[id,r(0,3)]));h.clues=r(5,5);h.courier=r(1,1);for(const g of ['systems','choose'])for(const id of ORDER[g].slice(0,3))h[id]=r(1,1);assert.equal(advise(list(h),goals).id,ORDER.harm.find(id=>!['clues','courier'].includes(id)));
 console.log('goal-model.test.mjs ok');

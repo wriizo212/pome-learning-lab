@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {linkInParts,uploadMaps} from './rehearse.mjs?v=lab74';
+import {linkInParts,uploadMaps} from './rehearse.mjs?v=lab101';
 /*
  Shows a 3D view while it is still being built. The first parts appear as soon as the
  graphics card knows them; more join when they are ready, so a part is never drawn half made
@@ -35,7 +35,7 @@ export function earlyLook({renderer,scene,camera,view,canvas,active,flat,at,far,
  // Three.js draws shadows before it registers the lights. Without this the first shadow
  // shaders are keyed to an unlit scene and get built twice.
  function meetLights(){const all=shown.children;shown.children=all.filter(o=>o.isLight);renderer.shadowMap.needsUpdate=false;try{renderer.render(shown,camera)}finally{shown.children=all}}
- function loop(now){if(!view.isConnected)ended=true;if(ended)return;requestAnimationFrame(loop);place();if(now-last>=GAP&&(fresh||w!==canvas.clientWidth||h!==canvas.clientHeight)){last=now;draw()}}
+ function loop(now){if(!view.isConnected)ended=true;if(ended)return;requestAnimationFrame(loop);if(window.pomeAway)return;place();if(now-last>=GAP&&(fresh||w!==canvas.clientWidth||h!==canvas.clientHeight)){last=now;draw()}}
  // Links and uploads what is new in the scene, then lets it appear.
  function add(skip=()=>false){
   // What is there at this moment, not when its turn comes. A group that is still being filled

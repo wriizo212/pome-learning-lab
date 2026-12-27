@@ -1,5 +1,5 @@
-import {stationPanel} from './station.mjs?v=lab99';
-import {base,at,size,handle} from './check-model.mjs?v=lab55';
+import {stationPanel} from './station.mjs?v=lab101';
+import {base,at,size,handle} from './check-model.mjs?v=lab101';
 import {count,checkCase,items,verdict,point,reasonOptions,scanTime,stampPose} from './check-state.mjs?v=lab55';
 import {shuffleBag} from './bag.mjs?v=lab55';
 

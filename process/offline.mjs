@@ -3,7 +3,7 @@
  download of the voices and the hand camera. Saving voices never plays them, and the
  mute setting is not touched. Text is 'English|Bahasa Melayu'.
 */
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 const MB=b=>(b/1e6).toFixed(b<1e7?1:0)+' MB';
 const ROWS={
  app:['Pages, 3D models, laboratory and games|Halaman, model 3D, makmal dan permainan','Saved on the first visit.|Disimpan pada lawatan pertama.'],

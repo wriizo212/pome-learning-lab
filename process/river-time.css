@@ -1,0 +1,39 @@
+/* The river over 14 days. The frame is the mill's; here only what is new. */
+.river-world>.reactor-frame{grid-area:2/2}.river-world[aria-busy]>.reactor-frame{background:url(../story-river.webp) center/cover}.river-world[aria-busy]>.rt-time,.river-world.stopped>.rt-time{visibility:hidden}
+.river-world .mill-bar{justify-content:space-between}
+.rt-name{position:absolute;left:0;top:0;z-index:2;padding:4px 10px;border-radius:8px;background:#0b2622e0;color:#fff;font:600 14px/1.3 system-ui,sans-serif;white-space:nowrap;pointer-events:none;will-change:transform;visibility:hidden}
+/* ---- the time line under the picture ---- */
+.rt-time{grid-area:2/2;place-self:end stretch;position:relative;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin:14px;padding:10px 16px;border-radius:14px;background:#0b2622ee}
+.river-world .rt-play{min-width:116px}.river-world .rt-play:disabled{opacity:1;background:#1a332d;border-color:#2b463e;color:#8fa79c;cursor:default}
+.rt-day{min-width:62px;font:700 19px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-align:right}
+.rt-track{position:relative;padding:4px 0 20px}
+.rt-range{position:relative;z-index:1;appearance:none;-webkit-appearance:none;display:block;width:100%;height:28px;margin:0;background:none;cursor:pointer}
+.rt-range::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#d9f58a calc(var(--at,0)*100%),#4f7a6c 0 calc(var(--open,0)*100%),#1d3a33 0)}
+.rt-range::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#d9f58a calc(var(--at,0)*100%),#4f7a6c 0 calc(var(--open,0)*100%),#1d3a33 0)}
+.rt-range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;border:3px solid #15342a;background:#fff;box-shadow:0 0 0 2px #d9f58a}.rt-range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:3px solid #15342a;background:#fff;box-shadow:0 0 0 2px #d9f58a}
+.rt-range:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:8px}.rt-range:disabled{cursor:default}.rt-range:disabled::-webkit-slider-thumb{background:#8fa79c;box-shadow:none}
+.rt-marks span{position:absolute;bottom:0;left:calc(13px + (100% - 26px)*var(--d));transform:translateX(-50%);font:600 13px/1.2 system-ui,sans-serif;color:#cfe3d6;white-space:nowrap}.rt-marks span:first-child{transform:none;left:0}.rt-marks span:last-child{transform:none;left:auto;right:4px}
+.rt-marks .rt-mark-start{color:#d9f58a}.rt-marks .rt-mark-start::before{content:'';position:absolute;left:50%;bottom:19px;width:3px;height:14px;margin-left:-1.5px;border-radius:2px;background:#d9f58a;pointer-events:none}
+/* ---- what is measured now ---- */
+.rt-now{grid-area:2/2;place-self:start stretch;position:relative;z-index:2;display:grid;grid-template-columns:1.15fr 1.15fr .8fr;gap:22px;align-items:start;margin:14px;padding:11px 16px;border-radius:14px;background:#0b2622ee;pointer-events:none}
+.rt-oxy,.rt-fish{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:baseline}.rt-label{font-size:14px;color:#c3dacd}.rt-now b{font-size:18px;font-variant-numeric:tabular-nums;color:#fff}
+.rt-bar{grid-column:1/3;height:12px;border-radius:6px;background:#1d3a33;overflow:hidden}.rt-bar i{display:block;width:100%;height:100%;transform-origin:left;background:#58c795}.rt-oxy em{grid-column:1/3;font-style:normal;font-size:14px;font-weight:600;color:#a6e6c5}
+.rt-oxy[data-level=low] .rt-bar i{background:#e8b13e}.rt-oxy[data-level=low] em{color:#ffd98a}.rt-oxy[data-level=bad] .rt-bar i{background:#f0705a}.rt-oxy[data-level=bad] em{color:#ffb6a6}
+.rt-school{align-self:center;grid-column:1/3;display:grid;grid-template-columns:repeat(12,1fr);gap:4px}.rt-one{display:block;width:100%;fill:#a9dcea;transition:fill .5s}.rt-school circle{fill:#071a17}.rt-school .gone{fill:#1f3c35}
+.rt-cod{display:flex;align-items:center;gap:10px;align-self:center;margin:0;font-size:14px;line-height:1.35;color:#dcebe0}.river-world[aria-busy]>.rt-now,.river-world.stopped>.rt-now{visibility:hidden}.rt-cod i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px #ffffff55}
+/* ---- the answers and the treatments ---- */
+.mill-world .mill-answers button.mine:disabled{border-color:#d9f58a;color:#eff4e8}
+.mill-world .rt-ways button{border-left:7px solid var(--way)}.mill-world .rt-ways button[aria-pressed=true]{border-left-color:var(--way)}
+.rt-verdict:focus,.river-world h3:focus{outline:none}
+/* ---- oxygen on each day ---- */
+.rt-chart{margin:16px 0 4px}.rt-chart figcaption{margin-bottom:4px;font-size:14px;font-weight:600;color:#fff}.rt-graph{display:block;width:100%;height:auto;border-radius:10px;background:#071a17}
+.rt-chart text{font:500 11.5px system-ui,sans-serif;fill:#c3dacd}.rt-chart .rt-in{fill:#ffb6a6}.rt-low{fill:#f0705a;opacity:.13}.rt-grid{stroke:#28473f;stroke-width:1}.rt-start{stroke:#d9f58a;stroke-width:1.5;stroke-dasharray:3 4}
+.rt-line{fill:none;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.rt-line[data-way=none]{stroke-dasharray:6 5}.rt-line.back{stroke-width:2}.rt-head{fill:#fff;stroke:#071a17;stroke-width:2}
+.rt-key{display:grid;gap:4px;margin:8px 0 0;padding:0;list-style:none}.rt-key li{padding-left:22px;position:relative;font-size:14px;line-height:1.35;color:#fff}.rt-key li::before{content:'';position:absolute;left:0;top:.55em;width:15px;height:3px;border-radius:2px;background:var(--way)}.rt-key small{display:block;font-size:13.5px;color:#c3dacd}
+.rt-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;color:#dcebe0}.rt-legend li{display:flex;align-items:center;gap:7px}.rt-legend li::before{content:'';width:9px;height:9px;border-radius:50%;background:#c17c3f}.rt-legend [data-k=oxygen]::before{background:#ff6a59;box-shadow:7px 0 0 #ff6a59;margin-right:7px}.rt-legend [data-k=bacteria]::before{width:15px;height:7px;border-radius:4px;background:#b9dc62}
+@media(max-width:720px){
+ .river-world>.reactor-frame{grid-area:2/1}.mill-world .rt-ways{grid-template-columns:1fr 1fr}
+ .rt-time{grid-area:2/1;margin:8px;padding:7px 10px;gap:10px;grid-template-columns:auto minmax(0,1fr) auto}.river-world .rt-play{min-width:0;padding:8px 11px;font-size:14px}.rt-day{min-width:54px;font-size:16px}.rt-track{padding:0 0 17px}.rt-marks span{font-size:12px}.rt-marks span:first-child{display:none}.rt-marks span:last-child{display:none}
+ .rt-name{font-size:12.5px;padding:3px 8px}.rt-now{grid-area:2/1;grid-template-columns:1fr 1fr;gap:5px 14px;margin:8px;padding:8px 11px}.rt-cod{grid-column:1/3;font-size:13px}.rt-now b{font-size:15.5px}.rt-label,.rt-oxy em{font-size:13px}.rt-bar{height:9px}.rt-school{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.rt-one{transition:none}}

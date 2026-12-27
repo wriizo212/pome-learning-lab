@@ -1,6 +1,6 @@
-import {pick} from './words.mjs?v=lab55';
-import {progressCard} from './progress.mjs?v=lab87';
-import {near} from './near.mjs?v=lab100';
+import {pick} from './words.mjs?v=lab101';
+import {progressCard} from './progress.mjs?v=lab101';
+import {near} from './near.mjs?v=lab101';
 import {wakeGraphics} from './swift-start.mjs?v=lab94';
 /*
  The way into the palm oil mill. The mill itself is loaded only when it is opened; until then this
@@ -30,7 +30,7 @@ export async function open(button,station){
  from=button||null;near('mill');if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!mill){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('mill');
-  try{loading??=import('./mill3d.mjs?v=lab100').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./mill3d.mjs?v=lab101').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
  if(dlg.open)mill.show(station?station-1:undefined);return mill

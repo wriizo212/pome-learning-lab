@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {soft,palette,sheet,fit,ease} from './bench-kit.mjs?v=lab55';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {steps,units} from './evidence.mjs?v=lab55';
 
 // The evidence book stands open on a small lectern. x is the spine.

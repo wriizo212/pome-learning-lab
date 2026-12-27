@@ -1,5 +1,6 @@
 // Text for the newer stations is written once as 'English|Bahasa Melayu'.
-export const malay=()=>globalThis.window?.pomeLang?.()==='ms';
+// Before the language file is ready the saved choice counts, and Bahasa Melayu when there is none.
+export const malay=()=>{const w=globalThis.window;if(!w)return false;if(w.pomeLang)return w.pomeLang()==='ms';try{return (localStorage.getItem('pome-lang')||'ms')==='ms'}catch{return true}};
 export const pick=(text,ms=malay())=>{const i=text.indexOf('|');return i<0?text:ms?text.slice(i+1):text.slice(0,i)};
 // What Nadia said when a step ended, by voice clip. Shown in the evidence book.
 export const comments={

@@ -1,10 +1,10 @@
 import * as T from './three.module.min.js';
-import {createSound} from './sound.mjs?v=lab96';
-import {malay,pick as inWords} from './words.mjs?v=lab55';
+import {createSound} from './sound.mjs?v=lab101';
+import {malay,pick as inWords} from './words.mjs?v=lab101';
 import {reachMarks,viewHands} from './hands-on.mjs?v=lab56';
-import {createLearning} from './learn.mjs?v=lab100';
+import {createLearning} from './learn.mjs?v=lab101';
 import {showStage,stickyTop} from './play-stage.mjs?v=lab79';
-import {levelPanel} from './sound-levels.mjs?v=lab58';
+import {levelPanel} from './sound-levels.mjs?v=lab101';
 
 /*
  Interactive play layer shared by the Mill Arcade and the main UASB simulator: walk as a

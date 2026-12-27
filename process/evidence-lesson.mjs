@@ -1,7 +1,7 @@
-import {stationPanel} from './station.mjs?v=lab99';
-import {rowPoint} from './evidence-model.mjs?v=lab55';
+import {stationPanel} from './station.mjs?v=lab101';
+import {rowPoint} from './evidence-model.mjs?v=lab101';
 import {steps,units} from './evidence.mjs?v=lab55';
-import {pick,comments} from './words.mjs?v=lab55';
+import {pick,comments} from './words.mjs?v=lab101';
 
 const base=.598,number={settle:'08',light:'09',cod:'10'};
 const names={settle:'Settled volume|Isi padu enapan',light:'Light through|Cahaya tembus',cod:'COD report|Laporan COD'};

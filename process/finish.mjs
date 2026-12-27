@@ -1,4 +1,4 @@
-import {gainOf} from './sound-levels.mjs?v=lab58';
+import {gainOf} from './sound-levels.mjs?v=lab101';
 /*
  One finish for the whole site: the same soft press sound on both pages, and a short fade when a
  section opens. The sound follows the sound button and the "action" slider; it stays quiet when a

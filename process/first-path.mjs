@@ -3,7 +3,7 @@
  first-path-state.mjs. The page underneath is the full site; it is only kept out of sight,
  so "Open all tools" shows everything at once without loading again.
 */
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {store,demo,OWN} from './learner.mjs?v=lab100';
 import {recordCase} from './records-state.mjs?v=lab49';
 import {lightCase} from './light-state.mjs?v=lab49';

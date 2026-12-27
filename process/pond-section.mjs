@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {chemistry,seeds} from './molecules.mjs?v=lab83';
 import {layers} from './pond-layers.mjs?v=pond37';
-import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
+import {readyBeside,nextFrame} from './rehearse.mjs?v=lab101';
 
 // A small separate scene reuses the WebGL renderer. The full mill is not drawn behind it.
 export function pondSection({view,renderer,canvas,play,select,visitor,waterMaps}){

@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {X,Y,Z} from './lab-plan.mjs?v=lab99';
-import {pick,malay,lines,caption} from './words.mjs?v=lab55';
+import {pick,malay,lines,caption} from './words.mjs?v=lab101';
 
 // The panel, captions, voice and body language shared by the evidence book and
 // stations 11 to 14. Each lesson supplies only its own model and questions.

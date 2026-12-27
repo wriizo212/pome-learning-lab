@@ -11,7 +11,9 @@ export const turn=()=>new Promise(go=>{if(line){turns.push(go);line.port2.postMe
 // When two views load at once, the one on screen is built first. The other waits until it is
 // chosen or asked for: building it behind a view in use would make that view stutter.
 export const order={front:null,busy:new Set(),asked:new Set()};
-export async function myTurn(kind){while(order.front&&order.front!==kind&&order.busy.has(kind)&&(order.busy.has(order.front)||!order.asked.has(kind)))await new Promise(go=>setTimeout(go,60))}
+// While the mill or the river is open over the page, the 3D pictures of the page wait as well.
+const covered=kind=>!!globalThis.window?.pomeAway&&(kind==='reactor'||kind==='ponds');
+export async function myTurn(kind){while(covered(kind)||order.front&&order.front!==kind&&order.busy.has(kind)&&(order.busy.has(order.front)||!order.asked.has(kind)))await new Promise(go=>setTimeout(go,60))}
 export function builder(kind,total){
  let done=0,since=performance.now(),from=since;const log=[];
  if(globalThis.location&&new URLSearchParams(location.search).has('debug'))(window.__build??={})[kind]=log;

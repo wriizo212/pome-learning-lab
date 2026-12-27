@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {lines,spiral} from './plant-route.mjs?v=lab56';
 import {panelCover} from './guide-kit.mjs?v=lab58';
 /*

@@ -1,10 +1,10 @@
-import {keep} from './proof-card.mjs?v=lab100';
+import {keep} from './proof-card.mjs?v=lab101';
 import * as T from './three.module.min.js';
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 import {partGlow} from './guide-kit.mjs?v=lab58';
 import {chemistry,seeds,smooth,band,lerpPath,liquidSurface,liquidVolume,liquidClock,addWaves} from './molecules.mjs?v=lab83';
 import {canvas as draw,texture,concrete,wind} from './life.mjs?v=lab96';
-import {readyBeside,nextFrame} from './rehearse.mjs?v=lab74';
+import {readyBeside,nextFrame} from './rehearse.mjs?v=lab101';
 /*
  "Compare two systems": an open pond and a UASB reactor, each on its own cut block of land, side by
  side in one picture. The learner predicts which system fits a question, then both show the answer at

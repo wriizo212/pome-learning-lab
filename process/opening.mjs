@@ -1,4 +1,4 @@
-import {pick} from './words.mjs?v=lab55';
+import {pick} from './words.mjs?v=lab101';
 /*
  The first look at a 3D view: four seconds in which the camera comes in over the site to its usual
  place. Once for each visit. Any press, key or turn of the wheel on the picture ends it, and so does
