@@ -2,6 +2,12 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab91, 27 December
+
+- "From oil palm to river": four places under the simulator, Plantation, Mill, Treatment and River. Each opens one activity that already counts, and shows when it is done.
+- Three questions about where POME comes from, before the mill and again after it. The first time nothing says what was right, so the second time shows what was learned.
+- The whole process on one printed A4 page, and the same page with blanks and a word bank for class.
+
 ## lab90, 27 December
 
 - One shift in the mill: seven jobs, each with a control of its own. Send back unripe bunches, stop the steam in time, find the speed of the drum, balance the press, place the skimmer at the oil, part shell from kernel, and keep the boiler steady.
