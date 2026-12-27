@@ -11,7 +11,7 @@ export function progressCard(){
  const [title,value,bar]=['b','span','i'].map(q=>card.querySelector(q));
  let kind='',part=0;
  const words=()=>{
-  const text=part<.6?T('Building the 3D plant','Membina loji 3D'):T('Getting the picture ready','Menyediakan gambar');
+  const text=part<.6?kind==='mill'?T('Building the 3D mill','Membina kilang 3D'):T('Building the 3D plant','Membina loji 3D'):T('Getting the picture ready','Menyediakan gambar');
   title.textContent=text;card.setAttribute('aria-label',text);card.setAttribute('aria-valuetext',text+' '+value.textContent)
  };
  const show=()=>{const n=Math.round(part*100);value.textContent=n+'%';bar.style.transform='scaleX('+part.toFixed(3)+')';card.setAttribute('aria-valuenow',n);words()};

@@ -293,7 +293,7 @@ function* populateParts(scene, materials, arcade=false){
  yield 4;
  let terrain=null;
  yield 5;
- const layout=typeof arcade==='string'?LAYOUTS[arcade]:arcade?LAYOUTS.arcade:LAYOUTS.reactor,Y0=layout.y0??.11;
+ const layout=arcade?.roles?arcade:typeof arcade==='string'?LAYOUTS[arcade]:arcade?LAYOUTS.arcade:LAYOUTS.reactor,Y0=layout.y0??.11;
  yield 6;
  const mat=(color,roughness=.78,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
  yield 7;
@@ -1047,7 +1047,7 @@ function* populateParts(scene, materials, arcade=false){
  yield 672;
  for(const group of [tray,heap,skip,wheel,valve])mergeStatic(group,new Set([tyre,barrowLoad,skipFill]));
  yield 675;
- const parked=reactor?new T.Vector3(4.75,.09,-1.4):new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
+ const parked=layout.parked?new T.Vector3(layout.parked[0],Y0+.006,layout.parked[1]):reactor?new T.Vector3(4.75,.09,-1.4):new T.Vector3(-1.98,.006,-6.75);let lastBarrow=false;
  yield 676;
  let barrowPos=new T.Vector3(layout.barrow[0],Y0-.02,layout.barrow[1]),barrowHeading=0;
 
@@ -1368,7 +1368,7 @@ function* populateParts(scene, materials, arcade=false){
   }
   if(sh.actor!==controlled&&(!rig||!sh.hold)&&(ss.job==='walk'&&ss.step.opts.push||ss.job==='tip')){
    const h=sh.actor.heading;barrowHeading=h;lastBarrow=true;
-   barrowPos.set(sh.actor.g.position.x-Math.sin(h)*.62,pond?.006:.09,sh.actor.g.position.z-Math.cos(h)*.62);
+   barrowPos.set(sh.actor.g.position.x-Math.sin(h)*.62,pond||layout.parked?.006:.09,sh.actor.g.position.z-Math.cos(h)*.62);
   }
   barrow.position.copy(barrowPos);barrow.rotation.y=barrowHeading;
   const pushing=ss.job==='walk'&&!sh.hold;axle.rotation.x=ss.job==='tip'?-.9*(ease(ss.τ/1.2)-ease((ss.τ-2.4)/1)):pushing?-.14:0;

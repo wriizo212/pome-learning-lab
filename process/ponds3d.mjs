@@ -12,9 +12,9 @@ import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
-import {populateInSteps} from './crew.mjs?v=lab82';
+import {populateInSteps} from './crew.mjs?v=lab87';
 import {explore} from './explore.mjs?v=lab79';
-import {pondsPlay} from './play.mjs?v=lab86';
+import {pondsPlay} from './play.mjs?v=lab87';
 import {finishPlant} from './pond-detail.mjs?v=lab82';
 import {pondSection} from './pond-section.mjs?v=lab83';
 import {signs} from './signs.mjs?v=lab81';
@@ -728,7 +728,7 @@ async function mount(){
  addEventListener('pome-look',e=>{if(view.hidden||visitor.isWalking()||incident.active||big.active||section.active)return;const i={flow:1,cod:1,capture:1,out:4}[e.detail];if(i===undefined)home();else inspect(i,false)});
  const day=dayLight({scene,sun,hemi,sky:atmosphere,write(v){/* open ground with less light of its own than the plant: dusk stays readable */Object.assign(lit,{key:v.key*(1+.45*v.low),fill:v.fill*(1+.45*v.low)});scene.environmentIntensity*=1+.35*v.low;const u=atmosphere.dome.material.uniforms;u.zen.value.copy(v.zen);u.hor.value.copy(v.hor);scene.fog.color.copy(v.fog);scene.fog.density=.011*v.haze},turn(d){sunAt.copy(d).multiplyScalar(20.9);fitShadow(close)}});day.set(savedLight(),true);
  const first=openingShot({kind:'ponds',frame:view.querySelector('.reactor-frame'),canvas:canvasEl,shot:{yaw:.7,pitch:-.2,far:-.36},allowed:tierName!=='lite'});
- function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden){budget.idle();last=now;return}
+ function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden||window.pomeAway){budget.idle();last=now;return}
   if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;
   const w=canvasEl.clientWidth,h=canvasEl.clientHeight;if(canvasEl.width!==Math.floor(w*renderer.getPixelRatio())||canvasEl.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   if(section.active){section.render(dt,w,h);budget.end();return}

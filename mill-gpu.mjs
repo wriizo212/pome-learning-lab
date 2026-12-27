@@ -1,6 +1,6 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab74';
 import {stopped} from './process/keep.mjs?v=lab75';
-import {populateInSteps} from './process/crew.mjs?v=lab82';
+import {populateInSteps} from './process/crew.mjs?v=lab87';
 import {explore} from './process/explore.mjs?v=lab79';
 import {tidyTools} from './process/toolbar.mjs?v=lab74';
 import {graphicsAwake,trustShaders,shaderReport} from './process/swift-start.mjs?v=lab72';
@@ -14,7 +14,7 @@ import {loadPeople,peopleKit} from './process/people.mjs?v=lab70';
 import {crownLOD} from './process/pond-grove.mjs?v=lab82';
 import {inTime} from './process/asset.mjs?v=lab70';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
-import {arcadePlay} from './process/play.mjs?v=lab86';
+import {arcadePlay} from './process/play.mjs?v=lab87';
 import {river,wakes} from './process/river.mjs?v=lab83';
 import {signs} from './process/signs.mjs?v=lab81';
 import {aged,weather} from './process/surface.mjs?v=lab70';
@@ -349,7 +349,7 @@ export async function mount(T, host, onPick) {
   const board=signs({scene,camera,limit:3.4,tall:21,blocks:[new T.Box3().setFromObject(digester)],keep:cards});let visible=false;const center=new T.Vector3(0,.5,0);
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting});observer.observe(wrapper);
   function draw(now){
-    frame=requestAnimationFrame(draw);if(document.hidden||!visible||!wrapper.clientWidth){budget.idle();return}if(budget.tick(now)){previous=now;return}
+    frame=requestAnimationFrame(draw);if(document.hidden||!visible||window.pomeAway||!wrapper.clientWidth){budget.idle();return}if(budget.tick(now)){previous=now;return}
     const dt=Math.min(.08,(now-previous)/1000);previous=now;
     if(games.active){const w=viewport.clientWidth,h=viewport.clientHeight;if(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);if(spin)games.rotate(dt*.1,0);games.frame(dt,w/h,paused);budget.end();return}
     if(!paused&&!reduced){time+=dt;if(spin)yaw+=dt*.18;fan.rotation.y+=dt*4;}

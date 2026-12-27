@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab87, 27 December
+
+- A palm oil mill in 3D, opened with "Enter the mill" beside the three pathways or with the link #mill. Eight stations in order: reception, steriliser, thresher, digester and press, clarification, nut and kernel separation, boiler and turbine, POME tank.
+- The machines work: lorries tip bunches, cages roll into the steriliser, the drum turns, the screws press, oil floats in the settling tank, the boiler burns fibre and shell. Walls are cut open where something happens inside.
+- The three streams that make POME have a colour each, from the machine where they start to the tank where they meet.
+- Each station says what goes in, what comes out and why it matters. A visitor can also walk along the whole hall.
+- The mill is loaded only when it is opened, and the other 3D pictures rest while it is open.
+
 ## lab86, 27 December
 
 - One press sound and one press motion for every button, on the main page and in the Arcade. The sound follows the sound button and the "action" slider, and stays quiet when a scene has just made its own sound.

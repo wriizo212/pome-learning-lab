@@ -10,7 +10,7 @@
 */
 import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab86';
 import {classPanels} from './class-panel.mjs?v=lab86';
-import {sourcePanels} from './sources-panel.mjs?v=lab76';
+import {sourcePanels} from './sources-panel.mjs?v=lab87';
 import {sheet,printPage} from './print.mjs?v=lab76';
 import {read as proofs} from './proof.mjs?v=lab85';
 import {pick} from './words.mjs?v=lab55';

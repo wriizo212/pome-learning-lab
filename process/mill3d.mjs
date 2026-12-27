@@ -1,0 +1,139 @@
+import * as T from './three.module.min.js';
+import {plaque,repaint} from './board.mjs?v=lab78';
+import './words-crew.mjs?v=lab79';
+import './words-mill.mjs?v=lab87';
+import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab82';
+import {loadNature} from './nature.mjs?v=lab82';
+import {loadPeople,peopleKit} from './people.mjs?v=lab70';
+import {inTime,loadModel,packMaps} from './asset.mjs?v=lab70';
+import {deepShadow} from './light-cost.mjs?v=lab64';
+import {depthFirst} from './depth-first.mjs?v=lab77';
+import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
+import {frameBudget} from './frame-budget.mjs?v=lab74';
+import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
+import {builder} from './build-steps.mjs?v=lab72';
+import {populateInSteps} from './crew.mjs?v=lab87';
+import {explore} from './explore.mjs?v=lab79';
+import {signs} from './signs.mjs?v=lab81';
+import {createSound} from './sound.mjs?v=lab87';
+import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
+import {pick} from './words.mjs?v=lab55';
+import {millWorks} from './mill-build.mjs?v=lab87';
+import {millLand} from './mill-land.mjs?v=lab87';
+import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab87';
+import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest,pressure} from './mill-model.mjs?v=lab87';
+/*
+ The palm oil mill as a place to look at and to walk through. mill-open.mjs opens it in a dialog
+ that fills the screen; the pictures in the page rest meanwhile, so only one world is drawn at a time.
+*/
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=pick(text);return e};
+const press=(cls,text,act)=>{const b=el('button',cls,text);b.type='button';b.onclick=act;return b};
+export async function buildMill(view,{close}){
+ const step=builder('mill',760),tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,sharp=tierName==='high';
+ const growing=inTime(loadNature(sharp),45e3).catch(()=>null),coming=inTime(loadPeople(sharp),45e3).catch(()=>null),model=await inTime(loadModel('mill1',['c','d','e'],sharp),9e4);
+ const frameEl=view.querySelector('.reactor-frame'),canvas=frameEl.querySelector('canvas');
+ const renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:sharp,powerPreference:'high-performance'}));graphicsAwake();
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=tierName==='lite'?T.BasicShadowMap:T.PCFSoftShadowMap;deepShadow(renderer);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,2,.1,240);scene.userData.build='mill';scene.fog=new T.FogExp2(0xb3c5bd,.0052);
+ const atmosphere=sky(scene,{sunDir:new T.Vector3(-6,11,8),horizon:0xd9ebe9,zenith:0x6ba1d0});environment(renderer,scene,{intensity:.62});
+ // The hall has a roof, so more of its light comes from the open side than outdoors.
+ const hemi=new T.HemisphereLight(0xeaf2f8,0xa3977c,1.35);scene.add(hemi);
+ const sun=new T.DirectionalLight(0xfff1d6,2.3),SUN=new T.Vector3(-7,10.5,14);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;sun.shadow.camera.near=1;sun.shadow.camera.far=90;scene.add(sun,sun.target);
+ await step('light');
+ const N=await growing;await packMaps(renderer,model.maps);await step('maps');
+ const works=await millWorks({step,scene,model,nature:N,hi,renderer}),grove=millLand({scene,nature:N,TS:tier.texture,hi});await step('land');
+ const mat=(color,roughness=.8,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
+ const world=await populateInSteps(step,scene,{steel:mat(0x8f9a98,.4,.6),brass:mat(0xc9a23f,.4,.6),cement:mat(0xa49e89,.85),dark:mat(0x2f3534,.6,.4),base:mat(0x7d8578,.9),leaf:mat(0x506a43,.78),nature:N,people:await peopleKit(renderer,coming)},MILL_CREW);
+ await step('crew');premiumSurfaces(scene,tier,renderer);
+ /* ---------- names in the picture ---------- */
+ const labels=[];
+ function label(text,x,y,z,w,color,key){
+  const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);let s,fit=1;
+  const draw=()=>{g.clearRect(0,0,512,96);fit=plaque(g,pick(text),{color,ground:'#092b2bef',ink:'#f4fff9'});if(s)s.userData.fit=fit};draw();const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+  s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.position.set(x,y,z);s.renderOrder=9;w*=1.47;s.scale.set(w,w*96/512,1);Object.assign(s.userData,{fit,station:key,info:'mill'});scene.add(s);labels.push(s);return s}
+ const TOP=[2.9,2.65,4.55,5.35,4.55,5.1,6.35,2.55];
+ STATIONS.forEach((s,i)=>label(s.name.split('|').map(t=>s.n+'  '+t).join('|'),s.at[0]-(i===7?1.2:0),TOP[i],i===0?.6:.2,1.5,'#d9f58a',i));
+ const hex=c=>'#'+c.toString(16).padStart(6,'0');label(STREAMS.cond.short,-13.2,.42,2.15,.95,hex(STREAMS.cond.color),1);label(STREAMS.sludge.short,4.85,.42,2.15,.95,hex(STREAMS.sludge.color),4);label(STREAMS.wash.short,10.75,.42,2.15,.95,hex(STREAMS.wash.color),5);
+ /* ---------- words and buttons ---------- */
+ const card=view.querySelector('.mill-card'),list=view.querySelector('.mill-stops'),tools=view.querySelector('.mill-tools');let at=-1,named=true,sound=null,loud=false;
+ const stops=STATIONS.map((s,i)=>{const li=el('li'),b=press('','',()=>go(i));b.append(el('b','',String(s.n)),el('span'));li.append(b);list.append(li);return b});
+ const chips=(title,rows)=>{const d=el('div','mill-flow'),u=el('ul');d.append(el('h4','',title),u);for(const [t,k] of rows){const li=el('li','',t);if(k){li.className='pome';li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','','part of POME|sebahagian POME'))}u.append(li)}return d};
+ const walkB=press('','',()=>visitor.isWalking()?visitor.setMode('orbit'):walk()),wholeB=press('','',()=>go(-1)),nameB=press('','',()=>{named=!named;words()}),soundB=press('','',()=>{loud=!loud;hear();words()});tools.append(wholeB,walkB,nameB,soundB);
+ function words(){
+  const s=STATIONS[at],walking=visitor.isWalking(),body=el('div','mill-body'),nav=el('nav');
+  stops.forEach((b,i)=>{b.lastChild.textContent=pick(STATIONS[i].name);b.setAttribute('aria-label',STATIONS[i].n+'. '+pick(STATIONS[i].name));b.toggleAttribute('aria-current',i===at);b.classList.toggle('feeds',STATIONS[i].out.some(q=>q[1]))});
+  if(s){body.append(el('p','mill-say',s.say),chips('Goes in|Masuk',s.into),chips('Comes out|Keluar',s.out),el('p','mill-why',s.why));
+   if(s.n===2)body.append(el('p','mill-note','Time runs faster here than in a real mill.|Masa di sini berjalan lebih pantas daripada kilang sebenar.'));
+   const next=STATIONS[at+1],back=press('back',at?'Back|Kembali':'Whole mill|Seluruh kilang',()=>go(at-1));nav.append(back,next?press('primary',next.name.split('|').map((t,i)=>['Next: ','Seterusnya: '][i]+t).join('|'),()=>go(at+1)):press('primary','See the whole mill|Lihat seluruh kilang',()=>go(-1)))}
+  else{body.append(el('p','mill-say','Fruit bunches come in on the left. Palm oil, kernels and POME come out on the right.|Tandan buah masuk dari kiri. Minyak sawit, isirong dan POME keluar di sebelah kanan.'));
+   const u=el('ul','mill-three');for(const k in STREAMS){const li=el('li','',STREAMS[k].name);li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','',STATIONS[STREAMS[k].from-1].name.split('|').map((t,i)=>['from station ','dari stesen '][i]+STREAMS[k].from+', '+t.toLowerCase()).join('|')));u.append(li)}
+   body.append(el('p','mill-why','Three of the eight stations send dirty water to the POME tank:|Tiga daripada lapan stesen menghantar air kotor ke tangki POME:'),u);nav.append(press('primary','Start at station 1|Mula di stesen 1',()=>go(0)))}
+  const h=el('h3','',s?s.name:'How a palm oil mill makes POME|Bagaimana kilang sawit menghasilkan POME');if(s)h.prepend(el('b','',String(s.n)));
+  const held=card.contains(document.activeElement);card.replaceChildren(h,body,nav);if(held)card.querySelector('.primary')?.focus({preventScroll:true});
+  view.classList.toggle('walking',walking);for(const [k,t] of [['jump','Jump|Lompat'],['w','Forward|Ke hadapan'],['s','Back|Ke belakang'],['a','Left|Ke kiri'],['d','Right|Ke kanan'],['shift','Run|Lari']]){const b=view.querySelector(`.walkpad [data-key=${k}]`);if(!b)continue;b.setAttribute('aria-label',pick(t));if(k==='jump'||k==='shift')b.textContent=pick(t)}
+  wholeB.textContent=pick('Whole mill|Seluruh kilang');wholeB.setAttribute('aria-pressed',String(at<0&&!walking));walkB.textContent=pick(walking?'Stop walking|Berhenti berjalan':'Walk|Berjalan');walkB.setAttribute('aria-pressed',String(walking));
+  nameB.textContent=pick('Names|Nama');nameB.setAttribute('aria-pressed',String(named));soundB.textContent=pick('Sound|Bunyi');soundB.setAttribute('aria-pressed',String(loud))
+ }
+ /* ---------- camera ---------- */
+ const goal=new T.Vector3(...WHOLE.at),look=goal.clone(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let yaw=WHOLE.yaw,pitch=WHOLE.pitch,dist=40,sy=yaw,sp=pitch,sd=dist,near=dist,W=1,H=1;
+ const far=()=>W<H*1.45?ALONG:WHOLE,fit=s=>reach(s,camera.fov,W/Math.max(1,H));
+ function aim(){const s=STATIONS[at]||far();goal.set(...s.at);yaw=s.yaw;pitch=s.pitch;dist=near=fit(s)}
+ function go(i){if(visitor.isWalking()){if(i<0)visitor.setMode('orbit');else{const s=STATIONS[i];at=i;visitor.relocate(s.walk[0],s.walk[1],0);words();canvas.focus({preventScroll:true});return}}
+  at=Math.max(-1,Math.min(STATIONS.length-1,i));words();aim();stops[at]?.scrollIntoView({block:'nearest',inline:'center',behavior:still?'auto':'smooth'});dispatchEvent(new CustomEvent('pome-mill',{detail:{station:at+1}}))}
+ function walk(){const s=STATIONS[Math.max(0,at)];at=Math.max(0,at);visitor.setMode('first');visitor.relocate(s.walk[0],s.walk[1],0);if(!loud){loud=true;hear()}words()}
+ const orbit=(dx,dy)=>{yaw=Math.max(-1.2,Math.min(1.2,yaw-dx));pitch=Math.max(.03,Math.min(1.2,pitch+dy))},zoom=d=>{dist=Math.max(2.6,Math.min(at<0?near*1.25:near*2.2,dist+d))};
+ const ray=new T.Raycaster(),spot=new T.Vector2();
+ function choose(u,v){ray.setFromCamera(spot.set(u*2-1,1-v*2),camera);const sign=ray.intersectObjects(labels.filter(l=>l.visible&&l.material.visible),false)[0];if(sign)return go(sign.object.userData.station);
+  const hit=ray.intersectObjects(works.root.children.filter(o=>/^s\d-/.test(o.name)),false)[0];if(hit)go(+hit.object.name[1]-1)}
+ const visitor=explore(view,canvas,camera,world,orbit,choose,()=>{},zoom);visitor.configure({bounds:{x:27,z0:-3.9,z1:4.6},obstacles:SOLID,ground:()=>0});visitor.selectRole(4);visitor.setMode('orbit');
+ visitor.on('mode',m=>{if(m==='orbit'){aim();sd=Math.min(sd,near);look.copy(visitor.position)}words()});visitor.on('step',e=>loud&&sound?.fx.step(e));
+ let drag=null,moved=0;const touches=new Map();let gap=0;
+ canvas.addEventListener('pointerdown',e=>{touches.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY};moved=touches.size>1?99:0;gap=0;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag||!touches.has(e.pointerId))return;touches.set(e.pointerId,[e.clientX,e.clientY]);
+  if(touches.size>1&&!visitor.isWalking()){const [a,b]=[...touches.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(dist*(gap/Math.max(20,d)-1));gap=d;drag={x:e.clientX,y:e.clientY};return}
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(visitor.isWalking())visitor.look(dx*.009,dy*.007);else orbit(dx*.005,dy*.004);drag={x:e.clientX,y:e.clientY}});
+ const lifted=e=>{touches.delete(e.pointerId);if(!touches.size)drag=null;gap=0};
+ canvas.addEventListener('pointerup',e=>{if(drag&&moved<6&&!visitor.isWalking()){const r=canvas.getBoundingClientRect();choose((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}lifted(e)});canvas.addEventListener('pointercancel',lifted);
+ canvas.addEventListener('wheel',e=>{if(visitor.isWalking())return;e.preventDefault();zoom(dist*(e.deltaY>0?.1:-.1))},{passive:false});
+ canvas.addEventListener('keydown',e=>{if(visitor.isWalking())return;const k={ArrowLeft:()=>orbit(-.1,0),ArrowRight:()=>orbit(.1,0),ArrowUp:()=>orbit(0,.07),ArrowDown:()=>orbit(0,-.07),'+':()=>zoom(-dist*.12),'=':()=>zoom(-dist*.12),'-':()=>zoom(dist*.12)}[e.key];if(k){k();e.preventDefault()}});
+ const readable=signs({scene,camera,list:labels,limit:9,tall:tierName==='lite'?24:27,keep:()=>{const f=frameEl.getBoundingClientRect(),r=tools.getBoundingClientRect();return [[r.left-f.left-4,r.top-f.top-4,r.right-f.left,r.bottom-f.top]]}});
+ /* ---------- sound ---------- */
+ function hear(){if(loud&&!sound){sound=createSound(true);const a=(kind,x,z,o)=>sound.ambient(kind,{x,z},o);a('hum',-7.5,0,{gain:.10,freq:52,radius:8});a('hum',-2.4,0,{gain:.10,freq:74,radius:7});a('hum',4.5,.6,{gain:.07,freq:138,radius:5});a('hum',8.5,0,{gain:.08,freq:96,radius:6});a('roar',13.6,-.6,{gain:.34,radius:9});a('hum',16.4,1,{gain:.10,freq:120,radius:7});a('water',21,0,{gain:.24,radius:8});a('hum',24.8,0,{gain:.06,freq:88,radius:5})}sound?.enable(loud&&open)}
+ let hiss=0;
+ /* ---------- drawing ---------- */
+ let reduced=tierName==='lite',heavy=0,light=0,open=false,last=0,time=0,closeUp=null;const auto=savedChoice()==='auto',fitted=new T.Vector3(1e9,0,0);
+ const meter=view.querySelector('.mill-fps');
+ const budget=frameBudget(renderer,(f,stats)=>{meter.textContent=f+' FPS';api.stats={f,...stats};if(!auto)return;const k=stats.pace,cost=Math.max(stats.cpuMs,stats.gpuMs??0)/k;heavy=f*k<58&&cost>11?heavy+1:0;light=f*k>=59&&cost<9?light+1:0;if(heavy>=2&&!reduced){reduced=true;budget.flight(true,false)}if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}},{cap:tier.pixels});
+ if(auto&&reduced)budget.flight(true,false);
+ // Shadows are sharp where the learner looks: a small area up close, the whole hall from afar.
+ function shade(){const wide=sd>17,c=sun.shadow.camera,r=wide?[33,11]:[8.5,8.5];if(closeUp===!wide&&look.distanceToSquared(fitted)<(wide?1e9:5))return;closeUp=!wide;fitted.copy(look);Object.assign(c,{left:-r[0],right:r[0],top:r[1],bottom:-r[1]});c.updateProjectionMatrix();sun.target.position.copy(wide?goal.clone().set(0,1,0):look);sun.position.copy(sun.target.position).addScaledVector(SUN,2.1);budget.refreshShadows()}
+ function size(){W=canvas.clientWidth;H=canvas.clientHeight;if(canvas.width!==Math.floor(W*renderer.getPixelRatio())||canvas.height!==Math.floor(H*renderer.getPixelRatio())){renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();if(!visitor.isWalking()){const was=near;near=fit(STATIONS[at]||far());dist*=near/Math.max(.1,was)}}}
+ let hall=0;
+ function frame(now){
+  if(!open)return;requestAnimationFrame(frame);if(document.hidden){budget.idle();last=now;return}
+  if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;time+=dt;size();
+  wind.value=time;atmosphere.update(time);works.step(dt,camera.position);world.animate(time);const walking=visitor.frame(dt);
+  const k=still?1:1-Math.exp(-dt*3.4);sy+=(yaw-sy)*k;sp+=(pitch-sp)*k;sd+=(dist-sd)*k;
+  if(walking){look.copy(visitor.position);sd=6;const s=nearest(visitor.position.x),i=STATIONS.indexOf(s);if(i!==at){at=i;words()}}
+  else{look.lerp(goal,k);camera.position.set(look.x+sd*Math.cos(sp)*Math.sin(sy),Math.max(.25,look.y+sd*Math.sin(sp)),look.z+sd*Math.cos(sp)*Math.cos(sy));camera.lookAt(look)}
+  shade();for(const l of labels)l.visible=named&&!walking&&(l.scale.y>0)&&(at<0||l.userData.station===at||at===7||STATIONS.indexOf(STATIONS[l.userData.station])!==at&&sd<near*1.02&&labels.indexOf(l)<8);
+  readable.update(dt,{w:W,h:H,on:named,walking});camera.updateMatrixWorld();grove?.(camera);
+  if(loud&&sound){sound.listen(walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,dt);const p=pressure(works.clock);if(hiss>.9&&p<.9&&Math.abs(look.x+14)<9)sound.fx.hiss();hiss=p}
+  show(camera);budget.end()
+ }
+ // The big models write their depth first, so nothing behind a tank or a wall is ever lit.
+ const show=depthFirst(renderer,scene,works.root.children.filter(o=>/^(hall|s\d|drain)-[CDE]$/.test(o.name)));
+ await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
+ const again=()=>words();addEventListener('pome-lang',again);
+ const api={
+  show(station){open=true;size();words();if(station===undefined)station=at;at=-2;go(station??-1);size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);hear();budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},
+  hide(){open=false;if(visitor.isWalking())visitor.setMode('orbit');visitor.stop();if(document.pointerLockElement===canvas)document.exitPointerLock();sound?.enable(false)},
+  // Esc leaves the walk first, then the mill.
+  back(){if(!visitor.isWalking())return false;visitor.setMode('orbit');return true},
+  go,walk,visitor,get station(){return at}
+ };
+ canvas.addEventListener('webglcontextlost',()=>{open=false;close('lost')});
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__mill=Object.defineProperties(Object.create(api),Object.getOwnPropertyDescriptors({get stats(){return api.stats},works,world,renderer,scene,camera,budget,labels,get cam(){return {yaw:sy,pitch:sp,dist:sd,near}},aimAt(x,y,z,d,a,b){goal.set(x,y,z);dist=d;yaw=a;pitch=b}}));
+ return api
+}

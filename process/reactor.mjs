@@ -23,7 +23,7 @@ import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
 import {hdZoom,hardware} from './hd.mjs?v=lab82';
-import {reactorPlay} from './play.mjs?v=lab86';
+import {reactorPlay} from './play.mjs?v=lab87';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {builder} from './build-steps.mjs?v=lab72';
@@ -31,7 +31,7 @@ import './words-lab.mjs?v=lab84';
 import './words-crew.mjs?v=lab79';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab82';
+import {populateInSteps} from './crew.mjs?v=lab87';
 import {explore} from './explore.mjs?v=lab79';
 import {reactorProcess} from './reactor-flows.mjs?v=lab83';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -435,7 +435,7 @@ async function build(){
  if(lab.intake.active&&(adventure.active||view.hidden||shift.open||!visitor.isWalking()))lab.intake.close();
  if(lab.machine.active&&(adventure.active||view.hidden||shift.open||!visitor.isWalking()))lab.machine.close();
  if(lab.scope.active&&(adventure.active||view.hidden||shift.open))lab.scope.close();
- if(!vis||lab.scope.active||view.hidden||document.hidden||shift.open){budget.idle();return}
+ if(!vis||lab.scope.active||view.hidden||document.hidden||window.pomeAway||shift.open){budget.idle();return}
  if(!fitCanvas())return;
  if(budget.tick(now))return;
  if(lab.intake.active){

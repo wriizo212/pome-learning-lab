@@ -8,7 +8,10 @@ import {gainOf,watchLevels} from './sound-levels.mjs?v=lab58';
 */
 // The loops are mixed low. This brings a walk past a machine to about 20 dB under a voice.
 const PLANT=2.4;
-export function createSound(){
+// While another world is open over the page (window.pomeAway), sounds of the page rest. own: a sound of that world itself.
+export function createSound(own=false){
+ let still=false;if(!own)globalThis.addEventListener?.('pome-away',()=>rest());
+ const rest=()=>{if(enabled){if(still||!own&&globalThis.window?.pomeAway)ctx?.suspend();else ctx?.resume()}};
  let ctx=null,master=null,bus=null,indoors=0,ducked=false,lastFx=0,enabled=false,noiseBuf=null,scale=1,panAt=0,lx=0,lz=0,lyaw=0;const loops=[];
  function init(standby=false){
   if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC({latencyHint:'interactive'});if(standby)ctx.suspend().catch(()=>{});master=ctx.createGain();master.gain.value=standby?0:.7;
@@ -245,7 +248,7 @@ export function createSound(){
   // until an explicit play or sound gesture resumes the same context.
   prime(){if(!ctx){try{init(true)}catch{ctx=null}}},
   enable(on=true){enabled=on;globalThis.dispatchEvent?.(new CustomEvent('pome-sound',{detail:on}));if(on){init();if(master)master.gain.value=.7;duck(ducked);ctx?.resume()}else{hush();ctx?.suspend()}},
-  pause(value){if(enabled){if(value)ctx?.suspend();else ctx?.resume()}},
+  pause(value){still=!!value;rest()},
   room,
   get indoors(){return indoors},
   // For close-up stations, where the listener stands still: apply a loop that was switched on or off.
