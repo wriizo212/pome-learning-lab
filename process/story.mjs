@@ -19,7 +19,7 @@ const stage=document.querySelector('#studio .stage');
 if(stage)build();
 function build(){
  const box=el('section','story');box.dataset.noi18n='';stage.append(box);
- async function print(blank){const [{processSheet,PIC},{WAYS,BACK},{read,line}]=await Promise.all([import('./mill-print.mjs?v=lab91'),import('./mill-paths.mjs?v=lab91'),import('./mill-check.mjs?v=lab92')]);
+ async function print(blank){const [{processSheet,PIC},{WAYS,BACK},{read,line}]=await Promise.all([import('./mill-print.mjs?v=lab99'),import('./mill-paths.mjs?v=lab91'),import('./mill-check.mjs?v=lab92')]);
   // The pictures have to be there before the page is printed.
   await Promise.all(Object.values(PIC).map(f=>{const i=new Image();i.src='./'+f;return i.decode().catch(()=>{})}));
   printPage(processSheet(WAYS,BACK,pick,{blank,score:blank?'':line(read(store))}))}

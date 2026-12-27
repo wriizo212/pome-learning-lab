@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {lesson,slotAngle} from './rotor-lesson.mjs?v=lab44';
-import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {X,Y,Z} from './lab-plan.mjs?v=lab99';
 
 export function rotorStation({frame,canvas,sound,rotor,spinner,operator,visitor,quiet}){
  const simulation=lesson();

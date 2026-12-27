@@ -1,13 +1,13 @@
 import {stopped} from './keep.mjs?v=lab98';
 import {tankView} from './tank-view.mjs?v=lab49';
-import {laboratory} from './laboratory.mjs?v=lab98';
-import {labModelInSteps} from './lab-model.mjs?v=lab97';
+import {laboratory} from './laboratory.mjs?v=lab99';
+import {labModelInSteps} from './lab-model.mjs?v=lab99';
 import {shiftWeather} from './shift-weather.mjs?v=lab82';
 import {fieldShift} from './field-shift.mjs?v=lab98';
 import {createAdventure} from './adventure.mjs?v=lab98';
 import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {processDetail} from './reactor-detail.mjs?v=lab96';
-import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab74';
+import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab99';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
@@ -18,7 +18,7 @@ import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {signs} from './signs.mjs?v=lab97';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
 import {crownLOD} from './pond-grove.mjs?v=lab96';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab96';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab99';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
@@ -32,7 +32,7 @@ import './words-crew.mjs?v=lab79';
 
 import {batchStations} from './batch.mjs';
 import {populateInSteps} from './crew.mjs?v=lab96';
-import {explore} from './explore.mjs?v=lab79';
+import {explore} from './explore.mjs?v=lab99';
 import {reactorProcess} from './reactor-flows.mjs?v=lab83';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
@@ -64,7 +64,7 @@ const unitNames=['Pretreatment','Anaerobic treatment','Aerobic polishing','Bioga
 units.forEach((u,i)=>select.add(new Option(unitNames[u.dataset.stage]??u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 // The models come first: they arrive and are unpacked while the graphics card is still waking up.
-const sharp=tierName==='high',plantFile=loadModel('plant1',['c','d'],sharp),crewFile=loadPeople(sharp),natureFile=loadNature(sharp),reactorFile=loadModel('uasb1',['a','b'],sharp);for(const f of [plantFile,crewFile,natureFile,reactorFile])f.catch(()=>{});
+const sharp=tierName==='high',plantFile=loadModel('plant1',['c','d'],sharp),crewFile=loadPeople(sharp),natureFile=loadNature(sharp),reactorFile=loadModel('uasb1',['a','b'],sharp),labFile=inTime(loadModel('lab1',['l'],sharp),45e3).catch(e=>{console.warn('Laboratory front skipped',e);return null});for(const f of [plantFile,crewFile,natureFile,reactorFile])f.catch(()=>{});
 // A worker is waking the card. Asking for it before it is awake would hold the whole page.
 await awake();
 try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove()}
@@ -359,7 +359,7 @@ async function build(){
  lookTools(view,[peel.button,ride.button,versus.button]);lightTools(view,id=>day.set(id));await step('look');
  learnTools(view.querySelector('.reactor-controls'),[tour.button,recovery.button,incident.button,skillsButton()]);incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
  await step('glow2');
- const lit=roomLight(renderer);await step('light');const lab=laboratory({model:await labModelInSteps(step,scene,lit),scene,world,view,canvas,camera,visitor,play,shift,adventure});
+ const lit=roomLight(renderer);await step('light');const labFront=await labFile;if(labFront)await packMaps(renderer,labFront.maps);const lab=laboratory({model:await labModelInSteps(step,scene,lit,labFront),scene,world,view,canvas,camera,visitor,play,shift,adventure});
  await step('lab');
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated){tour.refresh();peel.refresh();ride.close(false)}if(!active)versus.close(false);recovery.sync(active&&integrated);if(!active)incident.close(false);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;

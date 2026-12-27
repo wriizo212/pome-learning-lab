@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab55';
 import {SHAPE,path,hash,mod} from './mill-parts.mjs?v=lab96';
-import {cage,STREAMS} from './mill-model.mjs?v=lab88';
+import {cage,STREAMS} from './mill-model.mjs?v=lab99';
 import {STOPS,GOODS,LITRES,POME_L,filling,shuffled,glide} from './mill-trip.mjs?v=lab88';
 import {keep,tried} from './proof-card.mjs?v=lab98';
 /*

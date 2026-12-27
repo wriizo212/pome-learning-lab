@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {X,Y,Z} from './lab-plan.mjs?v=lab99';
 import {pick,malay,lines,caption} from './words.mjs?v=lab55';
 
 // The panel, captions, voice and body language shared by the evidence book and

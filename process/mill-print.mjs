@@ -1,4 +1,4 @@
-import {STATIONS,STREAMS} from './mill-model.mjs?v=lab88';
+import {STATIONS,STREAMS} from './mill-model.mjs?v=lab99';
 import {GOODS,BUNCH,POME_L} from './mill-trip.mjs?v=lab88';
 /*
  The whole way on one printed page: eight stations, three streams, three pathways and what comes back.

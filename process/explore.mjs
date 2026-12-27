@@ -63,8 +63,8 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
  // Round obstacles (palm trunks, posts) in a coarse spatial grid so thousands stay cheap.
  let grid=new Map();const CELL=3,cellKey=(x,z)=>Math.floor(x/CELL)+','+Math.floor(z/CELL);
  function circleAt(x,z){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const list=grid.get((Math.floor(x/CELL)+i)+','+(Math.floor(z/CELL)+j));if(list)for(const [cx,cz,r] of list)if((x-cx)**2+(z-cz)**2<r*r)return true}return false}
- let wall=()=>false,fixture=()=>false,inRoom=()=>false,nearRoom=()=>false;
- function solid(x,z){return wall(x,z)||!(Math.abs(x)<bounds.x&&z>bounds.z0&&z<bounds.z1)||obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)}
+ let wall=()=>false,porch=()=>false,fixture=()=>false,inRoom=()=>false,nearRoom=()=>false;
+ function solid(x,z){return wall(x,z)||porch(x,z)||!(Math.abs(x)<bounds.x&&z>bounds.z0&&z<bounds.z1)||obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)}
  function workerAt(x,z){return world.roles.some(r=>r.actor!==player&&Math.hypot(r.actor.g.position.x-x,r.actor.g.position.z-z)<.34)}
  function allowed(x,z){return !solid(x,z)&&!fixture(x,z)&&!circleAt(x,z)&&!workerAt(x,z)&&!extraBlock(x,z)}
  function setMode(mode){
@@ -188,7 +188,7 @@ export function explore(view,canvas,camera,world,orbit,inspect,cutaway,zoom,arca
   const fov=baseFov-zoomIn*19+(nearRoom(pos.x,pos.z)?21:0)+(steady?0:pace*7)+(picker.value==='first'?8:3);if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*(1-Math.exp(-dt*6));camera.updateProjectionMatrix()}
   return true;
  }
- return {touch:frameEl.classList.contains('touch'),frame,look,focusOn,setMode,on,relocate,setRoom(plan){wall=plan.wall;fixture=plan.fixture;inRoom=plan.inside;nearRoom=plan.near},setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
+ return {touch:frameEl.classList.contains('touch'),frame,look,focusOn,setMode,on,relocate,setRoom(plan){wall=plan.wall;porch=plan.porch??(()=>false);fixture=plan.fixture;inRoom=plan.inside;nearRoom=plan.near},setHandControl(fn){handControl=fn},isWalking:()=>picker.value!=='orbit',mode:()=>picker.value,stop:()=>{stop();keys.clear()},
   get player(){return player},get position(){return pos},get heading(){return bodyYaw},get viewHeading(){return heading},get stamina(){return stamina},
   act(job,dur,done,station=null){if(action)return false;action={job,dur,t:0,done,station,delay:station?.time||0};vel.set(0,0);return true},busy:()=>!!action,get job(){return action&&!(action.station&&action.delay>0)?action.job:null},get jobTime(){return action?.t||0},get speed(){return moveSpeed},get steady(){return steady},clear:(x,z)=>!solid(x,z)&&!fixture(x,z)&&!circleAt(x,z)&&!extraBlock(x,z),
   setHeld(name){held=name},

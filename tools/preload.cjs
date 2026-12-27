@@ -15,7 +15,7 @@ const own=[...page.replace(/<!--3D files-->[\s\S]*?<!--end-->/,'').matchAll(/<sc
 const first=graph([...own,`process/reactor.mjs?v=${V}`]),known=new Set(first),rest=url=>graph([url]).filter(u=>!known.has(u));
 const mill=fs.readFileSync('process/mill-open.mjs','utf8').match(/import\('\.\/(mill3d\.mjs\?v=\w+)'\)/)[1];
 const links=first.filter(u=>!own.includes(u)).map(u=>`<link rel="modulepreload" href="${u}" fetchpriority="low">`).join('');
-const models=['uasb1','plant1','crew1','nature1'].map(n=>`<link rel="preload" as="fetch" crossorigin href="process/models/${n}.glb" fetchpriority="low">`).join('');
+const models=['uasb1','plant1','crew1','nature1','lab1'].map(n=>`<link rel="preload" as="fetch" crossorigin href="process/models/${n}.glb" fetchpriority="low">`).join('');
 const next=page.replace(/<!--3D files-->[\s\S]*?<!--end-->/,()=>`<!--3D files-->${links}${models}<!--end-->`);
 const lines=u=>JSON.stringify(u.map(x=>x.replace(/^process\//,''))).replaceAll('"',"'").replaceAll("','","',\n '");
 const near=`/* Written by tools/preload.cjs: the files of a 3D view that the page does not have yet. */

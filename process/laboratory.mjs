@@ -1,12 +1,12 @@
-import {receptionStation} from './handover.mjs?v=lab98';
-import {rotorStation} from './rotor.mjs?v=lab44';
+import {receptionStation} from './handover.mjs?v=lab99';
+import {rotorStation} from './rotor.mjs?v=lab99';
 import {strideAngle,fitStride} from './gait.mjs?v=lab52';
 import {opticalBench} from './optical-bench.mjs?v=lab51';
 import {lines} from './lab-lines.mjs?v=lab42';
 import {pick} from './words.mjs?v=lab55';
 import * as T from './three.module.min.js';
 
-import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall} from './lab-plan.mjs?v=lab42';
+import {stations,names,X,Y,Z,doorwayActive,inside,stationAt,fixture,wall,porch} from './lab-plan.mjs?v=lab99';
 
 const ease=x=>T.MathUtils.smoothstep(x,0,1);
 export function laboratory({model,view,canvas,scene,world,visitor,shift,play,camera,adventure}){
@@ -207,7 +207,7 @@ export function laboratory({model,view,canvas,scene,world,visitor,shift,play,cam
   if(e.code==='KeyL'){e.preventDefault();if(nearLab())returnToPlant();else visit()}
   if((e.code==='KeyG'||e.code==='KeyE')&&interact()){e.preventDefault();e.stopImmediatePropagation()}
  },true);
- visitor.setRoom({wall,inside,near:(x,z)=>Math.abs(x-X)<3.72&&z>Z-1.82&&z<Z+5.97,fixture:(x,z)=>fixture(x,z)||(Math.abs(z-Z)<.15&&Math.abs(x-X)<1&&Math.abs(x-X)+.145>.965*ease(opening))});
+ visitor.setRoom({wall,porch,inside,near:(x,z)=>Math.abs(x-X)<3.72&&z>Z-1.82&&z<Z+5.97,fixture:(x,z)=>fixture(x,z)||(Math.abs(z-Z)<.15&&Math.abs(x-X)<1&&Math.abs(x-X)+.145>.965*ease(opening))});
  const runSwitch=new T.Vector3(X-2.877,Y+.745,Z+1.35);
  const step=fitStride(1.94,.58);
  function analyst(dt){

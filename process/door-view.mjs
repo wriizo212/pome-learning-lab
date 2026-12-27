@@ -1,4 +1,4 @@
-import {X,Y,Z,inside} from './lab-plan.mjs?v=lab42';
+import {X,Y,Z,inside} from './lab-plan.mjs?v=lab99';
 
 // A sphere is hidden only if it misses the entire opening, including the
 // outermost ends of its bonds. Plane distances are in plant coordinates.

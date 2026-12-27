@@ -51,7 +51,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  const integ=new T.Group();integ.visible=false;scene.add(integ);
  // The mill stands behind the inlet, so that a learner sees where the hot POME comes from. byMill: a place in the model's own numbers, on this site.
  const MILL={k:kit?.72:1,turn:kit?.35:0,at:kit?[-11.3,-9.7]:[22,-24]},byMill=(x,z)=>{const c=Math.cos(MILL.turn),s=Math.sin(MILL.turn),u=x-22,w=z+24;return [MILL.at[0]+MILL.k*(u*c+w*s),MILL.at[1]+MILL.k*(w*c-u*s)]};
- const plainRoute=new T.Group();scene.add(plainRoute);if(kit){for(const n of ['yard-C','yard-D'])kit.part(n,scene);{const far=kit.part('mill-C',scene);far.castShadow=false;far.scale.setScalar(MILL.k);far.rotation.y=MILL.turn;const [x,z]=byMill(0,0);far.position.set(x,-.29+.29*MILL.k,z);far.frustumCulled=false;for(const [a,b] of [[[-9.35,2.2,-7.6],[-9.05,2.2,1.45]],[[-9.05,2.2,1.45],[-6.2,2.2,1.45]],[[-6.2,2.2,1.45],[-6.2,1.28,1.45]]])pipe(a,b,.07,mat(0xc4632c,.45,.25),stat);for(const [px,pz] of [[-9.29,-5.6],[-9.18,-2.4],[-9.05,1.45]])pipe([px,-.29,pz],[px,2.2,pz],.035,dark,stat);}for(const n of ['integ-C','integ-D'])kit.part(n,integ);kit.part('mode1-D',plainRoute)}
+ const plainRoute=new T.Group();scene.add(plainRoute);if(kit){for(const n of ['yard-C','yard-D'])kit.part(n,scene);clearFront(kit.part('yard-D',new T.Group()).geometry);{const far=kit.part('mill-C',scene);far.castShadow=false;far.scale.setScalar(MILL.k);far.rotation.y=MILL.turn;const [x,z]=byMill(0,0);far.position.set(x,-.29+.29*MILL.k,z);far.frustumCulled=false;for(const [a,b] of [[[-9.35,2.2,-7.6],[-9.05,2.2,1.45]],[[-9.05,2.2,1.45],[-6.2,2.2,1.45]],[[-6.2,2.2,1.45],[-6.2,1.28,1.45]]])pipe(a,b,.07,mat(0xc4632c,.45,.25),stat);for(const [px,pz] of [[-9.29,-5.6],[-9.18,-2.4],[-9.05,1.45]])pipe([px,-.29,pz],[px,2.2,pz],.035,dark,stat);}for(const n of ['integ-C','integ-D'])kit.part(n,integ);kit.part('mode1-D',plainRoute)}
  yield 22;
  const hitBox=(key,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.info=key;return m};
 
@@ -180,7 +180,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 104;
  const lampHead=mat(0xfff6d8,.4,0,{emissive:0xfff1c4,emissiveIntensity:.6});
  yield 105;
- for(let x=-18;x<=18;x+=6){if(bare){cyl(x,-.29,7.95,.045,2.6,dark);box(x,2.25,7.7,.06,.05,.5,dark)}box(x,2.17,7.48,.22,.06,.13,lampHead)}
+ for(let i=-3;i<=3;i++){const x=i===1?POST:i*6;if(bare){cyl(x,-.29,7.95,.045,2.6,dark);box(x,2.25,7.7,.06,.05,.5,dark)}box(x,2.17,7.48,.22,.06,.13,lampHead)}
 
  yield 107;
  /* ---------- control room container ---------- */
@@ -498,4 +498,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  }
  return {update,atmosphere,palms:palmSets,recovery:integ,farPalms:palmSets[1],setIntegrated(on){integ.visible=on;plainRoute.visible=!on;holdLabel.visible=!on},palmSpots,tower:TW,cows:animals.cows,airMain,reusePipe:[[6.15,.34,.7],[7.25,.34,.7],[7.25,.34,1.75],[7.6,.34,1.75]]};
 }
-export const reactorScenery=(...a)=>whole(reactorSceneryParts(...a)),reactorSceneryInSteps=(step,...a)=>inParts(reactorSceneryParts(...a),step,'reactorScenery');
+export const reactorScenery=(...a)=>whole(reactorSceneryParts(...a)),reactorSceneryInSteps=(step,...a)=>inParts(reactorSceneryParts(...a),step,'reactorScenery');// One lamp post stood right in front of the laboratory. It stands beside the building instead.
+const POST=3.3;
+function clearFront(g){if(g.userData.cleared)return;g.userData.cleared=true;const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(Math.abs(x-6)<.12&&z>7.3&&z<8.1)p.setX(i,x+POST-6)}p.needsUpdate=true;g.computeBoundingSphere()}
+

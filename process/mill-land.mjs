@@ -12,10 +12,12 @@ export function millLand({scene,nature:N,TS,hi}){
  put(rects([[x0,SLAB[0],z0,z1],[SLAB[0],SLAB[1],z0,SLAB[2]],[SLAB[0],SLAB[1],SLAB[3],z1],[END[0],END[1],z0,END[2]],[END[0],END[1],END[3],z1],[END[1],x1,z0,z1]],-.025),yard,'yard');
  put(rects([[-F,x0,-F,F],[x1,F,-F,F],[x0,x1,-F,z0],[x0,x1,z1,F]],-.03),estate,'estate');
  const road=texture(asphalt(TS),{repeat:[3,3]});put(rects([[-120,-32.1,-1.6,1.6]],-.012),new T.MeshLambertMaterial({map:road,color:0xb9b6ae}),'road');
- const o=new T.Object3D(),rows=[];
+ // Old palms stand behind, a block of half their age on the left, and the front was planted again two years ago.
+ const o=new T.Object3D(),rows=[],age=(x,z,i)=>z>18?.30+hash(i+31)*.16:x<-41&&z>-10?.62+hash(i+31)*.22:z<-30?1.35+hash(i+31)*.4:1.05+hash(i+31)*.4;
+ for(let z=20;z<34;z+=3.3)for(let x=-62;x<62;x+=3.5)rows.push([x+(Math.round(z/3.3)%2)*1.7,z]);
  for(let z=-13;z>-46;z-=3.9)for(let x=-66;x<68;x+=4.5)rows.push([x+(Math.round(-z/3.9)%2)*2.2,z]);
  for(let x=-42;x>-68;x-=4.4)for(let z=-9;z<16;z+=3.9)if(Math.abs(z)>3.2)rows.push([x,z]);
  for(let x=43;x<68;x+=4.4)for(let z=-9;z<16;z+=3.9)rows.push([x,z]);
- const at=rows.map(([x,z],i)=>{o.position.set(x+(hash(i)-.5)*.9,-.03,z+(hash(i+99)-.5)*.9);o.rotation.set(0,hash(i+7)*6.28,0);o.scale.setScalar(1.05+hash(i+31)*.45);o.updateMatrix();return o.matrix.clone()});
+ const at=rows.map(([x,z],i)=>{o.position.set(x+(hash(i)-.5)*.9,-.03,z+(hash(i+99)-.5)*.9);o.rotation.set(0,hash(i+7)*6.28,0);const k=age(x,z,i);o.scale.set(k*(.94+.12*hash(i+5)),k*(x>43||z<-30?1.22:1),k);o.updateMatrix();return o.matrix.clone()});
  return outerGrove(scene,at,N)
 }

@@ -44,7 +44,7 @@ export const STATIONS=[
   why:'From here a mill sends its POME to one treatment pathway: open ponds, a UASB tank with aeration, or integrated recovery.|Dari sini kilang menghantar POME ke satu laluan rawatan: kolam terbuka, tangki UASB dengan pengudaraan, atau pemulihan bersepadu.',
   into:[['Condensate|Air kondensat','cond'],['Oily sludge|Enap cemar berminyak','sludge'],['Wash water|Air cucian','wash']],out:[['POME, ready for treatment|POME, sedia untuk dirawat']]}
 ];
-export const WHOLE={at:[1.4,2.5,0],wide:54,high:9,yaw:.20,pitch:.14};
+export const WHOLE={at:[7.2,1.9,1.6],wide:47,high:9,yaw:.40,pitch:.17};
 // A narrow picture looks along the hall from the POME end instead.
 export const ALONG={at:[6,1.7,.4],wide:17,high:9,yaw:.92,pitch:.20};
 

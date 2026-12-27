@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {X,Y,Z} from './lab-plan.mjs?v=lab99';
 import {keyX,paperX,base,keyTop} from './records-model.mjs?v=lab78';
 import {recordCase,recordCSV,prompts,pressPose} from './records-state.mjs?v=lab49';
 

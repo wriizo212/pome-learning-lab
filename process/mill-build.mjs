@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {finish,clearPanel} from './asset.mjs?v=lab70';
 import {canvas,texture,concrete,rippleNormal,contactShadow} from './life.mjs?v=lab96';
 import {pieces,path,puffs,flame,mound,SHAPE,hash,mod} from './mill-parts.mjs?v=lab96';
-import {STREAMS,PLACE,ROUND,HALF,cage,hoist,doors,pressure,lorry,flows} from './mill-model.mjs?v=lab88';
+import {STREAMS,PLACE,ROUND,HALF,cage,hoist,doors,pressure,lorry,flows} from './mill-model.mjs?v=lab99';
 /*
  The inside of the mill. The machines were modelled in Blender (tools/mill/millset.py) and stand still;
  here they get their turning parts and everything that passes through them: bunches, fruit, mash, oil,
@@ -20,9 +20,21 @@ function mixed(options,uniforms,body,extra=''){
   s.fragmentShader='varying vec3 vIn;varying vec3 vInN;\n'+Object.entries(uniforms).map(([k,u])=>`uniform ${u.value?.isColor||u.value?.isVector3?'vec3':'float'} ${k};`).join('')+GLSL+'\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{'+body+'}')};
  m.customProgramCacheKey=()=>key;return m
 }
+// The sheets of the hall have stood in steam and rain for years: rust starts at the laps, the fixings and
+// the foot, and runs down. Worked out from the place on the wall, so no two bays look alike.
+function rusty(m){
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=s=>{before(s);s.vertexShader='varying vec3 vIn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvIn=position;');
+  s.fragmentShader='varying vec3 vIn;'+GLSL+'\n'+s.fragmentShader.replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+  if(vIn.z<-4.3&&vIn.y>1.02){float lap=min(fract((5.46-vIn.y)/.72)*step(4.72,vIn.y)+step(vIn.y,4.72),1.),down=vIn.y>4.72?lap*.72:max(0.,3.79-vIn.y);
+   float run=mn(vec2(vIn.x*5.7,vIn.y*.32)),spot=mf(vec2(vIn.x*.9+3.,vIn.y*1.25)),fine=mn(vec2(vIn.x*31.,vIn.y*9.));
+   float r=smoothstep(.56,.80,run)*exp(-down*1.15)+smoothstep(.60,.74,spot+.10*fine)+.85*smoothstep(.55,.0,vIn.y-1.04)*smoothstep(.34,.62,mn(vec2(vIn.x*2.6,vIn.y*2.2)));r=clamp(r,0.,1.)*(.55+.45*fine);
+   vec3 iron=mix(vec3(.17,.062,.022),vec3(.40,.17,.060),fine);diffuseColor.rgb=mix(diffuseColor.rgb,iron,r*.82);roughnessFactor=mix(roughnessFactor,.95,r);metalnessFactor*=1.-r;}`)};
+ m.customProgramCacheKey=()=>key+'-rust';return m
+}
 export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  const root=new T.Group();root.name='mill';scene.add(root);
- const of={C:finish(model.maps.c,{repeat:37}),D:finish(model.maps.d,{repeat:31}),E:finish(model.maps.e,{repeat:31}),glass:clearPanel(),wall:finish(model.maps.c,{fine:false})};
+ const of={C:finish(model.maps.c,{repeat:37}),D:finish(model.maps.d,{repeat:31}),E:finish(model.maps.e,{repeat:31}),glass:clearPanel(),wall:rusty(finish(model.maps.c,{fine:false}))};
  const part=(name,to=root,cast=true)=>{const m=new T.Mesh(model.shapes[name],name==='hall-C'?of.wall:of[name.split('-')[1]]);m.name=name;m.castShadow=cast&&!name.endsWith('glass');m.receiveShadow=true;to.add(m);return m};
  const group=(x=0,y=0,z=0,to=root)=>{const g=new T.Group();g.position.set(x,y,z);to.add(g);return g};
  for(const n of ['hall-C','hall-D','s1-C','s1-D','s2-C','s2-D','s3-C','s3-D','s4-C','s4-D','s5-C','s5-E','s6-C','s6-E','s6-glass','s7-C','s7-E','s8-C','s8-E','s8-glass','drain-E']){part(n);await step('part')}
@@ -205,7 +217,7 @@ export async function millWorks({step,scene,model,nature:N,hi,renderer}){
  return {root,tank,job,blaze(v){fire.u.heat.value=.55+.55*v;glow.u.heat.value=.40+.42*v},ripe:{shape:ripe,material:ripeMat},
   // A point on the bed of the lorry, or on top of the first cage.
   spot(where,out){if(where==='bed'){bedG.updateWorldMatrix(true,false);return out.set(.75,.84,.12).applyMatrix4(bedG.matrixWorld)}return out.set(0,1.16,.20).applyMatrix4(carried[0])},
-  get yard(){return yard.value},set yard(v){yard.value=v},get yardPace(){return yardPace},set yardPace(v){yardPace=v},time,steam,layers,mix:mixU,parts:{drumG,cages,skim},of,
+  get yard(){return yard.value},set yard(v){yard.value=v},get yardPace(){return yardPace},set yardPace(v){yardPace=v},time,steam,layers,mix:mixU,parts:{drumG,cages,skim,shapes:model.shapes},of,
   get clock(){return clock},set clock(v){clock=yard.value=v},get pace(){return pace},set pace(v){pace=v},
   step(dt,eye){clock+=dt*pace;yard.value+=dt*pace*yardPace;const t=clock,f=flows(now());time.value=t;fire.u.time.value=glow.u.time.value=t;wheels(t,dt);for(const go of run)go(t,f);steam.step(t,eye);return f}}
 }

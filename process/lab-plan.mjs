@@ -15,6 +15,11 @@ export function wall(x,z,clearance=.135){
  if(v<-.068-clearance||v>5.96+clearance||u>3.66+clearance)return false;
  return u>=3.53-clearance||v>=5.83-clearance||(v<=.068+clearance&&u>doorway-clearance)
 }
+// The bench, the tap and the posts in front of the wall. They stop a walker, not the camera.
+export function porch(x,z,clearance=.135){
+ const u=Math.abs(x-X),v=z-Z;
+ return v<0&&v>-.62-clearance&&u>1.7-clearance&&u<3.7||Math.hypot(u-1.36,v+.72)<.06+clearance
+}
 export function fixture(x,z){
  const u=x-X,v=z-Z;
  if(!inside(x,z))return false;

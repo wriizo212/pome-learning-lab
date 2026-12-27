@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {X,Y,Z} from './lab-plan.mjs?v=lab99';
 import {holds} from './hand-contact.mjs?v=lab55';
 import {lampX,pitch,leverX,baseY,carriage} from './light-model.mjs?v=lab60';
 import {lightCase,reference,nextReading,railPose,narration} from './light-state.mjs?v=lab49';

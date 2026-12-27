@@ -8,7 +8,8 @@ import {put,repaint,word} from './board.mjs?v=lab78';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
 import meterMesh from './instrument-mesh.mjs?v=lab42';
-import {stations,names,X,Y,Z,doorway} from './lab-plan.mjs?v=lab42';
+import {finish as baked} from './asset.mjs?v=lab70';
+import {stations,names,X,Y,Z,doorway} from './lab-plan.mjs?v=lab99';
 import {underRoof,roomShade,shadedBox,contacts} from './surfaces.mjs?v=lab58';
 
 // Batch by surface finish and room, not by object. Only doors, operator,
@@ -103,7 +104,8 @@ function floorMap(){
   c.fillStyle='#216461';for(let y=125;y<590;y+=88){c.beginPath();c.moveTo(481,y);c.lineTo(512,y+30);c.lineTo(543,y);c.lineTo(543,y+14);c.lineTo(512,y+44);c.lineTo(481,y+14);c.fill()}
  })
 }
-function* labModelParts(scene,light=null){
+// front: the model of the outside made in Blender (tools/lab/labset.py). Without it the plain boxes stand there.
+function* labModelParts(scene,light=null,front=null){
  const mats=[new T.MeshStandardMaterial({vertexColors:true,roughness:.64}),new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.28}),new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),new T.MeshStandardMaterial({vertexColors:true,roughness:.14,transparent:true,opacity:.28,depthWrite:false,forceSinglePass:true})];
  yield 2;
  const root=new T.Group();root.name='Water quality laboratory';root.position.set(X,Y,Z);scene.add(root);
@@ -129,7 +131,8 @@ function* labModelParts(scene,light=null){
  yield 16;
  B(white,0,2.52,2.94,7.59,.16,6.24);
  yield 17;
- B(navy,0,2.6,2.94,7.63,.06,6.28);
+ if(front){const m=new T.Mesh(front.shapes['lab-L'],baked(front.maps.l,{repeat:33}));m.name='lab-front';m.receiveShadow=true;m.userData.front=true;shell.add(m)}
+ else B(navy,0,2.6,2.94,7.63,.06,6.28);
  yield 18;
  B(wall,0,1.22,5.9,7.27,2.44,.12);
  yield 19;
@@ -137,6 +140,7 @@ function* labModelParts(scene,light=null){
   B(wall,side*3.6,1.22,2.94,.12,2.44,5.88);
   B(teal,side*2.28,1.22,0,2.68,2.44,.12);
   B(navy,side*.98,1,0,.09,2,.19,1);
+  if(!front){
   B(amber,side*1.05,.78,-.09,.033,1.51,.04,2);
   for(let i=0;i<12;i++)B(0x23575a,side*(1.25+i*.194),1.17,-.071,.043,2.31,.05);
   for(let i=0;i<7;i++)B(teal,side*3.67,1.16,.4+i*.84,.06,2.33,.045);
@@ -144,7 +148,8 @@ function* labModelParts(scene,light=null){
   B(navy,side*1.79,1.05,-.13,.15,.22,.09);
   B(cyan,side*1.79,1.05,-.18,.09,.14,.018,2);
   B(steel,side*1.33,.31,-.59,.08,.63,.08,1);
-  B(amber,side*1.33,.58,-.59,.09,.11,.09);
+  B(amber,side*1.33,.58,-.59,.09,.11,.09)
+  }
   const leaf=finish(doors[side===1?1:0],mats);
   leaf.box(navy,0,.97,0,.947,1.94,.053);
   leaf.box(0x327277,0,1.11,-.027,.841,1.45,.016);
@@ -154,29 +159,31 @@ function* labModelParts(scene,light=null){
    leaf.box(amber,-side*.426,.98,f*.039,.021,1.86,.012,2);
    leaf.box(steel,-side*.32,.87,f*.072,.025,.38,.055,1)
   }
-  leaf.bake()
+  leaf.bake();
+  // Dark glass that shows the sky and the yard.
+  if(front){const g=new T.Mesh(new T.PlaneGeometry(.841,1.45),new T.MeshStandardMaterial({color:0x16383d,roughness:.06,metalness:.35,envMapIntensity:1.5}));g.position.set(0,1.11,-.0365);g.rotation.y=Math.PI;doors[side===1?1:0].add(g)}
  }
  yield 42;
  B(teal,0,2.194,0,1.98,.51,.14);
  yield 43;
- B(navy,0,1.954,0,2.1,.078,.26);
+ if(!front)B(navy,0,1.954,0,2.1,.078,.26);
  yield 44;
- B(0x72ffd9,0,1.965,-.141,.145,.021,.012,2);
+ B(0x72ffd9,front?-.2:0,front?1.992:1.965,front?-.223:-.141,.145,.021,.012,2);
  yield 45;
- B(slate,0,2.441,-.36,5.5,.11,.91,1);B(cyan,0,2.376,-.72,4.65,.014,.042,2);
+ if(front)B(cyan,0,2.40,-.985,4.65,.012,.03,2);else{B(slate,0,2.441,-.36,5.5,.11,.91,1);B(cyan,0,2.376,-.72,4.65,.014,.042,2)}
  yield 46;
- B(0x6a817f,0,.003,-.916,2.46,.014,1.83);
+ if(!front)B(0x6a817f,0,.003,-.916,2.46,.014,1.83);
  yield 47;
  for(const s of [-1,1])B(amber,s*1.097,.012,-.86,.032,.006,1.74);
  yield 48;
  for(let i=0;i<6;i++)B(white,0,.013,-2.05-.42*i,1.32,.012,.185);
  yield 49;
- panel(shell,0,2.185,-.087,2.72,.335,texture(1024,128,c=>{
+ panel(shell,0,front?2.215:2.185,front?-.128:-.087,2.72,.335,texture(1024,128,c=>{
   c.fillStyle='#092e33';c.fillRect(0,0,1024,128);c.fillStyle='#acf1bb';c.fillRect(12,12,108,104);
   print(c,'01',28,89,66,'#0d393e');print(c,'WATER QUALITY LAB',158,91,76)
  }));
  yield 53;
- panel(shell,2.62,1.14,-.106,1.15,.69,texture(512,304,c=>{
+ panel(shell,2.62,front?1.58:1.14,front?-.118:-.106,1.15,.69,texture(512,304,c=>{
   c.fillStyle='#f4f6e6';c.fillRect(0,0,512,304);print(c,'POME  /  LAB',30,64,44,'#105854');
   print(c,'Sample reception',30,149,47,'#17343d');print(c,'PPE required',30,226,41,'#375b59');
   c.fillStyle='#eeaf32';c.fillRect(0,278,512,26)

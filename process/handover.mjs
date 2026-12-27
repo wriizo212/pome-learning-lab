@@ -1,18 +1,18 @@
-import {recordsLesson} from './records-lesson.mjs?v=lab78';
-import {lightLesson} from './light-lesson.mjs?v=lab60';
+import {recordsLesson} from './records-lesson.mjs?v=lab99';
+import {lightLesson} from './light-lesson.mjs?v=lab99';
 import {scenarios} from './settling-state.mjs?v=lab49';
-import {settlingLesson} from './settling.mjs?v=lab60';
+import {settlingLesson} from './settling.mjs?v=lab99';
 import {store} from './learner.mjs?v=lab98';
 import {evidenceBook} from './evidence.mjs?v=lab55';
-import {evidenceLesson} from './evidence-lesson.mjs?v=lab60';
-import {tuneLesson} from './tune-lesson.mjs?v=lab60';
-import {checkLesson} from './check-lesson.mjs?v=lab60';
-import {flowLesson} from './flow-lesson.mjs?v=lab60';
-import {vivaLesson} from './viva-lesson.mjs?v=lab60';
+import {evidenceLesson} from './evidence-lesson.mjs?v=lab99';
+import {tuneLesson} from './tune-lesson.mjs?v=lab99';
+import {checkLesson} from './check-lesson.mjs?v=lab99';
+import {flowLesson} from './flow-lesson.mjs?v=lab99';
+import {vivaLesson} from './viva-lesson.mjs?v=lab99';
 import {lightCase} from './light-state.mjs?v=lab49';
 import * as T from './three.module.min.js';
 import {challenge,voice} from './handover-state.mjs?v=lab49';
-import {X,Y,Z} from './lab-plan.mjs?v=lab42';
+import {X,Y,Z} from './lab-plan.mjs?v=lab99';
 import {deskHands,holds} from './hand-contact.mjs?v=lab55';
 
 const ease=t=>T.MathUtils.smoothstep(t,0,1);

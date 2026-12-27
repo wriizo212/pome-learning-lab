@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab99, 28 December
+
+- The mill opens closer by and from the corner, with the POME tank in the picture.
+- Outside the mill: a road of red earth, tyre marks, water in the ruts, and a lorry that passes with fresh bunches and comes back empty. It is only drawn in the view of the whole mill.
+- Oil palms of several ages: a young planting in front, a middle block on the left and old palms behind.
+- The sheets of the mill hall show rust at the laps and the foot.
+- The laboratory has a new front and roof made in Blender (tools/lab): corrugated wall, canopy, gutter, card readers, a sample bench, a tap and an air conditioner. The plain boxes stay as a stand-in when the model does not arrive.
+- One lamp post that stood in front of the laboratory door now stands beside it.
+
 ## lab98, 28 December
 
 - My graph. Every saved run becomes a bar at once, in three small charts: waste left in the water, methane caught and water used again. The numbers come from the runs, nothing is added.

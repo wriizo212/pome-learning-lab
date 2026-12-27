@@ -13,21 +13,22 @@ import {frameBudget} from './frame-budget.mjs?v=lab74';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab74';
 import {builder} from './build-steps.mjs?v=lab72';
 import {populateInSteps} from './crew.mjs?v=lab96';
-import {explore} from './explore.mjs?v=lab79';
+import {explore} from './explore.mjs?v=lab99';
 import {signs} from './signs.mjs?v=lab97';
-import {millSound} from './mill-sound.mjs?v=lab96';
-import {wetFloor} from './mill-wet.mjs?v=lab96';
+import {millSound} from './mill-sound.mjs?v=lab99';
+import {wetFloor} from './mill-wet.mjs?v=lab99';
+import {millYard} from './mill-yard.mjs?v=lab99';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
 import {pick} from './words.mjs?v=lab55';
-import {millWorks} from './mill-build.mjs?v=lab96';
-import {millLand} from './mill-land.mjs?v=lab96';
+import {millWorks} from './mill-build.mjs?v=lab99';
+import {millLand} from './mill-land.mjs?v=lab99';
 import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab88';
-import {followBunch} from './mill-follow.mjs?v=lab98';
+import {followBunch} from './mill-follow.mjs?v=lab99';
 import {millWays} from './mill-ways.mjs?v=lab91';
 import {millShift} from './mill-shift.mjs?v=lab98';
 import {store} from './learner.mjs?v=lab98';
 import {ASK,read,save,due,mixed,line} from './mill-check.mjs?v=lab92';
-import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest} from './mill-model.mjs?v=lab88';
+import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest} from './mill-model.mjs?v=lab99';
 /*
  The palm oil mill as a place to look at and to walk through. mill-open.mjs opens it in a dialog
  that fills the screen; the pictures in the page rest meanwhile, so only one world is drawn at a time.
@@ -49,7 +50,7 @@ export async function buildMill(view,{close,travel}){
  const sun=new T.DirectionalLight(0xfff1d6,2.3),SUN=new T.Vector3(-7,10.5,14);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);sun.shadow.bias=-.0005;sun.shadow.normalBias=.02;sun.shadow.camera.near=1;sun.shadow.camera.far=90;scene.add(sun,sun.target);
  await step('light');
  const N=await growing;await packMaps(renderer,model.maps);await step('maps');
- const works=await millWorks({step,scene,model,nature:N,hi,renderer}),grove=millLand({scene,nature:N,TS:tier.texture,hi});await step('land');const wet=wetFloor(scene),noise=millSound({works});
+ const works=await millWorks({step,scene,model,nature:N,hi,renderer}),grove=millLand({scene,nature:N,TS:tier.texture,hi});await step('land');const wet=wetFloor(scene),passing=millYard({scene,nature:N,works}),noise=millSound({works});
  const mat=(color,roughness=.8,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
  const world=await populateInSteps(step,scene,{steel:mat(0x8f9a98,.4,.6),brass:mat(0xc9a23f,.4,.6),cement:mat(0xa49e89,.85),dark:mat(0x2f3534,.6,.4),base:mat(0x7d8578,.9),leaf:mat(0x506a43,.78),nature:N,people:await peopleKit(renderer,coming)},MILL_CREW);
  await step('crew');premiumSurfaces(scene,tier,renderer);
@@ -148,7 +149,7 @@ export async function buildMill(view,{close,travel}){
   else{look.lerp(goal,k);camera.position.set(look.x+sd*Math.cos(sp)*Math.sin(sy),Math.max(.25,look.y+sd*Math.sin(sp)),look.z+sd*Math.cos(sp)*Math.cos(sy));camera.lookAt(look)}
   shade();for(const l of labels)l.visible=l.userData.way!==undefined?l.userData.way===ways.way&&!trip.on&&!ways.going:named&&!walking&&!trip.moving&&!(shift.on&&shift.stage==='ask')&&!ways.on&&(l.scale.y>0)&&(at<0||l.userData.station===at||at===7||STATIONS.indexOf(STATIONS[l.userData.station])!==at&&sd<near*1.02&&labels.indexOf(l)<8);
   readable.update(dt,{w:W,h:H,on:named,walking});camera.updateMatrixWorld();grove?.(camera);
-  noise.frame(dt,walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,look.x);wet.step(time);if(noise.busy&&(trip.on||shift.on||quiz))noise.quiet();
+  noise.frame(dt,walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,look.x);wet.step(time);passing.step(time,at<0&&!walking&&!trip.on&&!shift.on);if(noise.busy&&(trip.on||shift.on||quiz))noise.quiet();
   show(camera);budget.end()
  }
  // The big models write their depth first, so nothing behind a tank or a wall is ever lit.
