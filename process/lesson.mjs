@@ -8,16 +8,16 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab96';
-import {classPanels} from './class-panel.mjs?v=lab96';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab98';
+import {classPanels} from './class-panel.mjs?v=lab98';
 import {sourcePanels} from './sources-panel.mjs?v=lab90';
 import {sheet,printPage} from './print.mjs?v=lab76';
-import {read as proofs} from './proof.mjs?v=lab96';
+import {read as proofs} from './proof.mjs?v=lab98';
 import {pick} from './words.mjs?v=lab55';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {chooseDemo} from './demo.mjs?v=lab92';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab92';
+import {chooseDemo} from './demo.mjs?v=lab98';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab98';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -118,6 +118,7 @@ function showRecord(){
   <tr><th>${tx('Prediction','Ramalan')}</th><td>${r.prediction||'–'}</td></tr>
   <tr><th>${tx('Mission tasks','Tugasan misi')}</th><td>${r.missionTasks} / 5</td></tr>
   <tr><th>${tx('Saved runs','Larian disimpan')}</th><td>${r.runs.length?r.runs.map((v,i)=>`${i+1}. ${v.mill} · ${v.pathway} · COD ${v.residualCOD} mg/L · CH₄ ${v.methane} m³/d · ${tx('water','air')} ${v.waterReused} m³/d`).join('<br>'):'–'}</td></tr>
+  ${window.pomeGraphHTML?.()?`<tr class="rp-graph"><td colspan="2"><b>${tx('My graph and conclusion','Graf dan kesimpulan saya')}</b>${window.pomeGraphHTML()}</td></tr>`:''}
   <tr data-up><th>${tx('Decision','Keputusan')}</th><td>${r.choice||'–'}</td></tr>
   <tr data-up><th>${tx('Reasons','Hujah')}</th><td>${(r.recommendation||'–').replace(/</g,'&lt;')}</td></tr>
   <tr data-quiz><th>${tx('Quizzes','Kuiz')}</th><td>${tx('Warm-up','Pemanasan')} ${r.pre??'–'} / 5 → ${tx('Final','Akhir')} ${r.post??'–'} / 5${gain!==null?` <b>(${gain>0?'+':''}${gain})</b>`:''}${r.quizScore!=null?` · ${tx('Concept check','Semakan konsep')} ${r.quizScore} / 3`:''}</td></tr>
@@ -134,7 +135,7 @@ function showRecord(){
 window.pomeRecord=showRecord;
 // The printed page is built when printing starts, so Ctrl+P gives the same page as the button.
 addEventListener('beforeprint',()=>{if(!rec.open)return;
- const form=rec.querySelector('form').cloneNode(true),name=rec.querySelector('#lr-name').value.trim();form.querySelector('label').remove();form.querySelector('.lesson-test-btns').remove();form.querySelectorAll('.lesson-sub').forEach(p=>p.remove());form.querySelector('h2').remove();form.querySelectorAll('.rp-work tr').forEach(t=>{if('up' in t.dataset||t.cells[1].textContent.trim()==='–'||'quiz' in t.dataset&&!/\d/.test(t.cells[1].textContent.replace(/\/ \d/g,'')))t.remove()});if(!form.querySelector('.rp-work tr'))form.querySelector('.rp-work').remove();form.insertAdjacentHTML('beforeend',teacherHTML(pick));
+ const form=rec.querySelector('form').cloneNode(true),name=rec.querySelector('#lr-name').value.trim();form.querySelector('label').remove();form.querySelector('.lesson-test-btns').remove();form.querySelectorAll('.lesson-sub').forEach(p=>p.remove());form.querySelector('h2').remove();form.querySelectorAll('.rp-work tr').forEach(t=>{if('up' in t.dataset||t.cells[1]?.textContent.trim()==='–'||'quiz' in t.dataset&&!/\d/.test(t.cells[1].textContent.replace(/\/ \d/g,'')))t.remove()});if(!form.querySelector('.rp-work tr'))form.querySelector('.rp-work').remove();form.insertAdjacentHTML('beforeend',teacherHTML(pick));
  const top=document.createElement('header'),h=document.createElement('h1'),who=document.createElement('p');h.textContent='POME Lab · '+tx('Learning record','Rekod pembelajaran')+(demo?' · DEMO':'');
  who.textContent=[name||tx('Name: ____________________','Nama: ____________________'),new Date().toLocaleDateString(L()==='en'?'en-GB':'ms-MY'),'SBV60104 · '+tx('Class activity','Aktiviti kelas')].join('  ·  ');top.append(h,who);sheet.replaceChildren(top,...form.childNodes);document.body.classList.add('print-record')});
 

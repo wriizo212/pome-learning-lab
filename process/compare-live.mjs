@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab55';
-import {flowMap} from './flow-map.mjs?v=lab95';
-import {MILLS,WAYS,MEASURES,RUN_MEASURES,START,outcome,changes,wayOf} from './compare-model.mjs?v=lab80';
+import {flowMap} from './flow-map.mjs?v=lab98';
+import {MILLS,WAYS,MEASURES,RUN_MEASURES,START,outcome,changes,wayOf} from './compare-model.mjs?v=lab98';
 /*
  Compare: a picture of each plant from its own 3D model, the way of the waste through each pathway,
  and bars that grow with the mill.

@@ -1,5 +1,5 @@
 import {rehearsePaint} from './process/paint-rehearsal.mjs?v=lab74';
-import {stopped} from './process/keep.mjs?v=lab92';
+import {stopped} from './process/keep.mjs?v=lab98';
 import {populateInSteps} from './process/crew.mjs?v=lab96';
 import {explore} from './process/explore.mjs?v=lab79';
 import {tidyTools} from './process/toolbar.mjs?v=lab93';
@@ -14,7 +14,7 @@ import {loadPeople,peopleKit} from './process/people.mjs?v=lab70';
 import {crownLOD} from './process/pond-grove.mjs?v=lab96';
 import {inTime} from './process/asset.mjs?v=lab70';
 import {deepShadow} from './process/light-cost.mjs?v=lab64';
-import {arcadePlay} from './process/play.mjs?v=lab96';
+import {arcadePlay} from './process/play.mjs?v=lab98';
 import {river,wakes} from './process/river.mjs?v=lab83';
 import {signs} from './process/signs.mjs?v=lab97';
 import {aged,weather} from './process/surface.mjs?v=lab70';

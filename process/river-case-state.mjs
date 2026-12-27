@@ -1,4 +1,4 @@
-import {outcome} from './compare-model.mjs?v=lab80';
+import {outcome} from './compare-model.mjs?v=lab98';
 /*
  The big case: save the river. Sample, test, decide, then see what the decision leads to.
  Class data. The outlet values of the three systems are the simulator's own; the river, the

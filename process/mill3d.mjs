@@ -22,10 +22,10 @@ import {pick} from './words.mjs?v=lab55';
 import {millWorks} from './mill-build.mjs?v=lab96';
 import {millLand} from './mill-land.mjs?v=lab96';
 import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab88';
-import {followBunch} from './mill-follow.mjs?v=lab96';
+import {followBunch} from './mill-follow.mjs?v=lab98';
 import {millWays} from './mill-ways.mjs?v=lab91';
-import {millShift} from './mill-shift.mjs?v=lab96';
-import {store} from './learner.mjs?v=lab92';
+import {millShift} from './mill-shift.mjs?v=lab98';
+import {store} from './learner.mjs?v=lab98';
 import {ASK,read,save,due,mixed,line} from './mill-check.mjs?v=lab92';
 import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest} from './mill-model.mjs?v=lab88';
 /*

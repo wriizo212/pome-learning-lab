@@ -4,8 +4,8 @@
  problem, one condition) that ticks as the learner writes, in Malay or English.
  It checks the structure only, not whether the science is right.
 */
-import {keep} from './proof-card.mjs?v=lab96';
-import {evidenceLine} from './compare-model.mjs?v=lab80';
+import {keep} from './proof-card.mjs?v=lab98';
+import {evidenceLine} from './compare-model.mjs?v=lab98';
 const box=document.getElementById('reason');
 if(box)build();
 function build(){

@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab98, 28 December
+
+- My graph. Every saved run becomes a bar at once, in three small charts: waste left in the water, methane caught and water used again. The numbers come from the runs, nothing is added.
+- Before run 2 and run 3 the learner predicts. The graph then says whether the runs agree, or that they cannot tell because more than one thing changed.
+- Write a conclusion: a claim, the two runs that prove it, and a reason in the learner's own words. Two runs that differ in more than one thing are not accepted, and the page says why.
+- The graph and the conclusion are kept for each learner and stand in the learning record, on screen and on paper.
+- One new activity, "Write a conclusion", for the goal "Choose with reasons".
+
 ## lab97, 28 December
 
 - One way to start. "Start" is the only filled button on the first screen. The lesson, the easy path, the briefing, the mill and everything for teachers stand in one list, "More ways".

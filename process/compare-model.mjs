@@ -18,10 +18,9 @@ export const RUN_MEASURES=[
  MEASURES[1],MEASURES[2]];
 // What is different from the run before. One change is a fair test.
 const CHANGE=[['scenario','mill size|saiz kilang'],['pathway','treatment|cara rawatan'],['flow','POME flow|aliran POME'],['cod','dirtiness (COD)|kekotoran (COD)'],['capture','methane capture|tangkapan metana'],['reuse','water reuse|guna semula air']];
-export function changes(a,b){
- if(!a)return[];
- return CHANGE.filter(([k])=>a[k]!==b[k]&&!(k==='flow'&&a.scenario!==b.scenario)&&!((k==='capture'||k==='reuse')&&a.pathway!==b.pathway)).map(([,n])=>n)
-}
+const differ=(a,b)=>a?CHANGE.filter(([k])=>a[k]!==b[k]&&!(k==='flow'&&a.scenario!==b.scenario)&&!((k==='capture'||k==='reuse')&&a.pathway!==b.pathway)):[];
+export const changes=(a,b)=>differ(a,b).map(([,n])=>n);
+export const changedKeys=(a,b)=>differ(a,b).map(([k])=>k);
 // A sentence made from a saved run is evidence, not yet a reason: the answer check reads only the learner's own words.
 export const evidenceLine=/(?:In run|Dalam percubaan) \d+,[^.]*\.\s?/g;
 export const wayOf=name=>/UASB/i.test(name)?1:/Integrated/i.test(name)?2:0;

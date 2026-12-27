@@ -13,8 +13,8 @@
      "See all four numbers", and a slider that cannot work is one line that says how to open it.
  Conversions are illustrative and state their assumption.
 */
-import {proofCard,tried} from './proof-card.mjs?v=lab96';
-import {liveLab} from './live-lab.mjs?v=lab97';
+import {proofCard,tried} from './proof-card.mjs?v=lab98';
+import {liveLab} from './live-lab.mjs?v=lab98';
 const $=id=>document.getElementById(id);
 const panel=document.querySelector('.panel.controls');
 if(panel&&$('scenario')&&typeof values==='function')build();
@@ -103,7 +103,7 @@ function build(){
  // "Reset" is there only when something was changed from the start.
  const first=JSON.stringify(snapshot()),same=()=>JSON.stringify(snapshot())===first;
  coach.querySelector('.sc-save').onclick=()=>$('save').click();
- $('save').addEventListener('click',()=>{saved++;base=snapshot();queueMicrotask(refresh)});$('clear')?.addEventListener('click',()=>{saved=0;base=snapshot();queueMicrotask(refresh)});
+ $('save').addEventListener('click',()=>{saved=typeof runs==='undefined'?saved+1:runs.length;base=snapshot();queueMicrotask(refresh)});$('clear')?.addEventListener('click',()=>{saved=0;base=snapshot();queueMicrotask(refresh)});
  coach.querySelector('.sc-reset').onclick=()=>{$('reset').click();refresh()};
 
  function refresh(){
@@ -125,10 +125,10 @@ function build(){
   live.title='* Illustrative: about 3.5 kWh of electricity per m³ of methane in a gas engine.';
   // Challenge.
   const step=Math.min(saved,2),[title,text]=TASKS[step],ch=changed();
-  coach.querySelector('.sc-task').innerHTML=saved>=3?'✅ <b>Three runs saved!</b> Open the <b>Compare</b> tab and explain each difference.':`🎯 <b>${title}:</b> ${text}`;
+  coach.querySelector('.sc-task').innerHTML=saved>=3?'✅ <b>Three runs saved!</b> Now write your conclusion below.':`🎯 <b>${title}:</b> ${text}`;
   const warn=coach.querySelector('.sc-warn');
   warn.hidden=!(saved>0&&ch.length>1);warn.textContent=`You changed ${ch.length} things (${ch.join(', ')}). Change one at a time so you know what caused the result.`;
-  if(saved>=3&&!card&&!tried('runs')){card=proofCard('runs');coach.after(card.box)}
+  if(saved>=3&&!card&&!tried('runs')){card=proofCard('runs');(document.querySelector('.mg-end')||coach).after(card.box)}
   coach.querySelector('.sc-save b').textContent=Math.min(saved+1,3);coach.querySelector('.sc-save').classList.toggle('done',saved>=3);
  }
  // Run after the page's own update() so values and disabled states are current.

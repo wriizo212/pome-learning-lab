@@ -34,6 +34,7 @@ export const UNTIL={
  versus:'you make 5 predictions and see the results|anda buat 5 ramalan dan lihat keputusannya',
  live:'you make 3 predictions and see the 3D picture answer|anda buat 3 ramalan dan gambar 3D menjawabnya',
  runs:'you save 3 runs and answer 1 question|anda simpan 3 larian dan jawab 1 soalan',
+ conclude:'your claim, two runs and a reason fit together|dakwaan, dua larian dan sebab anda sepadan',
  evidence:'you judge every claim and answer 1 question|anda nilai setiap dakwaan dan jawab 1 soalan',
  manager:'three years pass and you answer 1 question|tiga tahun berlalu dan anda jawab 1 soalan',
  viva:'you explain what your results show and cannot show|anda terangkan apa yang keputusan anda tunjukkan dan tidak',
@@ -45,7 +46,7 @@ export const UNTIL={
 export const ORDER={
  harm:['clues','courier','incident','millshift','leak','rescue','lab','trust'],
  systems:['live','bunch','sorter','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
- choose:['versus','runs','meeting','manager','evidence','decision','viva','river']
+ choose:['versus','runs','conclude','meeting','manager','evidence','decision','viva','river']
 };
 // The closing mission, offered when all three goals are reached. It can be opened at any time.
 export const FINALE='river';

@@ -1,10 +1,10 @@
 import {pick} from './words.mjs?v=lab55';
-import {learner,demo,SLOTS} from './learner.mjs?v=lab92';
-import {goals,rubric,kssm} from './align.mjs?v=lab92';
-import {activities,places,question} from './proof.mjs?v=lab96';
+import {learner,demo,SLOTS} from './learner.mjs?v=lab98';
+import {goals,rubric,kssm} from './align.mjs?v=lab98';
+import {activities,places,question} from './proof.mjs?v=lab98';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {limits,millLine} from './report.mjs?v=lab96';
-import {fromStore,fromFile,again,classCSV} from './class-state.mjs?v=lab96';
+import {limits,millLine} from './report.mjs?v=lab98';
+import {fromStore,fromFile,again,classCSV} from './class-state.mjs?v=lab98';
 /* The teacher's summary: Rubric B with the evidence to show, the goals with their activities
    and checks, and the results of this class. The printed page is made from the same parts. */
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),p=t=>esc(pick(t));

@@ -3,9 +3,9 @@
  the learners saved on this computer and from learning records saved on other computers. Only
  numbers are read from a file: no name, no written text. What is missing stays missing.
 */
-import {goals} from './align.mjs?v=lab92';
-import {activities} from './proof.mjs?v=lab96';
-import {learnerReport} from './report.mjs?v=lab96';
+import {goals} from './align.mjs?v=lab98';
+import {activities} from './proof.mjs?v=lab98';
+import {learnerReport} from './report.mjs?v=lab98';
 import {cell} from './skills.mjs?v=lab75';
 const whole=(v,top)=>Number.isInteger(v)&&v>=0&&v<=top?v:null;
 export function row(report,label){

@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {mergeStatic} from './life.mjs?v=lab96';
-import {CHART,PLACES} from './river-case-state.mjs?v=lab85';
+import {CHART,PLACES} from './river-case-state.mjs?v=lab98';
 /*
  What the big case adds to the ponds: the stain that joins the river at the outlet, three
  sample bottles, and the new plant that rises on the free ground beside the road. Everything

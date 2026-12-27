@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab55';
 import {WAYS as SAY,BACK} from './mill-paths.mjs?v=lab91';
-import {WAYS,START,outcome} from './compare-model.mjs?v=lab80';
+import {WAYS,START,outcome} from './compare-model.mjs?v=lab98';
 /*
  Three rows, one for each pathway: mill, treatment, river, and what comes back to the mill.
  The two pipes are drawn to the same scale: their thickness is the waste (kg COD) that passes in a day.
