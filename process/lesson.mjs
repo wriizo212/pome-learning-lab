@@ -8,16 +8,16 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab90';
-import {classPanels} from './class-panel.mjs?v=lab90';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab92';
+import {classPanels} from './class-panel.mjs?v=lab92';
 import {sourcePanels} from './sources-panel.mjs?v=lab90';
 import {sheet,printPage} from './print.mjs?v=lab76';
 import {read as proofs} from './proof.mjs?v=lab90';
 import {pick} from './words.mjs?v=lab55';
-import {parts,plans} from './demo-plan.mjs?v=lab76';
+import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {QUESTIONS} from './quiz.mjs?v=lab62';
-import {chooseDemo} from './demo.mjs?v=lab76';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab75';
+import {chooseDemo} from './demo.mjs?v=lab92';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab92';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -27,10 +27,10 @@ const save=()=>{try{store.setItem(KEY,JSON.stringify(S))}catch{}};
 
 const STEPS=[
  {en:'Investigate',ms:'Siasat',min:5,goEn:'Warm-up quiz, then read the Start-here briefing and make a prediction.',goMs:'Kuiz pemanasan, kemudian baca taklimat Mula di sini dan buat ramalan.',go(){tab('studio');if(S.pre===null)openTest('pre');openBrief();}},
- {en:'Explore',ms:'Teroka',min:10,goEn:'Press “Play as a worker” and follow the POME trail. Then try Build the Treatment Train in the Mill Arcade.',goMs:'Tekan “Main sebagai pekerja” dan ikut Jejak POME. Kemudian cuba Bina Turutan Rawatan dalam Mill Arcade.',go(){tab('studio');scrollTo('.reactor-view:not([hidden])')}},
+ {en:'Explore',ms:'Teroka',min:10,goEn:'Answer three questions in the palm oil mill and follow one bunch to the POME tank. Then choose a pathway there and follow the pipe into the treatment plant.',goMs:'Jawab tiga soalan di kilang sawit dan ikut satu tandan ke tangki POME. Kemudian pilih satu laluan di situ dan ikut paip ke loji rawatan.',go(){tab('studio');window.pomeMill?.(document.querySelector('.mill-entry button'))}},
  {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Predict first, then change one slider at a time and watch the 3D picture. Save three runs.',goMs:'Ramal dahulu, kemudian ubah satu gelangsar pada satu masa dan lihat gambar 3D. Simpan tiga larian.',go(){tab('studio');scrollTo('.stage')}},
  {en:'Decide',ms:'Putuskan',min:10,goEn:'Answer the mill manager with your partner: two reasons, one problem, one condition.',goMs:'Jawab pengurus kilang bersama rakan: dua sebab, satu masalah, satu syarat.',go(){tab('challenge')}},
- {en:'Reflect',ms:'Refleksi',min:7,goEn:'Take the final quiz, compare with your warm-up score, then save your learning record.',goMs:'Jawab kuiz akhir, bandingkan dengan skor pemanasan, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else showRecord()}}
+ {en:'Reflect',ms:'Refleksi',min:7,goEn:'Answer the three mill questions again. Take the final quiz, compare with your warm-up score, then save your learning record.',goMs:'Jawab semula tiga soalan kilang. Jawab kuiz akhir, bandingkan dengan skor pemanasan, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else showRecord()}}
 ];
 
 function tab(id){window.tab?.(id)}

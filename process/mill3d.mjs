@@ -21,10 +21,11 @@ import {pick} from './words.mjs?v=lab55';
 import {millWorks} from './mill-build.mjs?v=lab90';
 import {millLand} from './mill-land.mjs?v=lab88';
 import {MILL_CREW,SOLID} from './mill-crew.mjs?v=lab88';
-import {followBunch} from './mill-follow.mjs?v=lab90';
+import {followBunch} from './mill-follow.mjs?v=lab92';
 import {millWays} from './mill-ways.mjs?v=lab91';
-import {millShift} from './mill-shift.mjs?v=lab90';
-import {ASK,read,save,due,mixed,line} from './mill-check.mjs?v=lab91';
+import {millShift} from './mill-shift.mjs?v=lab92';
+import {store} from './learner.mjs?v=lab92';
+import {ASK,read,save,due,mixed,line} from './mill-check.mjs?v=lab92';
 import {STATIONS,STREAMS,WHOLE,ALONG,reach,nearest,pressure} from './mill-model.mjs?v=lab88';
 /*
  The palm oil mill as a place to look at and to walk through. mill-open.mjs opens it in a dialog
@@ -67,10 +68,10 @@ export async function buildMill(view,{close,travel}){
  const chips=(title,rows)=>{const d=el('div','mill-flow'),u=el('ul');d.append(el('h4','',title),u);for(const [t,k] of rows){const li=el('li','',t);if(k){li.className='pome';li.style.setProperty('--stream',hex(STREAMS[k].color));li.append(el('small','','part of POME|sebahagian POME'))}u.append(li)}return d};
  const walkB=press('','',()=>visitor.isWalking()?visitor.setMode('orbit'):walk()),wholeB=press('','',()=>go(-1)),nameB=press('','',()=>{named=!named;words()}),soundB=press('','',()=>{loud=!loud;hear();words()});tools.append(wholeB,walkB,nameB,soundB);
  // Three questions before the first visit, and the same three after it.
- let quiz=null,asked=0;const kept={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
+ let quiz=null,asked=0;const kept=store;
  function ask(){
   const {when,i,said}=quiz,body=el('div','mill-body'),nav=el('nav'),end=i>=ASK.length,h=el('h3','',end?'Thank you|Terima kasih':when==='before'?'Before you start|Sebelum mula':'What do you say now?|Apa jawapan anda sekarang?');
-  if(end){const v=save(kept,when,quiz.right),l=line(v);body.append(el('p','mill-say',when==='before'?'Your answers are kept. You will see the same three questions again after your visit.|Jawapan anda disimpan. Anda akan melihat tiga soalan yang sama selepas lawatan.':`You have ${quiz.right} of 3 right.|Anda betul ${quiz.right} daripada 3.`));if(when==='after'&&l)body.append(el('p','mill-why',l));nav.append(press('primary',when==='before'?'Into the mill|Masuk ke kilang':'Whole mill|Seluruh kilang',()=>{quiz=null;words(true)}))}
+  if(end){const v=save(kept,when,quiz.right),l=line(v);dispatchEvent(new Event('pome-proof'));body.append(el('p','mill-say',when==='before'?'Your answers are kept. You will see the same three questions again after your visit.|Jawapan anda disimpan. Anda akan melihat tiga soalan yang sama selepas lawatan.':`You have ${quiz.right} of 3 right.|Anda betul ${quiz.right} daripada 3.`));if(when==='after'&&l)body.append(el('p','mill-why',l));nav.append(press('primary',when==='before'?'Into the mill|Masuk ke kilang':'Whole mill|Seluruh kilang',()=>{quiz=null;words(true)}))}
   else{const q=ASK[i],box=el('div','mill-answers');box.setAttribute('role','group');box.setAttribute('aria-label',pick(q.q));body.append(el('p','mill-note',`Question ${i+1} of 3|Soalan ${i+1} daripada 3`),el('p','mill-say mill-question',q.q));
    for(const k of mixed(i,asked)){const told=said!==null&&when==='after',b=press(told&&k===0?'right':told&&k===said?'wrong':'',q.a[k],()=>{if(k===0)quiz.right++;if(when==='before'){quiz.i++;ask()}else{quiz.said=k;ask()}});b.disabled=told;box.append(b)}body.append(box);
    if(said!==null){body.append(el('p','mill-why',q.why));nav.append(press('primary','Next|Seterusnya',()=>{quiz.i++;quiz.said=null;ask()}))}else nav.append(el('p','mill-hint',when==='before'?'Not sure? Choose what you think.|Tidak pasti? Pilih apa yang anda fikir.':'Choose one answer.|Pilih satu jawapan.'))}

@@ -11,7 +11,7 @@ export const ASK=[
  {q:'What comes back to the mill from integrated recovery?|Apakah yang kembali ke kilang daripada pemulihan bersepadu?',a:['Energy, heat and cleaned water|Tenaga, haba dan air terawat','Only smoke|Asap sahaja','Nothing at all|Tiada apa-apa'],
   why:'Open ponds give nothing back. Integrated recovery returns energy, heat and water, and compost goes to the palms.|Kolam terbuka tidak memulangkan apa-apa. Pemulihan bersepadu memulangkan tenaga, haba dan air, dan kompos dihantar kepada pokok sawit.'}
 ];
-const KEY='pome.mill.check';
+export const KEY='pome.mill.check';
 export const read=store=>{try{const v=JSON.parse(store.getItem(KEY)||'{}');return {before:Number.isInteger(v.before)?v.before:null,after:Number.isInteger(v.after)?v.after:null}}catch{return {before:null,after:null}}};
 // The first try before the mill stays as it was. The one after it can be done again.
 export function save(store,when,right){const v=read(store);if(when==='before'&&v.before!==null)return v;v[when]=right;try{store.setItem(KEY,JSON.stringify(v))}catch{}return v}

@@ -8,7 +8,7 @@ export const SLOTS=4,SLOT='pome-learner-slot';
 // class learners on the same computer are never mixed with a trial.
 export const TRIAL=/^P([1-9]|1[0-2])$/;
 // Progress that belongs to a learner. Sound, language and picture settings belong to the device.
-export const OWN=['pome.evidence.v1','pome.evidence.backup','pome.field-shift.v1','pome.route-case.v1','pome.skills.v1','pome.proof.v1','pome-learner','pome-poster','pome-lesson','pome-learn-reactor','pome-learn-ponds','pome-learn-arcade','pome-easy'];
+export const OWN=['pome.evidence.v1','pome.evidence.backup','pome.field-shift.v1','pome.route-case.v1','pome.skills.v1','pome.proof.v1','pome.mill.check','pome-learner','pome-poster','pome-lesson','pome-learn-reactor','pome-learn-ponds','pome-learn-arcade','pome-easy'];
 const valid=n=>TRIAL.test(n)?n:Number.isInteger(+n)&&+n>=1&&+n<=SLOTS?+n:0;
 export function learners(local,session){
  const read=(s,k)=>{try{return s?.getItem(k)??null}catch{return null}},write=(s,k,v)=>{try{s?.setItem(k,v);return !!s}catch{return false}};

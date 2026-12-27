@@ -1,5 +1,5 @@
 import {pick,malay} from './words.mjs?v=lab55';
-import {parts,plans} from './demo-plan.mjs?v=lab76';
+import {parts,plans} from './demo-plan.mjs?v=lab92';
 /*
  Getting ready for the presentation: a check of this computer, a plan for when something goes
  wrong, a printed cue card, and pictures that stand in for the 3D parts. Text is
@@ -9,12 +9,13 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.te
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),p=t=>esc(pick(t));
 const clock=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export const pictures={
+ mill:{file:'mill',alt:'The palm oil mill with its eight stations and the POME tank|Kilang sawit dengan lapan stesen dan tangki POME',points:['Fruit bunches come in on the left. Palm oil and kernels go out.|Tandan buah masuk dari kiri. Minyak sawit dan isirong keluar.','Stations 2, 5 and 6 send dirty water to the POME tank.|Stesen 2, 5 dan 6 menghantar air kotor ke tangki POME.','Oil that escapes makes the POME harder to treat.|Minyak yang terlepas menjadikan POME lebih sukar dirawat.']},
  ponds:{file:'ponds',alt:'The open ponds seen from above, with the mill, the sludge beds and the river|Kolam terbuka dari atas, dengan kilang, tapak enap cemar dan sungai',points:['The water passes from one pond to the next.|Air mengalir dari satu kolam ke kolam seterusnya.','Gas leaves the open water and goes into the air.|Gas keluar dari air terbuka dan masuk ke udara.','The ponds need a lot of land.|Kolam memerlukan tanah yang luas.']},
  uasb:{file:'uasb',alt:'The treatment plant with the closed UASB tank cut open|Loji rawatan dengan tangki UASB tertutup yang dibuka keratannya',points:['Water enters at the bottom and rises.|Air masuk dari bawah dan naik.','It passes through a bed of microbes.|Ia melalui lapisan mikrob.','The closed top collects the gas for an engine.|Bahagian atas yang tertutup mengumpul gas untuk enjin.']},
  lab:{file:'lab',alt:'The laboratory bench with the COD test|Meja makmal dengan ujian COD',points:['Water can look clear and still contain dissolved waste.|Air boleh kelihatan jernih tetapi masih mengandungi sisa terlarut.','COD shows how much waste can be oxidised.|COD menunjukkan banyaknya sisa yang boleh dioksidakan.','A judgement needs a number with its unit.|Penilaian memerlukan nombor bersama unitnya.']},
  recovery:{file:'recovery',alt:'The plant with the extra recovery units|Loji dengan unit pemulihan tambahan',points:['Gas becomes electricity.|Gas menjadi elektrik.','Cleaned water is used again.|Air yang dibersihkan digunakan semula.','Sludge becomes compost.|Enap cemar menjadi kompos.']}
 };
-export const pictureFor={ponds:'ponds',incident:'ponds',uasb:'uasb',lab:'lab',book:'lab',recovery:'recovery'};
+export const pictureFor={mill:'mill',ponds:'ponds',incident:'ponds',uasb:'uasb',lab:'lab',book:'lab',recovery:'recovery'};
 const src=(k,ms=malay())=>new URL(`./demo/${pictures[k].file}-${ms?'ms':'en'}.webp`,import.meta.url).href;
 export const backup=[
  ['There is no internet|Tiada internet','Carry on. The pages, the 3D models and the lab were saved on the first visit. Without voices, the captions still show every line.|Teruskan. Halaman, model 3D dan makmal telah disimpan pada lawatan pertama. Tanpa suara, sari kata masih memaparkan setiap ayat.'],

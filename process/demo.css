@@ -76,3 +76,5 @@ body>.pwa-banner{pointer-events:none}body>.pwa-banner button{pointer-events:auto
 .demo-help{margin-top:12px}.demo-help summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 .demo-picture{width:min(1180px,calc(100vw - 24px));max-height:94dvh}.demo-picture img{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;border-radius:12px;background:#0b1c18}.demo-picture li{font-size:18px;line-height:1.5}.demo-picture ul{margin:12px 0 0;padding-left:22px}
 @media print{.print-sheet .cue td:first-child{width:11%;white-space:nowrap}.print-sheet .cue td:nth-child(2){width:17%}.print-sheet .cue td:nth-child(4){width:27%}.print-sheet .cue-help td:first-child{width:27%}.print-sheet .cue-list{list-style:none;padding:0}}
+/* the mill is a full screen of its own: the bar stands above it */
+.mill-dialog[open]:has(>.demo-bar){display:flex;flex-direction:column}.mill-dialog>.demo-bar{flex:none;max-height:44dvh;overflow:auto}.mill-dialog:has(>.demo-bar)>.mill-world{position:relative;inset:auto;flex:1;min-height:0}

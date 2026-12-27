@@ -29,7 +29,7 @@ export async function open(button,station){
  from=button||null;if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!mill){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('mill');
-  try{loading??=import('./mill3d.mjs?v=lab91').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./mill3d.mjs?v=lab92').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
  if(dlg.open)mill.show(station?station-1:undefined);return mill

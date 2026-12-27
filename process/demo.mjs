@@ -1,8 +1,9 @@
 import {pick} from './words.mjs?v=lab55';
-import {demo,store,DEMO} from './learner.mjs?v=lab75';
+import {demo,store,DEMO} from './learner.mjs?v=lab92';
 import {evidenceBook} from './evidence.mjs?v=lab55';
-import {parts,plans,lengths,lesson,links,outcome,pairs} from './demo-plan.mjs?v=lab76';
-import {checkPanel,cueCard,backup,pictureFor,showPicture,closePicture,webgl} from './demo-ready.mjs?v=lab76';
+import {parts,plans,lengths,lesson,links,outcome,pairs} from './demo-plan.mjs?v=lab92';
+import {checkPanel,cueCard,backup,pictureFor,showPicture,closePicture,webgl} from './demo-ready.mjs?v=lab92';
+import {KEY as MILL} from './mill-check.mjs?v=lab92';
 import {printPage} from './print.mjs?v=lab76';
 
 /*
@@ -45,6 +46,8 @@ function begin(){
   const {rows}=lesson(i);book.begin(names);
   for(const [step,key] of [['settle','settle'],['light','light'],['cod','cod']]){const v=rows.map(r=>r[key]);book.predict(step,names[1]);if(step==='cod'&&!i)book.miss(step);book.finish(step,{names,values:v,answer:Math.abs(v[0]-v[1]),comment:''})}
   book.leave()}
+ // The three questions of the mill are taken as asked, so its first card shows the streams at once.
+ if(!store.getItem(MILL))store.setItem(MILL,'{"before":1}');
  const bar=el('section',null,'demo-bar');bar.dataset.noi18n='';document.querySelector('.lesson-bar')?.remove();document.querySelector('header')?.after(bar);
  const now=()=>parts[plan[S.at][0]],left=()=>plan[S.at][1]-Math.floor(S.used[S.at]),all=()=>Math.floor(S.used.reduce((a,b)=>a+b,0));
  let time=null,run=null,turn=0;
@@ -84,8 +87,10 @@ function begin(){
  let job=0,able;
  const can=()=>able??=!!webgl();
  // Leave whatever is open, the same way a person would.
+ // The mill fills the screen, so the bar goes along inside it.
+ function carry(box){const f=document.activeElement?.dataset?.demo,had=bar.contains(document.activeElement);if(box)box.prepend(bar);else if(bar.closest('dialog'))document.querySelector('body>header').after(bar);if(had)bar.querySelector(`[data-demo="${f}"]`)?.focus({preventScroll:true})}
  function tidy(){
-  closePicture();for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  carry(null);closePicture();for(const d of document.querySelectorAll('dialog[open]'))d.close();
   for(const v of document.querySelectorAll('.reactor-view')){
    v.querySelector('.handover:not([hidden]) .ho-close')?.click();
    for(const s of ['.stage-tour','.route-case','.recovery-trail','.pond-clues'])v.querySelector(`${s}:not([hidden]) [data-close]`)?.click();
@@ -104,6 +109,10 @@ function begin(){
  const orbit=v=>{const s=[...v.querySelectorAll('select')].find(s=>[...s.options].some(o=>o.value==='orbit'));if(s&&s.value!=='orbit'){s.value='orbit';s.dispatchEvent(new Event('change',{bubbles:true}))}};
  const places={
   async learners(){window.tab?.('studio');briefing(0)},async predict(){window.tab?.('studio');briefing(1)},
+  async mill(m){
+   if(!can()){showPicture('mill',true);return}window.tab?.('studio');const world=window.pomeMill?.(null),box=q('.mill-dialog');
+   if(box){carry(box);if(!box.dataset.demo){box.dataset.demo='1';box.addEventListener('close',()=>carry(null))}}
+   if(!await world&&m===job){box?.close();showPicture('mill',true)}},
   async ponds(m){const v=await model('ponds',0,m);if(v){orbit(v);put(v.querySelector('.reactor-frame'))}},
   async incident(m){const v=await model('ponds',0,m);if(v){orbit(v);put(v.querySelector('.reactor-frame'));v.querySelector('[data-route]')?.click()}},
   async uasb(m){const v=await model('plant',1,m);if(v){orbit(v);put(v.querySelector('.reactor-frame'));v.querySelector('[data-tour]')?.click()}},

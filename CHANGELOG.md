@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab92, 27 December
+
+- The palm oil mill is part of the lesson: "Explore" opens it, with the three questions, one bunch and the pipe into a treatment plant.
+- The lecturer demo has a part "Where POME starts" in all three lengths. Its bar stays in view above the mill, and there is a backup picture.
+- The learning record, the class results and the CSV show the three questions before and after the mill.
+- Fixed: those answers now belong to each learner on a shared computer. Before, learners 2 to 4 shared the answers of learner 1.
+- The guide explains three more words (fresh fruit bunch, steriliser, clarification) and links the mill to Part A, the goals and Rubric B.
+
 ## lab91, 27 December
 
 - "From oil palm to river": four places under the simulator, Plantation, Mill, Treatment and River. Each opens one activity that already counts, and shows when it is done.

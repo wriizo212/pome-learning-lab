@@ -2,7 +2,8 @@ import {repair,KEY,steps,units} from './evidence.mjs?v=lab55';
 import {cases,clean,SURE,endings} from './route-cases.mjs?v=lab58';
 import {progress,skills,tasks} from './skills.mjs?v=lab75';
 import {shown,places} from './proof.mjs?v=lab90';
-import {goals,byGoal} from './align.mjs?v=lab75';
+import {goals,byGoal} from './align.mjs?v=lab92';
+import {read as millCheck} from './mill-check.mjs?v=lab92';
 import {standing,advise,passed,NEED,SHORT} from './goal-model.mjs?v=lab90';
 /*
  The learner's report: what was tried, what was found, in which unit, and what the
@@ -18,7 +19,7 @@ export function learnerReport(store,quiz={}){
   lab.push({record:x.id,station:stationOf[s],test:whatName[s],unit:units[s],samples:x.names,values:it.values,prediction:it.prediction==='none'?null:it.prediction,wrong:it.tries})}
  return {
   goals:goals.map(g=>({id:g.id,goal:g.goal,of:g.quiz.length,before:byGoal(quiz.preA,g.quiz),after:byGoal(quiz.postA,g.quiz)})),
-  proof:shown(store),
+  proof:shown(store),mill:millCheck(store),
   lab,
   tickets:book.tickets.map(t=>({station:'07',id:t.id,answer:t.answer,wrong:t.tries})),
   benches:book.benches.map(b=>({station:bench[b.kind],name:benchName[b.kind],result:b.result,wrong:b.tries})),
@@ -41,12 +42,14 @@ function proofHTML(r,say){
   const all=r.proof.filter(p=>p.goal===g.id),done=all.filter(p=>p.result),next=all.find(p=>!p.result);
   return `<tbody><tr><th scope="rowgroup" colspan="3">${esc(say(g.goal))}</th></tr>${done.map(p=>row('td',[say(p.name),p.teacher?say('Teacher reads it|Guru membacanya'):`${p.result.first} / ${p.result.of}`,`${p.result.last} / ${p.result.of}`+(p.teacher?say(' parts| bahagian'):'')])).join('')}${done.length?'':`<tr class="rp-gap"><td colspan="3">${esc(say('Nothing tried yet for this goal.|Belum ada yang dicuba untuk matlamat ini.'))}</td></tr>`}${next?`<tr class="rp-next"><td colspan="3">${esc(say('Try next: |Cuba seterusnya: ')+say(next.name)+' ('+say(places[next.place])+')')}</td></tr>`:''}</tbody>`}).join('')}</table>`
 }
+// The three questions asked in the mill, before the visit and after it.
+export const millLine=m=>!m||m.before==null&&m.after==null?'':`${m.before??'–'} → ${m.after??'–'} / 3`;
 // The first thing a teacher reads: three goals, three numbers, the decision and the next step.
 export function summaryHTML(r,say,{choice='',reason='',pre=null,post=null}={}){
  const list=standing(r.proof,goals),did=r.proof.filter(p=>p.result&&!p.teacher),n=k=>did.reduce((a,p)=>a+p.result[k],0),next=advise(r.proof,goals),t=v=>esc(say(v));
  const fact=(name,v)=>`<div><dt>${t(name)}</dt><dd>${esc(v)}</dd></div>`;
  return `<section class="rp-sum"><h3>${t('Summary|Ringkasan')}</h3><div class="rp-row">${list.map(g=>`<div class="rp-goal${g.done?' done':''}"><b>${t(SHORT[g.id])}</b><span class="rp-pips" aria-hidden="true">${Array.from({length:NEED},(_,i)=>`<i${i<g.have?' class="on"':''}></i>`).join('')}</span><small>${g.done?t('Reached|Tercapai'):t(`${g.have} of ${NEED} activities|${g.have} daripada ${NEED} aktiviti`)}</small></div>`).join('')}</div>
-  <dl class="rp-facts">${fact('Activities passed|Aktiviti lulus',r.proof.filter(p=>passed(p.result)).length+' / '+r.proof.length)}${fact('Right first time|Betul kali pertama',did.length?n('first')+' / '+n('of'):'–')}${fact('Quiz before and after|Kuiz sebelum dan selepas',pre==null&&post==null?say('Not done yet|Belum dibuat'):(pre??'–')+' → '+(post??'–')+' / 5')}</dl>
+  <dl class="rp-facts">${fact('Activities passed|Aktiviti lulus',r.proof.filter(p=>passed(p.result)).length+' / '+r.proof.length)}${fact('Right first time|Betul kali pertama',did.length?n('first')+' / '+n('of'):'–')}${fact('Quiz before and after|Kuiz sebelum dan selepas',pre==null&&post==null?say('Not done yet|Belum dibuat'):(pre??'–')+' → '+(post??'–')+' / 5')}${fact('Where POME starts, before and after|Punca POME, sebelum dan selepas',millLine(r.mill)||say('Not done yet|Belum dibuat'))}</dl>
   ${choice||reason.trim()?`<div class="rp-say"><b>${t('My decision|Keputusan saya')}${choice?': '+esc(choice):''}</b>${esc(reason.trim())}</div>`:''}
   ${next?`<p class="rp-then"><b>${t('Next step|Langkah seterusnya')}:</b> ${t(next.name)}</p>`:''}</section>`
 }

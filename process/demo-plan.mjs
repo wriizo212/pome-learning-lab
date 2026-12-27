@@ -13,6 +13,9 @@ export const parts={
  predict:{title:'Predict first|Ramal dahulu',rubric:3,
   say:'Learners commit to an answer before they see any evidence. The lesson brings this answer back when they decide.|Pelajar memilih jawapan sebelum melihat bukti. Jawapan ini dipaparkan semula semasa mereka membuat keputusan.',
   show:'Choose one of the three answers.|Pilih satu daripada tiga jawapan.'},
+ mill:{title:'Where POME starts|Di mana POME bermula',rubric:2,
+  say:'Before learners treat POME, they see how it is made. Three of the eight stations in a palm oil mill send dirty water to one tank. Learners follow one bunch, work a shift and see that lost oil makes the POME stronger.|Sebelum merawat POME, pelajar melihat cara ia terhasil. Tiga daripada lapan stesen di kilang sawit menghantar air kotor ke satu tangki. Pelajar mengikut satu tandan, membuat satu syif dan melihat bahawa minyak yang terlepas menjadikan POME lebih pekat.',
+  show:'Press station 5, then station 8 and choose one pathway.|Tekan stesen 5, kemudian stesen 8 dan pilih satu laluan.'},
  ponds:{title:'The problem: open ponds|Masalah: kolam terbuka',rubric:2,
   say:'Open ponds are simple, but gas leaves the water and the ponds need a lot of land. Learners can see the gas move, which a flat picture cannot show.|Kolam terbuka ringkas, tetapi gas terlepas dari air dan kolam memerlukan tanah yang luas. Pelajar dapat melihat gas bergerak, sesuatu yang tidak dapat ditunjukkan oleh gambar biasa.',
   show:'Drag the model and click one label.|Seret model dan klik satu label.'},
@@ -39,9 +42,9 @@ export const parts={
   show:'Read the summary, then invite questions.|Baca rumusan, kemudian jemput soalan.'}
 };
 export const plans={
- 5:[['learners',45],['ponds',45],['uasb',60],['lab',90],['close',60]],
- 8:[['learners',45],['predict',35],['ponds',50],['uasb',60],['lab',90],['book',50],['recovery',50],['decide',45],['close',55]],
- 10:[['learners',55],['predict',45],['ponds',60],['incident',80],['uasb',70],['lab',100],['book',50],['recovery',55],['decide',45],['close',40]]
+ 5:[['learners',35],['mill',50],['ponds',35],['uasb',50],['lab',80],['close',50]],
+ 8:[['learners',45],['predict',30],['mill',60],['ponds',40],['uasb',55],['lab',80],['book',40],['recovery',45],['decide',40],['close',45]],
+ 10:[['learners',50],['predict',35],['mill',70],['ponds',50],['incident',75],['uasb',65],['lab',90],['book',40],['recovery',45],['decide',40],['close',40]]
 };
 export const lengths=Object.keys(plans).map(Number);
 // The two samples side by side, and the one sentence they support.

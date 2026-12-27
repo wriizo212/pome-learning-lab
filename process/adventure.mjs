@@ -1,5 +1,5 @@
-import {keep} from './proof-card.mjs?v=lab90';
-import {tab} from './learner.mjs?v=lab75';
+import {keep} from './proof-card.mjs?v=lab92';
+import {tab} from './learner.mjs?v=lab92';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab82';
