@@ -38,7 +38,7 @@ function details(){return [T('Details','Butiran'),()=>import('./offline.mjs?v=la
 restore();
 // Install button where the browser supports it.
 let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(headTools()&&!document.querySelector('.pwa-install')){const b=document.createElement('button');b.className='pwa-install';b.type='button';b.dataset.noi18n='';const name=()=>{b.textContent='📲 '+T('Install','Pasang');b.title=T('Install POME Lab so it opens without internet','Pasang POME Lab supaya boleh dibuka tanpa internet');};name();addEventListener('pome-lang',name);b.onclick=async()=>{deferred?.prompt();await deferred?.userChoice;deferred=null;b.remove()};headTools().append(b)}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(headTools()&&!document.querySelector('.pwa-install')){const b=document.createElement('button');b.className='pwa-install';b.type='button';b.dataset.noi18n='';const name=()=>{b.textContent='📲 '+T('Install','Pasang');b.title=T('Install POME Lab so it opens without internet','Pasang POME Lab supaya boleh dibuka tanpa internet');};name();addEventListener('pome-lang',name);b.onclick=async()=>{deferred?.prompt();await deferred?.userChoice;deferred=null;b.remove()};(document.querySelector('.pwa-what')||headTools().lastChild).after(b)}});
 // Offline / online notice.
 window.addEventListener('offline',()=>banner(T('You are offline: saved pages still work.','Anda di luar talian: halaman yang disimpan masih berfungsi.'),details(),'pwa-off'));
 window.addEventListener('online',()=>document.querySelector('.pwa-banner.pwa-off')?.remove());

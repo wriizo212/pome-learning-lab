@@ -23,9 +23,10 @@ function build(){
   // The pictures have to be there before the page is printed.
   await Promise.all(Object.values(PIC).map(f=>{const i=new Image();i.src='./'+f;return i.decode().catch(()=>{})}));
   printPage(processSheet(WAYS,BACK,pick,{blank,score:blank?'':line(read(store))}))}
+ window.pomeSheet=print;
  function draw(){
   const held=box.contains(document.activeElement)&&document.activeElement.dataset.key,done=new Set(shown(store).filter(a=>passed(a.result)).map(a=>a.id)),head=el('div','st-head'),row=el('ol','st-row'),next=STOPS.find(s=>!done.has(s.id));
-  box.setAttribute('aria-label',pick('From oil palm to river|Dari sawit ke sungai'));head.append(el('h2','','From oil palm to river|Dari sawit ke sungai'));const pr=el('div','st-print');for(const [t,b,k] of [['Print the process|Cetak proses',false,'print'],['Print with blanks|Cetak lembaran kerja',true,'blank']]){const x=el('button','',t);x.type='button';x.dataset.key=k;x.onclick=()=>print(b);pr.append(x)}head.append(pr);
+  box.setAttribute('aria-label',pick('From oil palm to river|Dari sawit ke sungai'));head.append(el('h2','','From oil palm to river|Dari sawit ke sungai'));
   STOPS.forEach((s,i)=>{const li=el('li'),b=el('button',done.has(s.id)?'done':s===next?'next':'');b.type='button';b.dataset.key=s.id;const im=el('img');im.src=`./story-${s.pic}.webp`;im.alt='';im.width=520;im.height=260;im.decoding='async';const t=el('span','st-text');t.append(el('b','',s.name),el('small','',done.has(s.id)?'Done|Siap':s.say));b.append(im,t);b.setAttribute('aria-label',`${i+1}. ${pick(s.name)}: ${pick(s.say)}${done.has(s.id)?', '+pick('done|siap'):''}`);b.onclick=()=>window.pomeGoals?.start(s.id);li.append(b);row.append(li)});
   box.replaceChildren(head,row);if(held)box.querySelector(`[data-key="${held}"]`)?.focus({preventScroll:true})}
  draw();for(const e of ['pome-lang','pome-proof','focus','pageshow'])addEventListener(e,draw)

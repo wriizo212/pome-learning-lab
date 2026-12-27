@@ -43,7 +43,9 @@ function build(){
  const mills=document.createElement('div');mills.className='sc-mills';mills.setAttribute('role','radiogroup');mills.setAttribute('aria-label','Mill size');
  mills.innerHTML=Object.entries(MILLS).map(([k,m])=>`<button type="button" role="radio" data-mill="${k}"><span class="sc-ico">${m.icon}</span><b>${m.name}</b><small>${m.tags.join('<br>')}</small></button>`).join('');
  const millLabel=panel.querySelector('label[for="scenario"]');if(millLabel)millLabel.textContent='Mill size';sel.before(mills);const millTags=document.createElement('div');millTags.className='sc-tags';mills.after(millTags);sel.classList.add('sc-hidden');ctx.classList.add('sc-context');
- mills.addEventListener('click',e=>{const b=e.target.closest('[data-mill]');if(!b)return;sel.value=b.dataset.mill;sel.dispatchEvent(new Event('change'));refresh()});
+ mills.addEventListener('click',e=>{const b=e.target.closest('[data-mill]');if(!b)return;
+  // Shut, the row shows the chosen mill only. The first press opens it, the next one chooses.
+  const shut=mills.classList.contains('shut');mills.classList.toggle('shut',!shut);if(shut){refresh();return}sel.value=b.dataset.mill;sel.dispatchEvent(new Event('change'));refresh()});mills.classList.add('shut');
 
  /* ---- 4. pathway trade-offs ---- */
  document.querySelectorAll('.controls [data-option]').forEach(b=>{const t=document.createElement('span');t.className='sc-trade';t.textContent=PATH[+b.dataset.option].join(' · ');b.append(t)});
@@ -57,15 +59,17 @@ function build(){
  for(const id of ['flow','cod','capture','reuse']){
   const input=$(id),label=panel.querySelector(`label[for="${id}"]`);
   const wrap=document.createElement('div');wrap.className='sc-row';label.before(wrap);wrap.append(label,input);
-  const info=document.createElement('button');info.type='button';info.className='sc-info';info.setAttribute('aria-label','What does this mean?');info.setAttribute('aria-expanded','false');info.textContent='ⓘ';label.insertBefore(info,label.querySelector('output'));
   const help=document.createElement('p');help.className='sc-help';help.hidden=true;help.textContent=HELP[id][0];
   const hint=document.createElement('p');hint.className='sc-hint';
   const off=document.createElement('p');off.className='sc-off';off.hidden=true;
   wrap.append(hint,help,off);
-  info.onclick=e=>{e.preventDefault();help.hidden=!help.hidden;info.setAttribute('aria-expanded',String(!help.hidden))};
   const dl=document.createElement('datalist');dl.id='start-'+id;dl.innerHTML=`<option value="${START[id]}"></option>`;wrap.append(dl);input.setAttribute('list',dl.id);
   rows[id]={wrap,input,hint,off};
  }
+
+ // One button explains all the numbers, beside the heading they belong to.
+ const info=document.createElement('button');info.type='button';info.className='sc-info';info.setAttribute('aria-label','What does this mean?');info.setAttribute('aria-expanded','false');info.textContent='ⓘ';h2.append(info);
+ info.onclick=()=>{const on=info.getAttribute('aria-expanded')!=='true';info.setAttribute('aria-expanded',String(on));panel.ownerDocument.querySelectorAll('.sc-help').forEach(p=>p.hidden=!on)};
 
  /* ---- 5. instant results ---- */
  const live=document.createElement('div');live.className='sc-live';live.setAttribute('aria-live','polite');
@@ -94,6 +98,8 @@ function build(){
  let saved=0,base=snapshot(),card=null;
  function snapshot(){const v=values();return {scenario:v.scenario,pathway:v.pathway,flow:v.flow,cod:+$('cod').value,capture:+$('capture').value,reuse:+$('reuse').value}}
  function changed(){const now=snapshot(),names={scenario:'mill size',pathway:'pathway',flow:'POME flow',cod:'Influent COD',capture:'methane capture',reuse:'water reuse'};return Object.keys(names).filter(k=>now[k]!==base[k]).map(k=>names[k])}
+ // "Reset" is there only when something was changed from the start.
+ const first=JSON.stringify(snapshot()),same=()=>JSON.stringify(snapshot())===first;
  coach.querySelector('.sc-save').onclick=()=>$('save').click();
  $('save').addEventListener('click',()=>{saved++;base=snapshot();queueMicrotask(refresh)});$('clear')?.addEventListener('click',()=>{saved=0;base=snapshot();queueMicrotask(refresh)});
  coach.querySelector('.sc-reset').onclick=()=>{$('reset').click();refresh()};
@@ -101,7 +107,7 @@ function build(){
  function refresh(){
   const v=values();
   // Mill cards follow the select.
-  mills.querySelectorAll('[data-mill]').forEach(b=>{const on=b.dataset.mill===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on))});millTags.innerHTML=(MILLS[sel.value]?.tags||[]).map(t=>'<span>'+t+'</span>').join('');
+  mills.querySelectorAll('[data-mill]').forEach(b=>{const on=b.dataset.mill===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',String(on));b.dataset.change=window.pomeLang?.()==='en'?'Change':'Tukar'});coach.querySelector('.sc-reset').hidden=same();millTags.innerHTML=(MILLS[sel.value]?.tags||[]).map(t=>'<span>'+t+'</span>').join('');
   // Hints, and greyed-out sliders with a reason.
   for(const [id,r] of Object.entries(rows)){
    const val=+r.input.value;r.hint.textContent=HELP[id][1](val);

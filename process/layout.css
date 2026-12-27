@@ -297,3 +297,31 @@ main:has(>#studio:not(.hidden)),body:has(#roleGames) main{padding-top:14px}
 }
 /* All lesson controls on one line, so the bar covers less of the page. */
 @media(min-width:1100px){.lesson-ctl{flex-wrap:nowrap;gap:5px}.lesson-ctl button{padding-inline:8px;white-space:nowrap}}
+
+/* Round CB: one row, one panel of pictures */
+.reactor-view.tools-tidy .play-bar>:is(.learn-trail-btn:not([aria-pressed=true]),.lab-visit){display:none}
+.reactor-view.tools-tidy[data-shelf=''] .tools-more{display:none}
+.reactor-view .tools-main .tools-shelf[data-open=explore]{padding-inline:16px;font-size:15px}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) :is(.look-tools,.reactor-controls){display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;align-items:stretch}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) .reactor-controls>.tool-group{display:contents}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) :is(.look-tools,.tool-group)>b{grid-column:1/-1;margin:0}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) .light-tools{display:flex;gap:8px}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) button.act:not([hidden]){display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:1px;width:100%;height:112px;margin:0;padding:8px 10px;border:2px solid #3d5c50;border-radius:12px;background-color:#0b2622;background-position:center;background-size:cover;color:#fff;font:650 15px/1.25 system-ui,sans-serif;text-align:left;white-space:normal;text-shadow:0 1px 3px #000}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) button.act::after{content:attr(data-say);font:500 13px/1.3 system-ui,sans-serif;color:#dcebdf}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) button.act:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#d9f58a}
+.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) .tools-missions{display:grid;margin:0 16px 14px;padding:0}
+.reactor-view.tools-tidy[data-shelf=explore] .tools-missions{order:0}
+@media(max-width:700px){.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) :is(.look-tools,.reactor-controls){grid-template-columns:1fr 1fr;gap:8px}.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) button.act:not([hidden]){height:104px;font-size:14px}.reactor-view.tools-tidy[data-shelf=explore]:not(.in-section) .tools-missions{margin-inline:10px}}
+/* the chosen mill in one line; the others open from it */
+.sc-mills.shut button:not(.on){display:none}.sc-mills.shut{grid-template-columns:1fr}
+.sc-mills.shut button{display:flex;align-items:center;gap:9px;min-height:44px;padding:8px 12px;font-size:15px;text-align:left}
+.sc-mills.shut button::after{content:attr(data-change);margin-left:auto;font-weight:500;font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.sc-mills.shut .sc-ico{font-size:18px}
+.sc-reset[hidden]{display:none!important}
+.dec-starters button,.lang-switch{min-height:40px}
+/* one next step on the pages without a goal bar */
+.next-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 18px;padding:11px 16px;border:1px solid #35564c;border-radius:14px;background:#142a24}
+.next-step p{flex:1 1 260px;margin:0;font-size:16px}.next-step button{margin:0;min-height:44px}
+html.easy .next-step{display:none}
+button.act .ico{display:none}
+@media(max-width:700px){.reactor-view .tools-speed{grid-column:1/-1;justify-self:end}}

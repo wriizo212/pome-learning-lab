@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab93, 27 December
+
+- The main page shows 34 controls instead of 45. Nothing was removed.
+- One button, "All activities", opens a panel of picture cards. It replaces the menus Explore, Missions and More tools. View and sound settings open from the same panel.
+- The chosen mill stands in one line and opens to the other two. "Reset" is there only after a change. One button explains all the numbers.
+- Compare, Your decision and the learning guide start with one next step.
+- Printing the mill process and the worksheet moved to "For teachers". "Install" moved to the foot of the page.
+
 ## lab92, 27 December
 
 - The palm oil mill is part of the lesson: "Explore" opens it, with the three questions, one bunch and the pipe into a treatment plant.

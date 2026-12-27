@@ -53,8 +53,8 @@ function runsBoard(evidence){
  const box=el('section','cmp-runs'+(evidence?' cmp-evidence':''));box.dataset.noi18n='';
  function paint(){
   const saved=typeof runs==='undefined'?[]:runs,last=saved.slice(-3),first=saved.length-last.length;box.replaceChildren(el(evidence?'h4':'h3','',evidence?'Your evidence|Bukti anda':'Your runs side by side|Percubaan anda sebelah-menyebelah'));
-  if(!last.length){const go=el('button','','Go to the simulator|Pergi ke simulator');go.type='button';go.onclick=()=>document.querySelector('[data-tab=studio]').click();
-   box.append(el('p','',evidence?'Save up to three runs in the simulator. They appear here so you can use the numbers in your answer.|Simpan hingga tiga percubaan di simulator. Ia muncul di sini supaya anda boleh guna nombornya dalam jawapan.':'Save three runs in the simulator. Each one becomes a bar here.|Simpan tiga percubaan di simulator. Setiap satu menjadi bar di sini.'),go);return}
+  if(!last.length){
+   box.append(el('p','',evidence?'Save up to three runs in the simulator. They appear here so you can use the numbers in your answer.|Simpan hingga tiga percubaan di simulator. Ia muncul di sini supaya anda boleh guna nombornya dalam jawapan.':'Save three runs in the simulator. Each one becomes a bar here.|Simpan tiga percubaan di simulator. Setiap satu menjadi bar di sini.'));return}
   const rows=last.map((v,i)=>({key:WAYS[wayOf(v.pathway)].key,name:pick('Run |Percubaan ')+(first+i+1)})),charts=el('div','cmp-charts');
   for(const q of RUN_MEASURES){const vals=last.map(v=>({residual:v.residual,gas:v.gas,water:v.water})[q.id]),p=plot(q,rows);p.set(vals,Math.max(...vals));charts.append(p.box)}
   const list=el('ol','cmp-list');last.forEach((v,i)=>{const w=WAYS[wayOf(v.pathway)],li=el('li'),what=changes(saved[first+i-1],v),t=el('span'),dot=el('i','cmp-dot');li.dataset.way=w.key;
