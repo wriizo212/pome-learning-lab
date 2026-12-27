@@ -1,0 +1,35 @@
+/* Written by tools/preload.cjs: the files of a 3D view that the page does not have yet. */
+export const NEAR={
+ ponds:['ponds3d.mjs?v=lab94',
+ 'pond-detail.mjs?v=lab82',
+ 'pond-section.mjs?v=lab83',
+ 'pond-layers.mjs?v=pond37',
+ 'pond-surface.mjs?v=lab82',
+ 'pond-route.mjs?v=lab56',
+ 'pond-clues.mjs?v=lab92',
+ 'river-case.mjs?v=lab92',
+ 'river-build.mjs?v=lab85',
+ 'river-case-state.mjs?v=lab85',
+ 'pond-water.mjs?v=lab83',
+ 'pond-work.mjs?v=lab82',
+ 'pond-chemistry.mjs?v=lab83',
+ 'pond-voices.mjs?v=lab56'],
+ mill:['mill3d.mjs?v=lab94',
+ 'words-mill.mjs?v=lab88',
+ 'mill-build.mjs?v=lab90',
+ 'mill-parts.mjs?v=lab87',
+ 'mill-model.mjs?v=lab88',
+ 'mill-land.mjs?v=lab88',
+ 'mill-crew.mjs?v=lab88',
+ 'mill-follow.mjs?v=lab92',
+ 'mill-trip.mjs?v=lab88',
+ 'mill-ways.mjs?v=lab91',
+ 'mill-paths.mjs?v=lab91',
+ 'mill-shift.mjs?v=lab92',
+ 'mill-work.mjs?v=lab90']
+};
+const asked=new Set();
+export function near(kind){
+ if(asked.has(kind)||!NEAR[kind])return;asked.add(kind);
+ for(const f of NEAR[kind]){const l=document.createElement('link');l.rel='modulepreload';l.href=new URL('./'+f,import.meta.url).href;document.head.append(l)}
+}

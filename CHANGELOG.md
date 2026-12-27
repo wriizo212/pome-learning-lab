@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab94, 27 December
+
+- The page opens faster on a first visit. The browser now learns at once which 159 files and four models the plant needs, instead of finding them one layer after another. The models arrive while the graphics card wakes up.
+- Measured on one laptop with a test server, first visit, High quality. A line of 52 Mbps: first 3D picture 6.2 s to 4.6 s, all tools ready 11.1 s to 9.4 s. The first visitor after an update: 13.5 s to 10.0 s. On a very fast line there is no difference.
+- The files of the ponds and the mill are fetched when the pointer reaches their buttons.
+- Picture quality and frame rate are the same. Getting the laboratory ready later was tried and dropped, because it made the first walk stutter.
+
 ## lab93, 27 December
 
 - The main page shows 34 controls instead of 45. Nothing was removed.

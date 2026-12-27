@@ -1,6 +1,7 @@
 import {pick} from './words.mjs?v=lab55';
 import {progressCard} from './progress.mjs?v=lab87';
-import {wakeGraphics} from './swift-start.mjs?v=lab72';
+import {near} from './near.mjs?v=lab94';
+import {wakeGraphics} from './swift-start.mjs?v=lab94';
 /*
  The way into the palm oil mill. The mill itself is loaded only when it is opened; until then this
  small file is all it costs. While it is open, the 3D pictures in the page rest (window.pomeAway).
@@ -26,10 +27,10 @@ function failed(why){
 }
 // station: 1 to 8, or nothing for the whole mill.
 export async function open(button,station){
- from=button||null;if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
+ from=button||null;near('mill');if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!mill){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('mill');
-  try{loading??=import('./mill3d.mjs?v=lab92').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./mill3d.mjs?v=lab94').then(m=>m.buildMill(view,{close:failed,travel}));mill=await loading}catch(e){console.info('Mill not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
  if(dlg.open)mill.show(station?station-1:undefined);return mill
@@ -48,7 +49,7 @@ async function travel(way,cod){
 /* ---------- the entry beside the three pathways ---------- */
 const options=document.querySelector('#studio .options');
 if(options){
- const box=el('div','mill-entry');box.dataset.noi18n='';const draw=()=>{const held=box.contains(document.activeElement),b=press('primary','Enter the mill|Masuk kilang',()=>open(b));b.addEventListener('pointerenter',wakeGraphics,{once:true});box.replaceChildren(el('b','','Where does POME come from?|Dari mana datangnya POME?'),el('span','','See how fresh fruit bunches become palm oil, and where the dirty water starts.|Lihat bagaimana tandan buah segar menjadi minyak sawit, dan di mana air kotor bermula.'),b);if(held)b.focus()};
+ const box=el('div','mill-entry');box.dataset.noi18n='';const draw=()=>{const held=box.contains(document.activeElement),b=press('primary','Enter the mill|Masuk kilang',()=>open(b));b.addEventListener('pointerenter',()=>{wakeGraphics();near('mill')},{once:true});box.replaceChildren(el('b','','Where does POME come from?|Dari mana datangnya POME?'),el('span','','See how fresh fruit bunches become palm oil, and where the dirty water starts.|Lihat bagaimana tandan buah segar menjadi minyak sawit, dan di mana air kotor bermula.'),b);if(held)b.focus()};
  draw();addEventListener('pome-lang',draw);options.after(box);
  const byLink=()=>{if(location.hash==='#mill')open(box.querySelector('button'))};byLink();addEventListener('hashchange',byLink)
 }

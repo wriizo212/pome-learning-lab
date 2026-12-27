@@ -51,7 +51,7 @@ import {earlyLook} from './early-look.mjs?v=lab82';
 import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab82';
 import {millLink} from './mill-link.mjs?v=lab90';
 import {openingShot} from './opening.mjs?v=lab82';
-import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab72';
+import {awake,graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
 view.className='reactor-view';
@@ -63,14 +63,18 @@ const units=[...diagram.querySelectorAll('[data-stage]')];
 const unitNames=['Pretreatment','Anaerobic treatment','Aerobic polishing','Biogas energy','Sludge management','Water destination'];
 units.forEach((u,i)=>select.add(new Option(unitNames[u.dataset.stage]??u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
+// The models come first: they arrive and are unpacked while the graphics card is still waking up.
+const sharp=tierName==='high',plantFile=loadModel('plant1',['c','d'],sharp),crewFile=loadPeople(sharp),natureFile=loadNature(sharp),reactorFile=loadModel('uasb1',['a','b'],sharp);for(const f of [plantFile,crewFile,natureFile,reactorFile])f.catch(()=>{});
+// A worker is waking the card. Asking for it before it is awake would hold the whole page.
+await awake();
 try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove()}
 // The reactor itself is a Blender model. It downloads while the rest is built; without it the
 // plain shapes below stand in.
 // The units around it, the yard and the recovery units come as a second model.
-const plantModel=renderer?inTime(loadModel('plant1',['c','d'],tierName==='high'),45e3).catch(e=>{console.warn('Plant model skipped',e);return null}):null;
-const crewModel=renderer?inTime(loadPeople(tierName==='high'),45e3).catch(()=>null):null;
-const natureModel=renderer?inTime(loadNature(tierName==='high'),45e3).catch(()=>null):null;
-const reactorModel=renderer?loadModel('uasb1',['a','b'],tierName==='high').catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
+const plantModel=renderer?inTime(plantFile,45e3).catch(e=>{console.warn('Plant model skipped',e);return null}):null;
+const crewModel=renderer?inTime(crewFile,45e3).catch(()=>null):null;
+const natureModel=renderer?inTime(natureFile,45e3).catch(()=>null):null;
+const reactorModel=renderer?reactorFile.catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
 if(renderer)await build();
 async function build(){
  const step=builder('reactor',493);view.hidden=true;await step('renderer');
