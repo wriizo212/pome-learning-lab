@@ -17,6 +17,8 @@ export function millLink({view,camera,door,from,ways}){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){off=setTimeout(()=>{note.hidden=true},6000);return}t=0});
  return {
   get arriving(){return t>=0},
+  // The button stands over the picture; 3D signs keep clear of it.
+  boxes(){return pin.hidden?[]:[[px-pin.offsetWidth/2-4,py-pin.offsetHeight/2-4,px+pin.offsetWidth/2+4,py+pin.offsetHeight/2+4]]},
   // home: where the camera rests. Returns where it is on the way there, or null.
   step(dt,home,busy){if(t<0)return null;if(busy){end();return null}t+=Math.min(dt,.05);const k=ease(Math.min(1,t/TIME));pose.at.copy(start).lerp(home.at,k);pose.yaw=from.yaw+(home.yaw-from.yaw)*k;pose.pitch=from.pitch+(home.pitch-from.pitch)*k;pose.dist=from.dist+(home.dist-from.dist)*k;if(t>=TIME)end();return pose},
   // Called at the start of each frame. A frame that ends early (a full screen task) leaves the button out.

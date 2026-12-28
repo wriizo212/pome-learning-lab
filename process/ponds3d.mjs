@@ -1,9 +1,10 @@
 import {stopped} from './keep.mjs?v=lab100';
+import {twoViews} from './sign-far.mjs?v=lab106';
 import {smoothEdges,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab84';
-import './words-crew.mjs?v=lab79';
+import './words-crew.mjs?v=lab106';
 import {texture,canvas as drawCanvas,grass,gravel,concrete,corrugated,sign,oilPalm,palmMaterial,environment,rippleNormal,sky,wind,premiumSurfaces,contactShadow,mergeStatic} from './life.mjs?v=lab102';
 import {loadNature} from './nature.mjs?v=lab102';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
@@ -13,12 +14,12 @@ import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab101';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab101';
 import {builder} from './build-steps.mjs?v=lab101';
-import {populateInSteps} from './crew.mjs?v=lab102';
+import {populateInSteps} from './crew.mjs?v=lab106';
 import {explore} from './explore.mjs?v=lab99';
 import {pondsPlay} from './play.mjs?v=lab104';
 import {finishPlant} from './pond-detail.mjs?v=lab102';
 import {pondSection} from './pond-section.mjs?v=lab105';
-import {signs} from './signs.mjs?v=lab97';
+import {signs} from './signs.mjs?v=lab106';
 import {aged,weather} from './surface.mjs?v=lab70';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab102';
 import {pondSurface} from './pond-surface.mjs?v=lab102';
@@ -29,7 +30,7 @@ import {skillsButton} from './skills-panel.mjs?v=lab101';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab103';
 import {earlyLook} from './early-look.mjs?v=lab101';
 import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab102';
-import {millLink} from './mill-link.mjs?v=lab101';
+import {millLink} from './mill-link.mjs?v=lab106';
 import {openingShot} from './opening.mjs?v=lab101';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
 import {pick as words} from './words.mjs?v=lab101';
@@ -404,7 +405,7 @@ async function mount(){
  await step(197);
  for(const y of [.3,.6,.88]){pipe([-7.6,y,4.35],[-.6,y,4.35],.008,steel);pipe([.8,y,4.35],[9.2,y,4.35],.008,steel)}
  }
- function signPost(spec,x,z,face=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;stat.add(g);if(bare)add(new T.CylinderGeometry(.025,.025,1,8),steel,0,.5,0,g);const p=add(new T.PlaneGeometry(.6,.38),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,.95,.02,g);p.userData.info='ponds:'+spec.title.toLowerCase();p.castShadow=false;if(bare)add(new T.BoxGeometry(.62,.4,.02),dark,0,.95,0,g)}
+ function signPost(spec,x,z,face=0){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;stat.add(g);if(bare)add(new T.CylinderGeometry(.025,.025,1,8),steel,0,.5,0,g);const p=add(new T.PlaneGeometry(.6,.38),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,.95,.02,g);p.userData.info='ponds:'+spec.title.toLowerCase();twoViews(p,spec);p.castShadow=false;if(bare)add(new T.BoxGeometry(.62,.4,.02),dark,0,.95,0,g)}
  await step(199);
  signPost({title:'DANGER',lines:['Deep water','No swimming'],symbol:'!'},-3,4.45);signPost({title:'NOTICE',lines:['Effluent ponds','Authorised only'],band:'#1f6fb2',symbol:'i'},.1,4.45);signPost({title:'CAUTION',lines:['Biogas & H₂S','No naked flames'],band:'#e2b03a',symbol:'!'},-6.6,4.45);
  await step(200);
@@ -628,7 +629,7 @@ async function mount(){
  await step(325);
  const visitor=explore(view,canvasEl,camera,world,orbit,pick,()=>{},d=>{dist=Math.max(3.5,Math.min(34,dist+d))});
  await step(326);
- const readable=signs({scene,camera,list:labels});{if(N){aged(road,{dirt:.2,moss:.12,runs:0,pools:1,ruts:1});aged(crestMat,{dirt:.35,moss:.25,runs:0,pools:.7})}}
+ let pins=()=>[];const readable=signs({scene,camera,list:labels,keep:()=>pins()});{if(N){aged(road,{dirt:.2,moss:.12,runs:0,pools:1,ruts:1});aged(crestMat,{dirt:.35,moss:.25,runs:0,pools:.7})}}
  let stormT=0,quiet=false,lift2=0,slide=0,foul=0;
  await step(327);
  const play=pondsPlay({scene,camera,canvas:canvasEl,viewport:view.querySelector('.reactor-frame'),world,visitor,watch(i){
@@ -730,7 +731,7 @@ async function mount(){
  addEventListener('pome-look',e=>{if(view.hidden||visitor.isWalking()||incident.active||big.active||section.active)return;const i={flow:1,cod:1,capture:1,out:4}[e.detail];if(i===undefined)home();else inspect(i,false)});
  const day=dayLight({scene,sun,hemi,sky:atmosphere,write(v){/* open ground with less light of its own than the plant: dusk stays readable */Object.assign(lit,{key:v.key*(1+.45*v.low),fill:v.fill*(1+.45*v.low)});scene.environmentIntensity*=1+.35*v.low;const u=atmosphere.dome.material.uniforms;u.zen.value.copy(v.zen);u.hor.value.copy(v.hor);scene.fog.color.copy(v.fog);scene.fog.density=.011*v.haze},turn(d){sunAt.copy(d).multiplyScalar(20.9);fitShadow(close)}});day.set(savedLight(),true);
  const first=openingShot({kind:'ponds',frame:view.querySelector('.reactor-frame'),canvas:canvasEl,shot:{yaw:.7,pitch:-.2,far:-.36},allowed:tierName!=='lite'});
- const link=millLink({view,camera,door:[-12.35,1.35,1.3],from:{at:[-11.4,1.2,.4],yaw:.42,pitch:.30,dist:8.4},ways:[0]});
+ const link=millLink({view,camera,door:[-12.35,1.35,1.3],from:{at:[-11.4,1.2,.4],yaw:.42,pitch:.30,dist:8.4},ways:[0]});pins=()=>link.boxes();
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden||window.pomeAway){budget.idle();last=now;return}
   if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;
   const w=canvasEl.clientWidth,h=canvasEl.clientHeight;if(canvasEl.width!==Math.floor(w*renderer.getPixelRatio())||canvasEl.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}

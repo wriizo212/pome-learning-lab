@@ -19,10 +19,10 @@ import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
 import {loadNature} from './nature.mjs?v=lab102';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
-import {signs} from './signs.mjs?v=lab97';
+import {signs} from './signs.mjs?v=lab106';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
 import {crownLOD} from './pond-grove.mjs?v=lab102';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab102';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab106';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
@@ -32,10 +32,10 @@ import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {builder} from './build-steps.mjs?v=lab101';
 import './words-lab.mjs?v=lab84';
-import './words-crew.mjs?v=lab79';
+import './words-crew.mjs?v=lab106';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab102';
+import {populateInSteps} from './crew.mjs?v=lab106';
 import {explore} from './explore.mjs?v=lab99';
 import {reactorProcess} from './reactor-flows.mjs?v=lab102';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -53,7 +53,7 @@ import {liveDrive} from './live-drive.mjs?v=lab83';
 import {methanePlume} from './live-plume.mjs?v=lab83';
 import {earlyLook} from './early-look.mjs?v=lab101';
 import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab102';
-import {millLink} from './mill-link.mjs?v=lab101';
+import {millLink} from './mill-link.mjs?v=lab106';
 import {openingShot} from './opening.mjs?v=lab101';
 import {awake,graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
@@ -199,7 +199,9 @@ async function build(){
  const oldSurfaces={floor:-.28,dirt:.42,moss:.3,runs:.55};if(kit)kit.finishes.forEach(m=>aged(m,{...oldSurfaces,rust:.42,pools:.3}));aged(cement,{...oldSurfaces,pools:.3});aged(steel,{...oldSurfaces,rust:.6});aged(shell,{...oldSurfaces,rust:.5});
  premiumSurfaces(scene,tier,renderer);solids.forEach(m=>m.visible=false);await step('early');
  const chosen=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active');
- const early=earlyLook({renderer,scene,camera,view,canvas,active:()=>chosen(1)||chosen(2),flat:diagram,at:[0,1.25,0],far:a=>14*Math.max(1,1.52/a),yaw:innerWidth<760?-.14:.18,pitch:.45,pixels:tier.pixels});
+ // Where the camera rests. On a wide screen the tanks and the board at the right edge are whole.
+ const REST=innerWidth<760?{x:0,dist:14}:{x:.5,dist:14.8};
+ const early=earlyLook({renderer,scene,camera,view,canvas,active:()=>chosen(1)||chosen(2),flat:diagram,at:[REST.x,1.25,0],far:a=>REST.dist*Math.max(1,1.52/a),yaw:innerWidth<760?-.14:.18,pitch:.45,pixels:tier.pixels});
  early.add(o=>o===plainGround);
  // Loose granules on the bed: dark, wet and slightly different from each other.
  function granules(cx){
@@ -294,9 +296,9 @@ async function build(){
  const mode={integrated:false},homeCaption=()=>mode.integrated?'Integrated recovery · UASB, aeration and resource recovery':'UASB section · aerobic basin';
  const targets=[[-4.55,.85,.9],[x,1.96,0],[1.8,.91,.5],[-.4,.7,-2.18],[3.2,.55,-1.95],[4.75,.76,.7]];
  const front=()=>innerWidth<760?-.14:.18;/* on a phone the laboratory roof would fill a corner */
- let yaw=front(),pitch=.45,dist=14,cy=yaw,cp=.45,cd=14,goal=v(0,1.25,0),focus=goal.clone(),cut=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,vis=false,last=0,t=0;
+ let yaw=front(),pitch=.45,dist=REST.dist,cy=yaw,cp=.45,cd=dist,goal=v(REST.x,1.25,0),focus=goal.clone(),cut=true,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,vis=false,last=0,t=0;
  const ray=new T.Raycaster();
- function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(0,1.25,0);dist=14;yaw=front();pitch=.45}
+ function home(){visitor.setMode('orbit');caption.textContent=homeCaption();select.value='';goal.set(REST.x,1.25,0);dist=REST.dist;yaw=front();pitch=.45}
  // Each inspection frames the actual machinery without selecting another process stage.
  const recoveryViews=[
   ['Heat exchanger & cooling tower',[-7.58,.5,2.35],3.92,-.45,'Heat recovery · Follow the orange feed through the exchanger plates and the cooling circuit to the guarded fan.'],
@@ -329,7 +331,7 @@ async function build(){
  const trail=trails(scene,camera),glow=partGlow(scene),shiftView=viewShift(camera);
  await step('glow');
  // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
- const board=signs({scene,camera,blocks:[new T.Box3(v(-2.65,.3,-1.25),v(-.15,4.1,1.25))]});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn&&!first.on,walking});
+ let pins=()=>[];const board=signs({scene,camera,blocks:[new T.Box3(v(-2.65,.3,-1.25),v(-.15,4.1,1.25))],keep:()=>pins()});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn&&!first.on,walking});
  await step('signs');
  dynamic.forEach(fn=>fn(0));harvestLOD?.(camera,false);early.add();
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({day,sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
@@ -405,7 +407,7 @@ async function build(){
   const dd=cd*Math.max(1,1.52/camera.aspect);
   camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)
  }
- const link=millLink({view,camera,door:[-10.5,1.0,-7.6],from:{at:[-9.9,1.9,-6.2],yaw:.30,pitch:.20,dist:9.6},ways:[1,2]});
+ const link=millLink({view,camera,door:[-10.5,1.0,-7.6],from:{at:[-9.9,1.9,-6.2],yaw:.30,pitch:.20,dist:9.6},ways:[1,2]});pins=()=>link.boxes();
  const big=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&/^(yard|shell|u\d|f\d|front|cut)\b.*-[A-D]$/.test(o.name))big.push(o)});const show=depthFirst(renderer,scene,big),still=stillScenery(renderer,scene,fixedParts(scene),show);
  // While the camera travels over a large picture, slightly fewer pixels if a whole frame would be late. At rest every pixel is there.
  const edges=edgesOf(renderer);let ease=1,turns=0;

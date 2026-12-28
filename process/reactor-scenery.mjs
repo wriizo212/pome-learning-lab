@@ -1,4 +1,5 @@
 import {whole,inParts} from './build-steps.mjs?v=lab101';
+import {twoViews} from './sign-far.mjs?v=lab106';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
@@ -43,8 +44,8 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 16;
  function label(text,x,y,z,w,color='#e3ead9'){const c=document.createElement('canvas');c.width=1024;c.height=192;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);let s,fit=1;const draw=()=>{fit=plaque(g,text,{color});if(s)s.userData.fit=fit};draw();const t=repaint(new T.CanvasTexture(c),draw);t.colorSpace=T.SRGBColorSpace;s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false}));s.renderOrder=3;s.userData.fit=fit;s.position.set(x,y,z);s.scale.set(w,w*96/512,1);s.userData.info=text.toLowerCase();scene.add(s);return s}
  yield 17;
- function signPost(spec,x,z,face=0,h=.78){const t=sign(spec);const g=new T.Group();g.position.set(x,.09,z);g.rotation.y=face;scene.add(g);
-  add(new T.CylinderGeometry(.022,.022,h,8),steel,0,h/2,0,g);const p=add(new T.PlaneGeometry(.56,.35),new T.MeshStandardMaterial({map:t,roughness:.6}),0,h,.026,g);p.castShadow=false;p.userData.info=spec.title.toLowerCase();add(new T.BoxGeometry(.58,.37,.02),dark,0,h,.012,g);return g}
+ function signPost(spec,x,z,face=0,h=.78){const t=sign(spec);const g=new T.Group();g.position.set(x,.09,z);g.rotation.y=face;g.scale.setScalar(1.28);scene.add(g);
+  add(new T.CylinderGeometry(.022,.022,h,8),steel,0,h/2,0,g);const p=add(new T.PlaneGeometry(.56,.35),new T.MeshStandardMaterial({map:t,roughness:.6}),0,h,.026,g);p.castShadow=false;p.userData.info=spec.title.toLowerCase();twoViews(p,spec);add(new T.BoxGeometry(.58,.37,.02),dark,0,h,.012,g);return g}
  yield 19;
  const dynamic=[];
  // Units that exist only in the integrated resource-recovery pathway (Part A poster, stages 1-5).

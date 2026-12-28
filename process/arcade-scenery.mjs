@@ -1,7 +1,8 @@
 import * as T from './three.module.min.js';
+import {twoViews} from './sign-far.mjs?v=lab106';
 import {plaque,repaint,word} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab84';
-import './words-crew.mjs?v=lab79';
+import './words-crew.mjs?v=lab106';
 import {seeds,smooth,band,lerpPath} from './molecules.mjs?v=lab102';
 import {wind,windify,texture,corrugated,sign,blobShadow,mergeStatic,sky,grass,asphalt,oilPalm,palmMaterial} from './life.mjs?v=lab102';
 import {fauna} from './fauna.mjs?v=lab102';
@@ -126,7 +127,7 @@ export function arcadeExtras(scene,{steel,brass,dark,concrete,teal,nature:N=null
  const cyl=(x,y,z,r,h,m,p=stat,r2=r)=>add(new T.CylinderGeometry(r,r2,h,16),m,x,y+h/2,z,p);
  function pipe(a,b,r,m,p=stat){const s=new T.Vector3(...a),e=new T.Vector3(...b),d=e.clone().sub(s);const o=add(new T.CylinderGeometry(r,r,d.length(),12),m,...s.clone().lerp(e,.5).toArray(),p);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
  const line=(pts,r,m)=>pts.slice(1).forEach((p,i)=>pipe(pts[i],p,r,m));
- function signPost(spec,x,z,face=0,h=.7){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;scene.add(g);add(new T.CylinderGeometry(.02,.02,h,8),steel,0,h/2,0,g);add(new T.BoxGeometry(.5,.32,.02),dark,0,h,.01,g);add(new T.PlaneGeometry(.48,.3),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,h,.022,g,false).userData.info=spec.title.toLowerCase()}
+ function signPost(spec,x,z,face=0,h=.7){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=face;g.scale.setScalar(1.25);scene.add(g);add(new T.CylinderGeometry(.02,.02,h,8),steel,0,h/2,0,g);add(new T.BoxGeometry(.5,.32,.02),dark,0,h,.01,g);const p=add(new T.PlaneGeometry(.48,.3),new T.MeshStandardMaterial({map:sign(spec),roughness:.6}),0,h,.022,g,false);p.userData.info=spec.title.toLowerCase();twoViews(p,spec)}
  const atmosphere=sky(scene,{sunDir:new T.Vector3(-8,12,5),horizon:0xb0c3b6});scene.background=null;scene.fog=new T.FogExp2(0xadc0b4,.013);if(N)scene.add(N.view(74,-.5,0x4a5e50));
  // Grass tufts on open ground only.
  const keepOut=[[-5.3,-2.7,-1.95,.55],[-2.65,.8,-3.35,.15],[1.5,4.65,-4.3,-1.95],[.45,4.85,-1.75,1.05],[-4.65,-.55,1.6,3.5],[-6.15,-5.25,-3.75,1.75],[-7.7,-5.75,-3.45,-1.75],[-7.75,-6.55,-1.35,2.35],[4.85,6.05,-.55,1.1],[6.2,7.8,1.85,3.0],[6.25,7.7,-1.15,.05],[-8,8,.78,1.72],[5.85,6.25,-2,3.5]];

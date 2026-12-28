@@ -875,6 +875,7 @@ const rows=[
 ["(open ponds — methane vents to air)","(kolam terbuka: metana terlepas ke udara)"],
 ["{}/{} connected","{}/{} disambung"],
 ["SHIFT BOARD","PAPAN SYIF"],
+["Notes for the next shift","Nota untuk syif berikutnya"],
 ["Hands free","Tangan kosong"],
 ["busy","sedang sibuk"],
 ["D-101 DIGESTER","D-101 PENCERNA"],

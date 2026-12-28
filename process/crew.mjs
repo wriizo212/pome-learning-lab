@@ -1064,7 +1064,11 @@ function* populateParts(scene, materials, arcade=false){
   const art=document.createElement('canvas');art.width=512;art.height=96;const artTex=new T.CanvasTexture(art);artTex.colorSpace=T.SRGBColorSpace;artTex.anisotropy=4;
   const c2=art.getContext('2d',{willReadFrequently:true}),drawTitle=()=>{c2.fillStyle='#173b31';c2.fillRect(0,0,512,96);c2.fillStyle='#e8f6c4';c2.font='bold 44px Arial';c2.textAlign='center';put(c2,'SHIFT BOARD',256,63,480)};drawTitle();repaint(artTex,drawTitle);
   const artMat=new T.MeshStandardMaterial({map:artTex,roughness:.7});
-  for(const s of [-1,1]){const title=part(g,new T.PlaneGeometry(.68,.075),artMat,0,.9,s<0?.017:.043,1,1,1);if(s<0)title.rotation.y=Math.PI}
+  {const title=part(g,new T.PlaneGeometry(.68,.075),artMat,0,.9,.017,1,1,1);title.rotation.y=Math.PI}
+  // The side the visitor sees: the name of the board, large, and what it is for.
+  const rear=document.createElement('canvas');rear.width=512;rear.height=304;const rearTex=new T.CanvasTexture(rear);rearTex.colorSpace=T.SRGBColorSpace;rearTex.anisotropy=8;
+  const c3=rear.getContext('2d',{willReadFrequently:true}),drawRear=()=>{for(const [k,q] of [['#173b31',0],['#e8f6c4',8],['#173b31',16]]){c3.fillStyle=k;c3.fillRect(q,q,512-2*q,304-2*q)}c3.fillStyle='#e8f6c4';c3.textAlign='center';c3.font='bold 104px Arial';word('SHIFT BOARD').split(' ').slice(0,2).forEach((t,i)=>c3.fillText(t,256,122+i*104,452));c3.font='bold 34px Arial';put(c3,'Notes for the next shift',256,274,440)};drawRear();repaint(rearTex,drawRear);
+  part(g,new T.PlaneGeometry(.68,.404),new T.MeshStandardMaterial({map:rearTex,roughness:.7}),0,.72,.043,1,1,1);
   const cards=layout.board.people.map((name,i)=>{
    const x=(1-i)*.21,vest=KIT_VEST[Object.keys(KIT_PEOPLE).find(k=>KIT_PEOPLE[k]===name)];
    box(g,mat(vest,.6),x,.6,-.012,.17,.12,.012);

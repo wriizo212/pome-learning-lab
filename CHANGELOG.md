@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab106, 28 December
+
+- The safety boards at the plant, the ponds and in Mill Arcade can be read from far away: one large word and one mark. Close up, or on foot, the board shows its whole text as before.
+- Name tags of the workers stay whole inside the picture, and keep clear of the signs, of each other and of the "Enter the mill" button.
+- A sign for something outside the picture is not drawn, so no half words stand at the edge.
+- The camera at the plant rests a little further back on a wide screen. The tank, the nutrient containers and their board at the right are whole.
+- The shift board has its name on the side that visitors see.
+
 ## lab105, 28 December
 
 - Full screen is much smoother on High. On the test laptop the plant at 1898 x 982 went from about 39 to about 73 frames per second at rest, and from about 42 to about 64 while the view is turned.

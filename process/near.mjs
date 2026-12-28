@@ -1,6 +1,6 @@
 /* Written by tools/preload.cjs: the files of a 3D view that the page does not have yet. */
 export const NEAR={
- ponds:['ponds3d.mjs?v=lab105',
+ ponds:['ponds3d.mjs?v=lab106',
  'pond-detail.mjs?v=lab102',
  'pond-section.mjs?v=lab105',
  'pond-layers.mjs?v=pond37',
@@ -14,7 +14,7 @@ export const NEAR={
  'pond-work.mjs?v=lab102',
  'pond-chemistry.mjs?v=lab102',
  'pond-voices.mjs?v=lab56'],
- mill:['mill3d.mjs?v=lab105',
+ mill:['mill3d.mjs?v=lab106',
  'words-mill.mjs?v=lab88',
  'mill-sound.mjs?v=lab101',
  'mill-model.mjs?v=lab99',
