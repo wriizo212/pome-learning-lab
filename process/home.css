@@ -11,14 +11,14 @@
  .field-cover>.goal-bar .gb-next p{max-width:none;font-size:16px;line-height:1.35}
  .field-cover>.goal-bar .gb-next .gb-go{min-height:48px;padding-inline:28px;font-size:16.5px}
  :where(html.home-tall:not(.in-lesson)) .reactor-view:where(:not(.ponds-view)) .reactor-frame>canvas,:where(html.home-tall:not(.in-lesson)) .ponds-view .reactor-frame>canvas{height:clamp(400px,64vh,490px)}
- .stage.has-3d>.stagehead{padding-block:9px!important}
+ .stage:is(.has-3d,.has-first)>.stagehead{padding-block:9px!important}
 }
 /* Only the next step is filled. Saving a run stays easy to find, with a clear outline. */
 .sc-out .sc-btns button.primary{border:1px solid var(--lime,#d9f58a);background:#17392f;color:#e4f7ae}
 .sc-out .sc-btns button.primary:hover{background:#23503f}
 .st-row button.next{border-color:#6f9c86}
 /* The same sentence about the model stands beside the live figures. */
-.stage.has-3d~.sc-out .notice{display:none}
+.stage:is(.has-3d,.has-first)~.sc-out .notice{display:none}
 
 /* ---------- your progress ---------- */
 .home-progress{display:none}

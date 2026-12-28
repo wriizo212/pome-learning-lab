@@ -51,14 +51,14 @@ import {sideBySide} from './side-by-side.mjs?v=lab105';
 import {legend} from './molecules.mjs?v=lab102';
 import {liveDrive} from './live-drive.mjs?v=lab83';
 import {methanePlume} from './live-plume.mjs?v=lab83';
-import {earlyLook} from './early-look.mjs?v=lab101';
+import {earlyLook} from './early-look.mjs?v=lab110';
 import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab102';
 import {millLink} from './mill-link.mjs?v=lab106';
 import {openingShot} from './opening.mjs?v=lab101';
 import {awake,graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
 const panel=document.querySelector('.stage'), diagram=panel.querySelector(':scope>svg:not(.ico)');
 const view=document.createElement('section');
-view.className='reactor-view';
+view.className='reactor-view';view.hidden=true;/* shown when there is something to see; until then the still picture stands here (first-look.mjs) */
 view.innerHTML='<div class="reactor-frame"><canvas tabindex="0" aria-label="UASB reactor cutaway and aerobic basin. Drag to orbit or use arrow keys."></canvas><span class="reactor-caption">UASB section · aerobic basin</span></div><div class="reactor-controls"><label>Inspect <select aria-label="Inspect treatment stage"><option value="">Plant overview</option></select></label><button data-command="section" aria-pressed="true">Cutaway</button><button data-command="motion">Pause flow</button><button data-command="molecules" aria-pressed="true">Molecules</button><button data-command="out" aria-label="Zoom out">−</button><button data-command="in" aria-label="Zoom in">+</button><button data-command="home">Reset view</button><label class="quality">Quality <select data-quality aria-label="Rendering quality"><option value="auto">Auto</option><option value="high">High</option><option value="balanced">Balanced</option><option value="lite">Lite</option></select></label></div>';
 diagram.before(view);
 const canvas=view.querySelector('canvas'), select=view.querySelector('select'), toggle=view.querySelector('[data-command=section]'), motion=view.querySelector('[data-command=motion]');

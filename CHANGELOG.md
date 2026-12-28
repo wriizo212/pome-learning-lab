@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab110, 29 December
+
+- The page opens with a still picture of the finished plant (or the ponds), taken from the 3D view itself and from the same place. It is there within about a second; before, the first 3D picture took five seconds on a first visit, and 18 on a 10 Mbit network.
+- The still has the size of the 3D picture, on a laptop and on a phone, so nothing below it moves when the plant takes over.
+- The sliders and the results stay in place and work while the plant is being built.
+- A learner who turns the plant early sees the part that is built so far. Without 3D the flat diagram comes back.
+
 ## lab109, 29 December
 
 - The last four Arcade games have a place of their own, so all ten now do. Sample Courier flies a drone across the river. Flow Tracker shows the pipes under the ground, and each one fills as it is followed. Evidence Match is an investigator's desk with a cork board. Quiz Arena is a stage with four stands.

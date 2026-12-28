@@ -4,7 +4,7 @@
 */
 /* ---------- the picture ---------- */
 .stagehead{padding:14px 20px!important;align-items:center}.stagehead h3{margin:2px 0 0}
-.stage.has-3d .stagehead .badge{display:none}
+.stage:is(.has-3d,.has-first) .stagehead .badge{display:none}
 .reactor-view .reactor-frame>canvas,.ponds-view .reactor-frame>canvas{height:clamp(380px,60vh,720px)}
 .reactor-view:where(:not(.ponds-view)) .reactor-frame>canvas{height:clamp(360px,54vh,640px)}
 .reactor-view:fullscreen .reactor-frame>canvas{height:calc(100dvh - 118px)}
@@ -110,7 +110,7 @@
 .pwa-install .ico{--c:currentColor}
 
 /* ---------- three numbered parts: choose, change, see and save ---------- */
-.sc-gone,.sc-context,.stage.has-3d>.detail{display:none!important}
+.sc-gone,.sc-context,.stage:is(.has-3d,.has-first)>.detail{display:none!important}
 .sc-part{scroll-margin-top:76px}
 .controls .sc-step,.sc-out .sc-step{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:16px;letter-spacing:0;color:#e6f3d3}
 .sc-step span{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#14342b;font-weight:800;font-size:15px}
@@ -267,7 +267,7 @@
 .lesson-bar .teach-list button:is(:hover,:focus-visible){background:#1d4236}
 .teach-list b{font-size:15px;font-weight:650}.teach-list small{font-size:13px;color:#b9d0c4}
 /* The heading of the picture is one line, so the picture itself starts sooner. */
-.stage.has-3d .stagehead{min-height:0;padding:9px 20px!important}.stage.has-3d .stagehead .eyebrow{display:none}.stage.has-3d .stagehead h3{margin:0;font-size:17px}
+.stage:is(.has-3d,.has-first) .stagehead{min-height:0;padding:9px 20px!important}.stage:is(.has-3d,.has-first) .stagehead .eyebrow{display:none}.stage:is(.has-3d,.has-first) .stagehead h3{margin:0;font-size:17px}
 #studio .brief{margin:18px 0 0}
 main:has(>#studio:not(.hidden)),body:has(#roleGames) main{padding-top:14px}
 .arc-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px}
@@ -366,7 +366,7 @@ button.gb-goals{width:100%;margin:0;padding:0;border:0;border-radius:12px;backgr
  /* The page begins with the work: title and other ways on one line. */
  .field-cover:not(.crew){display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:6px 8px 6px 14px}.field-cover:not(.crew) p{display:none}.field-cover:not(.crew) h1{font-size:clamp(17px,5vw,20px);white-space:nowrap}
  .field-cover .lesson-bar.at-rest{width:auto}
- .stage.has-3d .stagehead{display:none}
+ .stage:is(.has-3d,.has-first) .stagehead{display:none}
  .reactor-view .tools-main .play-bar>.play-go{grid-column:auto}
  .grid.sc-ready .sc-setup{padding:10px 12px}.sc-setup .sc-step{margin-bottom:6px}.sc-setup .options{margin-top:6px}
 }

@@ -15,7 +15,9 @@ export function earlyLook({renderer,scene,camera,view,canvas,active,flat,at,far,
  pad.className='early-pad';pad.setAttribute('aria-hidden','true');
  let on=false,ended=false,last=0,w=0,h=0,drag=null,fresh=true,moved=false,jobs=Promise.resolve();
  const copy=()=>{shown.environment=scene.environment;shown.environmentIntensity=scene.environmentIntensity;shown.environmentRotation.copy(scene.environmentRotation);shown.background=scene.background??shown.background;shown.fog=scene.fog};
- pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+ // While the still picture of the finished plant covers the pad, nobody sees it: draw again only when it is turned.
+ const covered=()=>!moved&&!drag&&!!frame.querySelector(':scope>.first-look:not([hidden])')&&!('turned' in view.dataset);
+ pad.onpointerdown=e=>{view.dataset.turned='';fresh=true;pad.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
  pad.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.007,.11,1.4);drag=[e.clientX,e.clientY];fresh=moved=true};
  pad.onpointerup=pad.onpointercancel=()=>drag=null;
  // Until some 3D view can be seen, the flat diagram stays.
@@ -35,7 +37,7 @@ export function earlyLook({renderer,scene,camera,view,canvas,active,flat,at,far,
  // Three.js draws shadows before it registers the lights. Without this the first shadow
  // shaders are keyed to an unlit scene and get built twice.
  function meetLights(){const all=shown.children;shown.children=all.filter(o=>o.isLight);renderer.shadowMap.needsUpdate=false;try{renderer.render(shown,camera)}finally{shown.children=all}}
- function loop(now){if(!view.isConnected)ended=true;if(ended)return;requestAnimationFrame(loop);if(window.pomeAway)return;place();if(now-last>=GAP&&(fresh||w!==canvas.clientWidth||h!==canvas.clientHeight)){last=now;draw()}}
+ function loop(now){if(!view.isConnected)ended=true;if(ended)return;requestAnimationFrame(loop);if(window.pomeAway)return;place();if(now-last>=GAP&&!covered()&&(fresh||w!==canvas.clientWidth||h!==canvas.clientHeight)){last=now;draw()}}
  // Links and uploads what is new in the scene, then lets it appear.
  function add(skip=()=>false){
   // What is there at this moment, not when its turn comes. A group that is still being filled
@@ -61,8 +63,8 @@ export function earlyLook({renderer,scene,camera,view,canvas,active,flat,at,far,
   // The toolbar is complete but not awake yet. The picture can still be turned.
   settle(){
    view.classList.remove('is-early');if(!on){view.inert=true;return}
-   for(const el of [...view.children,...frame.children])if(el!==frame&&el!==pad&&!el.inert&&!el.matches('.load3d')){el.inert=true;locked.push(el)}
+   for(const el of [...view.children,...frame.children])if(el!==frame&&el!==pad&&!el.inert&&!el.matches('.load3d,.live-dock,.first-look')){el.inert=true;locked.push(el)}
   },
   // melt: the last early picture fades over the first film frame.
-  end(melt=false){ended=true;if(melt&&on&&!moved){pad.classList.add('leaving');setTimeout(()=>pad.remove(),800)}else pad.remove();view.inert=false;for(const el of locked)el.inert=false;view.classList.remove('is-early');known.clear();return moved?{yaw,pitch}:null/* only a view the student turned is kept */}}
+  end(melt=false){const under=covered();ended=true;if(melt&&on&&!moved&&!under){pad.classList.add('leaving');setTimeout(()=>pad.remove(),800)}else pad.remove();view.inert=false;for(const el of locked)el.inert=false;view.classList.remove('is-early');known.clear();return moved?{yaw,pitch}:null/* only a view the student turned is kept */}}
 }

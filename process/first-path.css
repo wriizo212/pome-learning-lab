@@ -2,7 +2,7 @@
 html.easy-wait main{animation:easy-show 0s 3s both}@keyframes easy-show{from{visibility:hidden}to{visibility:visible}}
 html.easy :is(.lesson-bar,header nav>[data-tab],header nav>a,.pwa-install,.brief,.field-cover,.tips3d,body>footer),html.easy main{display:none!important}
 html.easy[data-easy=lab] main{display:block!important;padding-top:0}
-html.easy main>:not(#studio),html.easy #studio>:not(.grid),html.easy #studio>.grid>aside,html.easy #studio>.grid>div>:not(.stage),html.easy .stage>:not(.reactor-view,.load3d,.g3-stop),html.easy .reactor-view>:not(.reactor-frame),html.easy .ponds-view{display:none!important}
+html.easy main>:not(#studio),html.easy #studio>:not(.grid),html.easy #studio>.grid>aside,html.easy #studio>.grid>div>:not(.stage),html.easy .stage>:not(.reactor-view,.load3d,.first-look,.g3-stop),html.easy .reactor-view>:not(.reactor-frame),html.easy .ponds-view{display:none!important}
 html.easy body{min-height:100vh}html.easy .pwa-banner:not(.pwa-off){display:none}html.easy header{display:flex;flex-wrap:nowrap}html.easy #studio>.grid{display:block}html.easy .stage{padding:0;border:0;background:none}
 html.easy .reactor-view:not(.ponds-view)>.reactor-frame>:is(.chem-legend,.reactor-label,.play-status,.play-prompt,.play-quests,.walkpad,.play-toast){visibility:hidden}
 .easy-path{width:min(960px,100%);margin:0 auto;padding:18px max(16px,3vw) 40px}
