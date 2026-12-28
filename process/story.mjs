@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab101';
 import {store} from './learner.mjs?v=lab100';
-import {shown} from './proof.mjs?v=lab101';
-import {passed} from './goal-model.mjs?v=lab101';
+import {shown} from './proof.mjs?v=lab104';
+import {passed} from './goal-model.mjs?v=lab104';
 import {printPage} from './print.mjs?v=lab76';
 /*
  The main path as four places: plantation, mill, treatment, river. Each place opens one activity that
@@ -11,7 +11,7 @@ export const STOPS=[
  {id:'bunch',pic:'farm',name:'Plantation|Ladang',say:'Follow one bunch|Ikut satu tandan'},
  {id:'millshift',pic:'mill',name:'Mill|Kilang',say:'Work one shift|Buat satu syif'},
  {id:'tour',pic:'plant',name:'Treatment|Rawatan',say:'See the plant work|Lihat loji berfungsi'},
- {id:'river',pic:'river',name:'River|Sungai',say:'See what arrives|Lihat apa yang sampai'}
+ {id:'case',pic:'river',name:'River|Sungai',say:'One case, four parts|Satu kes, empat babak'}
 ];
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=pick(text);return e};
 // Last part of the simulator panel: the 3D model keeps the whole first screen.

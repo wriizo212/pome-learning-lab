@@ -1,4 +1,4 @@
-import {proofCard,keep} from './proof-card.mjs?v=lab101';
+import {proofCard,keep} from './proof-card.mjs?v=lab104';
 import {store} from './learner.mjs?v=lab100';
 // The stars of the games belong to the learner who is using this device.
 ArcadeLevel.use(store);dispatchEvent(new Event('pome-arcade-best'));

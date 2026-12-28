@@ -27,7 +27,7 @@ function run(id){
 // The river on a day (0 to 14, parts of a day too).
 export function river(id,day){
  const r=run(id),x=Math.max(0,Math.min(DAYS,day))/STEP,i=Math.min(r.length-2,Math.floor(x)),f=x-i,[cod,oxygen,share]=r[i].map((v,k)=>v+(r[i+1][k]-v)*f);
- return {day,cod:Math.round(cod/10)*10||RIVER,oxygen:Math.round(oxygen*10)/10,fish:Math.round(share*FISH),share,murk:ramp(1.4,3.4,Math.log10(cod)),level:oxygen>=5?'good':oxygen>=3?'low':'bad'}
+ return {day,cod:Math.round(cod/10)*10||RIVER,oxygen:Math.round(oxygen*10)/10,air:oxygen,fish:Math.round(share*FISH),share,murk:ramp(1.4,3.4,Math.log10(cod)),level:oxygen>=5?'good':oxygen>=3?'low':'bad'}
 }
 export const LEVEL={good:'Enough for fish|Cukup untuk ikan',low:'Fish struggle|Ikan sukar bernafas',bad:'Too little for fish|Terlalu sedikit untuk ikan'};
 // First day after the treatment starts on which something is back to nine tenths of a clean river.

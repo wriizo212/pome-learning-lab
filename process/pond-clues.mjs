@@ -1,4 +1,4 @@
-import {keep} from './proof-card.mjs?v=lab101';
+import {keep} from './proof-card.mjs?v=lab104';
 import {pick} from './words.mjs?v=lab101';
 
 /*

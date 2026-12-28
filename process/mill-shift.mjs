@@ -2,7 +2,7 @@ import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab101';
 import {SHAPE} from './mill-parts.mjs?v=lab102';
 import {JOBS,BUNCHES,PIECES,CLEAN,MOST,OIL,total,worst,boilerNew,boilerStep} from './mill-work.mjs?v=lab90';
-import {keep,tried} from './proof-card.mjs?v=lab101';
+import {keep,tried} from './proof-card.mjs?v=lab104';
 /*
  One shift in the mill: seven jobs, each with a control of its own. The machine in the picture shows
  what the setting does before the learner decides. What goes wrong ends up in the oil or in the POME,

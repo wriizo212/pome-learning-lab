@@ -8,11 +8,11 @@
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab101';
-import {classPanels} from './class-panel.mjs?v=lab101';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab104';
+import {classPanels} from './class-panel.mjs?v=lab104';
 import {sourcePanels} from './sources-panel.mjs?v=lab101';
 import {sheet,printPage} from './print.mjs?v=lab76';
-import {read as proofs} from './proof.mjs?v=lab101';
+import {read as proofs} from './proof.mjs?v=lab104';
 import {pick} from './words.mjs?v=lab101';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {QUESTIONS} from './quiz.mjs?v=lab95';

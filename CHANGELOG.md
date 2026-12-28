@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab104, 28 December
+
+- New: "One case, four parts" (Problem, Search, Choose, Effect), played beside the 3D river. The learner predicts, takes three samples, finds the cause, chooses a treatment with two true reasons and one condition, and then sees that river over eleven days.
+- The choice decides the ending: how many fish come back, how much oxygen there is and what is still a problem. No treatment is marked as the only right answer.
+- The end is a one-page case report in the learner's own choices and words, ready to print. Another treatment can be tried on the same river.
+- The time line of the river no longer stops the picture for a third of a second when the days start to pass.
+- The case is the closing mission of the site, and the last stop of the row "From oil palm to river".
+
 ## lab103, 28 December
 
 - The front page opens with a bigger 3D picture and one main button. The button changes with the progress: Start, Continue, Try again, My record.

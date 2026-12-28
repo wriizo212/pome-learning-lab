@@ -11,9 +11,9 @@ import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94
 import {liquidClock} from './molecules.mjs?v=lab102';
 import {reach} from './mill-model.mjs?v=lab99';
 import {pick} from './words.mjs?v=lab101';
-import {keep,tried} from './proof-card.mjs?v=lab101';
+import {keep,tried} from './proof-card.mjs?v=lab104';
 import {riverWorld,OUTLET} from './river-world.mjs?v=lab102';
-import {DAYS,START,FULL,FISH,WAYS,ASK,LEVEL,NOTE,river} from './river-days.mjs?v=lab101';
+import {DAYS,START,FULL,FISH,WAYS,ASK,LEVEL,NOTE,river} from './river-days.mjs?v=lab104';
 /*
  "The river over 14 days": a river cut open, and a time line. The learner predicts, lets the days
  pass and sees what happens to the oxygen, the fish and the colour of the water; then chooses a
@@ -80,12 +80,16 @@ export async function buildRiver(view,{close}){
   for(const k of order[i]){const told=said!==null,b=press(told&&!S.playing?k===0?'right':k===said?'wrong':'':told&&k===said?'mine':'',q.a[k],()=>{S.said[i]=k;if(k===0)S.right++;then()});b.disabled=told;list.append(b)}
   return out
  }
+ // Another lesson may use the same river, for example the four-part case. It then draws the card.
+ let guest=null,maker=null;
+ const focusAt=k=>{const s=shape(),n=k===null?null:NAMES[k];if(!n){aim();return}const p=s===TALL?n.tall:n.wide;goal.set(p.x,s.at[1],s.at[2]);dist=near*.62;yaw=s.yaw;pitch=s.pitch};
  const verdict=i=>{const p=el('p','mill-why rt-verdict',(S.said[i]===0?'You were right. |Ramalan anda betul. ':'The river shows something else. |Sungai menunjukkan sesuatu yang lain. ').split('|').map((t,k)=>t+ASK[i].why.split('|')[k]).join('|'));p.tabIndex=-1;p.setAttribute('role','status');return p};
  const choices=skip=>{const row=el('div','mill-answers rt-ways');for(const w of WAYS){const b=press('',w.name,()=>choose(w.id));b.style.setProperty('--way',w.color);b.dataset.way=w.id;b.disabled=skip.includes(w.id);b.setAttribute('aria-pressed',String(w.id===S.way));row.append(b)}return row};
  function choose(id){S.way=id;if(!S.ways.includes(id))S.ways.push(id);S.day=START;S.limit=START;
   if(S.stage===1){S.stage=2;apply(false);draw(true);return}
   if(S.stage===3)S.stage=4;S.limit=DAYS;go(START,DAYS,()=>{if(S.stage===4){S.stage=5;draw(true)}else draw()});draw(true)}
  function draw(focus){
+  if(guest){guest.draw(focus);return}
   const body=el('div','mill-body'),nav=el('nav'),tell=[],title=['What happens to a river?|Apa yang berlaku kepada sungai?','Choose a treatment|Pilih satu rawatan','The treatment starts|Rawatan bermula','Try another treatment|Cuba rawatan lain','Same river, another treatment|Sungai sama, rawatan lain','Compare two rivers|Banding dua sungai','Now try it yourself|Sekarang cuba sendiri'][S.stage];
   if(S.stage===0){if(S.said[0]===null)tell.push(el('p','mill-say','This river is clean and has 12 fish. A palm oil mill upstream now lets out POME that is not treated.|Sungai ini bersih dan ada 12 ikan. Sebuah kilang sawit kini melepaskan POME yang tidak dirawat.'));tell.push(...ask(0,()=>{S.limit=START;draw();go(0,START,()=>draw(true))}));if(S.said[0]!==null&&!S.playing&&S.day>=START-.01){tell.push(verdict(0));nav.append(press('primary','Next: help the river|Seterusnya: bantu sungai',()=>{S.stage=1;S.day=START;apply();draw(true)}))}else if(S.said[0]===null)nav.append(el('p','mill-hint','Choose what you think. Then three days pass.|Pilih apa yang anda fikir. Kemudian tiga hari berlalu.'))}
   if(S.stage===1){tell.push(el('p','mill-say','It is day 3. The fish have left. From today the mill’s water goes through a treatment first. Which one?|Hari ke-3. Ikan sudah pergi. Mulai hari ini, air kilang melalui rawatan dahulu. Rawatan yang mana?'),choices(['none']));nav.append(el('p','mill-hint','You can try another one later.|Anda boleh cuba yang lain nanti.'))}
@@ -120,7 +124,7 @@ export async function buildRiver(view,{close}){
  let reduced=tierName==='lite',heavy=0,light=0,open=false,last=0,time=0,shown=0;const auto=savedChoice()==='auto';
  const budget=frameBudget(renderer,(f,stats)=>{api.stats={f,...stats};if(!auto)return;const k=stats.pace,cost=Math.max(stats.cpuMs,stats.gpuMs??0)/k;heavy=f*k<58&&cost>11?heavy+1:0;light=f*k>=59&&cost<9?light+1:0;if(heavy>=2&&!reduced){reduced=true;budget.flight(true,false)}if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}},{cap:tier.pixels});if(auto&&reduced)budget.flight(true,false);
  function size(){W=canvas.clientWidth;H=canvas.clientHeight;if(canvas.width!==Math.floor(W*renderer.getPixelRatio())||canvas.height!==Math.floor(H*renderer.getPixelRatio())){renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();const was=near,s=shape();near=reach(s,camera.fov,camera.aspect);goal.set(...s.at);dist*=near/Math.max(.1,was)}}
- function names(){let taken=[];const tall=shape()===TALL,roof=tall?box.offsetHeight+34:104;if(tall!==names.tall){names.tall=tall;for(const n of NAMES){n.w=undefined;n.e.textContent=pick(tall?n.short:n.text)}}for(const n of NAMES){spot.copy(tall?n.tall:n.wide).project(camera);const w=n.w??=n.e.offsetWidth,ax=(spot.x+1)/2*W,x=Math.max(w/2+8,Math.min(W-w/2-8,ax)),yy=(1-spot.y)/2*H,on=spot.z<1&&ax>10&&ax<W-10&&yy>roof&&!taken.some(t=>Math.abs(t[0]-x)<(t[2]+w)/2+6&&Math.abs(t[1]-yy)<34);n.e.style.visibility=on?'visible':'hidden';if(on){taken.push([x,yy,w]);n.e.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(yy-30).toFixed(1)}px)`}}}
+ function names(){let taken=[];const tall=shape()===TALL,roof=tall?box.offsetHeight+34:104;if(tall!==names.tall){names.tall=tall;for(const n of NAMES){n.w=undefined;n.e.textContent=pick(tall?n.short:n.text)}}for(const n of NAMES){spot.copy(tall?n.tall:n.wide).project(camera);const w=n.w??=n.e.offsetWidth,ax=(spot.x+1)/2*W,x=Math.max(w/2+8,Math.min(W-w/2-8,ax)),yy=(1-spot.y)/2*H,on=spot.z<1&&ax>10&&ax<W-10&&yy>roof&&yy<H-(tall?82:96)&&!taken.some(t=>Math.abs(t[0]-x)<(t[2]+w)/2+6&&Math.abs(t[1]-yy)<34);n.e.style.visibility=on?'visible':'hidden';if(on){taken.push([x,yy,w]);n.e.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(yy-30).toFixed(1)}px)`}}}
  function frame(t){
   if(!open)return;requestAnimationFrame(frame);if(document.hidden){budget.idle();last=t;return}
   if(budget.tick(t)){last=t;return}const dt=Math.min(.08,(t-last)/1000);last=t;time+=dt;size();
@@ -131,7 +135,9 @@ export async function buildRiver(view,{close}){
  }
  await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  addEventListener('pome-lang',()=>{for(const n of NAMES)n.w=undefined;draw()});
- const api={S,show(){open=true;size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);apply(true);draw(true);for(const n of NAMES)n.w=undefined;budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},hide(){open=false;halt()},
+ const api={S,get lesson(){return guest},
+  guest(make){if(make===maker)return;guest?.leave();maker=make;guest=null;Object.assign(S,{stage:0,way:null,ways:[],day:0,limit:0,said:[null,null,null],right:0,playing:false,next:null,again:tried('days')});if(make)guest=make({S,card,view,el,press,go,apply,redraw,focusAt})},
+  show(){open=true;size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);apply(true);draw(true);for(const n of NAMES)n.w=undefined;budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},hide(){open=false;halt()},
   // To look at one day without the questions: used by the tests and for pictures.
   look(way,day){S.way=way;S.ways=[way];S.stage=6;S.limit=DAYS;S.playing=false;S.day=day;apply(true);draw()}};
  canvas.addEventListener('webglcontextlost',()=>{open=false;close('lost')});

@@ -2,7 +2,7 @@ import {pick} from './words.mjs?v=lab101';
 import {store} from './learner.mjs?v=lab100';
 import {WAYS} from './compare-model.mjs?v=lab98';
 import {BARS,ASK,CLAIMS,ENOUGH,columns,verdict,pairs,judge,evidence,provable,words,readGraph,keepGraph} from './graph-model.mjs?v=lab98';
-import {keep} from './proof-card.mjs?v=lab101';
+import {keep} from './proof-card.mjs?v=lab104';
 /*
  "My graph" in part 3 of the simulator. Each saved run becomes a bar at once. Before run 2 and
  run 3 the learner predicts; the graph says if the runs agree. After two runs or more the learner

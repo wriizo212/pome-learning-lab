@@ -1,4 +1,4 @@
-import {keep} from './proof-card.mjs?v=lab101';
+import {keep} from './proof-card.mjs?v=lab104';
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab101';
 import {partGlow} from './guide-kit.mjs?v=lab58';

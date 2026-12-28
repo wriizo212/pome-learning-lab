@@ -13,8 +13,8 @@
      "See all four numbers", and a slider that cannot work is one line that says how to open it.
  Conversions are illustrative and state their assumption.
 */
-import {proofCard,tried} from './proof-card.mjs?v=lab101';
-import {liveLab} from './live-lab.mjs?v=lab101';
+import {proofCard,tried} from './proof-card.mjs?v=lab104';
+import {liveLab} from './live-lab.mjs?v=lab104';
 const $=id=>document.getElementById(id);
 const panel=document.querySelector('.panel.controls');
 if(panel&&$('scenario')&&typeof values==='function')build();
