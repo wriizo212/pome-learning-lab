@@ -67,7 +67,7 @@ export function shoreline(scene,N,F,put,[north,south],{length=26,clear=()=>false
  for(const [z,side] of [[north,-1],[south,1]]){const g=new T.PlaneGeometry(length*3,.8,160,5).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const across=p.getZ(i)*side/.8+.5;/* 0 at the water */p.setZ(i,p.getZ(i)+.09*Math.sin(p.getX(i)*1.3+side)+.05*Math.sin(p.getX(i)*3.1));p.setY(i,-.12+.15*Math.min(1,across*1.6))}g.computeVertexNormals();put(g,earth,0,0,z+side*.12,false)}
  const stones=[],reeds=[],grass=[];for(let i=0;i<90;i++){const south_=i%2,x=(rnd()-.5)*length,z=(south_?south+.05:north-.05)+(rnd()-.5)*.35,q=.05+rnd()*.12;stones.push([x,-.03,z,q,q*.7,q*1.1])}
  for(let i=0;i<120;i++){const x=(rnd()-.5)*length*1.2,to=i%3?south+.15+rnd()*.35:north-.2-rnd()*.25;if(clear(x,to))continue;(i%3===0&&rnd()<.5?grass:reeds).push([x,.02,to,.5+rnd()*.5])}
- for(let i=0;i<190;i++){const x=(rnd()-.5)*length*1.3,z=south+.5+rnd()*3.2;grass.push([x,.02,z,.6+rnd()*.7])}
+ for(let i=0;i<190;i++){const x=(rnd()-.5)*length*1.3,z=south+.5+rnd()*3.2,s=.6+rnd()*.7;if(!clear(x,z))grass.push([x,.02,z,s])}
  if(N){N.stones(scene,stones,true);N.sow(scene,'reed',.42,.8,reeds,3);N.sow(scene,'grass',.5,.35,grass,2)}
  else stones.forEach(([x,y,z,q],i)=>{const m=put(new T.DodecahedronGeometry(q,0),F.grey,x,y,z);m.rotation.set(i,i*2,0);m.scale.y=.6});
  return {rnd}

@@ -172,7 +172,7 @@ article[data-game=courier]{--tone:#c7ee6e}article[data-game=flow]{--tone:#67d3ee
 .game-cut canvas{animation:g-cut .45s ease-out}@keyframes g-cut{from{opacity:.15}}
 .mill-gpu.in-world>:not(.reactor-frame,.fps-meter){display:none!important}
 .g-tip{margin:0}.g-3d,.arena-tip{display:none}
-.game-stage[data-view="3d"] .g-3d,.game-stage[data-point=true] .arena-tip{display:block}
+.game-stage[data-view="3d"] .g-3d,.game-stage[data-view="3d"] .arena-tip{display:block}
 .g-flat{border:1px solid #2f4b40;border-radius:12px;padding:0 12px}.g-flat[open]{padding-bottom:12px}.g-flat>*+*{margin-top:10px}
 .g-flat summary{cursor:pointer;padding:12px 0;font-weight:650;color:#d7f88e}
 .game-stage:not([data-view="3d"]) .g-flat{border:0;padding:0}.game-stage:not([data-view="3d"]) .g-flat summary{display:none}

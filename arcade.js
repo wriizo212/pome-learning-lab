@@ -58,7 +58,7 @@
   title.parentElement.append(cameraBar);
   el('inspect').before(stationPicker); el('inspect').parentElement.classList.add('unit-bar');
   // What the picture shows, and how to use it, in each game.
-  const PLACE = {rescue: 'The pond on a stormy night|Kolam pada malam ribut', train: 'The building table|Meja binaan', biogas: 'The control room|Bilik kawalan', manager: 'Your mill site|Tapak kilang anda', sorter: 'The yard behind the mill|Laman di belakang kilang', leak: 'Where the POME comes from|Tempat asal POME'};
+  const PLACE = {rescue: 'The pond on a stormy night|Kolam pada malam ribut', train: 'The building table|Meja binaan', biogas: 'The control room|Bilik kawalan', manager: 'Your mill site|Tapak kilang anda', sorter: 'The yard behind the mill|Laman di belakang kilang', leak: 'Where the POME comes from|Tempat asal POME', courier: 'Across the river|Seberang sungai', flow: 'Under the ground|Bawah tanah', evidence: 'The investigator’s desk|Meja penyiasat', arena: 'The quiz stage|Pentas kuiz'};
   function caption() {
     put(title, PLACE[active.id] || 'Mill grounds|Kawasan kilang');
     put(hint, active.group === 'role' ? 'Drag to turn · Choose a numbered marker or a button beside it|Seret untuk putar · Pilih penanda bernombor atau butang di sebelah' : 'Drag to turn · Scroll to zoom|Seret untuk putar · Skrol untuk zum');
@@ -291,7 +291,7 @@
   if(location.protocol !== 'file:') {
     Promise.all([
       import('./process/three.module.min.js'),
-      import('./mill-gpu.mjs?v=lab108'),
+      import('./mill-gpu.mjs?v=lab109'),
       import('./process/progress.mjs?v=lab101')
     ]).then(async ([three, assets, {progressCard}]) => {
       const loading=progressCard();el('plant').before(loading.card);loading.start('arcade');

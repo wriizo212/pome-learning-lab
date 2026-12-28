@@ -26,7 +26,7 @@ import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab10
 import {builder} from './process/build-steps.mjs?v=lab101';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
-import {gameView} from './process/game-view.mjs?v=lab108';
+import {gameView} from './process/game-view.mjs?v=lab109';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {

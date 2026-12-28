@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab109, 29 December
+
+- The last four Arcade games have a place of their own, so all ten now do. Sample Courier flies a drone across the river. Flow Tracker shows the pipes under the ground, and each one fills as it is followed. Evidence Match is an investigator's desk with a cork board. Quiz Arena is a stage with four stands.
+- Every answer with a place, slip or stand can be chosen in the picture as well as with its button. In Quiz Arena that now includes the written answers.
+- The plant stays in view, and open for walking, until Start is pressed.
+- In Evidence Match the slip being read never covers the other slips.
+
 ## lab108, 29 December
 
 - While an Arcade game runs, the picture and every button share one screen. The picture is taller, and on a wide monitor also wider.

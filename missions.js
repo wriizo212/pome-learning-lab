@@ -572,15 +572,15 @@
     const written = shuffle(BANK).slice(0, 4).map(([q, opts, why, stage, wrong]) => ({q, why, stage, options: shuffle(opts.map((label, i) => ({label, ok: i === 0, why: wrong[i - 1]})))}));
     const qs = [0, 1, 6, 2, 7, 3, 8, 4, 9, 5].map(i => i < 6 ? point[i] : written[i - 6]);
     // The numbers over the plant, with the same colours as the answer buttons.
-    const pins = () => { const q = qs[S.i]; api.model({role: q.point && !S.over ? {kind: 'point', run: S.i, locked: S.locked, spots: q.options.map((o, n) => ({id: o.id, n: n + 1, state: S.locked && o.ok ? 'right' : opts.children[n]?.dataset.outcome === 'review' ? 'wrong' : 'open'}))} : null}); };
-    const S = {i: 0, first: 0, fixed: 0, tries: 0, streak: 0, score: 0, best: window.MillTurns?.on || window.pomeDemo ? 0 : +(localStorage.getItem('pome-arena-best2') || 0), left: LIMIT, locked: false, over: false, ready: 0};
+    const pins = () => { const q = qs[S.i], state = (o, n) => S.locked && o.ok ? 'right' : opts.children[n]?.dataset.outcome === 'review' ? 'wrong' : 'open'; if (!S.lamps[S.i]) S.lamps[S.i] = 'now'; api.model({play3d: {id: 'arena', q: q.q, i: S.i, of: qs.length, point: !!q.point, locked: S.locked, over: S.over, score: S.score, streak: S.streak, mult: mult(), lamps: S.lamps.slice(), options: S.over ? [] : q.options.map((o, n) => ({key: String(n), id: o.id, n: n + 1, label: o.label, state: state(o, n)}))}, role: q.point && !S.over ? {kind: 'point', run: S.i, locked: S.locked, spots: q.options.map((o, n) => ({id: o.id, n: n + 1, state: S.locked && o.ok ? 'right' : opts.children[n]?.dataset.outcome === 'review' ? 'wrong' : 'open'}))} : null}); };
+    const S = {i: 0, first: 0, fixed: 0, tries: 0, streak: 0, score: 0, best: window.MillTurns?.on || window.pomeDemo ? 0 : +(localStorage.getItem('pome-arena-best2') || 0), left: LIMIT, locked: false, over: false, ready: 0, lamps: Array(10).fill(null)};
     const hud = h('div', {class: 'g-hud arena-hud'}), timer = h('div', {class: 'arena-timer'}, h('i')), question = h('h3', {class: 'arena-q', tabindex: -1}), opts = h('div', {class: 'arena-opts'}), combo = h('div', {class: 'arena-combo'});
     const next = h('button', {class: 'g-cta arena-next', 'data-answer': 0, onclick: go, hidden: true});
     // The clue says what the question is about; the reason after an answer explains it.
     const about = {intake: L('Think about where this water comes from and how hot it is.|Fikirkan dari mana air ini datang dan betapa panasnya.'), river: L('Think about oxygen in the river, and what only a test can show.|Fikirkan tentang oksigen dalam sungai, dan perkara yang hanya ujian boleh tunjukkan.'), digester: L('Think about bacteria that live without air, and what they need.|Fikirkan tentang bakteria yang hidup tanpa udara dan keperluannya.'), gas: L('Think about which gas is useful and which one is harmful.|Fikirkan gas yang berguna dan gas yang berbahaya.'), polish: L('Think about the last step, after most of the waste is gone.|Fikirkan langkah terakhir, selepas kebanyakan sisa dibuang.'), sludge: L('Think about what the plantation can use again.|Fikirkan apa yang boleh digunakan semula oleh ladang.')};
     const help = coach(root, api, () => S.locked ? null : about[qs[S.i].stage]);
     timer.hidden = !clockOn;
-    root.append(hud, timer, question, h('p', {class: 'g-tip arena-tip'}, L('Click the part in the picture, or choose its number here.|Klik bahagian itu dalam gambar, atau pilih nombornya di sini.')), opts, h('div', {class: 'g-row'}, next, help.button), combo);
+    root.append(hud, timer, question, h('p', {class: 'g-tip arena-tip'}, L('Press an answer in the picture, or choose its number here.|Tekan jawapan dalam gambar, atau pilih nombornya di sini.')), opts, h('div', {class: 'g-row'}, next, help.button), combo);
     const mult = () => S.streak >= 6 ? 3 : S.streak >= 3 ? 2 : 1;
     function show() {
       const q = qs[S.i]; S.left = LIMIT; S.tries = 0; S.locked = false; S.ready = performance.now() + 300; next.hidden = true; help.button.hidden = false; if (!q.point) api.focus(q.stage); api.feedback('');
@@ -612,7 +612,7 @@
         if (!last) { pins(); api.feedback([L('Not this one.|Bukan yang ini.'), choice.why, L('Try again.|Cuba lagi.')], 'bad'); S.ready = performance.now() + 300; api.log(q.q + ' → ' + choice.label, false, choice.why); paint(); opts.querySelector('button:not(:disabled)')?.focus({preventScroll: true}); return; }
         api.feedback([i < 0 ? L('Time is up.|Masa tamat.') : L('Not this one.|Bukan yang ini.'), choice?.why, L('The answer is shown in green.|Jawapan ditunjukkan dengan warna hijau.'), q.why], 'bad');
       }
-      S.locked = true; S.ready = performance.now() + 300;
+      S.locked = true; S.ready = performance.now() + 300; S.lamps[S.i] = ok ? S.tries === 1 ? 'right' : 'fixed' : 'miss';
       [...opts.children].forEach((b, n) => { b.disabled = true; delete b.dataset.answer; if (q.options[n] === right) b.dataset.outcome = 'success'; });
       pins(); if (q.point) api.focus(q.stage);
       api.model({success: ok}); api.log(q.q + ' → ' + (choice?.label || 'no answer'), ok, ok ? q.why : choice?.why || q.why);
@@ -638,6 +638,7 @@
     show();
     // A number in the picture, or the part itself, is an answer to a pointing question.
     function spot(id) {
+      if (/^\d$/.test(id)) { if (!S.locked) answer(+id); return true; }
       const q = qs[S.i]; if (!q.point || S.locked || S.over) return S.over ? false : !!PARTS[id];
       const i = q.options.findIndex(o => o.id === id); if (i >= 0) answer(i); else if (PARTS[id]) api.feedback([L('Choose one of the numbered parts.|Pilih salah satu bahagian bernombor.')]);
       return true;
@@ -658,7 +659,7 @@
     train: ['Put eight stations on three lines: water, gas and sludge.', 'Watch out: two tiles are traps that a real mill should never use.', 'Switch the plant on to test it. Fewer tries means more stars.'],
     biogas: ['Alarm! The digester is sick and the pH is falling.', 'Change the feed, add lime, set the heater and switch on the H₂S scrubber.', L('Keep the power above 650 kW with pH 6.8–7.5 until the stable bar is full. A control that does not help tells you why.|Kekalkan kuasa melebihi 650 kW dengan pH 6.8–7.5 sehingga bar stabil penuh. Kawalan yang tidak membantu akan diterangkan sebabnya.')],
     manager: ['You run the mill for three years with a budget of coins.', 'Build upgrade cards. Some need another card first.', L('Each year an event tests your plan. You can take a card back before the year ends.|Setiap tahun satu kejadian menguji rancangan anda. Kad boleh dibatalkan sebelum tahun tamat.')],
-    arena: [L('Six questions are answered by pointing at the plant. Four have written answers.|Enam soalan dijawab dengan menunjuk pada loji. Empat ada jawapan bertulis.'), L('Ten questions. A wrong answer tells you why, then you try once more.|Sepuluh soalan. Jawapan salah diterangkan sebabnya, kemudian anda cuba sekali lagi.'), L('Three right in a row on the first try starts a combo.|Tiga betul berturut-turut pada cubaan pertama memulakan kombo.'), 'Keys 1–4, a click, or 1–4 fingers on the camera.']
+    arena: [L('Six questions are answered by choosing a model on the stage. Four have written answers.|Enam soalan dijawab dengan memilih model di atas pentas. Empat ada jawapan bertulis.'), L('Ten questions. A wrong answer tells you why, then you try once more.|Sepuluh soalan. Jawapan salah diterangkan sebabnya, kemudian anda cuba sekali lagi.'), L('Three right in a row on the first try starts a combo.|Tiga betul berturut-turut pada cubaan pertama memulakan kombo.'), 'Keys 1–4, a click, or 1–4 fingers on the camera.']
   };
   words.push(['Right on the first try: {n} of {n}', 'Betul pada cubaan pertama: {n} daripada {n}'], ['River health {n}% · {n} alerts solved, {n} missed · score {n}. · Right on the first try: {n} of {n}', 'Kesihatan sungai {n}% · {n} amaran selesai, {n} terlepas · skor {n}. · Betul pada cubaan pertama: {n} daripada {n}'], ['{}! Score {n} · Right on the first try: {n} of {n} · Corrected: {n}', '{}! Skor {n} · Betul pada cubaan pertama: {n} daripada {n} · Dibetulkan: {n}'], ['{}! Score {n} · new best! · Right on the first try: {n} of {n} · Corrected: {n}', '{}! Skor {n} · rekod baharu! · Betul pada cubaan pertama: {n} daripada {n} · Dibetulkan: {n}'], ['Power restored in {n} s · engine health {n}%. · Controls that did not help: {n}', 'Kuasa dipulihkan dalam {n} s · kesihatan enjin {n}%. · Kawalan yang tidak membantu: {n}'], ['Stable {n} / {n} s', 'Stabil {n} / {n} s'], ['Empty slot', 'Petak kosong']);
   ready = true; tell();
@@ -687,7 +688,7 @@
         h('ol', {}, HOWTO[id].map(t => h('li', {}, t))), h('div', {class: 'g-row'}, go, pace), note);
       root.append(intro); api.progress('Ready', 1, 5); api.focus(FOCUS[id]);
       // The game's own place is built while the briefing is read. Without a 3D card the buttons are the game.
-      const first = {rescue: {pond: 52, river: 100, storage: 1, uses: 1, storm: .35, alerts: [], done: []}, train: {placed: {}, names: {}, ok: [], bad: [], cod: null, locked: true}, biogas: {ph: 6.6, temp: 37, gas: 160, power: 320, feed: 27, set: 37, lime: 0, scrub: false, ok: false}, manager: {has: {}, hand: [], m: {river: 40, climate: 30, people: 50}}}[id] || FIRST[id];
+      const first = {rescue: {pond: 52, river: 100, storage: 1, uses: 1, storm: .35, alerts: [], done: []}, train: {placed: {}, names: {}, ok: [], bad: [], cod: null, locked: true}, biogas: {ph: 6.6, temp: 37, gas: 160, power: 320, feed: 27, set: 37, lime: 0, scrub: false, ok: false}, manager: {has: {}, hand: [], m: {river: 40, climate: 30, people: 50}}, arena: {wait: true, options: [], lamps: []}}[id] || FIRST[id];
       if (first) api.model({play3d: {id, ...first}});
       function begin() { if (inner) return; intro.remove(); api.sound('tick'); ArcadeLevel.deal(); inner = make(root, api); }
       return {

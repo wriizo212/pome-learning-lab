@@ -14,13 +14,15 @@
  function mount(info,root,api){
   root.replaceChildren();root.dataset.game=info.id;const box=el('div','role-box');box.dataset.noi18n='';root.append(box);
   let screen='intro',steps=[],i=0,tally=null,step=null,shut=new Set(),read=new Set(),held=null,result=null,clue=false,seconds=0,timer=0,last=0,shift=0,moveId=0,move=null,readyAt=0,over=false;
-  const run=++runs,rack=[],board=[],lit=[];
+  const run=++runs,rack=[],board=[],kept=[],lit=[];
   const count=()=>steps.filter(s=>!s.practice).length;
   /* ---- 3D ---- */
   function view(){
-   if(screen==='intro'){api.model({role:null});return}
+   if(screen==='intro'){api.model({role:null,play3d:{id:info.id,run,wait:true}});return}
    const spots=step?.options.filter(o=>o.spot).map(o=>({id:o.spot,n:step.options.indexOf(o)+1,state:result?.done?(o.ok?'right':'wrong'):shut.has(o)?'wrong':held===o?'held':read.has(o)?'read':clue&&step.practice&&o.ok?'hint':'open'}))||[];
-   api.model({role:{kind:info.id,run,spots:over?[]:spots,locked:!!result?.done||over,rack:rack.slice(),labelled:step?.act==='label'&&!!result?.done,board:board.slice(),lit:lit.slice(),at:result?.done&&step?.act==='hop'?step.to:step?.at,matter:step?.matter,move}});
+   const role={kind:info.id,run,spots:over?[]:spots,locked:!!result?.done||over,rack:rack.slice(),labelled:step?.act==='label'&&!!result?.done,board:board.slice(),lit:lit.slice(),at:result?.done&&step?.act==='hop'?step.to:step?.at,matter:step?.matter,move};
+   // The same facts for the game's own place; the desk also needs the words on its slips.
+   api.model({role,play3d:{...role,id:info.id,turn:run+'-'+i,ask:step?.ask,kept:kept.slice(),cards:step?.options.filter(o=>o.slip).map(o=>({id:o.spot,name:o.text,text:o.slip,read:read.has(o),held:held===o,state:shut.has(o)||result?.done&&!o.ok?'wrong':result?.done?'right':'open'}))}});
   }
   const go=m=>{move={...m,id:run+'-'+(++moveId)}};
   function act(option,r){
@@ -30,7 +32,7 @@
    else if(s.act==='hop'){
     if(r.ok||r.shown){const k=s.at+'-'+s.to,back=s.to+'-'+s.at,rev=s.at==='river';go({type:'hop',key:rev?back:k,back:rev});lit.push(rev?back:k)}
     else go({type:'bounce',to:option.spot})}
-   else if(s.act==='match'){if((r.ok||r.shown)&&!s.practice){const right=s.options.find(o=>o.ok);go({type:'pin',to:right.spot,slot:board.length});board.push(right.none?'none':right.spot)}else move=null}
+   else if(s.act==='match'){if((r.ok||r.shown)&&!s.practice){const right=s.options.find(o=>o.ok);go({type:'pin',to:right.spot,slot:board.length});board.push(right.none?'none':right.spot);kept.push(right.none?{id:null,name:right.text,text:s.ask}:{id:right.spot,name:right.text,text:right.slip})}else move=null}
    else move=null;
   }
   /* ---- flow of one turn ---- */

@@ -2,7 +2,7 @@ import {T,V,finishes,maker,rbox,rig,label,marker,onScreen,clamp,calm,grains} fro
 import {sky,rippleNormal,texture,canvas} from './life.mjs?v=lab102';
 import {river} from './river.mjs?v=lab102';
 import {aged} from './surface.mjs?v=lab70';
-import {shoreline,groves} from './game-land.mjs?v=lab102';
+import {shoreline,groves} from './game-land.mjs?v=lab109';
 import {addWaves} from './molecules.mjs?v=lab102';
 /*
  Storm night at the holding pond. The water really climbs the bank with the game's pond level and

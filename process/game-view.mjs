@@ -5,20 +5,26 @@ import {wind} from './life.mjs?v=lab102';
 import {weather,damp} from './surface.mjs?v=lab70';
 import {liquidClock} from './molecules.mjs?v=lab102';
 /*
- Mill Arcade game worlds. Six games have a place of their own, drawn instead of the plant:
+ Mill Arcade game worlds. Every game has a place of its own, drawn instead of the plant:
  the builder's table, the biogas control desk, the storm pond, the manager's mill, the yard behind
- the mill and the three pipes that make POME. A world is
+ the mill, the three pipes that make POME, the river crossing, the cut ground, the investigator's
+ desk and the quiz stage. A world is
  built while the learner reads the briefing, in small steps, and is kept for the next round.
  The game code stays in charge: it sends what is true now (`set`) and gets short words back
  ('pick:digester', 'feed:1'). Every action also exists as a button, so nothing depends on 3D.
+ A state with `wait` only gets the place ready: the plant stays in view until the learner starts.
 */
 const WORLDS={
  train:()=>import('./game-train.mjs?v=lab102'),
  biogas:()=>import('./game-desk.mjs?v=lab102'),
- rescue:()=>import('./game-storm.mjs?v=lab102'),
- manager:()=>import('./game-mill.mjs?v=lab102'),
+ rescue:()=>import('./game-storm.mjs?v=lab109'),
+ manager:()=>import('./game-mill.mjs?v=lab109'),
  sorter:()=>import('./game-sorter.mjs?v=lab102'),
- leak:()=>import('./game-leak.mjs?v=lab108')
+ leak:()=>import('./game-leak.mjs?v=lab108'),
+ courier:()=>import('./game-courier.mjs?v=lab109'),
+ flow:()=>import('./game-flow.mjs?v=lab109'),
+ evidence:()=>import('./game-clue.mjs?v=lab109'),
+ arena:()=>import('./game-stage.mjs?v=lab109')
 };
 export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();
@@ -39,9 +45,9 @@ export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,na
   if(!calm()){viewport.classList.remove('game-cut');void viewport.offsetWidth;viewport.classList.add('game-cut')}
  }
  async function open(id){
-  veil.hidden=made.get(id)?.done??false;veil.textContent=words();
+  veil.hidden=!!state?.wait||(made.get(id)?.done??false);veil.textContent=words();
   if(!made.has(id)){const job=build(id).catch(e=>{console.warn('Game view skipped',e);made.delete(id);return null});job.done=false;job.then(()=>job.done=true);made.set(id,job)}
-  const w=await made.get(id);if(want!==id)return;veil.hidden=true;if(w)show(w)
+  const w=await made.get(id);if(want!==id||now||state?.wait)return;veil.hidden=true;if(w)show(w)
  }
  const point=(u,v)=>{at.set(u*2-1,1-v*2);ray.setFromCamera(at,now.camera);return {u,v,ray,at}};
  return {
@@ -49,7 +55,9 @@ export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,na
   set(s){
    const id=s?.id||null;state=s;
    if(id!==want){want=id;if(now)show(null);veil.hidden=true;if(id&&WORLDS[id])open(id);return}
-   if(now&&s)now.set(s)
+   if(!s)return;
+   if(s.wait){if(now)show(null);veil.hidden=true;return}
+   if(now)now.set(s);else if(id&&WORLDS[id])open(id)
   },
   // The pointer belongs to the world first; anything it does not use turns the camera a little.
   down(u,v,x,y){if(!now)return false;held=!!now.down?.(point(u,v));from={x,y,moved:0};if(held)canvas.style.cursor='grabbing';return true},
