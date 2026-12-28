@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {NEEDS,best,wordOf} from './compare-needs.mjs';
+test('every need has a level and a word for each way, in two languages',()=>{for(const n of NEEDS){assert.equal(n.level.length,3);for(let i=0;i<3;i++)assert.equal(wordOf(n,i).split('|').length,2);for(const t of [n.row,n.ask,n.tell])assert.equal(t.split('|').length,2)}});
+test('no way is best for everything',()=>{const all=NEEDS.map(best);for(const w of [0,1,2]){assert.ok(all.some(b=>b.includes(w)));assert.ok(all.some(b=>!b.includes(w)))}});
+test('the best way follows the direction of the need',()=>{const by=id=>best(NEEDS.find(n=>n.id===id));assert.deepEqual(by('cost'),[0]);assert.deepEqual(by('land'),[1]);assert.deepEqual(by('energy'),[1,2]);assert.deepEqual(by('water'),[2])});

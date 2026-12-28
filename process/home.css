@@ -60,3 +60,10 @@ dialog.goal-dialog .gd-part{margin:16px 20px 0;font-size:17px;color:#eef5e6}
  dialog.goal-dialog li>img{grid-row:1/3;height:100%;aspect-ratio:auto;min-height:104px}dialog.goal-dialog li>div{grid-column:2}
  dialog.goal-dialog li>button{grid-column:2;margin:6px 10px 10px}dialog.goal-dialog li .gd-state{top:auto;bottom:8px;left:6px;max-width:100px;padding:2px 8px}
 }
+/* Round FB: the core activities first, the others behind one line */
+.gd-extra{margin:0 20px 18px;border:1px solid #33524a;border-radius:14px}.gd-extra>summary{display:flex;align-items:center;min-height:48px;padding:6px 16px;cursor:pointer;color:var(--lime,#d9f58a);font-weight:650}
+dialog.goal-dialog .gd-extra ul{padding:4px 14px 16px}dialog.goal-dialog ul.gd-core{padding-bottom:14px}
+@media(max-width:700px){.gd-extra{margin:0 14px 16px}dialog.goal-dialog .gd-extra ul{padding:4px 8px 12px}}
+/* gd-extra-look */
+dialog.goal-dialog .gd-extra{padding:0;background:none}dialog.goal-dialog .gd-extra>summary{margin:0;padding:6px 16px;border:0;list-style:none;gap:10px}
+.gd-extra>summary::-webkit-details-marker{display:none}.gd-extra>summary::after{content:'';width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.gd-extra[open]>summary::after{margin-top:4px;transform:rotate(225deg)}

@@ -5,7 +5,7 @@
 */
 import {goals} from './align.mjs?v=lab98';
 import {activities} from './proof.mjs?v=lab104';
-import {learnerReport} from './report.mjs?v=lab104';
+import {learnerReport} from './report.mjs?v=lab107';
 import {cell} from './skills.mjs?v=lab75';
 const whole=(v,top)=>Number.isInteger(v)&&v>=0&&v<=top?v:null;
 export function row(report,label){

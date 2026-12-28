@@ -29,15 +29,15 @@ function build(){
  function person(i,small){const p=PEOPLE[i],f=el('figure','meet-face');const im=el('img');im.src=`./meet-${p.id}.webp`;im.alt='';im.width=460;im.height=460;im.decoding='async';im.loading='lazy';f.append(im);if(!small){const c=el('figcaption');c.append(el('b','',p.name),el('small','',p.about));f.append(c)}return f}
  function draw(){
   const top=el('div','meet-top');top.append(el('h2','','Meeting at the mill|Mesyuarat di kilang'),el('p','','A medium-sized mill can pay for an upgrade in stages. It needs energy but has few skilled staff. Nobody has asked for recycled water or compost yet.|Sebuah kilang sederhana mampu membayar naik taraf secara berperingkat. Ia memerlukan tenaga tetapi kurang pekerja mahir. Belum ada sesiapa yang meminta air kitar semula atau kompos.'));
-  const one=el('h3','meet-step','1. Your proposal|1. Cadangan anda');
+  const one=el('h3','meet-step','Your proposal|Cadangan anda');
   picks.forEach((b,i)=>{b.textContent=pick(NAMES[i]);b.style.backgroundImage=`linear-gradient(#071a1700 38%,#071a17f0 78%),url("./${PICS[i]}")`;b.setAttribute('aria-pressed',String(way===i))});choices.classList.add('meet-picks');
   const parts=[top,one,choices];
   if(way>=0){
-   const two=el('h3','meet-step','2. They ask, you answer|2. Mereka bertanya, anda menjawab'),seats=el('ol','meet-seats');
+   const two=el('h3','meet-step','They ask, you answer|Mereka bertanya, anda menjawab'),seats=el('ol','meet-seats');
    PEOPLE.forEach((p,i)=>{const li=el('li',said[i]?'ok':i===who?'now':'');li.append(person(i,true),el('span','',p.name));if(said[i])li.append(el('b','meet-ok','Answered|Dijawab'));seats.append(li)});
    parts.push(two,seats);
    if(said.every(Boolean)){
-    const n=first.filter(Boolean).length,end=el('div','meet-end');end.append(el('p','',n===3?'All three got an answer to their question the first time.|Ketiga-tiga mendapat jawapan kepada soalan mereka pada cubaan pertama.':`All three have an answer now. ${n} of 3 were right the first time.|Ketiga-tiga sudah mendapat jawapan. ${n} daripada 3 betul pada cubaan pertama.`),press('primary meet-on','Write my decision|Tulis keputusan saya',()=>{const t=document.getElementById('reason');t.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.focus({preventScroll:true})}),press('','Try another proposal|Cuba cadangan lain',()=>{way=-1;picks.forEach(b=>b.classList.remove('active'));draw();choices.querySelector('button').focus()}));parts.push(end)
+    const n=first.filter(Boolean).length,end=el('div','meet-end');end.append(el('p','',n===3?'All three got an answer to their question the first time.|Ketiga-tiga mendapat jawapan kepada soalan mereka pada cubaan pertama.':`All three have an answer now. ${n} of 3 were right the first time.|Ketiga-tiga sudah mendapat jawapan. ${n} daripada 3 betul pada cubaan pertama.`),press('primary meet-on','Write my decision|Tulis keputusan saya',()=>{document.dispatchEvent(new CustomEvent('decide-step',{detail:1}));const t=document.getElementById('reason');t.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});t.focus({preventScroll:true})}),press('','Try another proposal|Cuba cadangan lain',()=>{way=-1;picks.forEach(b=>b.classList.remove('active'));draw();choices.querySelector('button').focus()}));parts.push(end)
    }else{
     const p=PEOPLE[who],q=TALK[way][p.id],talk=el('div','meet-talk'),box=el('div','meet-box');talk.append(person(who),box);
     const ask=el('p','meet-ask',q.ask);box.append(ask);

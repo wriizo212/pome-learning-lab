@@ -1,6 +1,6 @@
 /* Written by tools/preload.cjs: the files of a 3D view that the page does not have yet. */
 export const NEAR={
- ponds:['ponds3d.mjs?v=lab106',
+ ponds:['ponds3d.mjs?v=lab107',
  'pond-detail.mjs?v=lab102',
  'pond-section.mjs?v=lab105',
  'pond-layers.mjs?v=pond37',
@@ -9,7 +9,6 @@ export const NEAR={
  'pond-clues.mjs?v=lab104',
  'river-case.mjs?v=lab104',
  'river-build.mjs?v=lab102',
- 'river-case-state.mjs?v=lab98',
  'pond-water.mjs?v=lab102',
  'pond-work.mjs?v=lab102',
  'pond-chemistry.mjs?v=lab102',
@@ -33,9 +32,7 @@ export const NEAR={
  'mill-model.mjs?v=lab99',
  'river-world.mjs?v=lab102',
  'river.mjs?v=lab102',
- 'river-fish.mjs?v=lab101',
- 'river-days.mjs?v=lab104',
- 'river-case-state.mjs?v=lab98']
+ 'river-fish.mjs?v=lab101']
 };
 const asked=new Set();
 export function near(kind){

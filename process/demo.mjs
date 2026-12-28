@@ -118,7 +118,7 @@ function begin(){
   async uasb(m){const v=await model('plant',1,m);if(v){orbit(v);put(v.querySelector('.reactor-frame'));v.querySelector('[data-tour]')?.click()}},
   async recovery(m){const v=await model('plant',2,m);if(v){orbit(v);put(v.querySelector('.reactor-frame'));await wait(300);if(m===job)v.querySelector('[data-recovery]')?.click()}},
   async lab(m){await bench(m,'cod')},async book(m){await bench(m,'book')},
-  async decide(){window.tab?.('challenge');await wait(60);put(q('#prediction-recall')?.textContent?q('#prediction-recall'):q('#challenge .grid'))},
+  async decide(){window.tab?.('challenge');document.dispatchEvent(new CustomEvent('decide-step',{detail:1}));await wait(60);put(q('#prediction-recall')?.textContent?q('#prediction-recall'):q('#challenge .grid'))},
   async close(){summary()}
  };
  async function bench(m,kind){const v=await model('plant',1,m);if(!v)return;const s=await until(()=>window.pomeStage);if(m!==job||!s)return;await wait(60);s.station(kind,pairs[S.pair]);put(v.querySelector('.reactor-frame'))}

@@ -2,10 +2,10 @@ import {pick} from './words.mjs?v=lab101';
 import {store,demo} from './learner.mjs?v=lab100';
 import {goals} from './align.mjs?v=lab98';
 import {shown,places} from './proof.mjs?v=lab104';
-import {NEED,SHORT,WORD,UNTIL,ORDER,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab104';
-import {aim} from './aim.mjs?v=lab104';
+import {NEED,SHORT,WORD,UNTIL,ORDER,isCore,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab107';
+import {aim} from './aim.mjs?v=lab107';
 import {PICS} from './gallery-pics.mjs?v=lab104';
-import {go,arrive} from './goal-go.mjs?v=lab104';
+import {go,arrive} from './goal-go.mjs?v=lab107';
 /*
  One bar for the whole activity: three goals and the next thing to do. It reads what is already
  saved, on the simulator page and in the Mill Arcade. A goal opens the gallery of its activities.
@@ -42,7 +42,7 @@ function build(){
  }
  // What the learner has done so far: the goals, the last results and two ways on.
  function panel(list,row){
-  const done=list.filter(a=>passed(a.result)),h=el('h3','','Your progress|Kemajuan anda'),n=el('span','',`${done.length} of ${list.length} passed|${done.length} daripada ${list.length} lulus`),ways=el('div','hp-row');h.append(n);
+  const done=list.filter(a=>passed(a.result)),h=el('h3','','Your progress|Kemajuan anda'),sum=standing(list,goals).reduce((a,g)=>a+g.have,0),whole=NEED*goals.length,n=el('span','',`${sum} of ${whole}|${sum} daripada ${whole}`),ways=el('div','hp-row');h.append(n);
   let body;const tried=list.filter(a=>a.result);
   if(tried.length){body=el('ul','hp-last');for(const a of [...tried].sort((x,y)=>passed(y.result)-passed(x.result)).slice(0,3)){const li=el('li');li.append(photo(a.id,64,36),el('b','',a.name),el('span','',`${a.result.last}/${a.result.of}`));body.append(li)}}
   else body=el('p','hp-none','Nothing yet. Press Start at the top for your first activity, or pick one from the gallery.|Belum ada lagi. Tekan Mula di atas untuk aktiviti pertama, atau pilih satu daripada galeri.');
@@ -54,11 +54,12 @@ function build(){
   for(const x of all){const b=press('',WORD[x.id],()=>{open(x.id);dlg.querySelector('.gd-tabs [aria-pressed=true]').focus()});b.setAttribute('aria-pressed',String(x.id===id));tabs.append(b)}
   {const b=press('gd-all','All|Semua',()=>{open('all');dlg.querySelector('.gd-tabs [aria-pressed=true]').focus()});b.setAttribute('aria-pressed',String(every));tabs.append(b)}
   const head=el('header');head.append(el('h2','',g.goal),press('gd-close','Close|Tutup',()=>dlg.close()));
-  const lead=el('p','gd-lead',every?`${list.length} activities. You have passed ${list.filter(a=>passed(a.result)).length}.|${list.length} aktiviti. Anda sudah lulus ${list.filter(a=>passed(a.result)).length}.`:g.done?'You reached this goal. You can still do more.|Anda telah mencapai matlamat ini. Anda masih boleh membuat yang lain.':`Pass ${NEED} different activities. You have ${g.have}. Each one shows when it is done.|Lulus ${NEED} aktiviti berbeza. Anda ada ${g.have}. Setiap satu menyatakan bila ia siap.`),parts=[];
-  for(const one of every?all:[g]){if(every)parts.push(el('h3','gd-part',SHORT[one.id]));const ul=el('ul');parts.push(ul);for(const a of ORDER[one.id].map(k=>one.mine.find(m=>m.id===k)).filter(Boolean)){
+  const lead=el('p','gd-lead',every?`Nine core activities are enough: three for each goal. You have passed ${list.filter(a=>passed(a.result)).length} so far.|Sembilan aktiviti teras sudah cukup: tiga bagi setiap matlamat. Anda sudah lulus ${list.filter(a=>passed(a.result)).length}.`:g.done?'You reached this goal. You can still do more.|Anda telah mencapai matlamat ini. Anda masih boleh membuat yang lain.':`Pass these ${NEED} core activities, or swap one for another below. You have ${g.have}.|Lulus ${NEED} aktiviti teras ini, atau tukar satu dengan yang lain di bawah. Anda ada ${g.have}.`),parts=[];
+  for(const one of every?all:[g]){if(every)parts.push(el('h3','gd-part',SHORT[one.id]));const ul=el('ul','gd-core'),extra=el('ul'),box=el('details','gd-extra');parts.push(ul,box);for(const a of ORDER[one.id].map(k=>one.mine.find(m=>m.id===k)).filter(Boolean)){
    const li=el('li',(passed(a.result)?'ok':a.result?'part':'')+(a.id===up?' up':'')),text=el('div');text.append(el('b','',a.name),el('small','',UNTIL[a.id].split('|').map((t,i)=>['Done when ','Siap apabila '][i]+t+'.').join('|')));
    const state=el('span','gd-state',passed(a.result)?'Done|Siap':a.result?`${a.result.last} of ${a.result.of} right|${a.result.last} daripada ${a.result.of} betul`:places[a.place]);
-   li.append(photo(a.id,320,180),text,state,press('',a.result?'Again|Lagi':'Start|Mula',()=>start(a.id)));li.lastChild.setAttribute('aria-label',pick(a.result?'Again|Lagi':'Start|Mula')+': '+pick(a.name));ul.append(li)}}
+   li.append(photo(a.id,320,180),text,state,press('',a.result?'Again|Lagi':'Start|Mula',()=>start(a.id)));li.lastChild.setAttribute('aria-label',pick(a.result?'Again|Lagi':'Start|Mula')+': '+pick(a.name));(isCore(a.id)?ul:extra).append(li)}
+   const n=extra.children.length;box.append(el('summary','',`${n} more activities|${n} aktiviti tambahan`),extra);box.open=!!extra.querySelector('.up')}
   dlg.setAttribute('aria-label',pick(g.goal));dlg.dataset.goal=id;dlg.replaceChildren(head,tabs,lead,...parts);if(!dlg.open){back=false;dlg.showModal()}dlg.scrollTop=0;dlg.querySelector('.gd-close').focus()
  }
  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>e.stopPropagation());dlg.addEventListener('close',()=>{if(!busy)(back&&document.querySelector('.hp-all')||document.querySelector('.gb-goals'))?.focus({preventScroll:true})});

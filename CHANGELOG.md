@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab107, 29 December
+
+- Compare starts with one question: what matters most to your mill? A press marks the pathways that answer that need best and says what they cost in return.
+- Every pathway has the same five rows: cost, land, energy, water and skilled staff. The words are a general comparison in three steps, not measurements. The longer text is behind "Read more".
+- Your decision has three steps, one on the page at a time: meeting, write, check. Any step can be opened at any time.
+- What the learner chose in the river case is marked in the meeting and stands beside the answer as notes.
+- The gallery shows nine core activities, three for each goal. The other 25 are behind one line. All of them still count.
+
 ## lab106, 28 December
 
 - The safety boards at the plant, the ponds and in Mill Arcade can be read from far away: one large word and one mark. Close up, or on foot, the board shows its whole text as before.

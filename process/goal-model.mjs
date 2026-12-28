@@ -50,6 +50,9 @@ export const ORDER={
  systems:['live','bunch','sorter','tour','train','flow','recovery','trail-ponds','biogas','trail-reactor','arena','trail-arcade','treated','shift','adventure'],
  choose:['versus','runs','conclude','meeting','manager','evidence','decision','viva','river','case']
 };
+// The core: the first three of each goal. They are enough to reach all three goals.
+export const CORE=Object.fromEntries(Object.entries(ORDER).map(([k,v])=>[k,v.slice(0,NEED)]));
+export const isCore=id=>Object.values(CORE).some(l=>l.includes(id));
 // The closing mission, offered when all three goals are reached. It can be opened at any time.
 export const FINALE='case';
 export const passed=r=>!!r&&r.of>0&&r.last/r.of>=.6;

@@ -6,11 +6,11 @@
  While a scene loads, the flat diagram stays visible with a progress bar.
  The first time a 3D view appears, a short how-to card explains the controls.
 */
-const V='lab106';
+const V='lab107';
 import {stopped} from './keep.mjs?v=lab100';
 import {progressCard} from './progress.mjs?v=lab101';
 import {order} from './build-steps.mjs?v=lab101';
-import {near} from './near.mjs?v=lab106';
+import {near} from './near.mjs?v=lab107';
 import {wakeGraphics} from './swift-start.mjs?v=lab94';
 const stage=document.querySelector('.stage'),opt=i=>document.querySelector(`[data-option="${i}"]`);
 const T=(en,ms)=>window.pomeLang?.()==='en'?en:ms;

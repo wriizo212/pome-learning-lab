@@ -25,8 +25,8 @@ const PLACES={
  live:async()=>{const v=await view(way()||1);q('.live-dock .ld-go')?.click();return !!v},
  runs:async()=>{window.tab?.('studio');put(q('.sc-out'));return true},
  conclude:async()=>{window.tab?.('studio');put(q('.mg-end:not([hidden])')||q('.sc-out'));return true},
- meeting:async()=>{window.tab?.('challenge');await wait(60);put(q('.meet'));return true},
- decision:async()=>{window.tab?.('challenge');await wait(60);put(q('#challenge .grid'));return true}
+ meeting:async()=>{window.tab?.('challenge');document.dispatchEvent(new CustomEvent('decide-step',{detail:0}));await wait(60);put(q('.ds-bar')||q('.meet'));return true},
+ decision:async()=>{window.tab?.('challenge');document.dispatchEvent(new CustomEvent('decide-step',{detail:1}));await wait(60);put(q('.ds-bar')||q('#challenge .grid'));return true}
 };
 export const inArcade=id=>GAMES.includes(id)||id==='trail-arcade';
 export async function go(id){
