@@ -1,4 +1,5 @@
 import {T,calm,finishesInParts} from './game-kit.mjs?v=lab102';
+import {drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab101';
 import {wind} from './life.mjs?v=lab102';
 import {weather,damp} from './surface.mjs?v=lab70';
@@ -62,7 +63,7 @@ export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,na
    now.rig.frame(dt,aspect);now.update(dt,time,k);
    // Shadows are drawn again a few times a second: nothing here moves fast, and it leaves room for a sharp picture.
    if(++beat%(now.shade||1)===0)renderer.shadowMap.needsUpdate=true;
-   renderer.render(now.scene,now.camera)
+   drawSmooth(renderer,()=>renderer.render(now.scene,now.camera))
   }
  }
 }

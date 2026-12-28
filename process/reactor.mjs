@@ -1,10 +1,12 @@
 import {stopped} from './keep.mjs?v=lab100';
+import {stillScenery,fixedParts} from './still-scenery.mjs?v=lab105';
+import {smoothEdges,edgesOf,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab101';
 import {labModelInSteps} from './lab-model.mjs?v=lab101';
 import {shiftWeather} from './shift-weather.mjs?v=lab82';
 import {fieldShift} from './field-shift.mjs?v=lab100';
-import {createAdventure} from './adventure.mjs?v=lab104';
+import {createAdventure} from './adventure.mjs?v=lab105';
 import {frameBudget} from './frame-budget.mjs?v=lab101';
 import {processDetail} from './reactor-detail.mjs?v=lab102';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab101';
@@ -45,7 +47,7 @@ import {skillsButton} from './skills-panel.mjs?v=lab101';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab103';
 import {openReactor,SINK} from './open-reactor.mjs?v=lab101';
 import {dropletRide} from './droplet-ride.mjs?v=lab101';
-import {sideBySide} from './side-by-side.mjs?v=lab104';
+import {sideBySide} from './side-by-side.mjs?v=lab105';
 import {legend} from './molecules.mjs?v=lab102';
 import {liveDrive} from './live-drive.mjs?v=lab83';
 import {methanePlume} from './live-plume.mjs?v=lab83';
@@ -69,7 +71,7 @@ let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 const sharp=tierName==='high',plantFile=loadModel('plant1',['c','d'],sharp),crewFile=loadPeople(sharp),natureFile=loadNature(sharp),reactorFile=loadModel('uasb1',['a','b'],sharp),labFile=inTime(loadModel('lab1',['l'],sharp),45e3).catch(e=>{console.warn('Laboratory front skipped',e);return null});for(const f of [plantFile,crewFile,natureFile,reactorFile])f.catch(()=>{});
 // A worker is waking the card. Asking for it before it is awake would hold the whole page.
 await awake();
-try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove()}
+try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake();if(tierName!=='lite')smoothEdges(renderer)}catch{view.remove()}
 // The reactor itself is a Blender model. It downloads while the rest is built; without it the
 // plain shapes below stand in.
 // The units around it, the yard and the recovery units come as a second model.
@@ -404,7 +406,14 @@ async function build(){
   camera.position.set(focus.x+dd*Math.cos(cp)*Math.sin(cy),focus.y+dd*Math.sin(cp),focus.z+dd*Math.cos(cp)*Math.cos(cy));camera.lookAt(focus)
  }
  const link=millLink({view,camera,door:[-10.5,1.0,-7.6],from:{at:[-9.9,1.9,-6.2],yaw:.30,pitch:.20,dist:9.6},ways:[1,2]});
- const big=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&/^(yard|shell|u\d|f\d|front|cut)\b.*-[A-D]$/.test(o.name))big.push(o)});const show=depthFirst(renderer,scene,big);
+ const big=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&/^(yard|shell|u\d|f\d|front|cut)\b.*-[A-D]$/.test(o.name))big.push(o)});const show=depthFirst(renderer,scene,big),still=stillScenery(renderer,scene,fixedParts(scene),show);
+ // While the camera travels over a large picture, slightly fewer pixels if a whole frame would be late. At rest every pixel is there.
+ const edges=edgesOf(renderer);let ease=1,turns=0;
+ function swift(){
+  if(!edges)return;const on=still.moving>2,ms=budget.stats.gpuMs;
+  if(on&&ms&&++turns%12===0)ease=ms>14.1?Math.max(.82,ease-.03):ms<12?Math.min(1,ease+.01):ease;
+  edges.scale=on?ease:1
+ }
  view.setAttribute('aria-busy','true');early.settle();early.refresh();
  try{
   dynamic.forEach(fn=>fn(0));
@@ -459,7 +468,7 @@ async function build(){
   budget.end();return
  }
  if(lab.machine.active){
-  lab.inspectRotor(dt);renderer.render(roomScene(),lab.machine.cam);budget.end();return
+  lab.inspectRotor(dt);drawSmooth(renderer,()=>renderer.render(roomScene(),lab.machine.cam));budget.end();return
  }
  link.begin();if(versus.active){versus.render(dt,w,h);budget.end();return}
  if(adventure.active?!adventure.paused:!paused)t+=dt;const hiddenPlant=!adventure.active&&lab.isolated;
@@ -469,15 +478,15 @@ async function build(){
  if(adventure.active){tour.refresh();peel.refresh();ride.close(false);versus.close(false);recovery.close(false);incident.close(false);if(camera.view?.enabled)camera.clearViewOffset();lab.resetGaze();visibility.restore();world.takeEvents();adventure.render(dt,w,h);budget.end();return}
  if(ride.active)ride.step(dt);focus.lerp(goal,1-Math.exp(-dt*(ride.active?5:9)));const d=dist*Math.max(1,1.52/camera.aspect);
  // Orbit glides toward the requested angle and distance (inertia) instead of snapping.
- const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;const film=first.step(dt,{yaw,pitch,dist},visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated||link.arriving);if(film){cy=film.yaw;cp=film.pitch;cd=film.dist}const taken=visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated,came=link.step(dt,{at:goal,yaw,pitch,dist},!!taken);if(came){focus.copy(came.at);cy=came.yaw;cp=came.pitch;cd=came.dist}day.step(dt);
+ const ck=1-Math.exp(-dt*7);cy+=(yaw-cy)*ck;cp+=(pitch-cp)*ck;cd+=(dist-cd)*ck;if(Math.abs(yaw-cy)+Math.abs(pitch-cp)+Math.abs(dist-cd)<6e-5&&focus.distanceToSquared(goal)<1e-9){cy=yaw;cp=pitch;cd=dist;focus.copy(goal)}const film=first.step(dt,{yaw,pitch,dist},visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated||link.arriving);if(film){cy=film.yaw;cp=film.pitch;cd=film.dist}const taken=visitor.isWalking()||ride.active||peel.active||tour.cover||recovery.cover||incident.cover||lab.isolated,came=link.step(dt,{at:goal,yaw,pitch,dist},!!taken);if(came){focus.copy(came.at);cy=came.yaw;cp=came.pitch;cd=came.dist}day.step(dt);
  const walking=visitor.frame(dt);play.update(dt);if(!walking)orbitCamera();shiftView(walking?null:tour.cover||recovery.cover||incident.cover||peel.cover||ride.cover,w,h,dt);if(peel.active)peel.step(dt,camera,w,h);incident.step(t,camera);if(!lab.isolated)readSigns(dt,walking);soaked.value=0;trail.step(t);glow.step(now/1000);lab.update(dt,walking);shift.update(dt);
  if(hiddenPlant&&!lab.isolated)flows.update(t);
  camera.updateMatrixWorld();link.place(w,h,!taken&&!walking&&!first.on);
  hd.update(walking?0:d,walking?visitor.position:focus);
  if(!lab.isolated||renderer.shadowMap.needsUpdate)visibility.update(camera,renderer.shadowMap.needsUpdate,walking?lab.aperture:-1);
  if(harvestLOD&&!lab.isolated)harvestLOD(camera,false);
- const place=lab.isolated?roomScene():scene;if(place===scene)show(camera);else renderer.render(place,camera);budget.end()}
+ const place=lab.isolated?roomScene():scene;swift();drawSmooth(renderer,()=>{if(place===scene)still.draw(camera);else renderer.render(place,camera)});budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false;stopped(panel,'lost',document.querySelector('[data-option="2"]')?.classList.contains('active')?'#recovery':'#uasb')});requestAnimationFrame(frame);
  window.pomeStage={station:lab.station};window.pomeCompare=versus.open;
- if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__pome={live,plume,day,first,show,peel,ride,versus,adventure,tour,recovery,incident,trail,glow,shade,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__pome={live,still,plume,day,first,show,peel,ride,versus,adventure,tour,recovery,incident,trail,glow,shade,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

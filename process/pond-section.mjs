@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {chemistry,seeds} from './molecules.mjs?v=lab102';
 import {layers} from './pond-layers.mjs?v=pond37';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab101';
@@ -141,7 +142,7 @@ export function pondSection({view,renderer,canvas,play,select,visitor,waterMaps}
    const zone=y>.41?0:y<-.41?2:1;
    C.put(type,x,y,z,(type==='cod'?.061:.097)*k*(layer===zone?1.18:.61),t*.61+a*6)
   }
-  C.end();renderer.render(scene,camera)
+  C.end();drawSmooth(renderer,()=>renderer.render(scene,camera))
  }
  // Built while the ponds are in view, before anyone asks for it.
  async function prepare(){if(scene)return;build();await nextFrame();await readyBeside(renderer,scene,camera)}

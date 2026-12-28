@@ -1,4 +1,5 @@
 import {keep} from './proof-card.mjs?v=lab104';
+import {drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {tab} from './learner.mjs?v=lab100';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import * as T from './three.module.min.js';
@@ -435,7 +436,7 @@ export function createAdventure({view,canvas,scene,camera,renderer,visitor,play,
   if(!paused&&!muted){camera.getWorldDirection(forward);sound.listen(pos.x,pos.z,-Math.atan2(forward.x,-forward.z),dt)}
   if(micro)view3.update(dt,reduced.matches?0:clock,w,h);
   hud.mount(scene,pilot.running?pilot.craft:null,cockpit,clock);
-  world.prepare(camera,pilot.tracking,pilot.running?pilot.craft:null);renderer.render(scene,camera);
+  world.prepare(camera,pilot.tracking,pilot.running?pilot.craft:null);drawSmooth(renderer,()=>renderer.render(scene,camera));
   hud.render(renderer,{w,h,t:reduced.matches?0:clock,bank:pilot.running?bank:bank+speed*.23,speed,talking,voiceLevel:talking?sound.amplitude():0,mix:helm,dt,face:react.step(dt)||moodFor(state,{wrong:wrong||clue,ok,score:state==='done'?sum(post)/3:null,lost:lost.lost,talking}),hop:react.hop,...attention(w,h)})
  }
  return {get active(){return panel.open},get paused(){return paused},render,close,warm,get probe(){return {pilot,hud,view3,log,micro,place,lost,right:()=>choices.indexOf(stops[idx].keys[0]),state,idx,free,manual,first,talking,scans,pos}}}

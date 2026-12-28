@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {smoothEdges,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab102';
 import {loadNature} from './nature.mjs?v=lab102';
 import {inTime} from './asset.mjs?v=lab70';
@@ -27,7 +28,7 @@ export async function buildRiver(view,{close}){
  const step=builder('river',2),tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,sharp=tierName==='high';
  const N=await inTime(loadNature(sharp),45e3).catch(()=>null);
  const frameEl=view.querySelector('.reactor-frame'),canvas=frameEl.querySelector('canvas'),card=view.querySelector('.mill-card'),strip=view.querySelector('.rt-time');
- const renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:sharp,powerPreference:'high-performance'}));graphicsAwake();
+ const renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:sharp,powerPreference:'high-performance'}));graphicsAwake();if(sharp)smoothEdges(renderer);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=tierName==='lite'?T.BasicShadowMap:T.PCFSoftShadowMap;deepShadow(renderer);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,2,.1,240);scene.userData.build='river';scene.fog=new T.FogExp2(0xb3c5bd,.0052);
@@ -121,23 +122,23 @@ export async function buildRiver(view,{close}){
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(dist*(e.deltaY>0?.08:-.08))},{passive:false});
  canvas.addEventListener('keydown',e=>{const k={ArrowLeft:()=>orbit(-.08,0),ArrowRight:()=>orbit(.08,0),ArrowUp:()=>orbit(0,.06),ArrowDown:()=>orbit(0,-.06),'+':()=>zoom(-dist*.1),'=':()=>zoom(-dist*.1),'-':()=>zoom(dist*.1)}[e.key];if(k){k();e.preventDefault()}});
  /* ---------- drawing ---------- */
- let reduced=tierName==='lite',heavy=0,light=0,open=false,last=0,time=0,shown=0;const auto=savedChoice()==='auto';
+ let reduced=tierName==='lite',heavy=0,light=0,open=false,loop=0,last=0,time=0,shown=0;const auto=savedChoice()==='auto';
  const budget=frameBudget(renderer,(f,stats)=>{api.stats={f,...stats};if(!auto)return;const k=stats.pace,cost=Math.max(stats.cpuMs,stats.gpuMs??0)/k;heavy=f*k<58&&cost>11?heavy+1:0;light=f*k>=59&&cost<9?light+1:0;if(heavy>=2&&!reduced){reduced=true;budget.flight(true,false)}if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}},{cap:tier.pixels});if(auto&&reduced)budget.flight(true,false);
  function size(){W=canvas.clientWidth;H=canvas.clientHeight;if(canvas.width!==Math.floor(W*renderer.getPixelRatio())||canvas.height!==Math.floor(H*renderer.getPixelRatio())){renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();const was=near,s=shape();near=reach(s,camera.fov,camera.aspect);goal.set(...s.at);dist*=near/Math.max(.1,was)}}
  function names(){let taken=[];const tall=shape()===TALL,roof=tall?box.offsetHeight+34:104;if(tall!==names.tall){names.tall=tall;for(const n of NAMES){n.w=undefined;n.e.textContent=pick(tall?n.short:n.text)}}for(const n of NAMES){spot.copy(tall?n.tall:n.wide).project(camera);const w=n.w??=n.e.offsetWidth,ax=(spot.x+1)/2*W,x=Math.max(w/2+8,Math.min(W-w/2-8,ax)),yy=(1-spot.y)/2*H,on=spot.z<1&&ax>10&&ax<W-10&&yy>roof&&yy<H-(tall?82:96)&&!taken.some(t=>Math.abs(t[0]-x)<(t[2]+w)/2+6&&Math.abs(t[1]-yy)<34);n.e.style.visibility=on?'visible':'hidden';if(on){taken.push([x,yy,w]);n.e.style.transform=`translate(${(x-w/2).toFixed(1)}px,${(yy-30).toFixed(1)}px)`}}}
  function frame(t){
-  if(!open)return;requestAnimationFrame(frame);if(document.hidden){budget.idle();last=t;return}
+  if(!open)return;loop=requestAnimationFrame(frame);if(document.hidden){budget.idle();last=t;return}
   if(budget.tick(t)){last=t;return}const dt=Math.min(.08,(t-last)/1000);last=t;time+=dt;size();
   if(S.playing){S.day=Math.min(S.to,S.day+dt*speed());apply();if(S.day>=S.to){S.playing=false;finish()}else if(time-shown>.07){shown=time;readings();trace()}}
   if(!still){wind.value=time;liquidClock.value=time}atmosphere.update(time);world.step(dt,still?0:time,still);world.grove?.(camera);
   const k=still?1:1-Math.exp(-dt*3.4);sy+=(yaw-sy)*k;sp+=(pitch-sp)*k;sd+=(dist-sd)*k;look.lerp(goal,k);camera.position.set(look.x+sd*Math.cos(sp)*Math.sin(sy),Math.max(.12,look.y+sd*Math.sin(sp)),look.z+sd*Math.cos(sp)*Math.cos(sy));camera.lookAt(look);camera.updateMatrixWorld();names();
-  renderer.render(scene,camera);budget.end()
+  drawSmooth(renderer,()=>renderer.render(scene,camera));budget.end()
  }
  await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  addEventListener('pome-lang',()=>{for(const n of NAMES)n.w=undefined;draw()});
  const api={S,get lesson(){return guest},
   guest(make){if(make===maker)return;guest?.leave();maker=make;guest=null;Object.assign(S,{stage:0,way:null,ways:[],day:0,limit:0,said:[null,null,null],right:0,playing:false,next:null,again:tried('days')});if(make)guest=make({S,card,view,el,press,go,apply,redraw,focusAt})},
-  show(){open=true;size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);apply(true);draw(true);for(const n of NAMES)n.w=undefined;budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},hide(){open=false;halt()},
+  show(){open=true;size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);apply(true);draw(true);for(const n of NAMES)n.w=undefined;budget.refreshShadows();last=performance.now();cancelAnimationFrame(loop);/* one loop, also when it is opened twice */loop=requestAnimationFrame(frame)},hide(){open=false;halt()},
   // To look at one day without the questions: used by the tests and for pictures.
   look(way,day){S.way=way;S.ways=[way];S.stage=6;S.limit=DAYS;S.playing=false;S.day=day;apply(true);draw()}};
  canvas.addEventListener('webglcontextlost',()=>{open=false;close('lost')});

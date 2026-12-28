@@ -21,17 +21,18 @@ import {aged,weather} from './process/surface.mjs?v=lab70';
 import {addWaves} from './process/molecules.mjs?v=lab102';
 import {hdZoom,hardware} from './process/hd.mjs?v=lab82';
 import {frameBudget} from './process/frame-budget.mjs?v=lab101';
+import {smoothEdges,drawSmooth} from './process/smooth-edges.mjs?v=lab105';
 import {linkInParts,drawInParts,uploadMaps} from './process/rehearse.mjs?v=lab101';
 import {builder} from './process/build-steps.mjs?v=lab101';
 import {warmShaders,densityKnob} from './process/warmup.mjs?v=lab59';
 import {roleView} from './process/role-view.mjs?v=lab60';
-import {gameView} from './process/game-view.mjs?v=lab102';
+import {gameView} from './process/game-view.mjs?v=lab105';
 import {arcadeWeather} from './process/arcade-weather.mjs?v=lab59';
 /* GPU mill diorama. Dimensions share a single model-space scale. */
 export async function mount(T, host, onPick) {
  const step=builder('arcade',246);
   let tierName=resolveTier(),tier=TIERS[tierName];const growing=inTime(loadNature(tierName==='high'),45e3).catch(()=>null),coming=inTime(loadPeople(tierName==='high'),45e3).catch(()=>null);
-  const renderer = trustShaders(new T.WebGLRenderer({antialias:tierName!=='lite',alpha:false,powerPreference:'high-performance'}));graphicsAwake();
+  const renderer = trustShaders(new T.WebGLRenderer({antialias:tierName!=='lite',alpha:false,powerPreference:'high-performance'}));graphicsAwake();if(tierName!=='lite')smoothEdges(renderer);
   const canvas = renderer.domElement;
   await step(4);
   renderer.shadowMap.enabled=tier.shadows;
@@ -361,7 +362,7 @@ export async function mount(T, host, onPick) {
     hd.update(walking?0:distance,walking?camera.position:center);
     marker.visible=Boolean(targets[stage])&&!roles.active;if(marker.visible){marker.position.copy(targets[stage]);marker.position.y+=.53+Math.sin(time*2)*.045;}
     if(groves.length){camera.updateMatrixWorld();for(const g of groves)g(camera,false)}
-    board.update(dt,{w,h,walking,on:!roles.active});renderer.render(scene,camera);budget.end();
+    board.update(dt,{w,h,walking,on:!roles.active});drawSmooth(renderer,()=>renderer.render(scene,camera));budget.end();
   }
   renderer.setSize(96,64,false);camera.aspect=1.5;camera.updateProjectionMatrix();camera.position.set(9,11,13);camera.lookAt(0,.5,0);camera.updateMatrixWorld();roles.rehearse(()=>{
     // Draw everything once, very small: hidden units and those outside the view too. The first

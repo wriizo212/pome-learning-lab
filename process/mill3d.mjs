@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {smoothEdges,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-crew.mjs?v=lab79';
 import './words-mill.mjs?v=lab88';
@@ -40,7 +41,7 @@ export async function buildMill(view,{close,travel}){
  const step=builder('mill',760),tierName=resolveTier(),tier=TIERS[tierName],hi=tier.detail>=.65,sharp=tierName==='high';
  const growing=inTime(loadNature(sharp),45e3).catch(()=>null),coming=inTime(loadPeople(sharp),45e3).catch(()=>null),model=await inTime(loadModel('mill1',['c','d','e'],sharp),9e4);
  const frameEl=view.querySelector('.reactor-frame'),canvas=frameEl.querySelector('canvas');
- const renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:sharp,powerPreference:'high-performance'}));graphicsAwake();
+ const renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:sharp,powerPreference:'high-performance'}));graphicsAwake();if(sharp)smoothEdges(renderer);
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=tierName==='lite'?T.BasicShadowMap:T.PCFSoftShadowMap;deepShadow(renderer);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,2,.1,240);scene.userData.build='mill';scene.fog=new T.FogExp2(0xb3c5bd,.0052);
@@ -132,7 +133,7 @@ export async function buildMill(view,{close,travel}){
  /* ---------- sound ---------- */
  const hear=()=>noise.set(loud,open);
  /* ---------- drawing ---------- */
- let reduced=tierName==='lite',heavy=0,light=0,open=false,last=0,time=0,closeUp=null;const auto=savedChoice()==='auto',fitted=new T.Vector3(1e9,0,0);
+ let reduced=tierName==='lite',heavy=0,light=0,open=false,loop=0,last=0,time=0,closeUp=null;const auto=savedChoice()==='auto',fitted=new T.Vector3(1e9,0,0);
  const meter=view.querySelector('.mill-fps');
  const budget=frameBudget(renderer,(f,stats)=>{meter.textContent=f+' FPS';api.stats={f,...stats};if(!auto)return;const k=stats.pace,cost=Math.max(stats.cpuMs,stats.gpuMs??0)/k;heavy=f*k<58&&cost>11?heavy+1:0;light=f*k>=59&&cost<9?light+1:0;if(heavy>=2&&!reduced){reduced=true;budget.flight(true,false)}if(light>=12&&tierName!=='lite'&&reduced){reduced=false;budget.flight(false,false)}},{cap:tier.pixels});
  if(auto&&reduced)budget.flight(true,false);
@@ -141,7 +142,7 @@ export async function buildMill(view,{close,travel}){
  function size(){W=canvas.clientWidth;H=canvas.clientHeight;if(canvas.width!==Math.floor(W*renderer.getPixelRatio())||canvas.height!==Math.floor(H*renderer.getPixelRatio())){renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();if(!visitor.isWalking()){const was=near;near=fit(STATIONS[at]||far());dist*=near/Math.max(.1,was)}}}
  let hall=0;
  function frame(now){
-  if(!open)return;requestAnimationFrame(frame);if(document.hidden){budget.idle();last=now;return}
+  if(!open)return;loop=requestAnimationFrame(frame);if(document.hidden){budget.idle();last=now;return}
   if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;time+=dt;size();
   wind.value=time;atmosphere.update(time);works.step(dt,camera.position);ways.step(dt);shift.step(dt);trip.step(dt,camera);world.animate(time);const walking=visitor.frame(dt);
   const k=still?1:1-Math.exp(-dt*3.4);sy+=(yaw-sy)*k;sp+=(pitch-sp)*k;sd+=(dist-sd)*k;
@@ -150,14 +151,14 @@ export async function buildMill(view,{close,travel}){
   shade();for(const l of labels)l.visible=l.userData.way!==undefined?l.userData.way===ways.way&&!trip.on&&!ways.going:named&&!walking&&!trip.moving&&!(shift.on&&shift.stage==='ask')&&!ways.on&&(l.scale.y>0)&&(at<0||l.userData.station===at||at===7||STATIONS.indexOf(STATIONS[l.userData.station])!==at&&sd<near*1.02&&labels.indexOf(l)<8);
   readable.update(dt,{w:W,h:H,on:named,walking});camera.updateMatrixWorld();grove?.(camera);
   noise.frame(dt,walking?camera.position.x:look.x,walking?camera.position.z:look.z+2.5,walking?visitor.viewHeading:0,look.x);wet.step(time);passing.step(time,at<0&&!walking&&!trip.on&&!shift.on);if(noise.busy&&(trip.on||shift.on||quiz))noise.quiet();
-  show(camera);budget.end()
+  drawSmooth(renderer,()=>show(camera));budget.end()
  }
  // The big models write their depth first, so nothing behind a tank or a wall is ever lit.
  const show=depthFirst(renderer,scene,works.root.children.filter(o=>/^(hall|s\d|drain)-[CDE]$/.test(o.name)));
  await uploadMaps(renderer,scene);if(tierName!=='lite')wet.mirror(renderer,sharp?512:256);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  const again=()=>words();addEventListener('pome-lang',again);
  const api={
-  show(station){open=true;size();words();if(station===undefined)station=at;at=-2;go(station??-1);size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);hear();budget.refreshShadows();last=performance.now();requestAnimationFrame(frame)},
+  show(station){open=true;size();words();if(station===undefined)station=at;at=-2;go(station??-1);size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);hear();budget.refreshShadows();last=performance.now();cancelAnimationFrame(loop);/* one loop, also when it is opened twice */loop=requestAnimationFrame(frame)},
   hide(){open=false;ways.clear();if(shift.on)shift.stop(true);if(trip.on)trip.stop(true);if(visitor.isWalking())visitor.setMode('orbit');visitor.stop();if(document.pointerLockElement===canvas)document.exitPointerLock();noise.close()},
   // Esc leaves the walk first, then the mill.
   back(){if(trip.on){trip.stop();return true}if(shift.on){shift.stop();return true}if(!visitor.isWalking())return false;visitor.setMode('orbit');return true},

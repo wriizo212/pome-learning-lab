@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab105, 28 December
+
+- Full screen is much smoother on High. On the test laptop the plant at 1898 x 982 went from about 39 to about 73 frames per second at rest, and from about 42 to about 64 while the view is turned.
+- A large picture is drawn once per pixel and its edges are smoothed in one pass. The picture inside the page keeps its four samples per pixel, as before.
+- While the camera is at rest, the ground, walls and tanks are kept as a picture and only what moves is drawn again. A test compares it with the usual way, pixel by pixel.
+- While the camera travels over a large picture, up to 18% fewer pixels per side are drawn if a frame would be late. At rest every pixel is there.
+- The Balanced setting now has smooth edges on a full screen too.
+- Pressing the way into the mill or the river twice no longer runs that world two times.
+
 ## lab104, 28 December
 
 - New: "One case, four parts" (Problem, Search, Choose, Effect), played beside the 3D river. The learner predicts, takes three samples, finds the cause, chooses a treatment with two true reasons and one condition, and then sees that river over eleven days.

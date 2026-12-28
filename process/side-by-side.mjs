@@ -1,4 +1,5 @@
 import {keep} from './proof-card.mjs?v=lab104';
+import {drawSmooth,part} from './smooth-edges.mjs?v=lab105';
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab101';
 import {partGlow} from './guide-kit.mjs?v=lab58';
@@ -222,15 +223,15 @@ export function sideBySide({view,canvas,renderer,main,nature:N,tier,sound,visito
   state.gas+=((shown==='gas'?1:0)-state.gas)*slow;state.rain+=((shown==='rain'?1:0)-state.rain)*(shown==='rain'?1-Math.exp(-dt*.75):slow);
   const hide=ui.offsetHeight+10,over=shown?96:46;cover+=(hide-cover)*(cover?k:1);head+=(over-head)*k;const free=Math.max(.34,1-(cover+head)/h),hw=Math.floor(w/2);
   renderer.setScissorTest(true);
-  try{worlds.forEach((o,i)=>{
+  try{drawSmooth(renderer,()=>worlds.forEach((o,i)=>{
    o.now.at.lerp(v3.set(...o.goal.at),k);o.now.dist+=(o.goal.dist-o.now.dist)*k;o.now.pitch+=(o.goal.pitch-o.now.pitch)*k;
    const cam=o.camera,wide=i?w-hw:hw,aspect=wide/(h*free),d=o.now.dist*Math.max(1,(shown==='land'?1.02:i?1.02:1.62)/aspect)/Math.min(1,free*1.22),p=T.MathUtils.clamp(o.now.pitch+tilt,.06,1.35);
    cam.aspect=wide/h;cam.setViewOffset(wide,h,0,(cover-head)/2,wide,h);cam.position.set(o.now.at.x+d*Math.cos(p)*Math.sin(turn),o.now.at.y+d*Math.sin(p),o.now.at.z+d*Math.cos(p)*Math.cos(turn));cam.lookAt(o.now.at);
    o.update(clock,dt,state);o.rain(clock,state.rain);o.glow.step(clock);
    if(dirty)renderer.shadowMap.needsUpdate=true;
-   renderer.setViewport(i?hw:0,0,wide,h);renderer.setScissor(i?hw:0,0,wide,h);renderer.render(o.scene,cam);
+   part(renderer,i?hw:0,0,wide,h);renderer.render(o.scene,cam);
    if(state.time)halves[i].lastElementChild.style.setProperty('--k',Math.min(1,state.age/(i?5.2:17)).toFixed(3))
-  })}finally{clearRect(w,h)}
+  }))}finally{clearRect(w,h)}
   if(dirty)dirty--
  }
  const v3=new T.Vector3();

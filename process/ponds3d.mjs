@@ -1,4 +1,5 @@
 import {stopped} from './keep.mjs?v=lab100';
+import {smoothEdges,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab84';
@@ -16,7 +17,7 @@ import {populateInSteps} from './crew.mjs?v=lab102';
 import {explore} from './explore.mjs?v=lab99';
 import {pondsPlay} from './play.mjs?v=lab104';
 import {finishPlant} from './pond-detail.mjs?v=lab102';
-import {pondSection} from './pond-section.mjs?v=lab102';
+import {pondSection} from './pond-section.mjs?v=lab105';
 import {signs} from './signs.mjs?v=lab97';
 import {aged,weather} from './surface.mjs?v=lab70';
 import {outerGrove,crownLOD} from './pond-grove.mjs?v=lab102';
@@ -83,7 +84,7 @@ async function mount(){
  await step(15);
  let renderer;
  await step(16);
- try{renderer=trustShaders(new T.WebGLRenderer({canvas:canvasEl,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake()}catch{view.remove();return}
+ try{renderer=trustShaders(new T.WebGLRenderer({canvas:canvasEl,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake();if(tierName==='high')smoothEdges(renderer)}catch{view.remove();return}
  await step(17);
  panel.dataset.ponds3d='1';
  await step(18);
@@ -766,7 +767,7 @@ async function mount(){
   const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
   const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet&&!first.on;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
-  camera.updateMatrixWorld();link.place(w,h,!taken&&!first.on&&chat.hidden);updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);renderer.render(scene,camera);budget.end();
+  camera.updateMatrixWorld();link.place(w,h,!taken&&!first.on&&chat.hidden);updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);drawSmooth(renderer,()=>renderer.render(scene,camera));budget.end();
   if(calmFrames<150&&++calmFrames===150)section.prepare().catch(e=>console.warn('Inside view not prepared',e));
  }
  home();sy=yaw;sp2=pitch;sd=dist;look.copy(goal);
