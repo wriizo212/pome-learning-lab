@@ -13,7 +13,7 @@ export async function world({renderer,tier,env,emit,pause}){
  lights(scene,tier,{sun:[-5,11,9],power:2.7,span:9,fill:1.1});sky(scene,{zenith:0x4d7f99,horizon:0xcfe0d8,ground:0x55624f});
  const view=rig(camera,{target:[0,1.72,-.2],pitch:.34,wide:13.4,tall:7.4,swing:.36,tilt:[.16,.9],near:.62,far:1.15});
  await pause();
- const floor=box(17,.1,10.5,F.stone,0,-.1,-.2,.03);floor.castShadow=false;const wall=F.paint(0x35594f,.65,.3);for(let i=0;i<34;i++)box(.5,6.6,.12,wall,-8.4+i*.51,0,-5.2+(i%2)*.05,.02);for(const x of [-6.7,-2.25,2.25,6.7])box(.22,4.9,.26,F.darkSteel,x,0,-4.95,.03);box(17,.24,.3,F.darkSteel,0,4.5,-4.95,.03);
+ /* deep enough for a tall window */const floor=box(34,.1,22,F.stone,0,-.1,5.55,.03);floor.castShadow=false;const wall=F.paint(0x35594f,.65,.3);for(let i=0;i<34;i++)box(.5,6.6,.12,wall,-8.4+i*.51,0,-5.2+(i%2)*.05,.02);for(const x of [-6.7,-2.25,2.25,6.7])box(.22,4.9,.26,F.darkSteel,x,0,-4.95,.03);box(17,.24,.3,F.darkSteel,0,4.5,-4.95,.03);
  await pause();
  for(let i=0;i<3;i++){const w=box(2.6,.9,.05,F.glass,-4.5+i*4.5,3.3,-5.05,.02);w.castShadow=false}
  const ripple=rippleNormal(256);ripple.repeat.set(3,2);

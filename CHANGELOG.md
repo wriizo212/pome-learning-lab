@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab108, 29 December
+
+- While an Arcade game runs, the picture and every button share one screen. The picture is taller, and on a wide monitor also wider.
+- The long description and the goal fold behind an information button. A second button fills the whole screen.
+- No text in the game panel is smaller than 14 px. The manager's cards are shorter, so all four and the three buttons below them stay in view on a laptop.
+- An upright tablet shows the picture above the panel; a tablet on its side has a panel wide enough to read.
+
 ## lab107, 29 December
 
 - Compare starts with one question: what matters most to your mill? A press marks the pathways that answer that need best and says what they cost in return.

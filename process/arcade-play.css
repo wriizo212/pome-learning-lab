@@ -1,0 +1,68 @@
+/* Round GB: while a game runs, the picture and every button share one screen. */
+.ps-tools{display:none}
+.layout.playing>article>.ps-tools{display:flex;gap:6px;position:absolute;top:11px;right:14px}
+.playing .ps-tools button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:1px solid #3f6a55;border-radius:11px;background:#12302a;color:#eaf3e4}.playing .ps-tools button[hidden]{display:none}
+.playing .ps-tools :is([aria-expanded=true],[aria-pressed=true]){background:#d9f58a;border-color:#d9f58a;color:#14342b}
+.layout.playing>article{position:relative;display:flex;flex-direction:column;gap:8px;padding:11px 16px}
+.layout.playing>article>*{margin:0;flex:none}
+.layout.playing>article>#mission{order:-3;min-height:44px;padding-right:104px;font-size:20px;line-height:1.2}.layout.playing>article>#mission .ico{width:24px;height:24px}
+.layout.playing>article>#progress{order:-2;font-size:14px}.layout.playing>article>.mission-track{order:-1}.layout.playing>article>details:last-child{margin-top:auto;padding-block:0}
+.layout.playing>article:not(.ps-open)>:is(#brief,.aim){display:none}
+.layout.playing>article>#feedback:empty{display:none}
+.playing .game-stage{gap:9px}
+/* nothing to read is smaller than 14 px */
+.playing .game-stage :is(.g-tip,small,em,kbd,.g-meter,.g-meter *,.bio-controls,.bio-controls *,.gauge,.train-label,.train-end,.train-tile,.train-cod,.mgr-built,.mgr-built *,.g-tool b){font-size:14px}
+.playing .train-tile span{font-size:18px}.playing .g-tool b,.playing .mgr-card b{font-size:15.5px;line-height:1.2}
+.playing>.world :is(.toolbar small,.tools-main button,.mill-gpu .fps-meter){font-size:14px}
+/* the manager's cards: number, name and cost on one line, then what it does */
+.playing .mgr-hand{gap:8px}.playing .mgr-card{grid-template-columns:24px minmax(0,1fr) auto;gap:3px 8px;align-content:start;align-items:center;min-height:0;padding:10px 11px!important}
+.playing .mgr-card kbd{position:static;margin:0;grid-area:1/1}.playing .mgr-card b{grid-area:1/2}.playing .mgr-card .mgr-cost{position:static;grid-area:1/3}
+.playing .mgr-card .mgr-icon{grid-area:2/1;align-self:start;margin:2px 0 0;font-size:20px}.playing .mgr-card small{grid-area:2/2/auto/4;line-height:1.35}.playing .mgr-card em{grid-area:3/2/auto/4;font-weight:650}
+.playing .g-row{gap:8px}.playing .g-row button{margin:0;padding:8px 12px;min-height:44px;line-height:1.2}.playing[data-game=manager] .g-row,.playing [data-game=manager] .g-row{flex-wrap:nowrap}.playing [data-game=manager] .g-row button{flex:1 1 0}
+.playing .chem-legend :is(summary,b,small,span,p){font-size:14px}
+@media(min-width:801px){.playing .rescue-hud{padding:6px 12px}.playing .rescue-incidents{min-height:58px}}
+@media(min-width:1100px){
+ .layout.playing{--stage:min(calc(100dvh - 22px),1000px);align-items:stretch}
+ main:has(>.layout)>.layout.playing{grid-template-columns:minmax(0,1.62fr) minmax(400px,1fr)}
+ .layout.playing>article{min-height:min(100%,var(--stage));max-height:var(--stage);overflow:auto;scrollbar-width:thin}
+ .playing>.world>.unit-bar{display:none}
+ .layout.playing .mill-gpu:not(:fullscreen,.walking)>.reactor-frame{height:clamp(400px,min(calc(var(--stage) - 128px),46vw),900px)!important}
+ .layout.playing .mill-gpu.in-world:not(:fullscreen,.walking)>.reactor-frame{height:clamp(400px,min(calc(var(--stage) - 60px),46vw),900px)!important}
+}
+@media(max-width:800px){
+ .layout.role-game.playing article{padding:10px 12px}.layout.playing>article>#mission{font-size:18px}
+ .playing .mgr-hand{grid-template-columns:1fr}.playing .mgr-card small{display:none}.playing .mgr-card em{grid-row:2}.playing .mgr-card .mgr-icon{margin:0}
+ .playing .g-tools{gap:7px}.layout.role-game.playing .reactor-frame{height:34svh!important}
+}
+/* the tool's count has its own place */
+.playing .g-tool em{position:static;grid-column:3;justify-self:start}
+@media(min-width:1100px){.layout.playing #plant{height:clamp(400px,min(calc(var(--stage) - 128px),46vw),900px)}}
+/* its own panel already shows the year */
+.playing article[data-game=manager]>#progress{display:none}
+@media(max-width:800px){
+ .playing .g-meters.four{grid-template-columns:repeat(2,minmax(0,1fr))}.playing .g-meters.four .g-meter{gap:5px}.playing .g-meters.four .g-meter span{min-width:0}.playing .g-meters.four .g-meter b{min-width:24px}
+ .playing [data-game=manager] .g-hud{padding:7px 12px;gap:2px 8px}.playing .mgr-card{padding:7px 10px!important;gap:1px 8px}
+ .playing .role-box .g-hud button{white-space:nowrap;padding:8px 10px;font-size:14px;line-height:1.2}
+ .playing .g-tool kbd{display:none}.playing .g-tool{grid-template-columns:auto minmax(0,1fr)!important}.playing .g-tool :is(small,em){grid-column:2}
+ .playing .arena-opt{min-height:46px;padding:8px 12px!important}
+ .playing .mg-leak .g-tools:not(.mg-fix){grid-template-columns:repeat(3,minmax(0,1fr))}.playing .mg-leak .g-tools:not(.mg-fix) .g-tool{grid-template-columns:1fr!important;justify-items:center;text-align:center}.playing .mg-leak .g-tools:not(.mg-fix) .g-tool *{grid-column:1}
+ .playing .mg-ask{font-size:16.5px}.playing .mg-jars li{padding:6px 8px;gap:0}
+}
+.playing .role-box .g-hud button{min-height:44px;margin:0}
+/* a wide screen gives its sides to the picture */
+@media(min-width:1500px){main:has(>.layout.playing){width:auto;max-width:min(1760px,calc(100vw - 56px))}}
+/* a tablet: upright, the picture on top; on its side, a panel wide enough to read */
+@media(min-width:801px) and (max-width:1099px){
+ .playing>.world>.unit-bar{display:none}
+ .layout.playing .mill-gpu:not(:fullscreen,.walking)>.reactor-frame{height:clamp(320px,calc(100dvh - 150px),700px)!important}
+ main:has(>.layout)>.layout.playing{grid-template-columns:minmax(0,1fr) 380px}
+}
+@media(min-width:801px) and (max-width:1400px){.playing .g-meters.four .g-meter{gap:5px}.playing .g-meters.four .g-meter span{min-width:0}.playing .g-meters.four .g-meter b{min-width:24px}}
+@media(min-width:801px) and (max-width:1099px) and (orientation:landscape){.playing .mgr-card small{display:none}.playing .mgr-card em{grid-row:2}.playing .mgr-card .mgr-icon{margin:0}.playing .g-tool{grid-template-columns:auto auto minmax(0,1fr)!important;padding:8px!important}.playing .g-tool-icon{font-size:20px}}
+@media(min-width:801px) and (max-width:1099px) and (orientation:portrait){
+ main:has(>.layout)>.layout.playing{grid-template-columns:minmax(0,1fr)}
+ .layout.playing .mill-gpu:not(:fullscreen,.walking)>.reactor-frame{height:clamp(320px,38svh,520px)!important}
+}
+/* a locked card says what it needs; the three buttons below the cards never leave the panel */
+.playing .mgr-card.locked small{display:none}.playing .mgr-card.locked em{grid-row:2}
+@media(min-width:1100px){.playing [data-game=manager] .g-row{position:sticky;bottom:-12px;z-index:2;margin:0 -4px;padding:6px 4px 10px;background:#1a2f29}}

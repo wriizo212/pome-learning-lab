@@ -4,6 +4,7 @@
  {n} for a number. A row starting with ~ is only used inside another row.
 */
 const rows=[
+["Temperature","Suhu"],["Biogas engine","Enjin biogas"],
 ["Storage tank","Tangki simpanan"],
 ["Lowers the pond","Menurunkan paras kolam"],
 ["Oil skimmer","Pengaut minyak"],

@@ -18,7 +18,7 @@ const WORLDS={
  rescue:()=>import('./game-storm.mjs?v=lab102'),
  manager:()=>import('./game-mill.mjs?v=lab102'),
  sorter:()=>import('./game-sorter.mjs?v=lab102'),
- leak:()=>import('./game-leak.mjs?v=lab102')
+ leak:()=>import('./game-leak.mjs?v=lab108')
 };
 export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();
