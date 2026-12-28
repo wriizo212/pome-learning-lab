@@ -2,7 +2,7 @@ import {pick} from './words.mjs?v=lab101';
 import {panelCover} from './guide-kit.mjs?v=lab58';
 import {keep,tried} from './proof-card.mjs?v=lab101';
 import {numberFace} from './route-shift.mjs?v=lab101';
-import {riverBuild,VIEWS} from './river-build.mjs?v=lab98';
+import {riverBuild,VIEWS} from './river-build.mjs?v=lab102';
 import {PLACES,CHART,CAUSES,SYSTEMS,SUPPORTS,CHANGE,START,TOTAL,STEPS,reasons,riverCase} from './river-case-state.mjs?v=lab98';
 /*
  The big case, played in the ponds: take samples, test them, find the cause, choose a system

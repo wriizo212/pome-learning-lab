@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab102, 28 December
+
+- The plant looks more real: every oil palm shades the grass on the side away from the sun, sunlight and shade differ more, and the road shows wheel tracks and pools in the rain.
+- Dusk is deeper, and the street lamps light the road below them.
+- Molecules and sludge grains are drawn with as much shape as the screen can show. A far molecule has few triangles, a close one is round as before. About 190,000 triangles fewer in the usual view.
+- Nothing in the lesson, the figures or the pictures of the treatments has changed.
+
 ## lab101, 28 December
 
 - New: the river over 14 days. A river cut open in 3D, with fish under the water, and a time line to move.

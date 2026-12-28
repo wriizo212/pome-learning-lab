@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
 import {finish,clearPanel} from './asset.mjs?v=lab70';
-import {canvas,texture,concrete,rippleNormal,contactShadow} from './life.mjs?v=lab96';
-import {pieces,path,puffs,flame,mound,SHAPE,hash,mod} from './mill-parts.mjs?v=lab96';
+import {canvas,texture,concrete,rippleNormal,contactShadow} from './life.mjs?v=lab102';
+import {pieces,path,puffs,flame,mound,SHAPE,hash,mod} from './mill-parts.mjs?v=lab102';
 import {STREAMS,PLACE,ROUND,HALF,cage,hoist,doors,pressure,lorry,flows} from './mill-model.mjs?v=lab99';
 /*
  The inside of the mill. The machines were modelled in Blender (tools/mill/millset.py) and stand still;

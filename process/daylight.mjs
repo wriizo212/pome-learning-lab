@@ -9,7 +9,7 @@ export const TIMES=['morning','noon','dusk'];
 export const NAMES={morning:'Morning|Pagi',noon:'Midday|Tengah hari',dusk:'Dusk|Senja'};
 const LOOK={
  morning:{zen:0x6fa6cf,hor:0xf6e2c4,fog:0xc8cfc6,sun:0xffd9a0,hemi:0xe0ebfa,cloud:0xfff0dc,key:.92,fill:.96,rim:.9,haze:1.35,sky:.97,low:0,at:[9,6.6,7.5]},
- dusk:{zen:0x4a6596,hor:0xffb888,fog:0xcda68e,sun:0xffa563,hemi:0xcdc6e8,cloud:0xffcfae,key:.94,fill:.78,rim:1.1,haze:1.2,sky:.74,low:1,at:[-11.5,6.2,6.5]}
+ dusk:{zen:0x4a6596,hor:0xffb888,fog:0xcda68e,sun:0xffa563,hemi:0xcdc6e8,cloud:0xffcfae,key:.86,fill:.62,rim:1.1,haze:1.2,sky:.6,low:1,at:[-11.5,6.2,6.5]}
 };
 const KEY='pome-light',COLOURS=['zen','hor','fog','sun','hemi','cloud'],NUMBERS=['key','fill','rim','haze','sky','low'];
 export const saved=()=>{try{const v=sessionStorage.getItem(KEY);return TIMES.includes(v)?v:'noon'}catch{return'noon'}};

@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {canvas,rippleNormal} from './life.mjs?v=lab96';
-import {hash,mod,pieces} from './mill-parts.mjs?v=lab96';
+import {canvas,rippleNormal} from './life.mjs?v=lab102';
+import {hash,mod,pieces} from './mill-parts.mjs?v=lab102';
 /*
  A mill floor is never quite dry. Thin puddles lie where water really drips: under the steriliser,
  beside the hot tank and at the spinning cones. They mirror the light of the open side, and drops

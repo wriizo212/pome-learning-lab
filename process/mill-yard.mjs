@@ -1,7 +1,7 @@
 import * as T from './three.module.min.js';
-import {canvas,contactShadow} from './life.mjs?v=lab96';
-import {hash,mod} from './mill-parts.mjs?v=lab96';
-import {pools} from './mill-wet.mjs?v=lab99';
+import {canvas,contactShadow} from './life.mjs?v=lab102';
+import {hash,mod} from './mill-parts.mjs?v=lab102';
+import {pools} from './mill-wet.mjs?v=lab102';
 /*
  What the traffic of a mill leaves outside: a road of red earth along the front, the marks of tyres on
  it and on the gravel, water standing in the ruts, and a lorry that passes with fresh bunches and comes

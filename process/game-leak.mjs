@@ -1,6 +1,6 @@
-import {T,V,finishes,maker,rbox,rig,lights,label,onScreen,clamp,calm,shade,canvas,texture} from './game-kit.mjs?v=lab101';
-import {sky,rippleNormal} from './life.mjs?v=lab96';
-import {puffs,hash,mod} from './mill-parts.mjs?v=lab96';
+import {T,V,finishes,maker,rbox,rig,lights,label,onScreen,clamp,calm,shade,canvas,texture} from './game-kit.mjs?v=lab102';
+import {sky,rippleNormal} from './life.mjs?v=lab102';
+import {puffs,hash,mod} from './mill-parts.mjs?v=lab102';
 /*
  Where POME comes from: three machines, three pipes with a sampling tap, and one tank. A sample
  fills a tall jar; the oil floats up and is compared with a green line, the depth of a normal day.

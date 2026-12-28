@@ -1,4 +1,5 @@
 import * as T from './three.module.min.js';
+import {sized} from './sized-detail.mjs?v=lab102';
 import {waterMaterial} from './flow-surface.mjs?v=lab83';
 
 /*
@@ -24,7 +25,9 @@ function merged(parts){
  out.setAttribute('position',new T.Float32BufferAttribute(pos,3));out.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
  out.setAttribute('color',new T.Float32BufferAttribute(col,3));out.setIndex(idx);out.computeBoundingSphere();return out;
 }
-let SEG=[8,6,5],HSEG=[6,4];
+let SEG=[8,6,5],HSEG=[6,4],SMALL=false;
+// Round shading also on the simplest ball.
+function ball(detail){const g=new T.IcosahedronGeometry(1,detail),p=g.attributes.position,n=g.attributes.normal;if(!detail)for(let i=0;i<p.count;i++)n.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));return g}
 function molecule(atoms,bonds=[]){
  const parts=[];
  for(const [el,x,y,z] of atoms){const seg=el==='H'?HSEG:SEG;const g=new T.SphereGeometry(RADIUS[el],seg[0],seg[1]);g.translate(x,y,z);parts.push([g,ATOM[el]])}
@@ -54,11 +57,11 @@ function buildGeometries(){
  chain.push(['O',2.15+.25,1.3,0]);bonds.push([5,chain.length-1]);chain.push(['O',2.15+.8,.05,0]);bonds.push([5,chain.length-1]);
  G.cod=molecule(chain,bonds);
  G.oil=new T.SphereGeometry(1,SEG[0]+4,SEG[1]+3);
- G.fibre=merged([0,1,2,3].map(k=>{const g=new T.CylinderGeometry(.16,.2,1.1,6);g.rotateZ(Math.PI/2+.35*Math.sin(k*2.1));g.translate(k*.95-1.4,.18*Math.sin(k*1.7),.1*Math.cos(k*2.3));return [g,k%2?0x8a6a3a:0x6e5430]}));
- const floc=[];for(let k=0;k<11;k++){const a=k*2.4,r=k?.55+.25*Math.sin(k*1.3):0,g=new T.SphereGeometry(.42+.12*Math.cos(k*1.9),9,6);g.translate(Math.cos(a)*r,Math.sin(k*1.1)*.4,Math.sin(a)*r);floc.push([g,k%3?0xb69c69:0x8f7848])}
- for(let k=0;k<6;k++){const g=new T.CapsuleGeometry(.08,.3,2,5);g.rotateZ(k);g.translate(Math.cos(k*1.7)*.7,Math.sin(k*2.2)*.5,Math.sin(k*1.7)*.7);floc.push([g,0x4b6b3c])}
+ G.fibre=merged([0,1,2,3].map(k=>{const g=new T.CylinderGeometry(.16,.2,1.1,SMALL?4:6);g.rotateZ(Math.PI/2+.35*Math.sin(k*2.1));g.translate(k*.95-1.4,.18*Math.sin(k*1.7),.1*Math.cos(k*2.3));return [g,k%2?0x8a6a3a:0x6e5430]}));
+ const floc=[];for(let k=0;k<11;k++){const a=k*2.4,r=k?.55+.25*Math.sin(k*1.3):0,g=new T.SphereGeometry(.42+.12*Math.cos(k*1.9),...(SMALL?[5,3]:[9,6]));g.translate(Math.cos(a)*r,Math.sin(k*1.1)*.4,Math.sin(a)*r);floc.push([g,k%3?0xb69c69:0x8f7848])}
+ for(let k=0;k<6;k++){const g=SMALL?new T.CylinderGeometry(.08,.08,.44,3):new T.CapsuleGeometry(.08,.3,2,5);g.rotateZ(k);g.translate(Math.cos(k*1.7)*.7,Math.sin(k*2.2)*.5,Math.sin(k*1.7)*.7);floc.push([g,0x4b6b3c])}
  G.floc=merged(floc);
- const gran=[[new T.IcosahedronGeometry(1,1),0x2d2620]];for(let k=0;k<7;k++){const g=new T.SphereGeometry(.22,6,4);g.translate(Math.cos(k*.9)*.92,Math.sin(k*1.7)*.7,Math.sin(k*.9)*.92*Math.cos(k));gran.push([g,0x6b4a31])}
+ const gran=[[ball(SMALL?0:1),0x2d2620]];for(let k=0;k<7;k++){const g=new T.SphereGeometry(.22,...(SMALL?[4,3]:[6,4]));g.translate(Math.cos(k*.9)*.92,Math.sin(k*1.7)*.7,Math.sin(k*.9)*.92*Math.cos(k));gran.push([g,0x6b4a31])}
  G.granule=merged(gran);
  G.bubble=new T.SphereGeometry(1,SEG[0]+4,SEG[1]+3);G.steam=new T.SphereGeometry(1,8,6);G.parcel=new T.SphereGeometry(1,12,8);G.spark=new T.OctahedronGeometry(1,0);
  return G;
@@ -66,10 +69,16 @@ function buildGeometries(){
 
 const kits={};
 export function kit(detail=1){
- const key=detail>=1.5?'x':detail>=.9?'h':detail>=.6?'m':'l';if(kits[key])return kits[key];
- // x = zoomed-in HD: smooth atoms and round bonds.
- SEG={x:[13,9,7],h:[8,6,5],m:[7,5,4],l:[6,4,4]}[key];HSEG={x:[8,6],h:[6,4],m:[5,3],l:[4,3]}[key];
+ return kitOf(levelOf(detail))
+}
+const levelOf=detail=>detail>=1.5?'x':detail>=.9?'h':detail>=.6?'m':'l';
+let looks=null;
+function kitOf(key){
+ if(kits[key])return kits[key];
+ // x = zoomed-in HD: smooth atoms and round bonds. s = a few pixels high on the screen.
+ SEG={x:[13,9,7],h:[8,6,5],m:[7,5,4],l:[6,4,4],s:[5,3,3]}[key];HSEG={x:[8,6],h:[6,4],m:[5,3],l:[4,3],s:[4,2]}[key];SMALL=key==='s';
  const G=buildGeometries();
+ if(looks){kits[key]={G,M:looks};return kits[key]}
  const atoms=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.05});
  const M={
   ch4:atoms,co2:atoms,o2:atoms,h2o:atoms,nh4:atoms,no3:atoms,h2s:atoms,acetate:atoms,cod:atoms,fibre:atoms,floc:atoms,granule:atoms,
@@ -78,14 +87,14 @@ export function kit(detail=1){
   steam:new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.16,depthWrite:false}),
   spark:new T.MeshStandardMaterial({color:0xfff2a0,emissive:0xffd54a,emissiveIntensity:2.4,roughness:.4})
  };
- kits[key]={G,M};return kits[key];
+ looks=M;kits[key]={G,M};return kits[key];
 }
 
 // Pools hold instanced copies; the scene fills them every frame.
 export function chemistry(scene,capacity={},enlarge=1.3,{density=1,detail=1}={}){
- const {G,M}=kit(detail);const pools={};const root=new T.Group();root.name='chemistry';scene.add(root);
+ const {G,M}=kit(detail);let most=levelOf(detail);const pools={};const root=new T.Group();root.name='chemistry';scene.add(root);
  const defaults={ch4:160,co2:160,o2:220,h2o:320,nh4:40,no3:40,h2s:24,acetate:60,cod:160,oil:40,fibre:40,floc:60,granule:40,bubble:260,steam:60,spark:40};
- for(const [k,n] of Object.entries({...defaults,...capacity})){const m=new T.InstancedMesh(G[k],M[k],n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.count=0;m.userData.capacity=n;root.add(m);pools[k]={mesh:m,used:0,n,seq:0}}
+ for(const [k,n] of Object.entries({...defaults,...capacity})){const m=new T.InstancedMesh(G[k],M[k],n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=m.receiveShadow=false;m.count=0;m.userData.capacity=n;m.userData.kind=k;if(k!=='spark'&&k!=='parcel')sized(m,level=>kitOf(level).G[k],{most:()=>most});root.add(m);pools[k]={mesh:m,used:0,n,seq:0}}
  // Density thins every kind evenly (lighter tiers draw fewer copies).
  function keep(p){p.seq++;return density>=1||Math.floor(p.seq*density)!==Math.floor((p.seq-1)*density)}
  // Write the XYZ rotation directly to the instance palette. In particular,
@@ -116,7 +125,7 @@ export function chemistry(scene,capacity={},enlarge=1.3,{density=1,detail=1}={})
   }
  }
  // Swap every pool to another detail level (used by zoom-in HD) without reallocating instances.
- function setDetail(d){const next=kit(d);for(const [k,p] of Object.entries(pools))if(next.G[k])p.mesh.geometry=next.G[k]}
+ function setDetail(d){most=levelOf(d);const next=kit(d);for(const [k,p] of Object.entries(pools))if(next.G[k]&&!p.mesh.userData.level)p.mesh.geometry=next.G[k]}
  return {put,stretch,begin,end,root,pools,show(v){root.visible=v},setDensity(d){density=d},setDetail};
 }
 

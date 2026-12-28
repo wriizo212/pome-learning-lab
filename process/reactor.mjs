@@ -4,21 +4,23 @@ import {laboratory} from './laboratory.mjs?v=lab101';
 import {labModelInSteps} from './lab-model.mjs?v=lab101';
 import {shiftWeather} from './shift-weather.mjs?v=lab82';
 import {fieldShift} from './field-shift.mjs?v=lab100';
-import {createAdventure} from './adventure.mjs?v=lab101';
+import {createAdventure} from './adventure.mjs?v=lab102';
 import {frameBudget} from './frame-budget.mjs?v=lab101';
-import {processDetail} from './reactor-detail.mjs?v=lab96';
+import {processDetail} from './reactor-detail.mjs?v=lab102';
 import {plantVisibility,preparePlant,rehearsePlant,doorwayDrawList} from './reactor-visibility.mjs?v=lab101';
 import {warmShaders} from './warmup.mjs?v=lab59';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import {TIERS,resolveTier,savedChoice,saveChoice} from './quality.mjs?v=lab59';
-import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life.mjs?v=lab96';
+import {plantShade} from './plant-shade.mjs?v=lab102';
+import {sized} from './sized-detail.mjs?v=lab102';
+import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life.mjs?v=lab102';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {loadNature} from './nature.mjs?v=lab96';
+import {loadNature} from './nature.mjs?v=lab102';
 import {loadPeople,peopleKit} from './people.mjs?v=lab70';
 import {signs} from './signs.mjs?v=lab97';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
-import {crownLOD} from './pond-grove.mjs?v=lab96';
-import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab101';
+import {crownLOD} from './pond-grove.mjs?v=lab102';
+import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab102';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
 import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
@@ -31,9 +33,9 @@ import './words-lab.mjs?v=lab84';
 import './words-crew.mjs?v=lab79';
 
 import {batchStations} from './batch.mjs';
-import {populateInSteps} from './crew.mjs?v=lab101';
+import {populateInSteps} from './crew.mjs?v=lab102';
 import {explore} from './explore.mjs?v=lab99';
-import {reactorProcess} from './reactor-flows.mjs?v=lab83';
+import {reactorProcess} from './reactor-flows.mjs?v=lab102';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
 import {trails,partGlow,viewShift} from './guide-kit.mjs?v=lab58';
 import {stageTour} from './stage-tour.mjs?v=lab101';
@@ -43,12 +45,12 @@ import {skillsButton} from './skills-panel.mjs?v=lab101';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab101';
 import {openReactor,SINK} from './open-reactor.mjs?v=lab101';
 import {dropletRide} from './droplet-ride.mjs?v=lab101';
-import {sideBySide} from './side-by-side.mjs?v=lab101';
-import {legend} from './molecules.mjs?v=lab83';
+import {sideBySide} from './side-by-side.mjs?v=lab102';
+import {legend} from './molecules.mjs?v=lab102';
 import {liveDrive} from './live-drive.mjs?v=lab83';
 import {methanePlume} from './live-plume.mjs?v=lab83';
 import {earlyLook} from './early-look.mjs?v=lab101';
-import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab101';
+import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab102';
 import {millLink} from './mill-link.mjs?v=lab101';
 import {openingShot} from './opening.mjs?v=lab101';
 import {awake,graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
@@ -82,8 +84,8 @@ async function build(){
  scene.background=new T.Color(0x203535);scene.fog=new T.FogExp2(0x203535,.028);
  renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;deepShadow(renderer);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
- scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,1.8));
- const sun=new T.DirectionalLight(0xffe3b5,3.4);sun.position.set(-6,11,8);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);
+ scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,1.55));
+ const sun=new T.DirectionalLight(0xffe3b5,3.85);sun.position.set(-6,11,8);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);
  Object.assign(sun.shadow.camera,{left:-12.5,right:12.5,top:10,bottom:-10,near:.5,far:40});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;scene.add(sun);
  const rim=new T.DirectionalLight(0x9adbe9,2);rim.position.set(5,4,-8);scene.add(rim);
  let seed=47;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -199,11 +201,11 @@ async function build(){
  early.add(o=>o===plainGround);
  // Loose granules on the bed: dark, wet and slightly different from each other.
  function granules(cx){
-  const shape=new T.IcosahedronGeometry(1,1),p=shape.attributes.position,n=shape.attributes.normal,q=new T.Vector3(),o=new T.Object3D(),tint=new T.Color(),count=tier.detail>=.9?620:360;
-  for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i).normalize();const k=1+.13*Math.sin(q.x*4.1+q.y*2.7)+.1*Math.cos(q.z*5.3-q.x*3.1);p.setXYZ(i,q.x*k,q.y*k*.86,q.z*k);n.setXYZ(i,q.x,q.y,q.z)}
-  const m=new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:.42}),count);
+  const o=new T.Object3D(),tint=new T.Color(),count=tier.detail>=.9?620:360;
+  const lump=detail=>{const shape=new T.IcosahedronGeometry(1,detail),p=shape.attributes.position,n=shape.attributes.normal,q=new T.Vector3();for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i).normalize();const k=1+.13*Math.sin(q.x*4.1+q.y*2.7)+.1*Math.cos(q.z*5.3-q.x*3.1);p.setXYZ(i,q.x*k,q.y*k*.86,q.z*k);n.setXYZ(i,q.x,q.y,q.z)}return shape},near=lump(1),far=lump(0);
+  const m=new T.InstancedMesh(near,new T.MeshStandardMaterial({roughness:.42}),count);
   for(let i=0;i<count;i++){const a=rand()*6.283,r=Math.sqrt(rand())*1.15;o.position.set(cx+r*Math.cos(a),.885+rand()*rand()*.17,r*Math.sin(a));o.rotation.set(rand()*6,rand()*6,rand()*6);o.scale.setScalar(.026+rand()*rand()*.055);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,tint.setHSL(.06+rand()*.03,.34+rand()*.2,.022+rand()*rand()*.085))}
-  m.castShadow=m.receiveShadow=true;return m
+  m.castShadow=m.receiveShadow=true;return sized(m,level=>level==='s'||level==='l'?far:near,{radius:1.1})
  }
  function fitReactor(){
   const a=baked(made.maps.a,{repeat:22}),b=baked(made.maps.b,{repeat:24}),glass=clearPanel(),of={A:a,B:b,glass};
@@ -254,6 +256,8 @@ async function build(){
   plates:[{title:'R-101 UASB',sub:'1,200 m³ · 35 °C',at:[-1.4,.3,1.535],w:.34},{title:'T-201 AERATION',sub:'DO 2 mg/L',at:[3.185,.62,.5],ry:Math.PI/2,w:.34},{title:'T-001 INLET',sub:'POME 80 °C',at:[-5.715,.62,.9],ry:-Math.PI/2,w:.34},{title:'G-401 GENSET',sub:'biogas · 400 V',at:kit?[.2,.15,-1.757]:[.36,.25,-1.7],w:.3},{title:'P-501 OUTLET',sub:'to reuse / drain',at:[5.5,kit?.66:.45,.7],ry:Math.PI/2,w:.3}]});
  await step('hardware');
  const harvestLOD=nature&&crownLOD(scene,world.harvestPalms,nature.palm(1,{height:2.6,seed:5}),nature.palmMaterial(1,{tone:.78}),true);
+ // The palms are read before the view starts to leave out the ones behind the camera.
+ const shade=plantShade(scene,{palms:[...scenery.palms,...world.backdropTrees,world.harvestPalms],lamps:[-18,-12,-6,0,6,12,18].map(x=>[x,7]),sun:sun.position.clone().sub(sun.target.position).normalize()});
  const visibility=plantVisibility(flows,[...scenery.palms,...details.children.filter(o=>o.isInstancedMesh),nature?null:world.harvestPalms,...world.backdropTrees],sun,occluders,()=>cut);
  await step('visibility');
  for(const obj of scene.children)if(obj.material?.uniforms?.zen)obj.renderOrder=99;
@@ -386,7 +390,7 @@ async function build(){
  const hd=hdZoom({refit:2.5,budget,chem:flows.chem,sun,flows,details,getTier:()=>tier,near:8.2,far:10.5,onChange:on=>{hdBadge.hidden=!on}});
  await step('hd');
  // The lamps along the road, at the places where reactor-scenery.mjs puts them.
- const day=dayLight({scene,sun,hemi:scene.children.find(o=>o.isHemisphereLight),sky:scenery.atmosphere,write:weather.light,turn:hd.turn,lamps:[-18,-12,-6,0,6,12,18].map(x=>[x,2.12,7.48])});day.set(savedLight(),true);
+ const day=dayLight({scene,sun,hemi:scene.children.find(o=>o.isHemisphereLight),sky:scenery.atmosphere,write:v=>{weather.light(v);shade.low(v.low)},turn:d=>{hd.turn(d);shade.turn(d)},lamps:[-18,-12,-6,0,6,12,18].map(x=>[x,2.12,7.48])});day.set(savedLight(),true);
  const first=openingShot({kind:'plant',frame:view.querySelector('.reactor-frame'),canvas,shot:{yaw:-.85,pitch:-.14,far:.42},allowed:tierName!=='lite'});
  // A cold #recovery entry requests shadow invalidation on the first sync.
  sync();
@@ -475,5 +479,5 @@ async function build(){
  const place=lab.isolated?roomScene():scene;if(place===scene)show(camera);else renderer.render(place,camera);budget.end()}
  canvas.addEventListener('webglcontextlost',()=>{adventure.close();visitor.stop();view.remove();diagram.style.display='';panel.classList.add('reactor-fallback');vis=false;stopped(panel,'lost',document.querySelector('[data-option="2"]')?.classList.contains('active')?'#recovery':'#uasb')});requestAnimationFrame(frame);
  window.pomeStage={station:lab.station};window.pomeCompare=versus.open;
- if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__pome={live,plume,day,first,show,peel,ride,versus,adventure,tour,recovery,incident,trail,glow,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__pome={live,plume,day,first,show,peel,ride,versus,adventure,tour,recovery,incident,trail,glow,shade,signs:board.all,lab,shift,weather,renderer,scene,camera,play,visitor,world,hd,flows,details,sun,budget,scenery,mode,frame:()=>{dynamic.forEach(fn=>fn(t));renderer.render(scene,camera)},setT:v=>{t=v}};
 }

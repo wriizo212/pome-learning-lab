@@ -2,8 +2,9 @@ import {whole,inParts} from './build-steps.mjs?v=lab101';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import {lines as plantLines} from './plant-route.mjs?v=lab56';
-import {wind,windify,texture,concrete,grass,gravel,asphalt,corrugated,sign,platformDecal,blobShadow,mergeStatic,sky,oilPalm,palmMaterial} from './life.mjs?v=lab96';
-import {fauna} from './fauna.mjs?v=lab96';
+import {aged} from './surface.mjs?v=lab70';
+import {wind,windify,texture,concrete,grass,gravel,asphalt,corrugated,sign,platformDecal,blobShadow,mergeStatic,sky,oilPalm,palmMaterial} from './life.mjs?v=lab102';
+import {fauna} from './fauna.mjs?v=lab102';
 
 /*
  Surroundings for the main UASB + aerobic simulator: ground, road and plantation,
@@ -79,7 +80,7 @@ function* reactorSceneryParts(scene,{steel,brass,dark,cement,teal,tier,kit=null,
  yield 37;
  const gravelMat=N?new T.MeshStandardMaterial({map:N.ground('gravel',16.5,11.2),color:N.tint.gravel,roughness:.95}):new T.MeshStandardMaterial({map:texture(gravel(texSize),{repeat:[9,6]}),roughness:.95});plane(16.5,11.2,gravelMat,0,-.278,.2).renderOrder=60;
  yield 38;
- const road=new T.MeshStandardMaterial({map:texture(asphalt(texSize),{repeat:[38,1]}),roughness:.88});plane(150,2.5,road,0,-.272,6.45).renderOrder=55;
+ const road=new T.MeshStandardMaterial({map:texture(asphalt(texSize),{repeat:[38,1]}),roughness:.88});aged(road,{dirt:.18,moss:0,runs:.2,floor:-.4,pools:.4,ruts:1});plane(150,2.5,road,0,-.272,6.45).renderOrder=55;
  yield 39;
  const kerb=mat(0xc9c4b4,.8);box(0,-.29,5.17,150,.07,.1,kerb);box(0,-.29,7.73,150,.07,.1,kerb);
  // Drain channel along the platform front, with flowing water.

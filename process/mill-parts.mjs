@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas} from './life.mjs?v=lab96';
+import {canvas} from './life.mjs?v=lab102';
 /*
  Small tools for the mill: many alike pieces in one draw (fruit, nuts, bunches), a path to move them
  along, and one draw for all steam, smoke and dust.

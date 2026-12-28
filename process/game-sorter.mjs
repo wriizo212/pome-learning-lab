@@ -1,6 +1,6 @@
-import {T,V,finishes,maker,rbox,rig,lights,label,onScreen,clamp,calm,shade} from './game-kit.mjs?v=lab101';
-import {sky,oilPalm,palmMaterial} from './life.mjs?v=lab96';
-import {SHAPE,pieces,hash,mod,mound,flame,puffs} from './mill-parts.mjs?v=lab96';
+import {T,V,finishes,maker,rbox,rig,lights,label,onScreen,clamp,calm,shade} from './game-kit.mjs?v=lab102';
+import {sky,oilPalm,palmMaterial} from './life.mjs?v=lab102';
+import {SHAPE,pieces,hash,mod,mound,flame,puffs} from './mill-parts.mjs?v=lab102';
 /*
  The yard behind the mill: a belt brings one thing at a time, and four places wait for it. The
  learner drags the thing to a place, or taps the place. Each place shows what it was given: the

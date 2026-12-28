@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {canvas,texture,concrete,normalFromImage,mergeStatic,blobShadow} from './life.mjs?v=lab96';
+import {canvas,texture,concrete,normalFromImage,mergeStatic,blobShadow} from './life.mjs?v=lab102';
 import {aged} from './surface.mjs?v=lab70';
 import {pick} from './words.mjs?v=lab101';
 /*

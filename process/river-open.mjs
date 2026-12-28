@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
 import {progressCard} from './progress.mjs?v=lab101';
-import {near} from './near.mjs?v=lab101';
+import {near} from './near.mjs?v=lab102';
 /*
  The way to "The river over 14 days". The 3D river is loaded only when it is opened. While it is
  open the 3D pictures in the page rest (window.pomeAway), as they do for the mill.
@@ -27,7 +27,7 @@ export async function open(button){
  from=button||null;near('river');if(!dlg)shell();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!time){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('river');
-  try{loading??=import('./river-time.mjs?v=lab101').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./river-time.mjs?v=lab102').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
  if(dlg.open)time.show();return time

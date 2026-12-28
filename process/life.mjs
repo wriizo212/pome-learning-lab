@@ -233,7 +233,7 @@ export function normalFromImage(img,strength=2.2,max=512){
  g.putImageData(out,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t;
 }
 export function premiumSurfaces(scene,tier,renderer){
- const aniso=Math.min(tier.detail>=.9?16:8,renderer?.capabilities.getMaxAnisotropy?.()||8);
+ const aniso=Math.min(8,renderer?.capabilities.getMaxAnisotropy?.()||8);
  scene.traverse(o=>{const list=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
   for(const m of list){
    if(m.map&&m.map.anisotropy<aniso){m.map.anisotropy=aniso;m.map.needsUpdate=true}

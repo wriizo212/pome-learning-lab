@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
-import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab96';
-import {loadNature} from './nature.mjs?v=lab96';
+import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab102';
+import {loadNature} from './nature.mjs?v=lab102';
 import {inTime} from './asset.mjs?v=lab70';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
@@ -8,11 +8,11 @@ import {frameBudget} from './frame-budget.mjs?v=lab101';
 import {linkInParts,drawInParts,uploadMaps} from './rehearse.mjs?v=lab101';
 import {builder} from './build-steps.mjs?v=lab101';
 import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94';
-import {liquidClock} from './molecules.mjs?v=lab83';
+import {liquidClock} from './molecules.mjs?v=lab102';
 import {reach} from './mill-model.mjs?v=lab99';
 import {pick} from './words.mjs?v=lab101';
 import {keep,tried} from './proof-card.mjs?v=lab101';
-import {riverWorld,OUTLET} from './river-world.mjs?v=lab101';
+import {riverWorld,OUTLET} from './river-world.mjs?v=lab102';
 import {DAYS,START,FULL,FISH,WAYS,ASK,LEVEL,NOTE,river} from './river-days.mjs?v=lab101';
 /*
  "The river over 14 days": a river cut open, and a time line. The learner predicts, lets the days

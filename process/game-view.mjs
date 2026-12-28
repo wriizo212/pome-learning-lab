@@ -1,8 +1,8 @@
-import {T,calm,finishesInParts} from './game-kit.mjs?v=lab101';
+import {T,calm,finishesInParts} from './game-kit.mjs?v=lab102';
 import {readyBeside,nextFrame} from './rehearse.mjs?v=lab101';
-import {wind} from './life.mjs?v=lab96';
+import {wind} from './life.mjs?v=lab102';
 import {weather,damp} from './surface.mjs?v=lab70';
-import {liquidClock} from './molecules.mjs?v=lab83';
+import {liquidClock} from './molecules.mjs?v=lab102';
 /*
  Mill Arcade game worlds. Six games have a place of their own, drawn instead of the plant:
  the builder's table, the biogas control desk, the storm pond, the manager's mill, the yard behind
@@ -12,12 +12,12 @@ import {liquidClock} from './molecules.mjs?v=lab83';
  ('pick:digester', 'feed:1'). Every action also exists as a button, so nothing depends on 3D.
 */
 const WORLDS={
- train:()=>import('./game-train.mjs?v=lab101'),
- biogas:()=>import('./game-desk.mjs?v=lab101'),
- rescue:()=>import('./game-storm.mjs?v=lab101'),
- manager:()=>import('./game-mill.mjs?v=lab101'),
- sorter:()=>import('./game-sorter.mjs?v=lab101'),
- leak:()=>import('./game-leak.mjs?v=lab101')
+ train:()=>import('./game-train.mjs?v=lab102'),
+ biogas:()=>import('./game-desk.mjs?v=lab102'),
+ rescue:()=>import('./game-storm.mjs?v=lab102'),
+ manager:()=>import('./game-mill.mjs?v=lab102'),
+ sorter:()=>import('./game-sorter.mjs?v=lab102'),
+ leak:()=>import('./game-leak.mjs?v=lab102')
 };
 export function gameView({renderer,scene:plant,canvas,viewport,tier,emit,back,nature=null,folk=null}){
  const made=new Map(),ray=new T.Raycaster(),at=new T.Vector2();
