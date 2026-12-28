@@ -43,7 +43,7 @@ export function tidyTools(view,visitor){
  const arcade=view.classList.contains('mill-gpu'),shelves=[['more',arcade?'More tools|Alat lain':'View and sound|Paparan dan bunyi',more]];let shelf='';try{if(arcade&&localStorage.getItem(KEY)==='1')shelf='more'}catch{}
  if(!arcade){
   const add=(id,name)=>{const b=document.createElement('button');b.type='button';b.className='tools-shelf';b.dataset.noi18n='';b.dataset.open=id;more.before(b);shelves.push([id,name,b])};
-  add('explore','All activities|Semua aktiviti');
+  add('explore','In this 3D model|Dalam model 3D ini');
   // The speed counter stays in sight whatever is open.
   const speed=view.querySelector('.reactor-controls>small');if(speed){speed.classList.add('tools-speed');more.after(speed)}
  }

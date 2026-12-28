@@ -4,18 +4,23 @@ import {goals} from './align.mjs?v=lab98';
 import {shown,places} from './proof.mjs?v=lab101';
 import {NEED,SHORT,WORD,UNTIL,ORDER,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab101';
 import {aim} from './aim.mjs?v=lab101';
+import {PICS} from './gallery-pics.mjs?v=lab103';
 import {go,arrive} from './goal-go.mjs?v=lab101';
 /*
  One bar for the whole activity: three goals and the next thing to do. It reads what is already
- saved, on the simulator page and in the Mill Arcade. A goal opens the list of its activities.
+ saved, on the simulator page and in the Mill Arcade. A goal opens the gallery of its activities.
+ On a wide simulator page the bar joins the title, and the goals move to a panel of the learner's own.
 */
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=pick(text);return e};
 const press=(cls,text,act)=>{const b=el('button',cls,text);b.type='button';b.onclick=act;return b};
 const home=document.querySelector('#studio>.grid')||document.querySelector('.world')?.closest('.layout');
-let busy=false,had=null;
+let busy=false,had=null,back=null;
 if(home&&!demo)build();
 function build(){
- const bar=el('section','goal-bar'),dlg=el('dialog','goal-dialog');bar.dataset.noi18n=dlg.dataset.noi18n='';home.before(bar);document.body.append(dlg);
+ const bar=el('section','goal-bar'),dlg=el('dialog','goal-dialog');bar.dataset.noi18n=dlg.dataset.noi18n='';document.body.append(dlg);
+ const cover=home.matches('.grid')?home.parentElement.querySelector(':scope>.field-cover'):null,side=cover&&home.querySelector(':scope>aside'),wide=matchMedia('(min-width:1001px)'),mine=side?el('section','home-progress'):null;if(mine){mine.dataset.noi18n='';side.append(mine)}
+ const roomy=()=>!!mine&&wide.matches;
+ function stand(){document.documentElement.classList.toggle('home-tall',roomy());if(roomy())cover.querySelector(':scope>div').after(bar);else home.before(bar)}stand();
  async function start(id,b){
   if(busy)return;busy=true;dlg.close();bar.setAttribute('aria-busy','true');const say=bar.querySelector('.gb-next p');
   try{if(await go(id)===false&&say){say.textContent=pick('This one needs the 3D picture, and it did not open here. Pick another from a goal.|Aktiviti ini memerlukan gambar 3D dan ia tidak dapat dibuka di sini. Pilih yang lain daripada matlamat.');bar.removeAttribute('aria-busy');busy=false;return}}catch(e){console.info('Activity not opened.',e?.message)}
@@ -29,25 +34,38 @@ function build(){
   row.setAttribute('aria-label',pick('Your three goals|Tiga matlamat anda')+'. '+now.map(g=>`${pick(SHORT[g.id])}: ${pick(g.done?'Reached|Dicapai':`${g.have} of ${NEED}|${g.have} daripada ${NEED}`)}`).join('. '));
   had=now.map(g=>g.have);
   const step=el('div','gb-next'),p=el('p');
-  if(next){const b=el('b');b.textContent=pick(next.name);p.append(pick(next.id===FINALE&&now.every(g=>g.done)?'Closing mission: |Misi penutup: ':'Next: |Seterusnya: '),b);const small=el('small');small.textContent=pick('Done when |Siap apabila ')+pick(UNTIL[next.id])+'.';step.append(p,small,press('primary gb-go',next.result?'Try again|Cuba lagi':'Start|Mula',()=>start(next.id)))}
+  if(next){const b=el('b');b.textContent=pick(next.name);p.append(pick(next.id===FINALE&&now.every(g=>g.done)?'Closing mission: |Misi penutup: ':'Next: |Seterusnya: '),b);const small=el('small');small.textContent=pick('Done when |Siap apabila ')+pick(UNTIL[next.id])+'.';step.append(p,small,press('primary gb-go',next.result?'Try again|Cuba lagi':now.some(g=>g.have)?'Continue|Teruskan':'Start|Mula',()=>start(next.id)))}
   else{p.append(pick('You reached all three goals. Look at your learning record.|Anda mencapai ketiga-tiga matlamat. Lihat rekod pembelajaran anda.'));step.append(p,press('primary gb-go','My record|Rekod saya',()=>window.pomeRecord?window.pomeRecord():location.href='./index.html?go=record'))}
-  const focus=bar.contains(document.activeElement)&&document.activeElement.className;bar.replaceChildren(row,step);if(focus)bar.querySelector('.'+focus.split(' ').pop())?.focus({preventScroll:true})
+  const held=[bar,mine].find(b=>b?.contains(document.activeElement)),focus=held&&document.activeElement.className;
+  if(roomy()){bar.replaceChildren(step);panel(list,row)}else{mine?.replaceChildren();bar.replaceChildren(row,step)}
+  if(focus)(held.querySelector('.'+focus.split(' ').pop())??bar.querySelector('.gb-go'))?.focus({preventScroll:true})
  }
+ // What the learner has done so far: the goals, the last results and two ways on.
+ function panel(list,row){
+  const done=list.filter(a=>passed(a.result)),h=el('h3','','Your progress|Kemajuan anda'),n=el('span','',`${done.length} of ${list.length} passed|${done.length} daripada ${list.length} lulus`),ways=el('div','hp-row');h.append(n);
+  let body;const tried=list.filter(a=>a.result);
+  if(tried.length){body=el('ul','hp-last');for(const a of [...tried].sort((x,y)=>passed(y.result)-passed(x.result)).slice(0,3)){const li=el('li');li.append(photo(a.id,64,36),el('b','',a.name),el('span','',`${a.result.last}/${a.result.of}`));body.append(li)}}
+  else body=el('p','hp-none','Nothing yet. Press Start at the top for your first activity, or pick one from the gallery.|Belum ada lagi. Tekan Mula di atas untuk aktiviti pertama, atau pilih satu daripada galeri.');
+  ways.append(press('hp-all','All activities|Semua aktiviti',()=>{open('all');back=true}));mine.replaceChildren(h,row,body,ways)
+ }
+ const photo=(id,w,h)=>{const i=el('img');i.src=PICS[id]??PICS.live;i.alt='';i.width=w;i.height=h;i.loading='lazy';i.decoding='async';return i};
  function open(id){
-  const list=shown(store),all=standing(list,goals),g=all.find(x=>x.id===id),tabs=el('div','gd-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',pick('Your three goals|Tiga matlamat anda'));
+  const list=shown(store),all=standing(list,goals),every=id==='all',g=every?{goal:'All activities|Semua aktiviti',done:false,have:0}:all.find(x=>x.id===id),up=advise(list,goals)?.id,tabs=el('div','gd-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',pick('Your three goals|Tiga matlamat anda'));
   for(const x of all){const b=press('',WORD[x.id],()=>{open(x.id);dlg.querySelector('.gd-tabs [aria-pressed=true]').focus()});b.setAttribute('aria-pressed',String(x.id===id));tabs.append(b)}
+  {const b=press('gd-all','All|Semua',()=>{open('all');dlg.querySelector('.gd-tabs [aria-pressed=true]').focus()});b.setAttribute('aria-pressed',String(every));tabs.append(b)}
   const head=el('header');head.append(el('h2','',g.goal),press('gd-close','Close|Tutup',()=>dlg.close()));
-  const lead=el('p','gd-lead',g.done?'You reached this goal. You can still do more.|Anda telah mencapai matlamat ini. Anda masih boleh membuat yang lain.':`Pass ${NEED} different activities. You have ${g.have}. Each one shows when it is done.|Lulus ${NEED} aktiviti berbeza. Anda ada ${g.have}. Setiap satu menyatakan bila ia siap.`),ul=el('ul');
-  for(const a of ORDER[id].map(k=>g.mine.find(m=>m.id===k)).filter(Boolean)){
-   const li=el('li',passed(a.result)?'ok':a.result?'part':''),text=el('div');text.append(el('b','',a.name),el('small','',UNTIL[a.id].split('|').map((t,i)=>['Done when ','Siap apabila '][i]+t+'.').join('|')));
+  const lead=el('p','gd-lead',every?`${list.length} activities. You have passed ${list.filter(a=>passed(a.result)).length}.|${list.length} aktiviti. Anda sudah lulus ${list.filter(a=>passed(a.result)).length}.`:g.done?'You reached this goal. You can still do more.|Anda telah mencapai matlamat ini. Anda masih boleh membuat yang lain.':`Pass ${NEED} different activities. You have ${g.have}. Each one shows when it is done.|Lulus ${NEED} aktiviti berbeza. Anda ada ${g.have}. Setiap satu menyatakan bila ia siap.`),parts=[];
+  for(const one of every?all:[g]){if(every)parts.push(el('h3','gd-part',SHORT[one.id]));const ul=el('ul');parts.push(ul);for(const a of ORDER[one.id].map(k=>one.mine.find(m=>m.id===k)).filter(Boolean)){
+   const li=el('li',(passed(a.result)?'ok':a.result?'part':'')+(a.id===up?' up':'')),text=el('div');text.append(el('b','',a.name),el('small','',UNTIL[a.id].split('|').map((t,i)=>['Done when ','Siap apabila '][i]+t+'.').join('|')));
    const state=el('span','gd-state',passed(a.result)?'Done|Siap':a.result?`${a.result.last} of ${a.result.of} right|${a.result.last} daripada ${a.result.of} betul`:places[a.place]);
-   li.append(text,state,press('',a.result?'Again|Lagi':'Start|Mula',()=>start(a.id)));li.lastChild.setAttribute('aria-label',pick(a.result?'Again|Lagi':'Start|Mula')+': '+pick(a.name));ul.append(li)}
-  dlg.setAttribute('aria-label',pick(g.goal));dlg.dataset.goal=id;dlg.replaceChildren(head,tabs,lead,ul);if(!dlg.open)dlg.showModal();dlg.querySelector('.gd-close').focus()
+   li.append(photo(a.id,320,180),text,state,press('',a.result?'Again|Lagi':'Start|Mula',()=>start(a.id)));li.lastChild.setAttribute('aria-label',pick(a.result?'Again|Lagi':'Start|Mula')+': '+pick(a.name));ul.append(li)}}
+  dlg.setAttribute('aria-label',pick(g.goal));dlg.dataset.goal=id;dlg.replaceChildren(head,tabs,lead,...parts);if(!dlg.open){back=false;dlg.showModal()}dlg.scrollTop=0;dlg.querySelector('.gd-close').focus()
  }
- dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>e.stopPropagation());dlg.addEventListener('close',()=>{if(!busy)bar.querySelector('.gb-goals')?.focus({preventScroll:true})});
+ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('keydown',e=>e.stopPropagation());dlg.addEventListener('close',()=>{if(!busy)(back&&document.querySelector('.hp-all')||document.querySelector('.gb-goals'))?.focus({preventScroll:true})});
  // Lab work and Field Shift save under their own names, so the bar also looks again when the learner comes back to it.
  let seen=JSON.stringify(shown(store).map(a=>a.result));const again=()=>{const s=JSON.stringify(shown(store).map(a=>a.result));if(s!==seen){seen=s;draw()}};
  for(const e of ['pome-proof','focus','pageshow'])addEventListener(e,again);new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))again()}).observe(bar);
+ wide.addEventListener('change',()=>{stand();draw()});
  addEventListener('pome-lang',()=>{draw();if(dlg.open)open(dlg.dataset.goal)});draw();
  arrive(id=>id==='record'?window.pomeRecord?.():start(id));
  window.pomeGoals={advice:()=>advise(shown(store),goals)?.id??null,start}

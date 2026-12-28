@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab103, 28 December
+
+- The front page opens with a bigger 3D picture and one main button. The button changes with the progress: Start, Continue, Try again, My record.
+- On a wide screen the space under the settings shows the learner's three goals and the last results.
+- All activities are in one gallery with a picture for each, in the order of the three goals. The next one is marked.
+- The button that saves a run is outlined, so it no longer competes with the main button.
+
 ## lab102, 28 December
 
 - The plant looks more real: every oil palm shades the grass on the side away from the sun, sunlight and shade differ more, and the road shows wheel tracks and pools in the rain.

@@ -34,7 +34,8 @@ const STEPS=[
 ];
 
 function tab(id){window.tab?.(id)}
-function scrollTo(sel){setTimeout(()=>document.querySelector(sel)?.scrollIntoView({behavior:'smooth',block:'start'}),120)}
+// The lesson bar stays at the top of the page: stop below it, so it covers nothing.
+function scrollTo(sel){setTimeout(()=>{const e=document.querySelector(sel),b=document.querySelector('.lesson-bar');if(!e)return;e.style.scrollMarginTop=S.on&&b&&getComputedStyle(b).position==='sticky'?b.offsetHeight+6+'px':'';e.scrollIntoView({behavior:'smooth',block:'start'})},120)}
 function openBrief(){const b=document.querySelector('.brief');if(b?.classList.contains('folded'))b.querySelector('.brief-fold')?.click();scrollTo('.brief')}
 
 /* ---------- step bar ---------- */
