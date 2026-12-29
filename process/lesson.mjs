@@ -3,34 +3,36 @@
   - A sticky step bar: Investigate 5 · Explore 10 · Experiment 8 · Decide 10 · Reflect 7 min.
     Each step takes the class to the right tab and section, with a countdown the teacher
     can pause; it never moves on by itself.
-  - The same five questions before (warm-up) and after (Reflect), with the learning gain.
+  - Six tasks before ("What do you think?") and six after (Reflect) about another river and mill.
   - One learning record that gathers the prediction, saved runs, decision, quiz, pre/post
     scores and lesson progress; it can be printed for the teacher or downloaded.
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
-import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab107';
-import {classPanels} from './class-panel.mjs?v=lab115';
+import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab116';
+import {classPanels} from './class-panel.mjs?v=lab116';
 import {sourcePanels} from './sources-panel.mjs?v=lab101';
 import {sheet,printPage} from './print.mjs?v=lab76';
 import {read as proofs} from './proof.mjs?v=lab104';
 import {pick} from './words.mjs?v=lab101';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
-import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {chooseDemo} from './demo.mjs?v=lab115';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab115';
+import {SKILLS,TASKS,marks,scores,read as readRounds,keep as keepRound} from './think-state.mjs?v=lab116';
+import {chooseDemo} from './demo.mjs?v=lab116';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab116';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
 const KEY='pome-lesson';
-let S;try{S=JSON.parse(store.getItem(KEY))}catch{}S=Object.assign({on:false,step:0,left:null,running:false,pre:null,post:null,started:null},S||{});
-const save=()=>{try{store.setItem(KEY,JSON.stringify(S))}catch{}};
+let S;try{S=JSON.parse(store.getItem(KEY))}catch{}S=Object.assign({on:false,step:0,left:null,running:false,started:null},S||{});
+// What the learner thought before and after is kept on its own, in think-state.mjs.
+const fresh=()=>Object.assign(S,scores(store));fresh();
+const save=()=>{try{const {pre,post,preA,postA,...own}=S;store.setItem(KEY,JSON.stringify(own))}catch{}};
 
 const STEPS=[
- {en:'Investigate',ms:'Siasat',min:5,goEn:'Warm-up quiz, then read the Start-here briefing and make a prediction.',goMs:'Kuiz pemanasan, kemudian baca taklimat Mula di sini dan buat ramalan.',go(){tab('studio');if(S.pre===null)openTest('pre');openBrief();}},
+ {en:'Investigate',ms:'Siasat',min:5,goEn:'Say what you think in six tasks, then read the Start-here briefing and make a prediction.',goMs:'Tunjukkan apa yang anda fikir dalam enam tugasan, kemudian baca taklimat Mula di sini dan buat ramalan.',go(){tab('studio');if(S.pre===null)openTest('pre',null,openBrief);else openBrief();}},
  {en:'Explore',ms:'Teroka',min:10,goEn:'Answer three questions in the palm oil mill and follow one bunch to the POME tank. Then choose a pathway there and follow the pipe into the treatment plant.',goMs:'Jawab tiga soalan di kilang sawit dan ikut satu tandan ke tangki POME. Kemudian pilih satu laluan di situ dan ikut paip ke loji rawatan.',go(){tab('studio');window.pomeMill?.(document.querySelector('.mill-entry button'))}},
  {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Predict first, then change one slider at a time and watch the 3D picture. Save three runs.',goMs:'Ramal dahulu, kemudian ubah satu gelangsar pada satu masa dan lihat gambar 3D. Simpan tiga larian.',go(){tab('studio');scrollTo('.stage')}},
  {en:'Decide',ms:'Putuskan',min:10,goEn:'Answer the mill manager with your partner: two reasons, one problem, one condition.',goMs:'Jawab pengurus kilang bersama rakan: dua sebab, satu masalah, satu syarat.',go(){tab('challenge')}},
- {en:'Reflect',ms:'Refleksi',min:7,goEn:'Answer the three mill questions again. Take the final quiz, compare with your warm-up score, then save your learning record.',goMs:'Jawab semula tiga soalan kilang. Jawab kuiz akhir, bandingkan dengan skor pemanasan, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else showRecord()}}
+ {en:'Reflect',ms:'Refleksi',min:7,goEn:'Answer the three mill questions again. Do six new tasks, compare them with what you thought before, then save your learning record.',goMs:'Jawab semula tiga soalan kilang. Buat enam tugasan baharu, bandingkan dengan fikiran anda sebelum ini, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post',null,showRecord);else showRecord()}}
 ];
 
 function tab(id){window.tab?.(id)}
@@ -50,7 +52,7 @@ let tick=0;
 function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // Everything a teacher or lecturer needs stands in one list.
 const item=(cls,name,say)=>`<button type="button" class="${cls}"><b>${name}</b><small>${say}</small></button>`;
-const teach=()=>`<details class="teach"><summary>${tx('More ways','Cara lain')}</summary><div class="teach-list">${item('lesson-start',tx('40-minute lesson','Pelajaran 40 minit'),tx('Five steps with a timer','Lima langkah dengan pemasa'))}${item('easy-start',tx('Easy path','Laluan mudah'),tx('One short step at a time','Satu langkah pendek pada satu masa'))}${item('brief-start',tx('What is POME?','Apa itu POME?'),tx('Four short cards with pictures','Empat kad pendek bergambar'))}${item('mill-start',tx('Enter the mill','Masuk kilang'),tx('Where the dirty water begins','Tempat air kotor bermula'))}${item('river-start',tx('The river over 14 days','Sungai selama 14 hari'),tx('Watch oxygen and fish day by day','Lihat oksigen dan ikan hari demi hari'))}<div class="teach-sub">${tx('For teachers','Untuk guru')}</div>${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid'],['print','Print the mill process','Cetak proses kilang','One page, with the three pathways','Satu halaman, dengan tiga laluan'],['blank','Print the worksheet','Cetak lembaran kerja','The same page with blanks','Halaman yang sama dengan tempat kosong']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
+const teach=()=>`<details class="teach"><summary>${tx('More ways','Cara lain')}</summary><div class="teach-list">${item('lesson-start',tx('40-minute lesson','Pelajaran 40 minit'),tx('Five steps with a timer','Lima langkah dengan pemasa'))}${item('think-start',tx('What do you think?','Apa anda fikir?'),tx('Six tasks, before you learn and after','Enam tugasan, sebelum dan selepas belajar'))}${item('easy-start',tx('Easy path','Laluan mudah'),tx('One short step at a time','Satu langkah pendek pada satu masa'))}${item('brief-start',tx('What is POME?','Apa itu POME?'),tx('Four short cards with pictures','Empat kad pendek bergambar'))}${item('mill-start',tx('Enter the mill','Masuk kilang'),tx('Where the dirty water begins','Tempat air kotor bermula'))}${item('river-start',tx('The river over 14 days','Sungai selama 14 hari'),tx('Watch oxygen and fish day by day','Lihat oksigen dan ikan hari demi hari'))}<div class="teach-sub">${tx('For teachers','Untuk guru')}</div>${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid'],['print','Print the mill process','Cetak proses kilang','One page, with the three pathways','Satu halaman, dengan tiga laluan'],['blank','Print the worksheet','Cetak lembaran kerja','The same page with blanks','Halaman yang sama dengan tempat kosong']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
 const teachDo={guide(){tab('learn');document.getElementById('guideTabTeacher')?.click();scrollTo('#guideTeacher')},demo:from=>chooseDemo(from),check(from){chooseDemo(from);const go=document.querySelector('.demo-dialog [data-demo=check]');go?.scrollIntoView({block:'nearest'});go?.click()},offline:()=>import('./offline.mjs?v=lab101').then(m=>m.openOffline()),trial(){location.href='./trial.html'},print:()=>window.pomeSheet?.(false),blank:()=>window.pomeSheet?.(true)};
 const shut=()=>{const d=bar.querySelector('.teach[open]');if(d)d.open=false};
 document.addEventListener('click',e=>{if(!e.target.closest?.('.teach'))shut()});
@@ -67,6 +69,7 @@ function goStep(i){S.step=Math.max(0,Math.min(4,i));S.left=STEPS[S.step].min*60;
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('lesson-start')){S.on=true;S.started=Date.now();save();goStep(0);return}
  if(b.classList.contains('easy-start')){shut();window.pomeEasy?.();return}
+ if(b.classList.contains('think-start')){const from=bar.querySelector('.teach summary');shut();openTest(S.pre===null?'pre':'post',from);return}
  if(b.classList.contains('brief-start')){shut();tab('studio');openBrief();return}
  if(b.classList.contains('mill-start')){const from=bar.querySelector('.teach summary');shut();window.pomeMill?.(from);return}
  if(b.classList.contains('river-start')){const from=bar.querySelector('.teach summary');shut();window.pomeRiver?.(from);return}
@@ -76,29 +79,22 @@ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  const a=b.dataset.act;if(a==='pause'){S.running=!S.running;save();render()}if(a==='go')STEPS[S.step].go();if(a==='next')goStep(S.step+1);if(a==='record')showRecord();if(a==='end'){S.on=false;save();render()}});
 setInterval(()=>{if(!S.on||!S.running||document.hidden)return;const st=STEPS[S.step];S.left=(S.left??st.min*60)-1;if(S.left===0)toast(tx(`Time for ${st.en} is up. Move on when the class is ready.`,`Masa untuk ${st.ms} sudah tamat. Teruskan bila kelas sudah bersedia.`));if(++tick%5===0)save();const t=bar.querySelector('.lesson-time');if(t){t.textContent='⏱ '+fmtTime(S.left);t.classList.toggle('low',S.left<=60)}},1000);
 
-/* ---------- pre / post test ---------- */
-const dlg=document.createElement('dialog');dlg.className='lesson-test';document.body.append(dlg);
-let mode='pre',answers=[],order=[];
-function openTest(m){mode=m;answers=Array(QUESTIONS.length).fill(null);order=QUESTIONS.map(q=>q.a.map((_,i)=>i).sort(()=>Math.random()-.5));renderTest();if(!dlg.open)dlg.showModal()}
-function renderTest(){
- const done=answers.every(a=>a!==null);
- dlg.innerHTML=`<form method="dialog"><h2>${mode==='pre'?tx('Warm-up quiz','Kuiz pemanasan'):tx('Final quiz','Kuiz akhir')}</h2>
-  <p class="lesson-sub">${mode==='pre'?tx('Five quick questions before you start. It is fine not to know yet!','Lima soalan ringkas sebelum mula. Tidak mengapa jika belum tahu!'):tx('The same five questions again. Let us see how much you have learnt.','Lima soalan yang sama sekali lagi. Mari lihat berapa banyak yang anda telah belajar.')}</p>
-  ${QUESTIONS.map((q,qi)=>`<fieldset><legend>${qi+1}. ${tx(q.en,q.ms)}</legend>${order[qi].map(ai=>`<label><input type="radio" name="q${qi}" value="${ai}" ${answers[qi]===ai?'checked':''}> ${tx(q.a[ai][0],q.a[ai][1])}</label>`).join('')}</fieldset>`).join('')}
-  <div class="lesson-test-btns"><button value="cancel" class="ghost">${tx('Later','Nanti')}</button><button type="button" class="primary" data-submit ${done?'':'disabled'}>${tx('Check my answers','Semak jawapan saya')}</button></div></form>`;
- dlg.querySelectorAll('input').forEach(i=>i.onchange=()=>{answers[+i.name.slice(1)]=+i.value;dlg.querySelector('[data-submit]').disabled=!answers.every(a=>a!==null)});
- dlg.querySelector('[data-submit]').onclick=finishTest;
-}
-function finishTest(){
- const score=answers.filter(a=>a===0).length;S[mode]=score;S[mode+'A']=answers.map(a=>a===0);save();refresh();
- const gain=S.pre!==null&&S.post!==null?S.post-S.pre:null;
- dlg.innerHTML=`<form method="dialog"><h2>${tx('Your score','Skor anda')}: ${score} / 5</h2>
-  <ol class="lesson-review">${QUESTIONS.map((q,qi)=>`<li class="${answers[qi]===0?'ok':'bad'}">${answers[qi]===0?'✔':'✖'} ${tx(q.en,q.ms)}<small>${tx('Answer','Jawapan')}: ${tx(q.a[0][0],q.a[0][1])}</small>${mode==='post'?`<span class="lr-why"><img src="./${q.pic}" alt="" width="132" height="74" loading="lazy">${tx(...q.why)}</span>`:''}</li>`).join('')}</ol>
-  ${mode==='pre'?`<p>${tx('Keep this score in mind. You will answer the same questions at the end of the lesson.','Ingat skor ini. Anda akan menjawab soalan yang sama di akhir pelajaran.')}</p>`:`<p class="lesson-gain">${tx('Warm-up','Pemanasan')} ${S.pre??'–'} / 5 → ${tx('Final','Akhir')} ${score} / 5 ${gain!==null?`<b>${gain>0?'+'+gain:gain}</b>`:''}</p>`}
-  <div class="lesson-test-btns"><button type="button" data-ok class="primary">${mode==='pre'?tx('Start the lesson','Mula pelajaran'):tx('See my learning record','Lihat rekod pembelajaran saya')}</button></div></form>`;
- // Act on the button itself (the dialog close event can be delayed in background tabs).
- dlg.querySelector('[data-ok]').onclick=()=>{dlg.close();if(mode==='post')showRecord();else openBrief();render()};
-}
+/* ---------- before and after: six tasks ---------- */
+const dlg=document.createElement('dialog');dlg.className='th-dialog';dlg.dataset.noi18n='';document.body.append(dlg);
+const css=document.createElement('link');css.rel='stylesheet';css.href='./process/think.css?v=lab116';document.head.append(css);
+let round=null,opened=null,after=null;
+async function openTest(when,from=null,then=null){
+ const {rounds}=await import('./think.mjs?v=lab116');round?.close();opened=from??document.activeElement;after=when==='pre'?then:null;dlg.replaceChildren();dlg.classList.remove('over');
+ dlg.setAttribute('aria-label',when==='pre'?tx('What do you think?','Apa anda fikir?'):tx('What do you think now?','Apa anda fikir sekarang?'));
+ round=rounds(dlg,{when,shelf:brief,draft:String(learner.slot),later:()=>dlg.close(),done(r){keepRound(store,when,r);fresh();refresh();render();ended(when,then)}});
+ if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',()=>{round?.close();round=null;opened?.isConnected&&opened.focus({preventScroll:true});const next=after;after=null;next?.()});
+function ended(when,then){
+ const {pre,post}=readRounds(store),box=document.createElement('section');box.className='th th-end';round?.close();round=null;const go=()=>{dlg.close();if(when==='post')(then||showRecord)()};
+ if(when==='pre')box.innerHTML=`<h2>${tx('Your answers are kept','Jawapan anda disimpan')}</h2><p>${tx('We open them again after you have learned. Then you can see what has changed.','Kita buka semula selepas anda belajar. Ketika itu anda boleh melihat apa yang berubah.')}</p><button type="button" class="th-go">${tx('Start learning','Mula belajar')}</button>`;
+ else{const a=marks(pre),b=marks(post),sign=v=>v==null?`<td>–</td>`:`<td class="${v?'th-yes':'th-no'}" aria-label="${v?tx('Right','Betul'):tx('Not right yet','Belum betul')}">${v?'✔':'✖'}</td>`;box.innerHTML=`<h2>${tx('Before and after','Sebelum dan selepas')}</h2><table><thead><tr><th scope="col">${tx('Task','Tugasan')}</th><th scope="col">${tx('Before','Sebelum')}</th><th scope="col">${tx('After','Selepas')}</th></tr></thead><tbody>${SKILLS.map((k,i)=>`<tr><th scope="row">${pick(k.name)}</th>${sign(a?.[i])}${sign(b[i])}</tr>`).join('')}</tbody></table><button type="button" class="th-go">${tx('See my learning record','Lihat rekod pembelajaran saya')}</button>`}
+ box.querySelector('.th-go').onclick=go;dlg.replaceChildren(box);dlg.classList.add('over');dlg.scrollTo(0,0);box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus()}
+window.pomeThink=openTest;
 
 /* ---------- one learning record ---------- */
 const rec=document.createElement('dialog');rec.className='lesson-test lesson-record';document.body.append(rec);
@@ -109,7 +105,7 @@ function gather(){
  const choice=document.querySelector('[data-choice].active')?.textContent||'';
  return {adventure,prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,
   runs:(typeof runs!=='undefined'?runs:[]).map(v=>({mill:v.scenario,pathway:v.pathway,flow:v.flow,cod:v.cod,residualCOD:Math.round(v.residual),methane:Math.round(v.gas),waterReused:Math.round(v.water)})),
-  choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,report:learnerReport(store,S),lessonStep:S.on?STEPS[S.step].en:'not started'};
+  choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,report:learnerReport(store),lessonStep:S.on?STEPS[S.step].en:'not started'};
 }
 function showRecord(){
  const r=gather(),gain=r.pre!==null&&r.post!==null?r.post-r.pre:null;const name=store.getItem('pome-learner')||'';
@@ -123,7 +119,7 @@ function showRecord(){
   ${window.pomeGraphHTML?.()?`<tr class="rp-graph"><td colspan="2"><b>${tx('My graph and conclusion','Graf dan kesimpulan saya')}</b>${window.pomeGraphHTML()}</td></tr>`:''}
   <tr data-up><th>${tx('Decision','Keputusan')}</th><td>${r.choice||'–'}</td></tr>
   <tr data-up><th>${tx('Reasons','Hujah')}</th><td>${(r.recommendation||'–').replace(/</g,'&lt;')}</td></tr>
-  <tr data-quiz><th>${tx('Quizzes','Kuiz')}</th><td>${tx('Warm-up','Pemanasan')} ${r.pre??'–'} / 5 → ${tx('Final','Akhir')} ${r.post??'–'} / 5${gain!==null?` <b>(${gain>0?'+':''}${gain})</b>`:''}${r.quizScore!=null?` · ${tx('Concept check','Semakan konsep')} ${r.quizScore} / 3`:''}</td></tr>
+  <tr data-quiz><th>${tx('What I thought','Fikiran saya')}</th><td>${tx('Before','Sebelum')} ${r.pre??'–'} / ${TASKS} → ${tx('After','Selepas')} ${r.post??'–'} / ${TASKS}${gain!==null?` <b>(${gain>0?'+':''}${gain})</b>`:''}${r.quizScore!=null?` · ${tx('Concept check','Semakan konsep')} ${r.quizScore} / 3`:''}</td></tr>
   ${r.adventure?`<tr><th>Adventure · Aqua One</th><td>${+r.adventure.pre}/3 → ${+r.adventure.post}/3 · ${tx('First scans','Imbasan pertama')} ${+r.adventure.first}/${+r.adventure.total}</td></tr>`:''}
   </tbody></table>
   <div class="rp">${reportHTML(r.report,pick)}</div>
@@ -156,7 +152,7 @@ drawScript();addEventListener('pome-lang',()=>{drawScript();if(rec.open)showReco
 document.getElementById('guideFit')?.replaceWith(fit);fit.after(results);
 // The way to a small trial with real learners.
 const trial=document.createElement('div');trial.className='panel section';trial.dataset.noi18n='';
-function drawTrial(){trial.innerHTML=`<h2>${tx('Trial with 3 to 5 learners','Percubaan dengan 3 hingga 5 murid')}</h2><p>${tx('A quiz before and after, five tasks, a short form and an observer sheet. No names are used and nothing leaves the device. The summary uses only real answers.','Kuiz sebelum dan selepas, lima tugasan, borang ringkas dan helaian pemerhati. Tiada nama digunakan dan tiada data keluar daripada peranti. Ringkasan hanya menggunakan jawapan sebenar.')}</p><a class="primary" href="trial.html#guru">${tx('Open the trial pack','Buka pek percubaan')}</a>`}
+function drawTrial(){trial.innerHTML=`<h2>${tx('Trial with 3 to 5 learners','Percubaan dengan 3 hingga 5 murid')}</h2><p>${tx('Six short tasks before and after, five jobs on the site, a short form and an observer sheet. No names are used and nothing leaves the device. The summary uses only real answers.','Enam tugasan pendek sebelum dan selepas, lima kerja pada laman, borang ringkas dan helaian pemerhati. Tiada nama digunakan dan tiada data keluar daripada peranti. Ringkasan hanya menggunakan jawapan sebenar.')}</p><a class="primary" href="trial.html#guru">${tx('Open the trial pack','Buka pek percubaan')}</a>`}
 drawTrial();addEventListener('pome-lang',drawTrial);results.after(trial);
 // Where the numbers come from, the licences and the use of AI, right after the notes about the model.
 document.querySelector('#guideTeacher [data-g="model"]')?.after(...sourcePanels({print:printPage}));

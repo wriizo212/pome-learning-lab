@@ -3,8 +3,8 @@
  who is taking part, the tasks to try and the way back. Without a trial it adds nothing.
 */
 import {pick} from './words.mjs?v=lab101';
-import {learner,store,demo} from './learner.mjs?v=lab115';
-import {read,tasks} from './trial-state.mjs?v=lab62';
+import {learner,store,demo} from './learner.mjs?v=lab116';
+import {read,tasks} from './trial-state.mjs?v=lab116';
 const S=!demo&&learner.trial?read(store):null,header=document.querySelector('header');
 if(S&&header){
  const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./trial-bar.css?v=lab62',import.meta.url).href;document.head.append(css);

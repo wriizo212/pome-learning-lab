@@ -1,10 +1,10 @@
 import {pick} from './words.mjs?v=lab101';
-import {learner,demo,SLOTS} from './learner.mjs?v=lab115';
-import {goals,rubric,kssm} from './align.mjs?v=lab98';
+import {learner,demo,SLOTS} from './learner.mjs?v=lab116';
+import {goals,rubric,kssm} from './align.mjs?v=lab116';
 import {activities,places,question} from './proof.mjs?v=lab104';
-import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {limits,millLine} from './report.mjs?v=lab107';
-import {fromStore,fromFile,again,classCSV} from './class-state.mjs?v=lab107';
+import {SKILLS} from './think-state.mjs?v=lab116';
+import {limits,millLine} from './report.mjs?v=lab116';
+import {fromStore,fromFile,again,classCSV} from './class-state.mjs?v=lab116';
 /* The teacher's summary: Rubric B with the evidence to show, the goals with their activities
    and checks, and the results of this class. The printed page is made from the same parts. */
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),p=t=>esc(pick(t));
@@ -14,10 +14,10 @@ const shows={map:'Go to the table|Pergi ke jadual',lab:'Open the sliders|Buka ge
 const files=[];let said='';
 export const rows=()=>[...(demo?[fromStore(learner.store,'Demo example|Contoh demo')]:Array.from({length:SLOTS},(_,i)=>fromStore(learner.peek(i+1),`Learner ${i+1}|Pelajar ${i+1}`))).filter(r=>r.any),...files.map(f=>f.row)];
 const rubricTable=button=>table('fit-rubric',['Criterion|Kriteria','Marks|Markah','In this activity|Dalam aktiviti ini','Evidence to show|Bukti untuk ditunjukkan'],rubric.map(([n,m,d,e,go])=>[p(n),m,p(d),p(e)+(button?` <button type="button" data-show="${go}">${p(shows[go])}</button>`:'')]));
-const goalTable=()=>table('fit-goals',['Goal|Matlamat','Form 2 Science|Sains Tingkatan 2','Tasks|Tugasan','What shows it|Bukti','Question before and after|Soalan sebelum dan selepas'],goals.map(g=>[p(g.goal),g.kssm.map(k=>`<b>${k}</b> ${p(kssm[k])}`).join('<br>'),p(g.tasks),p(g.shows),g.quiz.length?g.quiz.map(i=>`${i+1}. ${p(QUESTIONS[i].en+'|'+QUESTIONS[i].ms)}`).join('<br>'):p('No quiz question. The written decision is the check.|Tiada soalan kuiz. Keputusan bertulis ialah semakannya.')]));
+const goalTable=()=>table('fit-goals',['Goal|Matlamat','Form 2 Science|Sains Tingkatan 2','Tasks|Tugasan','What shows it|Bukti','Task before and after|Tugasan sebelum dan selepas'],goals.map(g=>[p(g.goal),g.kssm.map(k=>`<b>${k}</b> ${p(kssm[k])}`).join('<br>'),p(g.tasks),p(g.shows),g.quiz.length?g.quiz.map(i=>`${i+1}. ${p(SKILLS[i].name)}`).join('<br>'):p('No quiz question. The written decision is the check.|Tiada soalan kuiz. Keputusan bertulis ialah semakannya.')]));
 const kssmNote='Numbers are from the KSSM Form 2 Science DSKP (English edition, 2016), in our own short words. Check them against the DSKP your school uses.|Nombor daripada DSKP Sains KSSM Tingkatan 2 (edisi Bahasa Inggeris, 2016), dengan ayat ringkas kami sendiri. Semak dengan DSKP yang digunakan di sekolah anda.';
 const activityTables=answers=>goals.map(g=>`<h4>${p(g.goal)}</h4>`+table('fit-acts',['Activity|Aktiviti','Where|Tempat','Check|Semakan'],activities.filter(a=>a.goal===g.id).map(a=>[p(a.name),p(places[a.place]),p(question(a))+(answers&&a.check?`<br><small>${p('Answer: |Jawapan: ')}${p(a.check.a[0][0])}</small>`:'')]))).join('');
-const score=g=>[g.before!==null||g.after!==null?pick('Quiz |Kuiz ')+`${g.before??'–'} → ${g.after??'–'} / ${g.quiz}`.replaceAll(' ','\u00a0'):'',g.tried?pick('First time |Kali pertama ')+`${g.first} / ${g.of}`.replaceAll(' ','\u00a0'):''].filter(Boolean).map(esc).join('<br>')||'–';
+const score=g=>[g.before!==null||g.after!==null?pick('Tasks |Tugasan ')+`${g.before??'–'} → ${g.after??'–'} / ${g.quiz}`.replaceAll(' ','\u00a0'):'',g.tried?pick('First time |Kali pertama ')+`${g.first} / ${g.of}`.replaceAll(' ','\u00a0'):''].filter(Boolean).map(esc).join('<br>')||'–';
 function classTable(list){
  if(!list.length)return `<p class="fit-empty">${p('No results yet. They appear here after a learner on this computer finishes an activity or a quiz.|Belum ada keputusan. Ia muncul di sini selepas pelajar pada komputer ini menyiapkan satu aktiviti atau kuiz.')}</p>`;
  const weak=again(list);
@@ -31,7 +31,7 @@ export function classPanels({actions,print}){
  function drawFit(){
   const open=!!fit.querySelector('details')?.open;
   fit.innerHTML=`<h2>${p('Summary for Rubric B|Ringkasan untuk Rubrik B')}</h2><p>${p('Criteria and marks are from the SBV60104 brief. The other columns are our own description, not a mark.|Kriteria dan markah daripada taklimat SBV60104. Lajur lain ialah huraian kami, bukan markah.')}</p>${rubricTable(true)}<button type="button" class="primary" data-print>${p('Print this summary|Cetak ringkasan ini')}</button>
-   <h3 id="fitGoals" tabindex="-1">${p('From goal to evidence|Daripada matlamat kepada bukti')}</h3><p>${p('The same five questions are asked before and after.|Lima soalan yang sama ditanya sebelum dan selepas.')}</p>${goalTable()}<p class="muted">${p(kssmNote)}</p>
+   <h3 id="fitGoals" tabindex="-1">${p('From goal to evidence|Daripada matlamat kepada bukti')}</h3><p>${p('Six tasks before and six after, two for each goal. The second set asks for the same skills about another river and another mill.|Enam tugasan sebelum dan enam selepas, dua bagi setiap matlamat. Set kedua menguji kemahiran yang sama dengan sungai dan kilang yang lain.')}</p>${goalTable()}<p class="muted">${p(kssmNote)}</p>
    <details><summary>${p(`All ${activities.length} activities: one goal and one check each|Semua ${activities.length} aktiviti: satu matlamat dan satu semakan setiap satu`)}</summary>${activityTables(true)}</details>
    ${h('What the results cannot show|Perkara yang tidak boleh ditunjukkan')}${limitList()}`;
   fit.querySelector('details').open=open;

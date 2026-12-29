@@ -1,0 +1,17 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {existsSync} from 'node:fs';
+import {SETS,SKILLS,TASKS,LEVELS,WAYS,SURE,WHY,KEY,fits,clean,isRight,best,inWords,repair,read,keep,marks,sures,total,scores} from './think-state.mjs';
+import {goals,byGoal} from './align.mjs';
+const mem=()=>{const o={};return {o,getItem:k=>o[k]??null,setItem:(k,v)=>{o[k]=v}}},two=t=>assert.equal(t.split('|').length,2,t);
+const full=(set,s=3)=>({v:1,set,at:'2026-01-01T00:00:00Z',items:SETS[set].map(t=>({a:best(t),s}))});
+test('two sets of six with the same skills in the same order',()=>{for(const s of ['a','b'])assert.equal(SETS[s].length,TASKS);SETS.a.forEach((t,i)=>assert.equal(t.kind,SETS.b[i].kind));assert.equal(SKILLS.length,TASKS);assert.equal(WHY.length,TASKS);
+ goals.forEach(g=>{assert.equal(g.quiz.length,2);g.quiz.forEach(i=>assert.equal(SKILLS[i].goal,g.id))})});
+test('every text is in two languages and every picture is there',()=>{for(const t of [...SURE,...WHY,...SKILLS.map(s=>s.name),...WAYS.map(w=>w.name)])two(t);const pic=n=>assert.ok(existsSync(new URL('./think/'+n+'.webp',import.meta.url)),n);
+ for(const t of [...SETS.a,...SETS.b]){two(t.ask);if(t.pic)pic(t.pic);t.cards?.forEach(c=>{pic(c[0]);two(c[1])});t.spots?.forEach(s=>two(s[1]));t.facts?.forEach(f=>f.slice(t.kind==='mill'?0:1).forEach(two));two(inWords(t,best(t)));two(inWords(t,null))}});
+test('one mill, one system that fits, by the table of the comparison',()=>{for(const s of ['a','b']){const t=SETS[s][4];assert.deepEqual(fits(t.mill),[t.right])}});
+test('the best answer is right and the start is not',()=>{for(const t of [...SETS.a,...SETS.b]){assert.ok(isRight(t,best(t)));assert.ok(!isRight(t,null));if(t.kind==='levels'){assert.ok(!isRight(t,{oxygen:t.start,fish:t.start}));assert.ok(!isRight(t,{oxygen:t.start+t.way,fish:t.start-t.way}));assert.ok(t.start>0&&t.start<LEVELS)}
+ if(t.kind==='order'){assert.deepEqual([...t.first].sort(),[0,1,2,3]);assert.ok(!isRight(t,t.first.map(i=>t.cards[i][0])),'not solved at the start')}if(t.kind==='facts')assert.ok(isRight(t,best(t).slice().reverse()))}});
+test('the answer of one set is not the answer of the other',()=>{assert.ok(!isRight(SETS.b[0],{oxygen:0,fish:0}));assert.ok(!isRight(SETS.b[4],best(SETS.a[4])));assert.notDeepEqual([...best(SETS.a[5])].sort(),[...best(SETS.b[5])].sort())});
+test('an impossible answer is dropped, not guessed',()=>{const [l,o,,s,m,f]=SETS.a;assert.equal(clean(l,{oxygen:9,fish:1}),null);assert.equal(clean(o,['waste','waste','low','gasp']),null);assert.equal(clean(s,'moon'),null);assert.equal(clean(m,3),null);assert.equal(clean(f,['land','land']),null);
+ assert.equal(repair({v:1,set:'a',items:[]}),null);assert.equal(repair([true,false]),null);assert.equal(repair(null),null);const r=full('a');r.items[3]={a:'moon',s:3};assert.deepEqual(repair(r).items[3],{a:null,s:0})});
+test('kept, read and counted for each goal',()=>{const s=mem();assert.deepEqual(scores(s),{pre:null,post:null,preA:null,postA:null});const r=full('a',2);r.items[0]={a:{oxygen:6,fish:6},s:3};r.items[5]={a:null,s:0};assert.ok(keep(s,'pre',r));keep(s,'post',full('b'));const g=scores(s);assert.equal(g.pre,4);assert.equal(g.post,6);assert.deepEqual(goals.map(x=>byGoal(g.preA,x.quiz)),[1,2,1]);
+ assert.deepEqual(sures(read(s).pre),[3,2,2,2,2,0]);assert.equal(total(read(s).post),6);assert.deepEqual(marks(null),null);s.o[KEY]='{broken';assert.equal(scores(s).pre,null)});

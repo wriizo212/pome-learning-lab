@@ -1,6 +1,6 @@
 /*
- How the lesson fits together, in one place: each goal, the tasks that practise it, the quiz
- questions that check it and the part of Rubric B it answers. The rubric names and marks are
+ How the lesson fits together, in one place: each goal, the tasks that practise it, the
+ tasks before and after that check it and the part of Rubric B it answers. The rubric names and marks are
  those in the SBV60104 assignment brief. Text is 'English|Bahasa Melayu'.
 */
 export const goals=[
@@ -9,10 +9,10 @@ export const goals=[
   shows:'Lab readings with units, and the evidence chosen for the incident|Bacaan makmal dengan unit, dan bukti yang dipilih bagi kejadian',quiz:[0,1],kssm:['2.3.5','5.3.4']},
  {id:'systems',goal:'Describe how three treatment systems work|Huraikan cara tiga sistem rawatan berfungsi',
   tasks:'Follow one bunch in the mill; three 3D models; step by step; resource trails; station 13|Ikut satu tandan di kilang; tiga model 3D; langkah demi langkah; jejak sumber; stesen 13',
-  shows:'Answers in the 3D models, and readings before and after treatment|Jawapan dalam model 3D, dan bacaan sebelum dan selepas rawatan',quiz:[2,3,4],kssm:['5.3.1','5.3.4']},
+  shows:'Answers in the 3D models, and readings before and after treatment|Jawapan dalam model 3D, dan bacaan sebelum dan selepas rawatan',quiz:[2,3],kssm:['5.3.1','5.3.4']},
  {id:'choose',goal:'Choose one system for a mill with reasons|Pilih satu sistem untuk kilang dengan alasan',
   tasks:'Saved runs, my graph and a conclusion; decision for the mill manager; station 14|Larian yang disimpan, graf saya dan kesimpulan; keputusan untuk pengurus kilang; stesen 14',
-  shows:'A choice, two reasons, one problem and one condition. The teacher reads this part|Satu pilihan, dua sebab, satu masalah dan satu syarat. Guru membaca bahagian ini',quiz:[],kssm:['2.4.1']}
+  shows:'A choice, two reasons, one problem and one condition. The teacher reads this part|Satu pilihan, dua sebab, satu masalah dan satu syarat. Guru membaca bahagian ini',quiz:[4,5],kssm:['2.4.1']}
 ];
 // Form 2 Science learning standards, by number. The wording here is ours, shortened from the English DSKP (2016).
 export const kssm={
@@ -29,5 +29,5 @@ export const rubric=[
  ['Functionality and usability of digital artefact|Kefungsian dan kebolehgunaan artifak digital',4,'Works in a browser, on phones and offline after the first visit, in Malay and English.|Berfungsi dalam pelayar, pada telefon dan tanpa internet selepas lawatan pertama, dalam BM dan BI.','The BM and EN button, a phone, and the page with the internet off|Butang BM dan EN, telefon, dan laman tanpa internet','offline'],
  ['Demonstration and design rationale|Demonstrasi dan rasional reka bentuk',3,'Lecturer demo of 5 or 8 minutes, with talking notes and a summary of the limits.|Demo pensyarah 5 atau 8 minit, dengan nota bercakap dan rumusan had.','Lecturer demo, 8 minutes|Demo pensyarah, 8 minit','demo']
 ];
-// How many answers were right for each goal. null when an older record kept only the total.
-export const byGoal=(answers,quiz)=>Array.isArray(answers)&&quiz.length?quiz.filter(i=>answers[i]===true).length:null;
+// How many answers were right for each goal. null when an older record had other questions.
+export const byGoal=(answers,quiz)=>Array.isArray(answers)&&answers.length===6&&quiz.length?quiz.filter(i=>answers[i]===true).length:null;

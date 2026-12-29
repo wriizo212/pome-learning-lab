@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {goals} from './align.mjs?v=lab98';
+import {goals} from './align.mjs?v=lab116';
 import {activities} from './proof.mjs?v=lab104';
 import {SHORT,UNTIL} from './goal-model.mjs?v=lab107';
 /* Two short lines at the start of every activity: what it is for, and when it is done. */

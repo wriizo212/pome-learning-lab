@@ -1,14 +1,15 @@
 /*
- The trial page. A learner answers the quiz, tries the site, answers again and fills in a
+ The trial page. A learner does six tasks, tries the site, does six more and fills in a
  short form. The teacher's part has the guide, the observer sheet, the printed pages and the
  summary. Rules, files and sums are in trial-state.mjs. Nothing leaves this device.
 */
 import {pick} from './words.mjs?v=lab101';
-import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {learner,store,OWN} from './learner.mjs?v=lab115';
-import {learnerReport} from './report.mjs?v=lab107';
-import * as T from './trial-state.mjs?v=lab62';
-import {printed} from './trial-print.mjs?v=lab95';
+import {SETS,SKILLS,TASKS,WHY,marks as correct,total,inWords,best,keep as keepRound} from './think-state.mjs?v=lab116';
+import {rounds} from './think.mjs?v=lab116';
+import {learner,store,OWN} from './learner.mjs?v=lab116';
+import {learnerReport} from './report.mjs?v=lab116';
+import * as T from './trial-state.mjs?v=lab116';
+import {printed} from './trial-print.mjs?v=lab116';
 const main=document.getElementById('trial'),foot=document.querySelector('footer').appendChild(document.createElement('span'));
 const el=(tag,text,cls,...kids)=>{const e=document.createElement(tag);if(text)e.textContent=pick(text);if(cls)e.className=cls;e.append(...kids.filter(Boolean));return e};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -18,8 +19,8 @@ const note=t=>{message=t;say.textContent=pick(t)};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{note('This device could not save. Check that private browsing is off.|Peranti ini tidak dapat menyimpan. Pastikan mod persendirian ditutup.');return false}};
 const at=(k,n)=>k+'@P'+n,FILES='pome-trial-files';
 const onDevice=()=>Array.from({length:T.PEOPLE},(_,i)=>T.repair(get(at(T.KEY,i+1),null))).filter(Boolean);
-const names=['Quiz 1|Kuiz 1','Try the site|Cuba laman','Quiz 2|Kuiz 2','Your view|Pendapat anda','Save|Simpan'];
-let S=learner.trial?T.read(store):null,answers=[],order=[],code=0,agree=false;
+const names=['Before|Sebelum','Try the site|Cuba laman','After|Selepas','Your view|Pendapat anda','Save|Simpan'];
+let S=learner.trial?T.read(store):null,playing=null,code=0,agree=false;
 const keep=()=>{if(!T.write(store,S))note('This device could not save. Tell your teacher.|Peranti ini tidak dapat menyimpan. Beritahu guru anda.')};
 const stamp=k=>{S.at[k]??=new Date().toISOString()};
 const go=n=>{S.stage=n;keep();message='';draw();scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})};
@@ -38,22 +39,19 @@ function welcome(){
   if(p){b.classList.add('used');b.append(el('small',p.saved?'done|siap':'started|sudah mula'))}if(p?.saved)b.disabled=true;box.append(b)}
  const yes=el('input');yes.type='checkbox';yes.checked=agree;yes.onchange=()=>{agree=yes.checked;check()};
  main.append(heading('Help us improve this site|Bantu kami baiki laman ini'),
-  el('p','You will answer five questions, try the site, answer the same questions again and tell us what you think.|Anda akan menjawab lima soalan, mencuba laman, menjawab soalan yang sama sekali lagi dan memberi pendapat.','lead'),
+  el('p','You will do six short tasks, try the site, do six new tasks and tell us what you think.|Anda akan membuat enam tugasan pendek, mencuba laman, membuat enam tugasan baharu dan memberi pendapat.','lead'),
   el('ul',null,'plain',el('li','We are testing the site, not you. There is no mark.|Kami menguji laman ini, bukan anda. Tiada markah.'),el('li','Do not write your name anywhere.|Jangan tulis nama anda di mana-mana.'),el('li','You may stop at any time. You do not need to give a reason.|Anda boleh berhenti bila-bila masa. Tidak perlu beri sebab.'),el('li','Your answers stay on this device until you or your teacher saves the file.|Jawapan anda kekal pada peranti ini sehingga anda atau guru menyimpan failnya.')),
   el('h2','Your number|Nombor anda'),el('p','Your teacher gives you a number.|Guru anda akan memberi nombor.'),box,
   el('label',null,'agree',yes,el('span','I want to take part, and my teacher says I may.|Saya mahu menyertai, dan guru saya membenarkannya.')),el('div',null,'row',start));check()}
 function quiz(which){
- const first=which==='pre';if(answers.length!==5){answers=Array(5).fill(null);order=QUESTIONS.map(q=>q.a.map((_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]))}
- const done=button(first?'Save and continue|Simpan dan teruskan':'Save my answers|Simpan jawapan saya',()=>{S[which]=answers.map(a=>a===0);stamp(first?'quiz1':'quiz2');answers=[];go(first?1:3)},'primary big'),left=el('p',null,'hint');
- const check=()=>{const n=answers.filter(a=>a===null).length;done.disabled=n>0;left.textContent=n?pick(`${n} left to answer.|${n} soalan lagi.`):''};
- main.append(heading(first?'Quiz 1: before you try the site|Kuiz 1: sebelum mencuba laman':'Quiz 2: the same five questions|Kuiz 2: lima soalan yang sama'),
-  el('p',first?'Not sure? Choose “I do not know yet”. That helps us more than a guess.|Tidak pasti? Pilih “Saya belum tahu”. Itu lebih membantu kami daripada meneka.':'Answer from what you know now. You will see the right answers at the end.|Jawab berdasarkan apa yang anda tahu sekarang. Jawapan betul dipaparkan di akhir.','lead'),
-  ...QUESTIONS.map((q,i)=>{const f=el('fieldset',null,'question',el('legend',`${i+1}. ${q.en}|${i+1}. ${q.ms}`));for(const a of [...order[i],-1]){const r=el('input');r.type='radio';r.name='q'+i;r.checked=answers[i]===a;r.onchange=()=>{answers[i]=a;check()};f.append(el('label',null,a<0?'unsure':'',r,el('span',a<0?'I do not know yet|Saya belum tahu':q.a[a].join('|'))))}return f}),left,el('div',null,'row',done));check()}
+ const first=which==='pre',host=el('div',null,'think');
+ main.append(heading(first?'Before you try the site|Sebelum mencuba laman':'After you tried the site|Selepas mencuba laman'),el('p',first?'Six short tasks. If you do not know, choose “I do not know yet”. That helps us more than a guess.|Enam tugasan pendek. Jika tidak tahu, pilih “Saya belum tahu”. Itu lebih membantu kami daripada meneka.':'Six new tasks about another river and another mill. You will see the right answers at the end.|Enam tugasan baharu tentang sungai dan kilang yang lain. Jawapan betul dipaparkan di akhir.','lead'),host);
+ playing?.close();playing=rounds(host,{when:which,shelf:sessionStorage,draft:'P'+S.code,done(r){playing=null;S[which]=r;keepRound(store,which,r);stamp(first?'quiz1':'quiz2');go(first?1:3)}})}
 function tryIt(){
  const begin=link(S.at.try?'Back to the site →|Kembali ke laman →':'Open the site →|Buka laman →','index.html','primary big');begin.onclick=()=>{stamp('try');keep()};
  main.append(heading('Try the site|Cuba laman ini'),el('p','Do these in order. If something is not clear, try what you think is right. Your teacher will watch and will help only if you are stuck.|Buat mengikut turutan. Jika ada yang kurang jelas, cuba dahulu apa yang anda rasa betul. Guru akan memerhati dan membantu hanya jika anda tersekat.','lead'),
   el('ol',null,'tasks',...T.tasks.map(t=>el('li',t))),el('p','The tasks stay in a bar at the top of the site. Press “Finish” there when you are ready.|Tugasan ini kekal dalam bar di atas laman. Tekan “Tamat” di situ apabila anda bersedia.'),
-  el('div',null,'row',begin,S.at.try&&button('I have finished. Go to quiz 2|Saya sudah tamat. Ke kuiz 2',()=>go(2),'big')))}
+  el('div',null,'row',begin,S.at.try&&button('I have finished. Go to the last tasks|Saya sudah tamat. Ke tugasan akhir',()=>go(2),'big')))}
 function form(){
  const missing=el('p',null,'hint'),done=button('Save and see the answers|Simpan dan lihat jawapan',()=>{stamp('form');go(4)},'primary big');
  const check=()=>{const n=S.rate.filter(r=>r===null).length+(S.device?0:1);done.disabled=n>0;missing.textContent=n?pick(`${n} left to choose. The writing boxes may stay empty.|${n} lagi perlu dipilih. Kotak tulisan boleh dibiarkan kosong.`):''};
@@ -64,14 +62,13 @@ function form(){
   pickOne('device','Which device did you use?|Peranti apakah yang anda guna?',Object.entries(T.devices),S.device,v=>{S.device=v}),
   el('p','Do not write a name or a phone number in the boxes.|Jangan tulis nama atau nombor telefon dalam kotak.','hint'),missing,el('div',null,'row',done));check()}
 function use(p){const own=k=>{const v=localStorage.getItem(at(k,p.code));return v},r=learnerReport({getItem:own}),sum=l=>l.reduce((a,b)=>a+b.wrong,0);let steps=false;try{steps=JSON.parse(own('pome-easy'))?.done===true}catch{}return {steps,lab:r.lab.length,wrong:sum(r.lab)+sum(r.tickets)+sum(r.benches)+sum(r.incidents)}}
-const score=a=>a.filter(Boolean).length;
 function finish(){
  const save=button('Save my file|Simpan fail saya',()=>{download(`POME-percubaan-P${S.code}.json`,'application/json',JSON.stringify(T.learnerFile(S,use(S)),null,1));S.saved=true;keep();draw();note('Saved in Downloads. Give the file to your teacher.|Disimpan dalam Muat turun. Beri fail itu kepada guru anda.')},'primary big');
- main.append(heading('Thank you|Terima kasih'),el('p',`Quiz 1: ${score(S.pre)} of 5. Quiz 2: ${score(S.post)} of 5.|Kuiz 1: ${score(S.pre)} daripada 5. Kuiz 2: ${score(S.post)} daripada 5.`,'lead'),
-  el('ol',null,'answers',...QUESTIONS.map((q,i)=>el('li',null,S.post[i]?'ok':'no',el('b',q.en+'|'+q.ms),el('span',(S.post[i]?'✔ ':'✖ ')+pick(S.post[i]?'You were right: |Jawapan anda betul: ':'The answer is: |Jawapannya: ')+pick(q.a[0].join('|')))))),
+ main.append(heading('Thank you|Terima kasih'),el('p',`Before: ${total(S.pre)} of ${TASKS}. After: ${total(S.post)} of ${TASKS}.|Sebelum: ${total(S.pre)} daripada ${TASKS}. Selepas: ${total(S.post)} daripada ${TASKS}.`,'lead'),
+  el('ol',null,'answers',...SKILLS.map((k,i)=>{const t=SETS.b[i],ok=correct(S.post)[i];return el('li',null,ok?'ok':'no',el('b',k.name),el('span',(ok?'✔ ':'✖ ')+pick(ok?'You were right: |Jawapan anda betul: ':'The answer is: |Jawapannya: ')+pick(inWords(t,best(t)))),el('small',WHY[i]))})),
   el('p','If your teacher will collect results on this same device, you do not need the file.|Jika guru mengumpul keputusan pada peranti ini juga, fail itu tidak diperlukan.'),
   el('div',null,'row',save,button('Next participant|Peserta seterusnya',()=>{S.saved=true;keep();leave()},'big')))}
-function leave(){learner.leave();S=null;code=0;agree=false;answers=[];message='';draw();scrollTo(0,0)}
+function leave(){learner.leave();S=null;code=0;agree=false;playing?.close();playing=null;message='';draw();scrollTo(0,0)}
 
 /* ---------- teacher ---------- */
 let quit=false,part=0,sure=false,watch={};
@@ -114,16 +111,16 @@ function results(){
  const all=people(),rows=Object.values(watch).filter(r=>r.marks.some(Boolean)||r.note),r=T.summarise(all,rows),out=[el('h2','Results|Keputusan'),el('label',null,'file',el('b','Add files from other devices|Tambah fail daripada peranti lain'),input)];
  if(!all.length&&!rows.length)return [...out,el('p','No results yet. This page shows nothing until real learners have taken part.|Belum ada keputusan. Halaman ini kekal kosong sehingga murid sebenar menyertai.','empty')];
  const n=(a,b)=>`${a} / ${b}`,of=v=>v===null?'–':String(v);
- out.push(el('p',`Participants: ${r.n}. Both quizzes: ${r.paired}. Watched: ${r.watched}.|Peserta: ${r.n}. Kedua-dua kuiz: ${r.paired}. Diperhatikan: ${r.watched}.`,'lead'));
+ out.push(el('p',`Participants: ${r.n}. Before and after: ${r.paired}. Watched: ${r.watched}.|Peserta: ${r.n}. Sebelum dan selepas: ${r.paired}. Diperhatikan: ${r.watched}.`,'lead'));
  if(r.unmatched.length)out.push(el('p',`There is an observer row but no learner record for number ${r.unmatched.join(', ')}. Check the number.|Ada baris pemerhati tetapi tiada rekod murid bagi nombor ${r.unmatched.join(', ')}. Semak nombor itu.`,'warn'));
  if(r.first.length)out.push(el('h3','Look at these first|Lihat perkara ini dahulu'),el('ol',null,'first',...r.first.slice(0,3).map(x=>{const t='task' in x?T.tasks[x.task]:T.ratings[x.rating],[en,ms]=t.split('|');return el('li','task' in x?`${en} ${x.count} of ${x.of} needed help or did not finish.|${ms} ${x.count} daripada ${x.of} memerlukan bantuan atau tidak selesai.`:`“${en}” ${x.count} of ${x.of} disagreed.|“${ms}” ${x.count} daripada ${x.of} tidak setuju.`)})));
- if(r.paired)out.push(el('h3','Quiz score out of 5|Skor kuiz daripada 5'),table(['Participant|Peserta','Before|Sebelum','After|Selepas','Change|Perubahan'],[...r.each.map(e=>['P'+e.code,e.before+'',e.after+'',e.change<0?'−'+-e.change:(e.change?'+':'')+e.change]),[pick('Median|Median'),of(r.before),of(r.after),'']]),
-  el('h3','Correct answers for each question|Jawapan betul bagi setiap soalan'),table(['Question|Soalan','Before|Sebelum','After|Selepas'],r.questions.map((q,i)=>[`${i+1}. `+pick(QUESTIONS[i].en+'|'+QUESTIONS[i].ms),n(q.before,r.paired),n(q.after,r.paired)])));
+ if(r.paired)out.push(el('h3',`Right answers out of ${TASKS}|Jawapan betul daripada ${TASKS}`),table(['Participant|Peserta','Before|Sebelum','After|Selepas','Change|Perubahan'],[...r.each.map(e=>['P'+e.code,e.before+'',e.after+'',e.change<0?'−'+-e.change:(e.change?'+':'')+e.change]),[pick('Median|Median'),of(r.before),of(r.after),'']]),
+  el('h3','Each task|Setiap tugasan'),table(['Task|Tugasan','Right before|Betul sebelum','Right after|Betul selepas','Sure but not right, before|Yakin tetapi salah, sebelum','Sure but not right, after|Yakin tetapi salah, selepas'],r.questions.map((q,i)=>[`${i+1}. `+pick(SKILLS[i].name),n(q.before,r.paired),n(q.after,r.paired),n(q.sureBefore,r.paired),n(q.sureAfter,r.paired)])));
  if(r.watched)out.push(el('h3','Tasks|Tugasan'),table(['Task|Tugasan',...Object.values(T.marks)],r.tasks.map((t,i)=>[`${i+1}. `+pick(T.tasks[i]),...['S','B','T'].map(k=>t.seen?n(t[k],t.seen):'–')])));
  if(r.ratings.some(x=>x.n))out.push(el('h3','Learners’ view|Pendapat murid'),table(['Statement|Pernyataan','1','2','3','4','5','Median|Median'],r.ratings.map((x,i)=>[pick(T.ratings[i]),...x.counts.map(String),of(x.middle)])),el('p','1 = Strongly disagree, 5 = Strongly agree. Each number is a count of learners.|1 = Sangat tidak setuju, 5 = Sangat setuju. Setiap nombor ialah bilangan murid.','hint'));
  for(const s of r.said)if(s.list.length)out.push(el('h3',T.opens[s.k]),el('ul',null,'quotes',...s.list.map(x=>{const li=el('li');li.append(`P${x.code}: ${x.text}`);return li})));
  if(r.notes.length)out.push(el('h3','Observer notes|Catatan pemerhati'),el('ul',null,'quotes',...r.notes.map(x=>{const li=el('li');li.append(`P${x.code}: ${x.text}`);return li})));
- if(r.use.length)out.push(el('h3','Use of the site|Penggunaan laman'),table(['Participant|Peserta','Device|Peranti','Minutes|Minit','First four steps|Empat langkah pertama','Lab tests finished|Ujian makmal siap','Wrong tries|Cubaan salah'],r.use.map(u=>['P'+u.code,u.device?pick(T.devices[u.device]):'–',of(u.minutes),pick(u.steps?'Done|Siap':'Not done|Belum'),of(u.lab),of(u.wrong)])),el('p','Minutes run from opening the site to saving quiz 2, breaks included. Paper has no minutes.|Minit dikira dari laman dibuka hingga kuiz 2 disimpan, termasuk rehat. Kertas tiada minit.','hint'));
+ if(r.use.length)out.push(el('h3','Use of the site|Penggunaan laman'),table(['Participant|Peserta','Device|Peranti','Minutes|Minit','First four steps|Empat langkah pertama','Lab tests finished|Ujian makmal siap','Wrong tries|Cubaan salah'],r.use.map(u=>['P'+u.code,u.device?pick(T.devices[u.device]):'–',of(u.minutes),pick(u.steps?'Done|Siap':'Not done|Belum'),of(u.lab),of(u.wrong)])),el('p','Minutes run from opening the site to saving the last tasks, breaks included. Paper has no minutes.|Minit dikira dari laman dibuka hingga tugasan akhir disimpan, termasuk rehat. Kertas tiada minit.','hint'));
  const text=T.sentences(r),area=el('textarea');area.readOnly=true;area.rows=7;area.value=[...text,...T.limits.slice(0,2)].map(t=>pick(t)).join(' ');area.setAttribute('aria-label',pick('Text for your report|Teks untuk laporan'));
  if(text.length)out.push(el('h3','Text for your report|Teks untuk laporan'),el('p','Every number comes from the tables above. Read it and add what you changed because of it.|Setiap nombor datang daripada jadual di atas. Baca dan tambah perkara yang anda ubah kerananya.'),area);
  out.push(el('h3','What this cannot show|Perkara yang tidak boleh ditunjukkan'),el('ul',null,'plain',...T.limits.map(l=>el('li',l))),

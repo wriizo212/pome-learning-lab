@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
-import {store} from './learner.mjs?v=lab115';
-import {goals} from './align.mjs?v=lab98';
+import {store} from './learner.mjs?v=lab116';
+import {goals} from './align.mjs?v=lab116';
 import {activities,record,read} from './proof.mjs?v=lab104';
 /*
  One question at the end of an activity. A wrong choice says why and stays open for another

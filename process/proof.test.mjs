@@ -30,10 +30,10 @@ rubric.forEach(r=>{two(r[3]);assert.ok(['map','lab','easy','offline','demo'].inc
 // A learner who only played the Arcade still gets the four first steps.
 {const s=mem();record(s,'flow',1,1);assert.equal(starts({store:s,own:OWN}),true);s.setItem('pome-lesson','{}');assert.equal(starts({store:s,own:OWN}),false)}
 // The record shows results under their goal and the next one to try, with no estimates.
-{const s=mem();record(s,'clues',3,5);record(s,'decision',4,4);const r=learnerReport(s,{preA:[true,false,false,true,false],postA:[true,true,true,true,false]});
+{const s=mem();record(s,'clues',3,5);record(s,'decision',4,4);const r=learnerReport(s,{preA:[true,false,false,true,false,false],postA:[true,true,true,true,false,false]});
  for(const i of [0,1]){const h=reportHTML(r,t=>t.split('|')[i]??t);assert.ok(/3 \/ 5/.test(h)&&/4 \/ 4/.test(h));assert.ok(!/undefined|NaN|\|/.test(h));assert.equal((h.match(/rp-next/g)||[]).length,3)}
  const file=JSON.stringify({title:'POME Lab learning record',learner:'Learner 2',recommendation:'my words',report:r}),f=fromFile(file,1);assert.equal(f.row.label,'File 1 · Learner 2|Fail 1 · Pelajar 2');
- assert.deepEqual(f.row.goals.map(g=>[g.before,g.after,g.first,g.of]),[[1,2,3,5],[1,2,0,0],[null,null,0,0]]);assert.deepEqual(f.row.decision,{first:4,last:4,of:4});assert.ok(!JSON.stringify(f).includes('my words'));
+ assert.deepEqual(f.row.goals.map(g=>[g.before,g.after,g.first,g.of]),[[1,2,3,5],[1,2,0,0],[0,0,0,0]]);assert.deepEqual(f.row.decision,{first:4,last:4,of:4});assert.ok(!JSON.stringify(f).includes('my words'));
  const csv=classCSV([f.row]);assert.equal(csv.trim().split('\r\n').length,4);assert.ok(!/undefined|null/.test(csv))}
 // Files that are wrong, old, empty or hostile.
 for(const x of ['','{}','null','[1]','{"title":"POME Lab learning record"}','{"kind":"pome-trial-learner"}','{"title":"POME Lab learning record","report":{"proof":[]}}'])two(fromFile(x,1).error);

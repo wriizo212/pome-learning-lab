@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab101';
-import {store,demo} from './learner.mjs?v=lab115';
+import {store,demo} from './learner.mjs?v=lab116';
 import {shown} from './proof.mjs?v=lab104';
-import {goals} from './align.mjs?v=lab98';
+import {goals} from './align.mjs?v=lab116';
 import {advise} from './goal-model.mjs?v=lab107';
 /*
  One next step at the top of Compare, Your decision and the learning guide. The simulator and the

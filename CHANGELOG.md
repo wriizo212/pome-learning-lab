@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab116, 29 December
+
+- "What do you think?" takes the place of the five quiz questions. Learners move the oxygen and the fish, put pictures in order, point to where the methane escapes, choose a system for a mill and pick two facts for a choice.
+- After each task the learner says how sure they are: guessing, fairly sure or sure. "I do not know yet" is always allowed.
+- The pictures come from the site's own 3D scenes, and show the learner's prediction. Right and wrong are not shown before the lesson.
+- The second set asks for the same six skills with another river and another mill.
+- The record, the class table, the paper form and the trial page use the new tasks. Trial files from the old quiz are not mixed with the new ones.
+
 ## lab115, 29 December
 
 - "My river": every learner has a 3D river of their own. It starts brown and empty, and gets cleaner with each core activity that is passed; the fish come back last.

@@ -16,14 +16,14 @@ export const write=(store,s)=>{try{store.setItem(KEY,JSON.stringify(s));return t
 // How far the learner may go: a prediction comes before the lab, a finished test before the result.
 export const reach=s=>s.guess===null?1:s.pair===null?2:3;
 // Only a learner with nothing saved starts here. A link to one place, a demonstration and the
-// teacher's own checks go straight to the full site.
+// teacher's own checks go straight to the full site. The six tasks of a trial come before the site.
 export function starts({store,own,search='',hash='',demo=0}){
  const q=new URLSearchParams(search);if(demo)return false;
  if(q.has('easy'))return true;
  if(q.has('debug')||q.has('go')||hash.length>1)return false;
  let v;try{v=store.getItem(KEY)}catch{return false}
  if(v!==null){const s=read(store);return !s.done}
- try{return !own.some(k=>k!==KEY&&k!=='pome.proof.v1'&&store.getItem(k)!==null)}catch{return false}
+ try{return !own.some(k=>k!==KEY&&k!=='pome.proof.v1'&&k!=='pome-think'&&store.getItem(k)!==null)}catch{return false}
 }
 // The newest finished COD test for this pair, made after the lab was opened.
 export function finished(raw,names,before){

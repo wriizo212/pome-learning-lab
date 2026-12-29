@@ -42,3 +42,7 @@ fieldset{border:1px solid var(--line);border-radius:16px;padding:10px 14px 14px;
  .print-sheet table{font-size:10.5pt}.print-sheet :is(th,td){border:.7pt solid #444;padding:5pt}.print-sheet td{white-space:normal}.print-sheet tr{break-inside:avoid}.print-sheet .nums{white-space:nowrap;font-size:13pt}
  .print-sheet.watch td{height:58pt}.print-sheet.watch :is(th,td):not(:last-child){width:30pt;text-align:center}.print-sheet .rule{height:20pt;border-bottom:.7pt solid #777}.print-sheet .scroll{overflow:visible}.print-sheet :is(.warn,.say){border:0;padding:0}
 }
+.print-sheet .four{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt}.print-sheet .four p{font-size:9.5pt;line-height:1.25!important}.print-sheet .map{position:relative;width:62%}.print-sheet .map b{position:absolute;transform:translate(-50%,-50%);width:16pt;height:16pt;display:grid;place-items:center;border-radius:50%;background:#fff!important;border:1pt solid #000}
+.answers small{display:block;color:var(--muted);font-size:16px}.think{margin:18px 0 0}main:has(.think){width:min(1080px,100%)}
+.think .th{--th-back:#081e1a}
+.think .th .th-foot{position:static}

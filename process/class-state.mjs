@@ -3,9 +3,9 @@
  the learners saved on this computer and from learning records saved on other computers. Only
  numbers are read from a file: no name, no written text. What is missing stays missing.
 */
-import {goals} from './align.mjs?v=lab98';
+import {goals} from './align.mjs?v=lab116';
 import {activities} from './proof.mjs?v=lab104';
-import {learnerReport} from './report.mjs?v=lab107';
+import {learnerReport} from './report.mjs?v=lab116';
 import {cell} from './skills.mjs?v=lab75';
 const whole=(v,top)=>Number.isInteger(v)&&v>=0&&v<=top?v:null;
 export function row(report,label){
@@ -17,7 +17,7 @@ export function row(report,label){
   return {before:of?whole(q.before,of):null,after:of?whole(q.after,of):null,quiz:of,tried:mine.length,first:mine.reduce((n,x)=>n+x.first,0),of:mine.reduce((n,x)=>n+x.of,0)}})};
  out.any=done.size>0||out.mill.before!==null||out.mill.after!==null||out.goals.some(g=>g.before!==null||g.after!==null);return out
 }
-export function fromStore(store,label){let quiz={};try{quiz=JSON.parse(store.getItem('pome-lesson'))||{}}catch{}return row(learnerReport(store,quiz),label)}
+export const fromStore=(store,label)=>row(learnerReport(store),label);
 export function fromFile(raw,n){
  let v;try{v=JSON.parse(raw)}catch{return {error:'This is not a learning record.|Ini bukan rekod pembelajaran.'}}
  if(v?.title!=='POME Lab learning record')return {error:/^pome-trial/.test(v?.kind)?'This is a trial file. Open it on the trial page.|Ini fail percubaan. Buka di halaman percubaan.':'This is not a learning record.|Ini bukan rekod pembelajaran.'};

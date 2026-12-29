@@ -4,11 +4,11 @@
  so "Go to the simulator" shows it at once without loading again. calm-home.mjs keeps it quiet.
 */
 import {pick} from './words.mjs?v=lab101';
-import {store,demo,OWN} from './learner.mjs?v=lab115';
+import {store,demo,OWN} from './learner.mjs?v=lab116';
 import {recordCase} from './records-state.mjs?v=lab49';
 import {lightCase} from './light-state.mjs?v=lab49';
 import {scenarios} from './settling-state.mjs?v=lab49';
-import {steps,read,write,fresh,reach,starts,finished,ids} from './first-path-state.mjs?v=lab84';
+import {steps,read,write,fresh,reach,starts,finished,ids} from './first-path-state.mjs?v=lab116';
 
 const names=['A','B'],BOOK='pome.evidence.v1',root=document.documentElement,q=s=>document.querySelector(s);
 const pair=recordCase(lightCase(...names.map(n=>scenarios.find(s=>s.name===n)))),[a,b]=pair.rows;
