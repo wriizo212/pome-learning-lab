@@ -1,6 +1,6 @@
 import * as T from './three.module.min.js';
 import {windify} from './life.mjs?v=lab102';
-import {readGlb,picture} from './asset.mjs?v=lab70';
+import {readGlb,picture,inTime,myTurnAt,plain} from './asset.mjs?v=lab114';
 
 /*
  Living things and ground, modelled and rendered in Blender, shared by the ponds, the UASB plant
@@ -9,21 +9,24 @@ import {readGlb,picture} from './asset.mjs?v=lab70';
  loadNature() gives null when a file is missing; every caller then keeps its older shapes.
 */
 const at=name=>new URL(`./models/nature1${name}`,import.meta.url).href;
-const first=async names=>{for(const n of names)try{return await picture(at(n))}catch(e){if(n===names.at(-1))throw e}};
-const texture=(image,{srgb=true,wrap=false,flip=false}={})=>{const t=new T.Texture(image);t.flipY=flip;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.needsUpdate=true;return t};
+const first=async(names,here)=>{for(const n of names)try{return await picture(at(n),here)}catch(e){if(n===names.at(-1))throw e}};
+const texture=(image,{srgb=true,wrap=false,flip=false}={})=>{const t=new T.Texture(image);t.flipY=flip;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;if(image)t.needsUpdate=true;return t};
 const GROUND={turf:1.5,estate:2.2,laterite:2,gravel:1.1}; // metres shown by one picture
+// When a picture does not come: leaves and far hills are left out, the rest gets one quiet colour.
+const PLAIN={'-leaf':'rgba(0,0,0,0)','-view':'rgba(0,0,0,0)','-n-nor':'rgb(128,128,255)','-n-col':'#6f6350','-turf':'#5c6b3f','-estate':'#5f6640','-laterite':'#a0623c','-gravel':'#8b8880',soil:'#7b6a50'};
 const kits=new Map();
 
-export function loadNature(sharp){
- if(!kits.has(sharp))kits.set(sharp,load(sharp).catch(e=>{console.warn('Nature models skipped',e);kits.delete(sharp);return null}));
- return kits.get(sharp)
+// soon: the shapes at once; the pictures are asked for after wait and are all there when .painted ends.
+export function loadNature(sharp,{soon=false,wait=null}={}){
+ if(!kits.has(sharp))kits.set(sharp,load(sharp,wait).catch(e=>{console.warn('Nature models skipped',e);kits.delete(sharp);return null}));
+ return soon?kits.get(sharp):kits.get(sharp).then(async k=>{await k?.painted;return k})
 }
-async function load(sharp){
- const two=(n,o)=>first(sharp?[n+'-2k.webp',n+'.webp']:[n+'.webp']).then(i=>texture(i,o)),names=Object.keys(GROUND);
- const [parts,leaf,colour,slope,view,...soils]=await Promise.all([fetch(at('.glb')).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(readGlb),
-  two('-leaf'),two('-n-col'),two('-n-nor',{srgb:false}),two('-view'),...names.map(n=>two('-'+n,{wrap:true}))]);
+async function load(sharp,wait){
+ wait=myTurnAt(wait);let left=8,here;const arrived=new Promise(go=>here=go),one=()=>{if(!--left)here()},jobs=[],two=(n,o)=>{const t=texture(null,o);jobs.push((async()=>{await wait;t.image=await inTime(first(sharp?[n+'-2k.webp',n+'.webp']:[n+'.webp'],one),45e3).catch(e=>{one();console.warn('Nature picture skipped',n,e);return plain(PLAIN[n]||PLAIN.soil)});t.needsUpdate=true})());return t},names=Object.keys(GROUND);
+ const [parts,leaf,colour,slope,view,...soils]=[await fetch(at('p.glb')).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(readGlb),
+  two('-leaf'),two('-n-col'),two('-n-nor',{srgb:false}),two('-view'),...names.map(n=>two('-'+n,{wrap:true}))];
  const shapes={};for(const p of parts)shapes[p.name.split('-')[0]]=p;
- return kit({shapes,leaf,colour,slope,view,soil:Object.fromEntries(names.map((n,i)=>[n,soils[i]])),sharp})
+ return Object.assign(kit({shapes,leaf,colour,slope,view,soil:Object.fromEntries(names.map((n,i)=>[n,soils[i]])),sharp}),{here:arrived,painted:Promise.all(jobs)})
 }
 
 // Joins pieces into one shape. Each piece: {p,n,u,c?,i,g} with g = the material slot it uses.

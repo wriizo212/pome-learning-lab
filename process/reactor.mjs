@@ -3,7 +3,7 @@ import {stillScenery,fixedParts} from './still-scenery.mjs?v=lab105';
 import {smoothEdges,edgesOf,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab112';
-import {labModelInSteps} from './lab-model.mjs?v=lab101';
+import {labModelInSteps} from './lab-model.mjs?v=lab114';
 import {shiftWeather} from './shift-weather.mjs?v=lab82';
 import {fieldShift} from './field-shift.mjs?v=lab112';
 import {createAdventure} from './adventure.mjs?v=lab112';
@@ -17,15 +17,15 @@ import {plantShade} from './plant-shade.mjs?v=lab102';
 import {sized} from './sized-detail.mjs?v=lab102';
 import {windify,concrete,texture,environment,premiumSurfaces,ahead} from './life.mjs?v=lab102';
 import {roomLight,contacts,damp} from './surfaces.mjs?v=lab58';
-import {loadNature} from './nature.mjs?v=lab102';
-import {loadPeople,peopleKit} from './people.mjs?v=lab70';
+import {loadNature} from './nature.mjs?v=lab114';
+import {loadPeople,peopleKit} from './people.mjs?v=lab114';
 import {signs} from './signs.mjs?v=lab106';
 import {aged,damp as soaked} from './surface.mjs?v=lab70';
 import {crownLOD} from './pond-grove.mjs?v=lab102';
 import {reactorSceneryInSteps} from './reactor-scenery.mjs?v=lab106';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {depthFirst} from './depth-first.mjs?v=lab77';
-import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab70';
+import {loadModel,packMaps,modelKit,inTime,finish as baked,clearPanel} from './asset.mjs?v=lab114';
 import {hdZoom,hardware} from './hd.mjs?v=lab82';
 import {reactorPlay} from './play.mjs?v=lab112';
 import * as T from './three.module.min.js';
@@ -51,7 +51,7 @@ import {sideBySide} from './side-by-side.mjs?v=lab112';
 import {legend} from './molecules.mjs?v=lab102';
 import {liveDrive} from './live-drive.mjs?v=lab83';
 import {methanePlume} from './live-plume.mjs?v=lab83';
-import {earlyLook} from './early-look.mjs?v=lab110';
+import {earlyLook} from './early-look.mjs?v=lab114';
 import {dayLight,lightTools,saved as savedLight} from './daylight.mjs?v=lab102';
 import {millLink} from './mill-link.mjs?v=lab106';
 import {openingShot} from './opening.mjs?v=lab101';
@@ -68,24 +68,29 @@ const unitNames=['Pretreatment','Anaerobic treatment','Aerobic polishing','Bioga
 units.forEach((u,i)=>select.add(new Option(unitNames[u.dataset.stage]??u.getAttribute('aria-label'),i)));
 let renderer,tierName=resolveTier(),tier=TIERS[tierName];
 // The models come first: they arrive and are unpacked while the graphics card is still waking up.
-const sharp=tierName==='high',plantFile=loadModel('plant1',['c','d'],sharp),crewFile=loadPeople(sharp),natureFile=loadNature(sharp),reactorFile=loadModel('uasb1',['a','b'],sharp),labFile=inTime(loadModel('lab1',['l'],sharp),45e3).catch(e=>{console.warn('Laboratory front skipped',e);return null});for(const f of [plantFile,crewFile,natureFile,reactorFile])f.catch(()=>{});
+const sharp=tierName==='high',soon=true,plantFile=loadModel('plant1',['c','d'],sharp,{soon}),reactorFile=loadModel('uasb1',['a','b'],sharp,{soon});
+// The shapes are small. On a slow line the many pictures at once would all be late: those of the plant
+// and the reactor go first, those of the people, the trees and the lab follow when they have arrived.
+const wait=Promise.all([plantFile.here,reactorFile.here]),crewFile=loadPeople(sharp,{soon,wait}),natureFile=loadNature(sharp,{soon,wait}),labFile=inTime(loadModel('lab1',['l'],sharp,{soon,wait:Promise.all([wait,natureFile.then(n=>n?.here),crewFile.here])}),45e3).catch(e=>{console.warn('Laboratory front skipped',e);return null});for(const f of [plantFile,crewFile,natureFile,reactorFile])f.catch(()=>{});
 // A worker is waking the card. Asking for it before it is awake would hold the whole page.
-await awake();
-try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake();if(tierName!=='lite')smoothEdges(renderer)}catch{view.remove()}
+// Meanwhile everything that needs no card is put together: see build().
+let up=false;const card=awake().then(()=>{up=true});
+function begin(){
+ try{renderer=trustShaders(new T.WebGLRenderer({canvas,antialias:tierName==='high',powerPreference:'high-performance'}));graphicsAwake();if(tierName!=='lite')smoothEdges(renderer)}catch{view.remove();return false}
+ return true
+}
 // The reactor itself is a Blender model. It downloads while the rest is built; without it the
 // plain shapes below stand in.
 // The units around it, the yard and the recovery units come as a second model.
-const plantModel=renderer?inTime(plantFile,45e3).catch(e=>{console.warn('Plant model skipped',e);return null}):null;
-const crewModel=renderer?inTime(crewFile,45e3).catch(()=>null):null;
-const natureModel=renderer?inTime(natureFile,45e3).catch(()=>null):null;
-const reactorModel=renderer?reactorFile.catch(e=>{console.warn('Reactor model skipped',e);return null}):null;
-if(renderer)await build();
+const plantModel=inTime(plantFile,45e3).catch(e=>{console.warn('Plant model skipped',e);return null});
+const crewModel=inTime(crewFile,45e3).catch(()=>null);
+const natureModel=inTime(natureFile,45e3).catch(()=>null);
+const reactorModel=reactorFile.catch(e=>{console.warn('Reactor model skipped',e);return null});
+await build();
 async function build(){
  const step=builder('reactor',493);view.hidden=true;await step('renderer');
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(37,1,.1,170);scene.userData.build='reactor';
  scene.background=new T.Color(0x203535);scene.fog=new T.FogExp2(0x203535,.028);
- renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;deepShadow(renderer);
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
  scene.add(new T.HemisphereLight(0xe4f0ff,0x8f8a6c,1.55));
  const sun=new T.DirectionalLight(0xffe3b5,3.85);sun.position.set(-6,11,8);sun.castShadow=true;sun.shadow.mapSize.set(tier.shadowSize,tier.shadowSize);
  Object.assign(sun.shadow.camera,{left:-12.5,right:12.5,top:10,bottom:-10,near:.5,far:40});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.012;scene.add(sun);
@@ -136,12 +141,12 @@ async function build(){
   n??=Math.max(3,Math.round(length*1.25));for(let k=0;k<n;k++)parcels.push({legs,length,r,tint:new T.Color(tint),k:k/n,speed:.5/Math.max(1,length),only,kind,rank:(k*.618034+.2)%1})
  }
  function route(points,mat,r,tint=0xacddd2,only=0,kind){run(points,r,mat);stream(points,r,tint,undefined,only,kind)}
- const plantParts=await plantModel;if(plantParts)await packMaps(renderer,plantParts.maps);const kit=plantParts&&modelKit(plantParts);
+ const plantParts=await plantModel;const kit=plantParts&&modelKit(plantParts);
  const plainGround=box(0,-.41,0,200,.24,200,base);plainGround.renderOrder=85;box(0,-.12,0,kit?12.24:12.4,.42,kit?6.34:6.5,cement).renderOrder=12;box(0,.08,2.94,12,.03,.12,brass);
  group=groups[0];tank(-4.55,.9,2.2,1.7,1,brown);if(!kit)for(let i=0;i<14;i++)box(-5.38+i*.13,1.02,.68,.04,.09,1.02,steel).rotation.x=-.17;
  label('INLET',-4.55,1.5,1,1.3);
  await step('inlet');
- group=groups[1];const x=-1.4,made=await reactorModel;if(made)await packMaps(renderer,made.maps);
+ group=groups[1];const x=-1.4,made=await reactorModel;
  const start=Math.PI*.45,arc=Math.PI*1.26;
  function jacket(y,r,h,angle,sweep,mat){return mesh(new T.CylinderGeometry(r,r,h,80,1,true,angle,sweep),mat,x,y,0)}
  if(!made){
@@ -194,15 +199,25 @@ async function build(){
   }
  }
  await step('batch');
- // Sky light and finishes come first, so that what is shown early already looks as it will.
- const skyTurn=ahead(()=>environment(renderer,scene,{intensity:.62}));
  const oldSurfaces={floor:-.28,dirt:.42,moss:.3,runs:.55};if(kit)kit.finishes.forEach(m=>aged(m,{...oldSurfaces,rust:.42,pools:.3}));aged(cement,{...oldSurfaces,pools:.3});aged(steel,{...oldSurfaces,rust:.6});aged(shell,{...oldSurfaces,rust:.5});
- premiumSurfaces(scene,tier,renderer);solids.forEach(m=>m.visible=false);await step('early');
+ solids.forEach(m=>m.visible=false);const core=new Set(scene.children);let skyTurn,early;
  const chosen=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active');
  // Where the camera rests. On a wide screen the tanks and the board at the right edge are whole.
  const REST=innerWidth<760?{x:0,dist:14}:{x:.5,dist:14.8};
- const early=earlyLook({renderer,scene,camera,view,canvas,active:()=>chosen(1)||chosen(2),flat:diagram,at:[REST.x,1.25,0],far:a=>REST.dist*Math.max(1,1.52/a),yaw:innerWidth<760?-.14:.18,pitch:.45,pixels:tier.pixels});
- early.add(o=>o===plainGround);
+ // As soon as the card is awake: the maps, the sky light and the finishes, so that what is shown
+ // early already looks as it will; then the plant itself. What else is being built waits for it.
+ let sight=null;const unveil=()=>sight??=(async()=>{
+ await card;if(!begin())return false;
+ renderer.shadowMap.enabled=tier.shadows;renderer.shadowMap.type=T.PCFSoftShadowMap;deepShadow(renderer);
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
+ if(plantParts)await packMaps(renderer,plantParts.maps);if(made)await packMaps(renderer,made.maps);await step('packed');
+ skyTurn=ahead(()=>environment(renderer,scene,{intensity:.62}));
+ for(const o of scene.children)if(o.isLight)core.add(o); // the light of the sky is part of every shader
+ premiumSurfaces({traverse:f=>core.forEach(o=>o.traverse(f))},tier,renderer);await step('early');
+ early=earlyLook({renderer,scene,camera,view,canvas,active:()=>chosen(1)||chosen(2),flat:diagram,at:[REST.x,1.25,0],far:a=>REST.dist*Math.max(1,1.52/a),yaw:innerWidth<760?-.14:.18,pitch:.45,pixels:tier.pixels});
+ early.add(o=>o===plainGround||!core.has(o));return true
+ })();
+ const aside=async name=>{await step(name);if(up)await unveil()};if(up&&!await unveil())return;
  // Loose granules on the bed: dark, wet and slightly different from each other.
  function granules(cx){
   const o=new T.Object3D(),tint=new T.Color(),count=tier.detail>=.9?620:360;
@@ -230,14 +245,16 @@ async function build(){
  }
  group=scene;const leaf=windify(new T.MeshStandardMaterial({color:0x506a43,roughness:.78}),{strength:.006,base:1.6});
  const nature=await natureModel;
- const world=await populateInSteps(step,scene,{steel,brass,cement,dark,base,leaf,nature,people:await peopleKit(renderer,crewModel)});dynamic.push(world.animate);
- await step('crew');
+ const people=await peopleKit(renderer,crewModel),world=await populateInSteps(aside,scene,{steel,brass,cement,dark,base,leaf,nature,people});dynamic.push(world.animate);
+ await aside('crew');
  dynamic.push(t=>live.step(t));
  const flows=reactorProcess(scene,{bare:!made,plain:!kit,x,steel,brass,dark,teal,cement,world,isCut:()=>cut,tier,live});dynamic.push(flows.update);
  const plume=methanePlume(scene,{sites:[[x+1,4.35,-.1,.2],[x+1.25,4.3,.15,.2],[x+1.1,4.4,-.35,.2]]});dynamic.push(t=>plume.step(t,Math.min(1,live.now.escape/1.25)));
- await step('flows');
- const scenery=await reactorSceneryInSteps(step,scene,{steel,brass,dark,cement,teal,tier,kit,nature,emit:e=>world.emit(e)});dynamic.push(scenery.update);
- await step('scenery');
+ await aside('flows');
+ const scenery=await reactorSceneryInSteps(aside,scene,{steel,brass,dark,cement,teal,tier,kit,nature,emit:e=>world.emit(e)});dynamic.push(scenery.update);
+ await step('scenery');if(!await unveil())return;
+ // The pictures of the trees and the people may still be on their way. The rest does not wait for them.
+ const painted=(async()=>{await nature?.painted;await people?.paint?.(renderer)})();
  const weather=shiftWeather(scene,sun,rim,scenery,flows);dynamic.push(weather.update);
  await step('weather');
  dynamic.push(processDetail(scene,scenery.recovery,world,{bare:!made,plain:!kit,steel,brass,dark,teal}));
@@ -333,7 +350,7 @@ async function build(){
  // Signs keep a readable size: larger from far away, smaller up close, never on top of each other.
  let pins=()=>[];const board=signs({scene,camera,blocks:[new T.Box3(v(-2.65,.3,-1.25),v(-.15,4.1,1.25))],keep:()=>pins()});let signsOn=true;const readSigns=(dt,walking)=>board.update(dt,{w,h,on:signsOn&&!first.on,walking});
  await step('signs');
- dynamic.forEach(fn=>fn(0));harvestLOD?.(camera,false);early.add();
+ dynamic.forEach(fn=>fn(0));harvestLOD?.(camera,false);early.add(undefined,painted);
  const adventure=createAdventure({view,canvas,scene,camera,renderer,visitor,play,integrated:()=>mode.integrated,toggle,molecules,environment:()=>({day,sun,rim,flows,scenery,budget,details,getTier:()=>tier})});
  await step('adventure');
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}};
@@ -367,7 +384,7 @@ async function build(){
  lookTools(view,[peel.button,ride.button,versus.button]);lightTools(view,id=>day.set(id));await step('look');
  learnTools(view.querySelector('.reactor-controls'),[tour.button,recovery.button,incident.button,skillsButton()]);incident.prepare(['uasb','recovery']);glow.prepare([...tour.glowList,...recovery.glowList]);
  await step('glow2');
- const lit=roomLight(renderer);await step('light');const labFront=await labFile;if(labFront)await packMaps(renderer,labFront.maps);const lab=laboratory({model:await labModelInSteps(step,scene,lit,labFront),scene,world,view,canvas,camera,visitor,play,shift,adventure});
+ const lit=roomLight(renderer);await step('light');const labFront=await labFile;const doorMaps=labFront&&packMaps(renderer,labFront.maps);const lab=laboratory({model:await labModelInSteps(step,scene,lit,labFront),scene,world,view,canvas,camera,visitor,play,shift,adventure});
  await step('lab');
  function sync(){const is=o=>document.querySelector(`[data-option="${o}"]`).classList.contains('active'),integrated=is(2),active=is(1)||integrated;if(!active||mode.integrated!==integrated){tour.refresh();peel.refresh();ride.close(false)}if(!active)versus.close(false);recovery.sync(active&&integrated);if(!active)incident.close(false);if(!active||mode.integrated!==integrated)adventure.close();if(!active)visitor.stop();view.hidden=!active;shift.sync(active);diagram.style.display=active||panel.dataset.ponds3d?'none':'';
   if(mode.integrated!==integrated){mode.integrated=integrated;
@@ -416,7 +433,7 @@ async function build(){
   if(on&&ms&&++turns%12===0)ease=ms>14.1?Math.max(.82,ease-.03):ms<12?Math.min(1,ease+.01):ease;
   edges.scale=on?ease:1
  }
- view.setAttribute('aria-busy','true');early.settle();early.refresh();
+ view.setAttribute('aria-busy','true');early.settle();early.refresh();await painted;await doorMaps;
  try{
   dynamic.forEach(fn=>fn(0));
   const frame=view.querySelector('.reactor-frame');

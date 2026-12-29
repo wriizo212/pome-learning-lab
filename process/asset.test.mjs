@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {readGlb} from './asset.mjs';
 import {lines,units} from './plant-route.mjs';
 const X=-1.4,page=fs.readFileSync(new URL('./reactor.mjs',import.meta.url),'utf8'),[name,plant]=['uasb','plant'].map(n=>new RegExp(`loadModel\\('(${n}\\w+)'`).exec(page)[1]),dir=new URL('./models/',import.meta.url);
-const read=n=>{const file=fs.readFileSync(new URL(n+'.glb',dir));return readGlb(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))};
+const read=n=>{const file=fs.readFileSync(new URL(n+'p.glb',dir));return readGlb(file.buffer.slice(file.byteOffset,file.byteOffset+file.length))};
 const parts=read(name),by=Object.fromEntries(parts.map(p=>[p.name,p]));
 assert.deepEqual(Object.keys(by).sort(),['feed-B','front-A','front-B','gas-B','glass-glass','glassrail-B','shell-A','shell-B']);
 const box=p=>[0,1,2].map(k=>{let lo=1e9,hi=-1e9;for(let i=k;i<p.position.length;i+=3){lo=Math.min(lo,p.position[i]);hi=Math.max(hi,p.position[i])}return [lo,hi]});
@@ -64,4 +64,6 @@ for(const rm of [null,{}]){const color={},normal={},made={uniforms:{},fragmentSh
  for(const want of rm?['texelRoughness.b','texelRoughness.r','grain.b*.12']:['vec4 second=texture2D(normalMap','sampledDiffuseColor.a','metalness*second.a','ambientOcclusion = second.b','sqrt(max(0.,1.-dot(slope,slope)))','grain.b*.12'])assert.ok(f.includes(want),want);
  assert.ok(!f.includes('#include <metalnessmap_fragment>')&&!f.includes('#include <aomap_fragment>'));assert.equal(!m.roughnessMap,!rm)}
 assert.throws(()=>readGlb(new ArrayBuffer(32)));
+// Every model is packed, and small once the server has squeezed it.
+{const {gzipSync}=await import('node:zlib');const all=fs.readdirSync(dir).filter(n=>n.endsWith('.glb'));assert.ok(all.length>=7&&all.every(n=>n.endsWith('p.glb')),'packed models only: '+all);const sent=all.reduce((s,n)=>s+gzipSync(fs.readFileSync(new URL(n,dir))).length,0);assert.ok(sent<2.2e6,'shapes on the way '+sent)}
 console.log('asset ok',faces,'+',more,'faces',many,'+',few,JSON.stringify(weights),'MB')

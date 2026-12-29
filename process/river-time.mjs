@@ -1,8 +1,8 @@
 import * as T from './three.module.min.js';
 import {smoothEdges,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {sky,environment,premiumSurfaces,wind} from './life.mjs?v=lab102';
-import {loadNature} from './nature.mjs?v=lab102';
-import {inTime} from './asset.mjs?v=lab70';
+import {loadNature} from './nature.mjs?v=lab114';
+import {inTime} from './asset.mjs?v=lab114';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {TIERS,resolveTier,savedChoice} from './quality.mjs?v=lab59';
 import {frameBudget} from './frame-budget.mjs?v=lab101';

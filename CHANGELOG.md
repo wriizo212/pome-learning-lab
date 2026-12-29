@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab114, 29 December
+
+- On a slower network the first 3D picture of the plant comes sooner, and the plant is ready sooner. Measured on one laptop with an empty cache: at 10 Mbit/s from 13 to 14 s down to 7 to 8 s, and ready from 18 s to 14 s; at 25 Mbit/s from 7 to 8 s down to about 5 s, and ready from 12 to 13 s to 10 to 11 s. Without a speed limit there is little difference (about 4 s and 9 to 10 s, both before and after).
+- The pictures of the plant and the reactor download first; those of the people, the trees and the laboratory follow. The finished picture is the same.
+- The 3D shapes are the same numbers in a smaller file: 1.6 MB instead of 7.5 MB for all seven models.
+- When a picture does not arrive, the part gets plain paint.
+
 ## lab113, 29 December
 
 - The Mill Arcade has the same name, menu and language button as the other pages. A menu link opens that page directly.

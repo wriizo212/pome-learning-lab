@@ -1,5 +1,5 @@
 import * as T from './three.module.min.js';
-import {loadModel,packMaps,finish} from './asset.mjs?v=lab70';
+import {loadModel,packMaps,finish} from './asset.mjs?v=lab114';
 import {BALL} from './gait.mjs?v=lab52';
 
 /*
@@ -11,9 +11,11 @@ import {BALL} from './gait.mjs?v=lab52';
  older clothes are then used.
 */
 const step=T.MathUtils.smoothstep,FAR=6.5;
-export const loadPeople=sharp=>loadModel('crew1',['p'],sharp).catch(e=>{console.warn('Crew model skipped',e);return null});
+export const loadPeople=(sharp,how)=>loadModel('crew1',['p'],sharp,how).catch(e=>{console.warn('Crew model skipped',e);return null});
 export async function peopleKit(renderer,loading){
  const made=await loading;if(!made)return null;
+ // Without a graphics card yet, the clothes are filled later, by paint().
+ if(!renderer)return Object.assign(kitOf(made),{paint:r=>packMaps(r,made.maps)});
  await packMaps(renderer,made.maps);return kitOf(made)
 }
 

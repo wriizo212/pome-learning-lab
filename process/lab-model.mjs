@@ -8,7 +8,7 @@ import {put,repaint,word} from './board.mjs?v=lab78';
 import {slotAngle} from './rotor-lesson.mjs?v=lab44';
 import optics from './scope-mesh.mjs?v=lab43';
 import meterMesh from './instrument-mesh.mjs?v=lab42';
-import {finish as baked} from './asset.mjs?v=lab70';
+import {finish as baked} from './asset.mjs?v=lab114';
 import {stations,names,X,Y,Z,doorway} from './lab-plan.mjs?v=lab99';
 import {underRoof,roomShade,shadedBox,contacts} from './surfaces.mjs?v=lab58';
 

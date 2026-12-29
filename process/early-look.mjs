@@ -39,12 +39,13 @@ export function earlyLook({renderer,scene,camera,view,canvas,active,flat,at,far,
  function meetLights(){const all=shown.children;shown.children=all.filter(o=>o.isLight);renderer.shadowMap.needsUpdate=false;try{renderer.render(shown,camera)}finally{shown.children=all}}
  function loop(now){if(!view.isConnected)ended=true;if(ended)return;requestAnimationFrame(loop);if(window.pomeAway)return;place();if(now-last>=GAP&&!covered()&&(fresh||w!==canvas.clientWidth||h!==canvas.clientHeight)){last=now;draw()}}
  // Links and uploads what is new in the scene, then lets it appear.
- function add(skip=()=>false){
+ // after: what the new pieces still wait for, such as their pictures.
+ function add(skip=()=>false,after=null){
   // What is there at this moment, not when its turn comes. A group that is still being filled
   // (open) counts piece by piece, or a new piece would be drawn before the card knows it.
   const now=scene.children.flatMap(o=>open.includes(o)?o.children:o).filter(o=>!skip(o));
   jobs=jobs.then(async()=>{
-   if(ended)return;copy();
+   await after;if(ended)return;copy();
    const more=now.filter(o=>!known.has(o)&&o.parent),kit=new T.Scene();
    kit.userData.build='early';kit.environment=shown.environment;kit.fog=shown.fog;kit.background=shown.background;
    kit.children.push(...new Set([...scene.children.filter(o=>o.isLight),...more]));
