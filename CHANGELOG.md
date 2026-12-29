@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab119, 30 December
+
+- Conventional ponds on a full screen do about a third less graphics work for the same picture. Ground, stones, walls and tanks that rest are kept as a picture; water, people, trees and machines are drawn live on top.
+- A part that starts to move, such as a truck, is drawn live at once and joins the kept picture again when it rests.
+- Close to a pond, hidden ground is no longer lit first.
+- The camera comes fully to rest after a turn.
+
 ## lab118, 29 December
 
 - "Letter in a bottle" is the new reflection. The learner looks back at up to three moments from their own record while their own river changes from brown to how it is today.

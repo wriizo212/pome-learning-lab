@@ -1,6 +1,8 @@
 import {stopped} from './keep.mjs?v=lab118';
 import {twoViews} from './sign-far.mjs?v=lab106';
-import {smoothEdges,drawSmooth} from './smooth-edges.mjs?v=lab105';
+import {smoothEdges,drawSmooth,edgesOf} from './smooth-edges.mjs?v=lab105';
+import {stillScenery,solidParts} from './still-scenery.mjs?v=lab119';
+import {depthFirst} from './depth-first.mjs?v=lab77';
 import * as T from './three.module.min.js';
 import {plaque,repaint} from './board.mjs?v=lab78';
 import './words-lab.mjs?v=lab84';
@@ -732,6 +734,15 @@ async function mount(){
  const day=dayLight({scene,sun,hemi,sky:atmosphere,write(v){/* open ground with less light of its own than the plant: dusk stays readable */Object.assign(lit,{key:v.key*(1+.45*v.low),fill:v.fill*(1+.45*v.low)});scene.environmentIntensity*=1+.35*v.low;const u=atmosphere.dome.material.uniforms;u.zen.value.copy(v.zen);u.hor.value.copy(v.hor);scene.fog.color.copy(v.fog);scene.fog.density=.011*v.haze},turn(d){sunAt.copy(d).multiplyScalar(20.9);fitShadow(close)}});day.set(savedLight(),true);
  const first=openingShot({kind:'ponds',frame:view.querySelector('.reactor-frame'),canvas:canvasEl,shot:{yaw:.7,pitch:-.2,far:-.36},allowed:tierName!=='lite'});
  const link=millLink({view,camera,door:[-12.35,1.35,1.3],from:{at:[-11.4,1.2,.4],yaw:.42,pitch:.30,dist:8.4},ways:[0]});pins=()=>link.boxes();
+ // On a large picture the parts that rest are kept as a picture; see still-scenery.mjs.
+ const solid=solidParts(scene),show=depthFirst(renderer,scene,solid.filter(m=>/^site-/.test(m.name))),still=stillScenery(renderer,scene,solid,show,{watch:true});
+ // While the camera travels over a large picture, slightly fewer pixels if a whole frame would be late. At rest every pixel is there.
+ const edges=edgesOf(renderer);let ease=1,turns=0;
+ function swift(){
+  if(!edges)return;const on=still.moving>2,ms=budget.stats.gpuMs;
+  if(on&&ms&&++turns%12===0)ease=ms>14.1?Math.max(.82,ease-.03):ms<12?Math.min(1,ease+.01):ease;
+  edges.scale=on?ease:1
+ }
  function frame(now){requestAnimationFrame(frame);if(view.hidden||!visible||document.hidden||window.pomeAway){budget.idle();last=now;return}
   if(budget.tick(now)){last=now;return}const dt=Math.min(.08,(now-last)/1000);last=now;
   const w=canvasEl.clientWidth,h=canvasEl.clientHeight;if(canvasEl.width!==Math.floor(w*renderer.getPixelRatio())||canvasEl.height!==Math.floor(h*renderer.getPixelRatio())){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
@@ -758,17 +769,19 @@ async function mount(){
   world.animate(time);const walking=visitor.frame(dt);play.update(dt);works.step(dt,time,visitor,play.sound);lens.step(dt,stormT);
   lift(time);
   const k=1-Math.exp(-dt*6);sy+=(yaw-sy)*k;sp2+=(pitch-sp2)*k;sd+=(dist-sd)*k;look.lerp(goal,k);
+  // The last bit of the glide is far below one pixel. End it, so that the camera is truly at rest.
+  if(Math.abs(yaw-sy)<2e-4&&Math.abs(pitch-sp2)<2e-4&&Math.abs(dist-sd)<2e-3&&look.distanceToSquared(goal)<1e-6){sy=yaw;sp2=pitch;sd=dist;look.copy(goal)}
   const film=first.step(dt,{yaw,pitch,dist},walking||clues.active||incident.active||big.active||lens.C.root.visible||link.arriving);if(film){sy=film.yaw;sp2=film.pitch;sd=film.dist}
   const taken=walking||clues.active||incident.active||big.active||lens.C.root.visible,came=link.step(dt,{at:goal,yaw,pitch,dist},taken);if(came){look.copy(came.at);sy=came.yaw;sp2=came.pitch;sd=came.dist}
   if(!walking){camera.position.set(look.x+sd*Math.cos(sp2)*Math.sin(sy),look.y+sd*Math.sin(sp2),look.z+sd*Math.cos(sp2)*Math.cos(sy));camera.lookAt(look)}else look.copy(visitor.position);
   // Slide the picture up while a question panel covers the lower part of the view.
-  const side=walking?null:big.active?big.cover:incident.cover,cover=clues.active?clues.cover/2:side?side.y/2:0;lift2+=(cover-lift2)*k;slide+=((side?side.x/2:0)-slide)*k;incident.step(time,camera);
+  const side=walking?null:big.active?big.cover:incident.cover,cover=clues.active?clues.cover/2:side?side.y/2:0;lift2+=(cover-lift2)*k;slide+=((side?side.x/2:0)-slide)*k;if(Math.abs(cover-lift2)<.05)lift2=cover;incident.step(time,camera);
   if(lift2>.5||slide>.5)camera.setViewOffset(w,h,-slide,lift2,w,h);else if(camera.view?.enabled)camera.clearViewOffset();
   // HD when close: shadows fitted tightly around what you are looking at.
   const near=walking||sd<8.5;if(!close&&near)fitShadow(true);else if(close&&!walking&&sd>10.5)fitShadow(false);else if(close&&look.distanceToSquared(lastFit)>9){fitShadow(true)}
   if(close&&look.distanceToSquared(lastFit)>9)lastFit.copy(look);
   const labelled=labelsButton.getAttribute('aria-pressed')==='true'&&chat.hidden&&!quiet&&!first.on;for(const s of labels)s.visible=labelled;readable.update(dt,{w,h,walking});weather(dt,stormT);
-  camera.updateMatrixWorld();link.place(w,h,!taken&&!first.on&&chat.hidden);updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);drawSmooth(renderer,()=>renderer.render(scene,camera));budget.end();
+  camera.updateMatrixWorld();link.place(w,h,!taken&&!first.on&&chat.hidden);updateGrove(camera,reduced);updateHarvest(camera,reduced);updateOuter?.(camera);swift();drawSmooth(renderer,()=>still.draw(camera));budget.end();
   if(calmFrames<150&&++calmFrames===150)section.prepare().catch(e=>console.warn('Inside view not prepared',e));
  }
  home();sy=yaw;sp2=pitch;sd=dist;look.copy(goal);
@@ -777,5 +790,5 @@ async function mount(){
  function sync(){const on=option.classList.contains('active');view.hidden=!on;play.sound.pause(!on);if(!on){incident.close(false);big.close(false);section.close();visitor.stop();play.sound.hush()}if(on){diagram.style.display='none';budget.refreshShadows()}}
  new MutationObserver(sync).observe(option,{attributes:true,attributeFilter:['class']});sync();
  canvasEl.addEventListener('webglcontextlost',()=>{view.remove();delete panel.dataset.ponds3d;diagram.style.display='';stopped(panel,'lost','#ponds')});
- if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={live:live2,riverMat,plume,day,first,surface,clues,incident,big,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
+ if(new URLSearchParams(location.search).has('debug'))shaderReport(renderer),window.__ponds={still,show,live:live2,riverMat,plume,day,first,surface,clues,incident,big,renderer,scene,camera,budget,inspect,atmosphere,world,visitor,play,water,works,lens,section,labels,groundAt,edge,blocked};
 }

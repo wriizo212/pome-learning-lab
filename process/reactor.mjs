@@ -1,5 +1,5 @@
 import {stopped} from './keep.mjs?v=lab118';
-import {stillScenery,fixedParts} from './still-scenery.mjs?v=lab105';
+import {stillScenery,fixedParts} from './still-scenery.mjs?v=lab119';
 import {smoothEdges,edgesOf,drawSmooth} from './smooth-edges.mjs?v=lab105';
 import {tankView} from './tank-view.mjs?v=lab49';
 import {laboratory} from './laboratory.mjs?v=lab118';
