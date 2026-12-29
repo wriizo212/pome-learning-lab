@@ -1,4 +1,4 @@
-import {keep} from './proof-card.mjs?v=lab104';
+import {keep} from './proof-card.mjs?v=lab112';
 import {drawSmooth,part} from './smooth-edges.mjs?v=lab105';
 import * as T from './three.module.min.js';
 import {pick} from './words.mjs?v=lab101';

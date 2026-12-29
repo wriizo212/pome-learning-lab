@@ -13,8 +13,8 @@
      "See all four numbers", and a slider that cannot work is one line that says how to open it.
  Conversions are illustrative and state their assumption.
 */
-import {proofCard,tried} from './proof-card.mjs?v=lab104';
-import {liveLab} from './live-lab.mjs?v=lab104';
+import {proofCard,tried} from './proof-card.mjs?v=lab112';
+import {liveLab} from './live-lab.mjs?v=lab112';
 const $=id=>document.getElementById(id);
 const panel=document.querySelector('.panel.controls');
 if(panel&&$('scenario')&&typeof values==='function')build();
@@ -106,6 +106,7 @@ function build(){
  $('save').addEventListener('click',()=>{saved=typeof runs==='undefined'?saved+1:runs.length;base=snapshot();queueMicrotask(refresh)});$('clear')?.addEventListener('click',()=>{saved=0;base=snapshot();queueMicrotask(refresh)});
  coach.querySelector('.sc-reset').onclick=()=>{$('reset').click();refresh()};
 
+ addEventListener('pome-lang',()=>refresh());
  function refresh(){
   const v=values();
   // Mill cards follow the select.

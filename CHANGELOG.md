@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab112, 29 December
+
+- After the first path, the simulator page starts quiet: choose, change, save, and one next step.
+- The 3D tools appear with the first activity. Your progress and the path from oil palm to river appear with the first result.
+- "Show all tools" opens everything at once, and the choice is kept for that learner.
+- Links to one place, lessons and the lecturer demo still show the whole page.
+
 ## lab111, 29 December
 
 - Every key word in the Learning guide has a picture, taken from the site's own 3D models.

@@ -1,0 +1,14 @@
+/* Parts of the simulator page that wait for the learner, see calm-home.mjs. A lesson shows everything. */
+html[data-calm~=tools]:not(.in-lesson) #studio .stage>.reactor-view .play-bar>:not(.tools-speed),
+html[data-calm~=tools]:not(.in-lesson) .pwa-install,
+html[data-calm~=story]:not(.in-lesson) .story,
+html[data-calm~=progress]:not(.in-lesson) :is(.home-progress,.goal-bar .gb-goals){display:none!important}
+html[data-calm~=tools]:not(.in-lesson) #studio .stage>.reactor-view .tools-main{padding-block:6px}
+/* While the first activity is open its own panel is enough; the other tools come back when it closes. */
+html[data-calm]:not(.in-lesson) #studio .stage>.reactor-view:is(.in-guide,.in-clues) :is(.play-bar>:not(.tools-speed),.look-tools,.reactor-controls,.tools-missions,.reactor-explore){display:none!important}
+.calm-more{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px 16px;border-top:1px solid #2f5147}
+.calm-more[hidden],.in-lesson .calm-more{display:none}
+.calm-more p{margin:0;max-width:62ch;font-size:15px;line-height:1.5;color:#c4d8cf}
+.calm-more button{flex:none;width:auto;min-height:44px;margin:0;padding:9px 16px;border:1px solid #8fb89c;border-radius:10px;background:none;color:#effbd9;font-size:15px;font-weight:700}
+.calm-more button:hover{background:#235244;border-color:var(--lime)}
+@media(max-width:700px){.calm-more{flex-direction:column;align-items:stretch}}

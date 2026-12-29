@@ -364,7 +364,7 @@ button.gb-goals{width:100%;margin:0;padding:0;border:0;border-radius:12px;backgr
  .live-dock .sc-step span{display:grid!important}
  .live-dock[data-ask] .sc-say{display:none}
  /* The page begins with the work: title and other ways on one line. */
- .field-cover:not(.crew){display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:6px 8px 6px 14px}.field-cover:not(.crew) p{display:none}.field-cover:not(.crew) h1{font-size:clamp(17px,5vw,20px);white-space:nowrap}
+ .field-cover:not(.crew){display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:6px 8px 6px 14px}.field-cover:not(.crew) p{display:none}.field-cover:not(.crew) h1{font-size:clamp(16px,4.6vw,19px);line-height:1.15;text-wrap:balance}
  .field-cover .lesson-bar.at-rest{width:auto}
  .stage:is(.has-3d,.has-first) .stagehead{display:none}
  .reactor-view .tools-main .play-bar>.play-go{grid-column:auto}

@@ -26,7 +26,7 @@ const MS={
 <details><summary>Bacaan lanjut daripada Part A</summary><p>Rujuk kertas asal dan sahkan butiran bibliografi serta kesesuaiannya sebelum memetik nilai angka. Pautan ini untuk siasatan, bukan pengesahan pemalar ilustrasi model ini.</p><p><a href="https://doi.org/10.1155/2015/617861" target="_blank" rel="noopener">Zero discharge performance of an industrial pilot-scale plant treating POME</a></p><p><a href="https://palmoilis.mpob.gov.my/publications/POEB/poeb117-loh.pdf" target="_blank" rel="noopener">Bacaan MPOB tentang rawatan bersepadu anaerobik dan aerobik</a></p></details>
 <details><summary>Menilai murid</summary><p>Semak empat perkara dalam keputusan setiap pasangan: penerangan yang betul tentang cara pilihan mereka membersihkan POME, dua sebab, satu masalah yang masih ada, dan satu perkara yang kilang mesti buat dahulu. Kuiz jejak, permainan Arcade dan kuiz akhir menyemak idea utama. Keputusan bertulis menyemak sama ada murid boleh menggunakannya.</p></details>`
 };
-import {wordCards} from './word-cards.mjs?v=lab111';
+import {wordCards} from './word-cards.mjs?v=lab112';
 const page=document.getElementById('learn'),blocks=[...page.querySelectorAll('[data-g]')].map(el=>({el,en:el.innerHTML,ms:MS[el.dataset.g]}));
 const isEn=()=>window.pomeLang?.()==='en';
 let now='en';

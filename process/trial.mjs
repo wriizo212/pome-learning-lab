@@ -5,7 +5,7 @@
 */
 import {pick} from './words.mjs?v=lab101';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {learner,store,OWN} from './learner.mjs?v=lab100';
+import {learner,store,OWN} from './learner.mjs?v=lab112';
 import {learnerReport} from './report.mjs?v=lab107';
 import * as T from './trial-state.mjs?v=lab62';
 import {printed} from './trial-print.mjs?v=lab95';

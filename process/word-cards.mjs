@@ -26,7 +26,7 @@ async function visit(place){
  const from=document.activeElement;
  if(place.startsWith('mill'))return window.pomeMill?.(from,+place.slice(4));
  if(place==='river')return window.pomeRiver?.(from);
- const {go,openView}=await import('./goal-go.mjs?v=lab111');if(place==='lab')return go('lab');
+ const {go,openView}=await import('./goal-go.mjs?v=lab112');if(place==='lab')return go('lab');
  const view=await openView(place==='ponds'?0:1),box=view?.querySelector('.reactor-controls select');
  if(box&&place.startsWith('unit')){box.value=place.slice(4);box.dispatchEvent(new Event('change'))}
 }

@@ -1,6 +1,6 @@
-import {keep} from './proof-card.mjs?v=lab104';
+import {keep} from './proof-card.mjs?v=lab112';
 import {drawSmooth} from './smooth-edges.mjs?v=lab105';
-import {tab} from './learner.mjs?v=lab100';
+import {tab} from './learner.mjs?v=lab112';
 import {rehearsePaint} from './paint-rehearsal.mjs?v=lab74';
 import * as T from './three.module.min.js';
 import {flightWorld} from './flight-world.mjs?v=lab102';

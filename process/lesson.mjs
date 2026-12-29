@@ -9,15 +9,15 @@
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
 import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab107';
-import {classPanels} from './class-panel.mjs?v=lab107';
+import {classPanels} from './class-panel.mjs?v=lab112';
 import {sourcePanels} from './sources-panel.mjs?v=lab101';
 import {sheet,printPage} from './print.mjs?v=lab76';
 import {read as proofs} from './proof.mjs?v=lab104';
 import {pick} from './words.mjs?v=lab101';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {QUESTIONS} from './quiz.mjs?v=lab95';
-import {chooseDemo} from './demo.mjs?v=lab107';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab100';
+import {chooseDemo} from './demo.mjs?v=lab112';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab112';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;

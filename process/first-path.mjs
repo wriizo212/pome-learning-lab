@@ -1,10 +1,10 @@
 /*
  The first visit on screen: problem, prediction, lab, result. The rules are in
  first-path-state.mjs. The page underneath is the full site; it is only kept out of sight,
- so "Open all tools" shows everything at once without loading again.
+ so "Go to the simulator" shows it at once without loading again. calm-home.mjs keeps it quiet.
 */
 import {pick} from './words.mjs?v=lab101';
-import {store,demo,OWN} from './learner.mjs?v=lab100';
+import {store,demo,OWN} from './learner.mjs?v=lab112';
 import {recordCase} from './records-state.mjs?v=lab49';
 import {lightCase} from './light-state.mjs?v=lab49';
 import {scenarios} from './settling-state.mjs?v=lab49';
@@ -63,7 +63,7 @@ const parts=[
   const ask=el('div',null,'easy-row');[['Yes, its COD is lower|Ya, CODnya lebih rendah',0],['Not yet, we need more tests|Belum, kita perlukan ujian lain',1]].forEach(([t,i])=>{const c=button(t,()=>{S.safe=i;save();draw();box.querySelectorAll('.easy-row button')[i]?.focus()});c.setAttribute('aria-pressed',String(S.safe===i));ask.append(c)});
   const why=el('p',S.safe===null?'':S.safe?'Correct. COD is one test. A real decision also needs other tests and the limits set for that mill.|Betul. COD ialah satu ujian. Keputusan sebenar juga memerlukan ujian lain dan had yang ditetapkan untuk kilang itu.':'Not quite. “Lower” only compares the two samples. It does not tell us if the water is safe. Try the other answer.|Belum tepat. “Lebih rendah” hanya membandingkan dua sampel. Ia tidak memberitahu sama ada air itu selamat. Cuba jawapan satu lagi.','easy-why');why.setAttribute('role','status');
   body.append(ask,why);
-  if(S.safe===1){body.append(el('h2','What next?|Apa seterusnya?'),row(button('Compare three treatment systems|Bandingkan tiga sistem rawatan',()=>leave(true,'.grid'),'primary'),button('Play Mill Arcade|Main Mill Arcade',()=>{leave(true);location.href='./arcade.html'}),button('Open all tools|Buka semua alat',()=>leave(true))))}
+  if(S.safe===1){body.append(el('h2','What next?|Apa seterusnya?'),row(button('Compare three treatment systems|Bandingkan tiga sistem rawatan',()=>leave(true,'.grid'),'primary'),button('Play Mill Arcade|Main Mill Arcade',()=>{leave(true);location.href='./arcade.html'}),button('Go to the simulator|Terus ke simulator',()=>leave(true))))}
   body.append(el('p','All values are invented for class. They are not plant measurements.|Semua nilai direka untuk kelas. Ini bukan ukuran loji.','easy-small'))
  }
 ];
@@ -72,7 +72,7 @@ const save=()=>write(store,S);
 function draw(){
  const far=reach(S),head=el('div',null,'easy-head'),list=el('ol');list.setAttribute('aria-label',pick('Your path|Laluan anda'));
  titles.forEach((t,i)=>{const li=el('li'),c=button(null,()=>go(i));c.append(el('i',String(i+1)),el('span',t));c.disabled=i>far;if(i===S.step)c.setAttribute('aria-current','step');li.append(c);list.append(li)});
- head.append(list,button('Open all tools|Buka semua alat',()=>leave(false),'easy-skip'));
+ head.append(list,button('Go to the simulator|Terus ke simulator',()=>leave(false),'easy-skip'));
  const body=el('div',null,'easy-body');box.setAttribute('aria-label',pick('First steps|Langkah pertama'));box.replaceChildren(head,body);root.dataset.easy=steps[S.step];parts[S.step](body)
 }
 const heading=()=>{const h=box.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};

@@ -30,6 +30,7 @@ const PLACES={
 };
 export const inArcade=id=>GAMES.includes(id)||id==='trail-arcade';
 export async function go(id){
+ dispatchEvent(new Event('pome-begin'));
  const here=!!q('#roleGames'),there=inArcade(id);
  // The other page opens the activity itself, see arrive().
  if(here!==there){location.href=(there?'./arcade.html':'./index.html')+'?go='+id;return true}
