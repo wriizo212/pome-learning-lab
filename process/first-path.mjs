@@ -4,7 +4,7 @@
  so "Go to the simulator" shows it at once without loading again. calm-home.mjs keeps it quiet.
 */
 import {pick} from './words.mjs?v=lab101';
-import {store,demo,OWN} from './learner.mjs?v=lab112';
+import {store,demo,OWN} from './learner.mjs?v=lab115';
 import {recordCase} from './records-state.mjs?v=lab49';
 import {lightCase} from './light-state.mjs?v=lab49';
 import {scenarios} from './settling-state.mjs?v=lab49';

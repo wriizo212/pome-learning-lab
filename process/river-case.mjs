@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab101';
 import {panelCover} from './guide-kit.mjs?v=lab58';
-import {keep,tried} from './proof-card.mjs?v=lab112';
-import {numberFace} from './route-shift.mjs?v=lab112';
+import {keep,tried} from './proof-card.mjs?v=lab115';
+import {numberFace} from './route-shift.mjs?v=lab115';
 import {riverBuild,VIEWS} from './river-build.mjs?v=lab102';
 import {PLACES,CHART,CAUSES,SYSTEMS,SUPPORTS,CHANGE,START,TOTAL,STEPS,reasons,riverCase} from './river-case-state.mjs?v=lab98';
 /*

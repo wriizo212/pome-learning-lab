@@ -1,10 +1,11 @@
 import {pick} from './words.mjs?v=lab101';
-import {store,demo} from './learner.mjs?v=lab112';
+import {store,demo} from './learner.mjs?v=lab115';
 import {goals} from './align.mjs?v=lab98';
 import {shown,places} from './proof.mjs?v=lab104';
 import {NEED,SHORT,WORD,UNTIL,ORDER,isCore,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab107';
 import {aim} from './aim.mjs?v=lab107';
 import {PICS} from './gallery-pics.mjs?v=lab104';
+import {FISH,SEEN,lookAt,still,myRiver} from './my-river-state.mjs?v=lab115';
 import {go,arrive} from './goal-go.mjs?v=lab112';
 /*
  One bar for the whole activity: three goals and the next thing to do. It reads what is already
@@ -19,6 +20,8 @@ if(home&&!demo)build();
 function build(){
  const bar=el('section','goal-bar'),dlg=el('dialog','goal-dialog');bar.dataset.noi18n=dlg.dataset.noi18n='';document.body.append(dlg);
  const cover=home.matches('.grid')?home.parentElement.querySelector(':scope>.field-cover'):null,side=cover&&home.querySelector(':scope>aside'),wide=matchMedia('(min-width:1001px)'),mine=side?el('section','home-progress'):null;if(mine){mine.dataset.noi18n='';side.append(mine)}
+ // On a phone the learner's river stands below the simulator, so the 3D picture stays on the first screen.
+ const shore=mine?el('section','river-slot'):null;if(shore){shore.dataset.noi18n='';home.after(shore)}
  const roomy=()=>!!mine&&wide.matches;
  function stand(){document.documentElement.classList.toggle('home-tall',roomy());if(roomy())cover.querySelector(':scope>div').after(bar);else home.before(bar)}stand();
  async function start(id,b){
@@ -36,8 +39,8 @@ function build(){
   const step=el('div','gb-next'),p=el('p');
   if(next){const b=el('b');b.textContent=pick(next.name);p.append(pick(next.id===FINALE&&now.every(g=>g.done)?'Closing mission: |Misi penutup: ':'Next: |Seterusnya: '),b);const small=el('small');small.textContent=pick('Done when |Siap apabila ')+pick(UNTIL[next.id])+'.';step.append(p,small,press('primary gb-go',next.result?'Try again|Cuba lagi':now.some(g=>g.have)?'Continue|Teruskan':'Start|Mula',()=>start(next.id)))}
   else{p.append(pick('You reached all three goals. Look at your learning record.|Anda mencapai ketiga-tiga matlamat. Lihat rekod pembelajaran anda.'));step.append(p,press('primary gb-go','My record|Rekod saya',()=>window.pomeRecord?window.pomeRecord():location.href='./index.html?go=record'))}
-  const held=[bar,mine].find(b=>b?.contains(document.activeElement)),focus=held&&document.activeElement.className;
-  if(roomy()){bar.replaceChildren(step);panel(list,row)}else{mine?.replaceChildren();bar.replaceChildren(row,step)}
+  const held=[bar,mine,shore].find(b=>b?.contains(document.activeElement)),focus=held&&document.activeElement.className;
+  if(roomy()){shore.replaceChildren();bar.replaceChildren(step);panel(list,row)}else{mine?.replaceChildren();bar.replaceChildren(row,step);shore?.replaceChildren(...river(list))}
   if(focus)(held.querySelector('.'+focus.split(' ').pop())??bar.querySelector('.gb-go'))?.focus({preventScroll:true})
  }
  // What the learner has done so far: the goals, the last results and two ways on.
@@ -46,7 +49,13 @@ function build(){
   let body;const tried=list.filter(a=>a.result);
   if(tried.length){body=el('ul','hp-last');for(const a of [...tried].sort((x,y)=>passed(y.result)-passed(x.result)).slice(0,3)){const li=el('li');li.append(photo(a.id,64,36),el('b','',a.name),el('span','',`${a.result.last}/${a.result.of}`));body.append(li)}}
   else body=el('p','hp-none','Nothing yet. Press Start at the top for your first activity, or pick one from the gallery.|Belum ada lagi. Tekan Mula di atas untuk aktiviti pertama, atau pilih satu daripada galeri.');
-  ways.append(press('hp-all','All activities|Semua aktiviti',()=>{open('all');back=true}));mine.replaceChildren(h,row,body,ways)
+  ways.append(press('hp-all','All activities|Semua aktiviti',()=>{open('all');back=true}));mine.replaceChildren(h,...river(list),row,body,ways)
+ }
+ // The learner's own river: a picture of how clean it is now, and the way into it. It comes with
+ // the first activity that is passed: before that there is nothing of the learner's to show.
+ let told=null;function river(list){
+  const n=myRiver(list,goals).level;if(!n)return [];const b=press('my-river','',()=>window.pomeMyRiver?.(b)),i=el('img'),s=el('span'),fish=lookAt(n).fish;i.src=`./process/my-river/${still(n)}.webp`;i.alt='';i.width=640;i.height=240;i.loading='lazy';i.decoding='async';
+  const line=document.createTextNode('');(told=()=>{line.data=pick(n>(parseInt(store.getItem(SEEN),10)||0)?'See what changed|Lihat perubahannya':`${fish} of ${FISH} fish|${fish} daripada ${FISH} ikan`)})();s.append(el('b','','My river|Sungai saya'),line);b.append(i,s);return [b]
  }
  const photo=(id,w,h)=>{const i=el('img');i.src=PICS[id]??PICS.live;i.alt='';i.width=w;i.height=h;i.loading='lazy';i.decoding='async';return i};
  function open(id){
@@ -66,6 +75,7 @@ function build(){
  // Lab work and Field Shift save under their own names, so the bar also looks again when the learner comes back to it.
  let seen=JSON.stringify(shown(store).map(a=>a.result));const again=()=>{const s=JSON.stringify(shown(store).map(a=>a.result));if(s!==seen){seen=s;draw()}};
  for(const e of ['pome-proof','focus','pageshow'])addEventListener(e,again);new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))again()}).observe(bar);
+ addEventListener(SEEN,()=>told?.());
  wide.addEventListener('change',()=>{stand();draw()});
  addEventListener('pome-lang',()=>{draw();if(dlg.open)open(dlg.dataset.goal)});draw();
  arrive(id=>id==='record'?window.pomeRecord?.():start(id));

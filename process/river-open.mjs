@@ -1,8 +1,8 @@
 import {pick} from './words.mjs?v=lab101';
 import {progressCard} from './progress.mjs?v=lab101';
-import {near} from './near.mjs?v=lab114';
+import {near} from './near.mjs?v=lab115';
 /*
- The way to "The river over 14 days". The 3D river is loaded only when it is opened. While it is
+ The way to "The river over 14 days", to the case and to "My river". The 3D river is loaded only when it is opened. While it is
  open the 3D pictures in the page rest (window.pomeAway), as they do for the mill.
 */
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=pick(text);return e};
@@ -15,9 +15,9 @@ function shell(){
  sheet();dlg=el('dialog','mill-dialog river-dialog');dlg.dataset.noi18n='';view=el('div','mill-world river-world');
  view.innerHTML='<div class="reactor-frame"><canvas tabindex="0"></canvas></div><header class="mill-bar"><h2></h2></header><section class="mill-card"></section><div class="rt-time" role="group"></div>';
  const shut=press('mill-close','',()=>dlg.close());view.querySelector('.mill-bar').append(shut);view.querySelector('.reactor-frame').append(progress.card);
- words=()=>{const name=pick(kind==='case'?'One case, four parts|Satu kes, empat babak':'The river over 14 days|Sungai selama 14 hari');dlg.setAttribute('aria-label',name);view.querySelector('h2').textContent=name;view.querySelector('canvas').setAttribute('aria-label',pick('A river cut open, in 3D, with fish under the water. Drag to turn, scroll to zoom.|Keratan sungai dalam 3D, dengan ikan di bawah air. Seret untuk memusing, skrol untuk zum.'));shut.textContent=pick('Close|Tutup')};
+ words=()=>{const name=pick(kind==='mine'?'My river|Sungai saya':kind==='case'?'One case, four parts|Satu kes, empat babak':'The river over 14 days|Sungai selama 14 hari');dlg.setAttribute('aria-label',name);view.querySelector('h2').textContent=name;view.querySelector('canvas').setAttribute('aria-label',pick('A river cut open, in 3D, with fish under the water. Drag to turn, scroll to zoom.|Keratan sungai dalam 3D, dengan ikan di bawah air. Seret untuk memusing, skrol untuk zum.'));shut.textContent=pick('Close|Tutup')};
  addEventListener('pome-lang',words);dlg.append(view);document.body.append(dlg);dlg.addEventListener('keydown',e=>e.stopPropagation());
- dlg.addEventListener('close',()=>{time?.hide();document.documentElement.classList.remove('in-mill');away(false);if(/^#(river|kes)$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);from?.focus?.({preventScroll:true})})
+ dlg.addEventListener('close',()=>{time?.hide();document.documentElement.classList.remove('in-mill');away(false);if(/^#(river|kes|sungai-saya)$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);from?.focus?.({preventScroll:true})})
 }
 function failed(why){
  progress.stop();loading=null;const box=el('div','mill-stop'),p=el('p','',why==='lost'?'The 3D view stopped because the device took back its graphics memory.|Paparan 3D berhenti kerana peranti mengambil semula memori grafik.':'The river could not be loaded. Check the internet connection.|Sungai tidak dapat dimuatkan. Semak sambungan internet.');box.setAttribute('role','alert');
@@ -27,12 +27,15 @@ export async function open(button,{lesson=null}={}){
  from=button||null;kind=lesson;near('river');if(!dlg)shell();words();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!time){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('river');
-  try{loading??=import('./river-time.mjs?v=lab114').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./river-time.mjs?v=lab115').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
- if(kind==='case'){try{const m=await import('./case-four.mjs?v=lab112');time.guest(m.caseLesson)}catch(e){console.info('Case not loaded.',e?.message);failed('load');return null}}else time.guest(null);
+ if(kind==='case'){try{const m=await import('./case-four.mjs?v=lab115');time.guest(m.caseLesson)}catch(e){console.info('Case not loaded.',e?.message);failed('load');return null}}
+ else if(kind==='mine'){view.setAttribute('aria-busy','true');try{const m=await import('./my-river.mjs?v=lab115');time.guest(null);time.guest(m.myRiverLesson);await time.ready()}catch(e){console.info('My river not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
+ else time.guest(null);
  if(dlg.open)time.show();return time
 }
 window.pomeRiver=open;
 window.pomeCase=button=>open(button,{lesson:'case'});
-{const byLink=()=>{if(location.hash==='#river')open(null);if(location.hash==='#kes')window.pomeCase(null)};byLink();addEventListener('hashchange',byLink)}
+window.pomeMyRiver=button=>open(button,{lesson:'mine'});
+{const byLink=()=>{if(location.hash==='#river')open(null);if(location.hash==='#kes')window.pomeCase(null);if(location.hash==='#sungai-saya')window.pomeMyRiver(null)};byLink();addEventListener('hashchange',byLink)}

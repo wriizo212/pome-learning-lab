@@ -107,7 +107,7 @@ export function riverWorld({scene,nature:N,tier,sharp,hi}){
  drift('bacteria',new T.CapsuleGeometry(.021,.062,5,12),new T.MeshStandardMaterial({color:0xb9dc62,emissive:0x36480c,roughness:.45}),96,[OUTLET[0]+1.6,9],2.2);
  const fish=shoal(scene,{sharp,sunk,seeds}),now={murk:0,level:0,oxygen:1,share:1,jet:0},want={...now},pure=new T.Color(0xbfd8cf),raw=new T.Color(0x4a2a12),tint=new T.Color(),q=new T.Object3D();
  // Pictures that cast a shadow once: the fish move under water, where a shadow would hardly be seen.
- return {water,fish,kinds,egret,surface,grove,
+ return {water,fish,kinds,egret,surface,grove,sunk,
   // state: river-days.river(); outlet: COD of what leaves the mill (0: nothing). hard: after a jump.
   set(state,outlet,hard){Object.assign(want,{murk:state.murk,oxygen:state.oxygen/7.5,share:state.share,jet:outlet?Math.min(1,Math.log10(outlet/250)/2.3):0});if(hard)Object.assign(now,want);fish.set(state.fish,Math.min(1,state.oxygen/5.2),hard)},
   step(dt,time,still){

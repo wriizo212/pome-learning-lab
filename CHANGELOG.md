@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab115, 29 December
+
+- "My river": every learner has a 3D river of their own. It starts brown and empty, and gets cleaner with each core activity that is passed; the fish come back last.
+- Each goal that is reached leaves something in the river: water lilies, dragonflies, and a jetty with a boat.
+- The river opens as it was at the last visit and then clears to where the learner is now. The card names the next activity. The way in appears with the first activity that is passed.
+- The card says that the river shows progress and is not a forecast for a real river. It shows no days and no mg/L.
+
 ## lab114, 29 December
 
 - On a slower network the first 3D picture of the plant comes sooner, and the plant is ready sooner. Measured on one laptop with an empty cache: at 10 Mbit/s from 13 to 14 s down to 7 to 8 s, and ready from 18 s to 14 s; at 25 Mbit/s from 7 to 8 s down to about 5 s, and ready from 12 to 13 s to 10 to 11 s. Without a speed limit there is little difference (about 4 s and 9 to 10 s, both before and after).

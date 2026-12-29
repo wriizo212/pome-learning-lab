@@ -1,0 +1,18 @@
+/* My river: the frame is the one of "The river over 14 days"; the time line and the readings in
+   mg/L stay away, because this river shows progress and measures nothing. */
+.rv-mine>.rt-time,.rv-mine>.rt-now{display:none!important}
+.mr-now{grid-area:2/2;place-self:start stretch;position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:14px;padding:11px 16px;border-radius:14px;background:#0b2622ee;pointer-events:none}
+.mr-cell{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:baseline;margin:0;font-size:14px;line-height:1.3;color:#c3dacd}.mr-cell b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+.mr-bar{grid-column:1/-1;height:10px;border-radius:5px;background:#1d3a33;overflow:hidden}.mr-bar i{display:block;width:100%;height:100%;transform-origin:left;background:var(--lime,#d9f58a);transition:transform .4s}
+.mr-goals{display:grid;gap:8px;margin:14px 0;padding:0;list-style:none}.mr-goals li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid #33524a;border-radius:12px;background:#10251f}
+.mr-goals b{font-size:15px;line-height:1.3;color:#fff}.mr-n{font-size:14px;color:#c3dacd}.mr-goals small{grid-column:1/3;font-size:14px;line-height:1.4;color:#c3dacd}.mr-goals .done{border-color:#7ea35f}.mr-goals .done .mr-n{color:var(--lime,#d9f58a);font-weight:700}
+.mr-pips{grid-column:1/3;display:flex;gap:4px}.mr-pips i{flex:1;height:7px;border-radius:4px;background:#3a564b}.mr-pips .on{background:var(--lime,#d9f58a)}
+.mr-next{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0}.mr-next img{width:96px;height:54px;border-radius:9px;object-fit:cover}.mr-next p{margin:0;font-size:14px;line-height:1.35;color:#c3dacd}.mr-next b{display:block;font-size:15.5px;color:#fff}
+/* The way in, beside the progress it stands for. */
+.my-river{position:relative;display:block;width:100%;min-height:44px;margin:0;padding:0;border:1px solid #5f8573;border-radius:14px;background:#0b1d18;color:#fff;text-align:left;overflow:hidden;cursor:pointer}
+.my-river img{display:block;width:100%;height:112px;object-fit:cover}.my-river span{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:22px 12px 9px;background:linear-gradient(transparent,#071a17e6 55%);font-size:14px;line-height:1.3}.my-river b{font-size:16px}
+.my-river:hover{border-color:var(--lime,#d9f58a);background:#0b1d18}.my-river:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.river-slot:empty{display:none}.river-slot{margin-top:14px}
+@media(max-width:720px){.mr-now{grid-area:2/1;gap:9px;margin:8px;padding:8px 10px}.mr-cell{grid-template-columns:minmax(0,1fr);gap:3px}.mr-cell b{font-size:14px;white-space:nowrap}.mr-bar{height:8px}}
+@media(prefers-reduced-motion:reduce){.mr-bar i{transition:none}}
+.rv-mine .mill-card .mill-body .mill-note,.rv-mine .reactor-frame .rt-name{font-size:14px}
