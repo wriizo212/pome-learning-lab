@@ -55,5 +55,5 @@ export function due(before,now,done){
  return asks.findIndex((a,i)=>!done.has(i)&&before<a.at&&now>=a.at)
 }
 export const clock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-// The smaller file is enough for a telephone, a small picture, a slow line or a learner who saves data.
-export const small=({width=1280,ratio=1,save=false,line='4g'}={})=>save||/2g|3g/.test(line)||width<=950||width*ratio<=1100;
+// The smaller file is enough for a telephone, a small picture, a very slow line or a learner who saves data. Chrome guesses "3g" on a fast line too, so a computer starts sharp and gives way only when the film really stops.
+export const small=({width=1280,ratio=1,save=false,line='4g'}={})=>save||/2g/.test(line)||width<=950||width*ratio<=1100;

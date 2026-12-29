@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {PASSED,SEEN,LENGTH,shows,chapters,placeAt,chapterAt,asks,due,clock,small} from './film-state.mjs?v=lab120';
+import {PASSED,SEEN,LENGTH,shows,chapters,placeAt,chapterAt,asks,due,clock,small} from './film-state.mjs?v=lab121';
 /*
  "One drop", the two-minute film that opens the site. The picture, the words and the buttons
  share one screen: captions and controls stand below the picture and never cover it. The film
@@ -36,7 +36,7 @@ function build(){
  ui.stage=el('div','film-stage');ui.stage.append(ui.screen,ui.cap,ui.bar,ui.list);
  box.append(top,ui.cover,ui.stage);
  video.addEventListener('timeupdate',tick);video.addEventListener('play',()=>{ended=false;ui.end.hidden=true;words();loopTick();wake()});video.addEventListener('pause',()=>{words();wake()});video.addEventListener('volumechange',words);
- video.addEventListener('waiting',()=>{ui.wait.hidden=false;clearTimeout(ui.slow);ui.slow=setTimeout(()=>{if(!ui.wait.hidden&&quality==='1080'&&++stalls>=1)source('720')},3500)});for(const e of['playing','canplay','seeked'])video.addEventListener(e,()=>{ui.wait.hidden=true;clearTimeout(ui.slow)});
+ video.addEventListener('waiting',()=>{ui.wait.hidden=false;clearTimeout(ui.slow);ui.slow=setTimeout(()=>{if(!ui.wait.hidden&&quality==='1080'&&++stalls>=1)source('720')},video.currentTime>.3?3500:8000)});for(const e of['playing','canplay','seeked'])video.addEventListener(e,()=>{ui.wait.hidden=true;clearTimeout(ui.slow)});
  video.addEventListener('seeked',tick);video.addEventListener('ended',finish);video.addEventListener('error',()=>{if(video.src)trouble()});
  for(const t of ui.tracks)t.track.mode='hidden',t.track.addEventListener('cuechange',caption);
  document.addEventListener('fullscreenchange',()=>{if(on)words()});document.addEventListener('keydown',keys);
@@ -119,7 +119,7 @@ async function visit(){
 const rest=()=>[...document.body.children].filter(e=>e!==box&&!/^(SCRIPT|STYLE|DIALOG|LINK)$/.test(e.tagName)&&!e.inert);
 export function open(from=null){
  if(!box||on)return;if(!built)build();on=true;away=from;box.hidden=false;root.classList.add('film-on');root.classList.remove('film-wait');shut=rest();for(const e of shut)e.inert=true;box.classList.remove('is-playing');words();
- if(!loop&&!still()&&!navigator.connection?.saveData&&!/2g|3g/.test(navigator.connection?.effectiveType)){loop=el('video','film-loop');loop.muted=loop.loop=loop.playsInline=true;loop.autoplay=true;loop.setAttribute('aria-hidden','true');loop.tabIndex=-1;loop.src=new URL('./film/loop.mp4?v=lab120',import.meta.url).href;loop.addEventListener('playing',()=>loop.classList.add('on'),{once:true});box.querySelector('.film-poster').after(loop)}else loop?.play().catch(()=>{});
+ if(!loop&&!still()&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType)){loop=el('video','film-loop');loop.muted=loop.loop=loop.playsInline=true;loop.autoplay=true;loop.setAttribute('aria-hidden','true');loop.tabIndex=-1;loop.src=new URL('./film/loop.mp4?v=lab120',import.meta.url).href;loop.addEventListener('playing',()=>loop.classList.add('on'),{once:true});box.querySelector('.film-poster').after(loop)}else loop?.play().catch(()=>{});
  if(from)(ui.go.classList.contains('primary')?ui.go:ui.lab).focus({preventScroll:true})
 }
 export function close(quiet){

@@ -11,7 +11,7 @@ for(const a of asks){assert.equal(a.a.filter(x=>x[1]).length,1);assert(a.back<a.
 for(const c of [...chapters.map(c=>c.name),...places.map(p=>p.say)])assert.equal(c.split('|').length,2);
 const none=new Set();assert.equal(due(35.2,35.4,none),0);assert.equal(due(35.2,35.4,new Set([0])),-1);assert.equal(due(10,60,none),-1);assert.equal(due(40,35,none),-1);
 assert.equal(clock(0),'0:00');assert.equal(clock(119.6),'1:59');
-assert(small({width:390,ratio:2}));assert(!small({width:1366}));assert(small({width:1920,save:true}));assert(small({line:'3g'}));assert(small({width:932,ratio:3}));assert(!small({width:1180,ratio:2}));
+assert(small({width:390,ratio:2}));assert(!small({width:1366}));assert(small({width:1920,save:true}));assert(small({line:'2g'}));assert(small({line:'slow-2g'}));assert(!small({width:1366,line:'3g'}));assert(small({width:932,ratio:3}));assert(!small({width:1180,ratio:2}));
 // Both caption files hold the same lines at the same times, inside the film.
 const cues=l=>[...fs.readFileSync(new URL(`./film/${l}.vtt`,import.meta.url),'utf8').replace(/\r/g,'').matchAll(/([\d:.]+) --> ([\d:.]+)\n(.+)/g)].map(m=>[m[1],m[2],m[3]]);
 const en=cues('en'),ms=cues('ms');assert(en.length>25);assert.deepEqual(en.map(c=>c.slice(0,2)),ms.map(c=>c.slice(0,2)));

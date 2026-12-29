@@ -2,6 +2,10 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab121, 30 December
+
+- The film starts in 1080p on every computer. The smaller file is for telephones, 2G, data saving, and a film that really stops.
+
 ## lab120, 30 December
 
 - The site opens with a two-minute film in English, "One drop": what POME is, how it harms a river and the climate, three ways to treat it, and what this project does.
