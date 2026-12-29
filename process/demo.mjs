@@ -1,10 +1,10 @@
 import {pick} from './words.mjs?v=lab101';
-import {demo,store,DEMO} from './learner.mjs?v=lab116';
+import {demo,store,DEMO} from './learner.mjs?v=lab118';
 import {evidenceBook} from './evidence.mjs?v=lab55';
 import {parts,plans,lengths,lesson,links,outcome,pairs} from './demo-plan.mjs?v=lab92';
 import {checkPanel,cueCard,backup,pictureFor,showPicture,closePicture,webgl} from './demo-ready.mjs?v=lab101';
 import {KEY as MILL} from './mill-check.mjs?v=lab92';
-import {printPage} from './print.mjs?v=lab76';
+import {printPage} from './print.mjs?v=lab118';
 
 /*
  The lecturer demonstration. A bar at the top gives the talking notes, the time and one

@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab118, 29 December
+
+- "Letter in a bottle" is the new reflection. The learner looks back at up to three moments from their own record while their own river changes from brown to how it is today.
+- Then they finish three sentences (I used to think, now I know, because) and choose one or two of their own results as evidence.
+- The letter goes into a bottle in the 3D river. On the next visit it comes back and asks whether the learner still agrees. A changed letter keeps the earlier ones.
+- The letter can be printed as a postcard with a picture of the learner's own river, and it is in the learning record. The site gives no mark for the words.
+- Pictures on printed pages are ready before the page is printed.
+
 ## lab117, 29 December
 
 - "Then and now" opens after the second round: the learner's old and new answers stand side by side, as pictures, for each of the six skills.

@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab101';
-import {store} from './learner.mjs?v=lab116';
-import {keep,tried} from './proof-card.mjs?v=lab116';
-import {printPage} from './print.mjs?v=lab76';
+import {store} from './learner.mjs?v=lab118';
+import {keep,tried} from './proof-card.mjs?v=lab118';
+import {printPage} from './print.mjs?v=lab118';
 import {ASK,START,DAYS,WAYS} from './river-days.mjs?v=lab104';
 import {ACTS,PLACES,CAUSE,BRIEF,FACTS,CHOICES,REASONS,CONDITIONS,EXPECT,STILL,VERDICT,TOTAL,why,result,returned,caseFour,fresh,reportPage,writeCase} from './case-four-state.mjs?v=lab104';
 /*

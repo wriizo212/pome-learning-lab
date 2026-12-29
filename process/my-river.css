@@ -16,3 +16,8 @@
 @media(max-width:720px){.mr-now{grid-area:2/1;gap:9px;margin:8px;padding:8px 10px}.mr-cell{grid-template-columns:minmax(0,1fr);gap:3px}.mr-cell b{font-size:14px;white-space:nowrap}.mr-bar{height:8px}}
 @media(prefers-reduced-motion:reduce){.mr-bar i{transition:none}}
 .rv-mine .mill-card .mill-body .mill-note,.rv-mine .reactor-frame .rt-name{font-size:14px}
+
+/* a bottle that came back */
+.my-river.has-letter{border-color:var(--lime,#d9f58a);box-shadow:0 0 0 2px #d9f58a55}.my-river.has-letter::before{content:"";position:absolute;right:14px;top:12px;z-index:1;width:64px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 34'%3E%3Cg transform='rotate(-9 32 17)'%3E%3Crect x='55' y='12.5' width='7' height='9' rx='1.5' fill='%23c08f56'/%3E%3Cpath d='M4 9h28c6 0 7 3.5 12 3.5h12v9H44c-5 0-6 3.5-12 3.5H4a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z' fill='%23d6f2e8cc' stroke='%23fff' stroke-width='1.6'/%3E%3Crect x='7' y='12' width='24' height='10' rx='4' fill='%23f1e3c1' stroke='%238d6a35'/%3E%3Cpath d='M19 12v10' stroke='%23b4332a' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;animation:mr-bob 2.6s ease-in-out infinite alternate}@keyframes mr-bob{to{transform:translateY(7px) rotate(5deg)}}@media(prefers-reduced-motion:reduce){.my-river.has-letter::before{animation:none}}
+.rp-letter p{margin:4px 0}
+.my-river.has-letter span{display:block}.my-river.has-letter span b{display:block}

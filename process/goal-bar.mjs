@@ -1,5 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
-import {store,demo} from './learner.mjs?v=lab116';
+import {store,demo,tab as visit} from './learner.mjs?v=lab118';
+import {isBack} from './letter-state.mjs?v=lab118';
 import {goals} from './align.mjs?v=lab116';
 import {shown,places} from './proof.mjs?v=lab104';
 import {NEED,SHORT,WORD,UNTIL,ORDER,isCore,standing,advise,passed,FINALE} from './goal-model.mjs?v=lab107';
@@ -54,8 +55,8 @@ function build(){
  // The learner's own river: a picture of how clean it is now, and the way into it. It comes with
  // the first activity that is passed: before that there is nothing of the learner's to show.
  let told=null;function river(list){
-  const n=myRiver(list,goals).level;if(!n)return [];const b=press('my-river','',()=>window.pomeMyRiver?.(b)),i=el('img'),s=el('span'),fish=lookAt(n).fish;i.src=`./process/my-river/${still(n)}.webp`;i.alt='';i.width=640;i.height=240;i.loading='lazy';i.decoding='async';
-  const line=document.createTextNode('');(told=()=>{line.data=pick(n>(parseInt(store.getItem(SEEN),10)||0)?'See what changed|Lihat perubahannya':`${fish} of ${FISH} fish|${fish} daripada ${FISH} ikan`)})();s.append(el('b','','My river|Sungai saya'),line);b.append(i,s);return [b]
+  const n=myRiver(list,goals).level,post=isBack(store,visit);if(!n&&!post)return [];const b=press('my-river'+(post?' has-letter':''),'',()=>post?window.pomeLetter?.(b):window.pomeMyRiver?.(b)),i=el('img'),s=el('span'),fish=lookAt(n).fish;i.src=`./process/my-river/${still(n)}.webp`;i.alt='';i.width=640;i.height=240;i.loading='lazy';i.decoding='async';
+  const line=document.createTextNode('');(told=()=>{line.data=pick(post?'Your bottle is back. Open it|Botol anda sudah kembali. Buka':n>(parseInt(store.getItem(SEEN),10)||0)?'See what changed|Lihat perubahannya':`${fish} of ${FISH} fish|${fish} daripada ${FISH} ikan`)})();s.append(el('b','',post?'A letter for you|Ada surat untuk anda':'My river|Sungai saya'),line);b.append(i,s);return [b]
  }
  const photo=(id,w,h)=>{const i=el('img');i.src=PICS[id]??PICS.live;i.alt='';i.width=w;i.height=h;i.loading='lazy';i.decoding='async';return i};
  function open(id){
@@ -75,7 +76,7 @@ function build(){
  // Lab work and Field Shift save under their own names, so the bar also looks again when the learner comes back to it.
  let seen=JSON.stringify(shown(store).map(a=>a.result));const again=()=>{const s=JSON.stringify(shown(store).map(a=>a.result));if(s!==seen){seen=s;draw()}};
  for(const e of ['pome-proof','focus','pageshow'])addEventListener(e,again);new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))again()}).observe(bar);
- addEventListener(SEEN,()=>told?.());
+ addEventListener(SEEN,()=>told?.());addEventListener('pome-letter',()=>draw());
  wide.addEventListener('change',()=>{stand();draw()});
  addEventListener('pome-lang',()=>{draw();if(dlg.open)open(dlg.dataset.goal)});draw();
  arrive(id=>id==='record'?window.pomeRecord?.():start(id));

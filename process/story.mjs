@@ -1,8 +1,8 @@
 import {pick} from './words.mjs?v=lab101';
-import {store} from './learner.mjs?v=lab116';
+import {store} from './learner.mjs?v=lab118';
 import {shown} from './proof.mjs?v=lab104';
 import {passed} from './goal-model.mjs?v=lab107';
-import {printPage} from './print.mjs?v=lab76';
+import {printPage} from './print.mjs?v=lab118';
 /*
  The main path as four places: plantation, mill, treatment, river. Each place opens one activity that
  already counts toward the three goals, and shows when it is done. Nothing here counts by itself.

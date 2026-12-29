@@ -11,7 +11,7 @@ const button=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.onc
 const mark=s=>{const i=el('i','tn-mark '+(!s?'none':s.a===null?'open':s.right?'yes':'no'));i.setAttribute('aria-hidden','true');return i};
 const said=s=>!s?'–|–':s.a===null?'not known|belum tahu':s.right?'right|betul':'not right|belum betul';
 // host: an empty element. go(id): start an activity. done(id): has it been passed? more: extra buttons for the last row.
-export function thenAndNow(host,{store,go,done=()=>false,close,record}){
+export function thenAndNow(host,{store,go,done=()=>false,close,record,letter=null}){
  const list=changes(store);if(!list)return null;const root=el('section','th tn');root.dataset.noi18n='';let n=start(list);
  function panel(s,name){
   const p=el('figure','tn-side'),top=el('figcaption');top.append(el('b','',name));
@@ -29,7 +29,7 @@ export function thenAndNow(host,{store,go,done=()=>false,close,record}){
   const box=el('div','tn-say '+x.kind),text=el('div'),h=el('h3','',x.title);h.tabIndex=-1;text.append(h);if(x.tell)text.append(el('p','tn-tell',x.tell));text.append(el('p','',x.why));box.append(text);
   const act=activities.find(a=>a.id===x.help),row=el('div','tn-do');
   if(act&&(x.bad||x.kind==='guess')){const passed=done(act.id),b=button(x.bad?'th-go':'th-plain',null,()=>go(act.id));b.append(el('small','',passed?'Done before. Do it again|Pernah disiapkan. Buat semula':x.bad?'See why in this activity|Lihat sebabnya dalam aktiviti ini':'Make sure with this activity|Pastikan dengan aktiviti ini'),el('span','',act.name));row.append(b)}
-  row.append(n<5?button(row.childElementCount?'th-plain':'th-go','Next skill|Kemahiran seterusnya',()=>{n++;draw('say')}):button(row.childElementCount?'th-plain':'th-go','See my learning record|Lihat rekod pembelajaran saya',()=>record()));box.append(row);
+  row.append(n<5?button(row.childElementCount?'th-plain':'th-go','Next skill|Kemahiran seterusnya',()=>{n++;draw('say')}):button(row.childElementCount?'th-plain':'th-go','See my learning record|Lihat rekod pembelajaran saya',()=>record()));if(n===5&&letter)row.lastChild.before(button(x.bad?'th-plain':'th-go','Write my letter|Tulis surat saya',()=>letter())),row.lastChild.className='th-plain';box.append(row);
   root.replaceChildren(head,title,strip,two,box);root.dataset.at=n;
   if(focus==='tab')strip.children[n].focus({preventScroll:true});if(focus==='say'){h.focus({preventScroll:true});root.closest('dialog')?.scrollTo(0,0)}if(focus==='open')title.focus({preventScroll:true})}
  const again=()=>{if(root.isConnected)draw()};addEventListener('pome-lang',again);host.append(root);draw('open');

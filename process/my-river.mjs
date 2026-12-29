@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {store} from './learner.mjs?v=lab116';
+import {store} from './learner.mjs?v=lab118';
 import {goals} from './align.mjs?v=lab116';
 import {shown} from './proof.mjs?v=lab104';
 import {NEED,SHORT,advise,standing} from './goal-model.mjs?v=lab107';
@@ -32,6 +32,7 @@ export function myRiverLesson({card,view,el,press,refresh,redraw,stage}){
   body.append(ul);redraw();
   if(next){const box=el('div','mr-next'),i=el('img'),t=el('p','',done?'Closing mission|Misi penutup':'Next activity|Aktiviti seterusnya');i.src=PICS[next.id]??PICS.live;i.alt='';i.width=96;i.height=54;t.append(el('b','',next.name));box.append(i,t);body.append(box);nav.append(press('primary',next.result?'Try again|Cuba lagi':'Start|Mula',()=>start(next.id)))}
   if(me.level&&!calm)nav.append(press('back mr-again','Watch from the start|Lihat dari mula',()=>{replay=true;level=0;run=true;wait=.9;gifts.set([],true);refresh(true);show()}));
+  if(me.level)nav.append(press('back mr-letter','Write a letter|Tulis surat',()=>window.pomeLetter?.()));
   body.append(el('p','mill-note',NOTE));const held=card.contains(document.activeElement);card.replaceChildren(h,body);if(nav.children.length)card.append(nav);told=-1;show();if(focus||held)h.focus({preventScroll:true})
  }
  if(!run)gifts.set(mine,true);save();

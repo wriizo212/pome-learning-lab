@@ -12,7 +12,7 @@ import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94
 import {liquidClock} from './molecules.mjs?v=lab102';
 import {reach} from './mill-model.mjs?v=lab99';
 import {pick} from './words.mjs?v=lab101';
-import {keep,tried} from './proof-card.mjs?v=lab116';
+import {keep,tried} from './proof-card.mjs?v=lab118';
 import {riverWorld,OUTLET} from './river-world.mjs?v=lab115';
 import {DAYS,START,FULL,FISH,WAYS,ASK,LEVEL,NOTE,river} from './river-days.mjs?v=lab104';
 /*
@@ -82,8 +82,12 @@ export async function buildRiver(view,{close}){
   return out
  }
  // Another lesson may use the same river, for example the four-part case. It then draws the card.
- let guest=null,maker=null;const stage={scene,tier,sharp,hi,sunk:world.sunk,gifts:null};let warm=false;
+ let guest=null,maker=null;const stage={scene,tier,sharp,hi,sunk:world.sunk,gifts:null,bottle:null};let warm=0;
  const focusAt=k=>{const s=shape(),n=k===null?null:NAMES[k];if(!n){aim();return}const p=s===TALL?n.tall:n.wide;goal.set(p.x,s.at[1],s.at[2]);dist=near*.62;yaw=s.yaw;pitch=s.pitch};
+ // Any place in the river, for a guest that has something to show there; null goes back to the whole view.
+ const lookTo=(x,y,z,part=.6)=>{if(x===null){aim();return}goal.set(x,y,z);dist=near*part};
+ // The picture as it is now, for paper. It is taken in the same moment as it is drawn.
+ const photo=()=>{try{drawSmooth(renderer,()=>renderer.render(scene,camera));return canvas.toDataURL('image/jpeg',.9)}catch{return ''}};
  const verdict=i=>{const p=el('p','mill-why rt-verdict',(S.said[i]===0?'You were right. |Ramalan anda betul. ':'The river shows something else. |Sungai menunjukkan sesuatu yang lain. ').split('|').map((t,k)=>t+ASK[i].why.split('|')[k]).join('|'));p.tabIndex=-1;p.setAttribute('role','status');return p};
  const choices=skip=>{const row=el('div','mill-answers rt-ways');for(const w of WAYS){const b=press('',w.name,()=>choose(w.id));b.style.setProperty('--way',w.color);b.dataset.way=w.id;b.disabled=skip.includes(w.id);b.setAttribute('aria-pressed',String(w.id===S.way));row.append(b)}return row};
  function choose(id){S.way=id;if(!S.ways.includes(id))S.ways.push(id);S.day=START;S.limit=START;
@@ -137,10 +141,10 @@ export async function buildRiver(view,{close}){
  await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);
  addEventListener('pome-lang',()=>{for(const n of NAMES)n.w=undefined;draw()});
  const api={S,get lesson(){return guest},
-  guest(make){if(make===maker)return;guest?.leave();maker=make;guest=null;Object.assign(S,{stage:0,way:null,ways:[],day:0,limit:0,said:[null,null,null],right:0,playing:false,next:null,again:tried('days')});if(make)guest=make({S,card,view,el,press,go,apply,redraw,focusAt,refresh:apply,stage})},
+  guest(make){if(make===maker)return;guest?.leave();maker=make;guest=null;Object.assign(S,{stage:0,way:null,ways:[],day:0,limit:0,said:[null,null,null],right:0,playing:false,next:null,again:tried('days')});if(make)guest=make({S,card,view,el,press,go,apply,redraw,focusAt,refresh:apply,stage,lookTo,photo})},
   show(){open=true;size();aim();sy=yaw;sp=pitch;sd=dist;look.copy(goal);apply(true);draw(true);for(const n of NAMES)n.w=undefined;budget.refreshShadows();last=performance.now();cancelAnimationFrame(loop);/* one loop, also when it is opened twice */loop=requestAnimationFrame(frame)},hide(){open=false;halt()},
   // What a guest brought into the scene is made ready before it is seen.
-  async ready(){if(!stage.gifts||warm)return;warm=true;await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera)},
+  async ready(){const all=(stage.gifts?1:0)+(stage.bottle?2:0);if(all===warm)return;warm=all;const b=stage.bottle,seen=b?.root.visible;if(b)b.root.visible=true;await uploadMaps(renderer,scene);await linkInParts(renderer,scene,camera);await drawInParts(renderer,scene,camera);if(b)b.root.visible=seen},
   // To look at one day without the questions: used by the tests and for pictures.
   look(way,day){S.way=way;S.ways=[way];S.stage=6;S.limit=DAYS;S.playing=false;S.day=day;apply(true);draw()}};
  canvas.addEventListener('webglcontextlost',()=>{open=false;close('lost')});

@@ -9,16 +9,18 @@
  Bilingual: uses window.pomeLang() from i18n.mjs and re-renders on the "pome-lang" event.
 */
 import {learnerReport,reportHTML,summaryHTML,teacherHTML} from './report.mjs?v=lab117';
-import {classPanels} from './class-panel.mjs?v=lab117';
+import {classPanels} from './class-panel.mjs?v=lab118';
 import {sourcePanels} from './sources-panel.mjs?v=lab101';
-import {sheet,printPage} from './print.mjs?v=lab76';
+import {sheet,printPage} from './print.mjs?v=lab118';
 import {read as proofs} from './proof.mjs?v=lab104';
 import {pick} from './words.mjs?v=lab101';
 import {parts,plans} from './demo-plan.mjs?v=lab92';
 import {TASKS,scores,keep as keepRound} from './think-state.mjs?v=lab116';
-import {chooseDemo} from './demo.mjs?v=lab116';
+import {chooseDemo} from './demo.mjs?v=lab118';
+import {open as openLetter} from './letter-state.mjs?v=lab118';
+import {letterHTML} from './letter-page.mjs?v=lab118';
 import {passed as pass} from './goal-model.mjs?v=lab107';
-import {learner,store,tab as brief,demo} from './learner.mjs?v=lab116';
+import {learner,store,tab as brief,demo} from './learner.mjs?v=lab118';
 const $=id=>document.getElementById(id);
 const L=()=>window.pomeLang?.()==='en'?'en':'ms';
 const tx=(en,ms)=>L()==='en'?en:ms;
@@ -33,7 +35,7 @@ const STEPS=[
  {en:'Explore',ms:'Teroka',min:10,goEn:'Answer three questions in the palm oil mill and follow one bunch to the POME tank. Then choose a pathway there and follow the pipe into the treatment plant.',goMs:'Jawab tiga soalan di kilang sawit dan ikut satu tandan ke tangki POME. Kemudian pilih satu laluan di situ dan ikut paip ke loji rawatan.',go(){tab('studio');window.pomeMill?.(document.querySelector('.mill-entry button'))}},
  {en:'Experiment',ms:'Eksperimen',min:8,goEn:'Predict first, then change one slider at a time and watch the 3D picture. Save three runs.',goMs:'Ramal dahulu, kemudian ubah satu gelangsar pada satu masa dan lihat gambar 3D. Simpan tiga larian.',go(){tab('studio');scrollTo('.stage')}},
  {en:'Decide',ms:'Putuskan',min:10,goEn:'Answer the mill manager with your partner: two reasons, one problem, one condition.',goMs:'Jawab pengurus kilang bersama rakan: dua sebab, satu masalah, satu syarat.',go(){tab('challenge')}},
- {en:'Reflect',ms:'Refleksi',min:7,goEn:'Answer the three mill questions again. Do six new tasks, compare them with what you thought before, then save your learning record.',goMs:'Jawab semula tiga soalan kilang. Buat enam tugasan baharu, bandingkan dengan fikiran anda sebelum ini, kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post',null,showRecord);else showRecord()}}
+ {en:'Reflect',ms:'Refleksi',min:7,goEn:'Answer the three mill questions again. Do six new tasks, compare then and now, and write your letter. Then save your learning record.',goMs:'Jawab semula tiga soalan kilang. Buat enam tugasan baharu, banding dulu dan kini, dan tulis surat anda. Kemudian simpan rekod pembelajaran.',go(){tab('challenge');if(S.post===null)openTest('post');else if(!openLetter(store).letter&&window.pomeLetter)window.pomeLetter();else showRecord()}}
 ];
 
 function tab(id){window.tab?.(id)}
@@ -53,7 +55,7 @@ let tick=0;
 function fmtTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // Everything a teacher or lecturer needs stands in one list.
 const item=(cls,name,say)=>`<button type="button" class="${cls}"><b>${name}</b><small>${say}</small></button>`;
-const teach=()=>`<details class="teach"><summary>${tx('More ways','Cara lain')}</summary><div class="teach-list">${item('lesson-start',tx('40-minute lesson','Pelajaran 40 minit'),tx('Five steps with a timer','Lima langkah dengan pemasa'))}${(S.post!==null?item('think-start',tx('Then and now','Dulu dan kini'),tx('What you thought before, and what you think now','Fikiran anda sebelum ini dan sekarang')):S.pre!==null?item('think-start',tx('What do you think now?','Apa anda fikir sekarang?'),tx('Six new tasks, after you have learned','Enam tugasan baharu, selepas belajar')):item('think-start',tx('What do you think?','Apa anda fikir?'),tx('Six short tasks, before you learn','Enam tugasan pendek, sebelum belajar')))}${item('easy-start',tx('Easy path','Laluan mudah'),tx('One short step at a time','Satu langkah pendek pada satu masa'))}${item('brief-start',tx('What is POME?','Apa itu POME?'),tx('Four short cards with pictures','Empat kad pendek bergambar'))}${item('mill-start',tx('Enter the mill','Masuk kilang'),tx('Where the dirty water begins','Tempat air kotor bermula'))}${item('river-start',tx('The river over 14 days','Sungai selama 14 hari'),tx('Watch oxygen and fish day by day','Lihat oksigen dan ikan hari demi hari'))}<div class="teach-sub">${tx('For teachers','Untuk guru')}</div>${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid'],['print','Print the mill process','Cetak proses kilang','One page, with the three pathways','Satu halaman, dengan tiga laluan'],['blank','Print the worksheet','Cetak lembaran kerja','The same page with blanks','Halaman yang sama dengan tempat kosong']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
+const teach=()=>`<details class="teach"><summary>${tx('More ways','Cara lain')}</summary><div class="teach-list">${item('lesson-start',tx('40-minute lesson','Pelajaran 40 minit'),tx('Five steps with a timer','Lima langkah dengan pemasa'))}${(S.post!==null?item('think-start',tx('Then and now','Dulu dan kini'),tx('What you thought before, and what you think now','Fikiran anda sebelum ini dan sekarang')):S.pre!==null?item('think-start',tx('What do you think now?','Apa anda fikir sekarang?'),tx('Six new tasks, after you have learned','Enam tugasan baharu, selepas belajar')):item('think-start',tx('What do you think?','Apa anda fikir?'),tx('Six short tasks, before you learn','Enam tugasan pendek, sebelum belajar')))}${item('letter-start',tx('Letter in a bottle','Surat dalam botol'),tx('Look back and write to yourself','Imbas kembali dan tulis kepada diri anda'))}${item('easy-start',tx('Easy path','Laluan mudah'),tx('One short step at a time','Satu langkah pendek pada satu masa'))}${item('brief-start',tx('What is POME?','Apa itu POME?'),tx('Four short cards with pictures','Empat kad pendek bergambar'))}${item('mill-start',tx('Enter the mill','Masuk kilang'),tx('Where the dirty water begins','Tempat air kotor bermula'))}${item('river-start',tx('The river over 14 days','Sungai selama 14 hari'),tx('Watch oxygen and fish day by day','Lihat oksigen dan ikan hari demi hari'))}<div class="teach-sub">${tx('For teachers','Untuk guru')}</div>${[['guide','Teacher’s guide','Panduan guru','Rubric, class results and sources','Rubrik, keputusan kelas dan sumber'],['demo','Lecturer demo','Demo pensyarah','5, 8 or 10 minutes, with notes','5, 8 atau 10 minit, dengan nota'],['check','Check this computer','Semak komputer ini','Before a class or a demo','Sebelum kelas atau demo'],['offline','Use without internet','Guna tanpa internet','Save the voices and see what is stored','Simpan suara dan lihat apa yang disimpan'],['trial','Trial with learners','Percubaan dengan murid','Form and tasks for 3 to 5 learners','Borang dan tugasan untuk 3 hingga 5 murid'],['print','Print the mill process','Cetak proses kilang','One page, with the three pathways','Satu halaman, dengan tiga laluan'],['blank','Print the worksheet','Cetak lembaran kerja','The same page with blanks','Halaman yang sama dengan tempat kosong']].map(([k,en,ms,a,b])=>`<button type="button" data-teach="${k}"${k==='demo'||k==='check'?' aria-haspopup="dialog"':''}${k==='demo'?' class="demo-start"':''}><b>${tx(en,ms)}</b><small>${tx(a,b)}</small></button>`).join('')}</div></details>`;
 const teachDo={guide(){tab('learn');document.getElementById('guideTabTeacher')?.click();scrollTo('#guideTeacher')},demo:from=>chooseDemo(from),check(from){chooseDemo(from);const go=document.querySelector('.demo-dialog [data-demo=check]');go?.scrollIntoView({block:'nearest'});go?.click()},offline:()=>import('./offline.mjs?v=lab101').then(m=>m.openOffline()),trial(){location.href='./trial.html'},print:()=>window.pomeSheet?.(false),blank:()=>window.pomeSheet?.(true)};
 const shut=()=>{const d=bar.querySelector('.teach[open]');if(d)d.open=false};
 document.addEventListener('click',e=>{if(!e.target.closest?.('.teach'))shut()});
@@ -73,6 +75,7 @@ bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.classList.contains('think-start')){const from=bar.querySelector('.teach summary');shut();if(S.post!==null)openNow(from);else openTest(S.pre===null?'pre':'post',from);return}
  if(b.classList.contains('brief-start')){shut();tab('studio');openBrief();return}
  if(b.classList.contains('mill-start')){const from=bar.querySelector('.teach summary');shut();window.pomeMill?.(from);return}
+ if(b.classList.contains('letter-start')){const from=bar.querySelector('.teach summary');shut();window.pomeLetter?.(from);return}
  if(b.classList.contains('river-start')){const from=bar.querySelector('.teach summary');shut();window.pomeRiver?.(from);return}
  if(b.dataset.teach){const from=bar.querySelector('.teach summary');shut();teachDo[b.dataset.teach](from);return}
  if(b.classList.contains('lesson-rec')){showRecord();return}
@@ -97,8 +100,8 @@ function ended(when,then){
  box.querySelector('.th-go').onclick=()=>dlg.close();dlg.append(box);dlg.classList.add('over');dlg.scrollTo(0,0);box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus()}
 // Before and after, side by side. It can be opened again at any time after the second round.
 async function openNow(from=null,then=null){
- const {thenAndNow}=await import('./think-now.mjs?v=lab117');round?.close();dlg.replaceChildren();dlg.classList.remove('over');if(!dlg.open)opened=from??document.activeElement;dlg.setAttribute('aria-label',tx('Then and now','Dulu dan kini'));
- const passed=proofs(store);round=thenAndNow(dlg,{store,done:id=>!!passed[id]&&pass(passed[id]),close:()=>dlg.close(),record(){dlg.close();(then||showRecord)()},go(id){opened=null;dlg.close();window.pomeGoals?.start(id)}});
+ const {thenAndNow}=await import('./think-now.mjs?v=lab118');round?.close();dlg.replaceChildren();dlg.classList.remove('over');if(!dlg.open)opened=from??document.activeElement;dlg.setAttribute('aria-label',tx('Then and now','Dulu dan kini'));
+ const passed=proofs(store);round=thenAndNow(dlg,{store,done:id=>!!passed[id]&&pass(passed[id]),close:()=>dlg.close(),record(){dlg.close();(then||showRecord)()},...(window.pomeLetter?{letter(){opened=null;dlg.close();window.pomeLetter()}}:{}),go(id){opened=null;dlg.close();window.pomeGoals?.start(id)}});
  if(!dlg.open)dlg.showModal();dlg.scrollTo(0,0)}
 window.pomeThink=openTest;window.pomeNow=openNow;
 
@@ -111,13 +114,14 @@ function gather(){
  const choice=document.querySelector('[data-choice].active')?.textContent||'';
  return {adventure,prediction:{removal:'Just clean the water',recovery:'Clean it and recover resources',depends:'It depends on the mill'}[poster.prediction]||'',missionTasks:Object.values(poster.focus||{}).filter(Boolean).length,
   runs:(typeof runs!=='undefined'?runs:[]).map(v=>({mill:v.scenario,pathway:v.pathway,flow:v.flow,cod:v.cod,residualCOD:Math.round(v.residual),methane:Math.round(v.gas),waterReused:Math.round(v.water)})),
-  choice,recommendation:$('reason')?.value||'',quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,report:learnerReport(store),lessonStep:S.on?STEPS[S.step].en:'not started'};
+  choice,recommendation:$('reason')?.value||'',letter:openLetter(store).letter,quizScore:typeof lastScore!=='undefined'?lastScore:null,pre:S.pre,post:S.post,report:learnerReport(store),lessonStep:S.on?STEPS[S.step].en:'not started'};
 }
 function showRecord(){
  const r=gather(),gain=r.pre!==null&&r.post!==null?r.post-r.pre:null;const name=store.getItem('pome-learner')||'';
  rec.innerHTML=`<form method="dialog"><h2>📄 ${tx('Learning record','Rekod pembelajaran')}${demo?' · DEMO':''}</h2>
   <label>${tx('Name','Nama')} <input id="lr-name" value="${name.replace(/"/g,'&quot;')}" placeholder="${tx('Your name','Nama anda')}"></label>
   ${summaryHTML(r.report,pick,{choice:r.choice,reason:r.recommendation,pre:r.pre,post:r.post})}
+  ${r.letter?`<div class="rp-say rp-letter"><b>${tx('My letter','Surat saya')}</b>${letterHTML(r.letter)}</div>`:''}
   <table class="rp-work"><tbody>
   <tr><th>${tx('Prediction','Ramalan')}</th><td>${r.prediction||'–'}</td></tr>
   <tr><th>${tx('Mission tasks','Tugasan misi')}</th><td>${r.missionTasks} / 5</td></tr>
