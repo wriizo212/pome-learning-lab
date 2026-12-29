@@ -3,7 +3,8 @@ import {cases,clean,SURE,endings} from './route-cases.mjs?v=lab58';
 import {progress,skills,tasks} from './skills.mjs?v=lab75';
 import {shown,places} from './proof.mjs?v=lab104';
 import {goals,byGoal} from './align.mjs?v=lab116';
-import {scores,TASKS} from './think-state.mjs?v=lab116';
+import {scores,SKILLS,TASKS} from './think-state.mjs?v=lab116';
+import {sureWrong} from './think-change.mjs?v=lab117';
 import {read as millCheck} from './mill-check.mjs?v=lab92';
 import {standing,advise,passed,NEED,SHORT} from './goal-model.mjs?v=lab107';
 /*
@@ -20,7 +21,7 @@ export function learnerReport(store,quiz=scores(store)){
   lab.push({record:x.id,station:stationOf[s],test:whatName[s],unit:units[s],samples:x.names,values:it.values,prediction:it.prediction==='none'?null:it.prediction,wrong:it.tries})}
  return {
   goals:goals.map(g=>({id:g.id,goal:g.goal,of:g.quiz.length,before:byGoal(quiz.preA,g.quiz),after:byGoal(quiz.postA,g.quiz)})),
-  proof:shown(store),mill:millCheck(store),
+  proof:shown(store),mill:millCheck(store),sure:sureWrong(store),
   lab,
   tickets:book.tickets.map(t=>({station:'07',id:t.id,answer:t.answer,wrong:t.tries})),
   benches:book.benches.map(b=>({station:bench[b.kind],name:benchName[b.kind],result:b.result,wrong:b.tries})),
@@ -52,6 +53,7 @@ export function summaryHTML(r,say,{choice='',reason='',pre=null,post=null}={}){
  return `<section class="rp-sum"><h3>${t('Summary|Ringkasan')}</h3><div class="rp-row">${list.map(g=>`<div class="rp-goal${g.done?' done':''}"><b>${t(SHORT[g.id])}</b><span class="rp-pips" aria-hidden="true">${Array.from({length:NEED},(_,i)=>`<i${i<g.have?' class="on"':''}></i>`).join('')}</span><small>${g.done?t('Reached|Tercapai'):t(`${g.have} of ${NEED} activities|${g.have} daripada ${NEED} aktiviti`)}</small></div>`).join('')}</div>
   <dl class="rp-facts">${fact('Activities passed|Aktiviti lulus',r.proof.filter(p=>passed(p.result)).length+' / '+r.proof.length)}${fact('Right first time|Betul kali pertama',did.length?n('first')+' / '+n('of'):'–')}${fact('What do you think, before and after|Apa anda fikir, sebelum dan selepas',pre==null&&post==null?say('Not done yet|Belum dibuat'):(pre??'–')+' → '+(post??'–')+' / '+TASKS)}${fact('Where POME starts, before and after|Punca POME, sebelum dan selepas',millLine(r.mill)||say('Not done yet|Belum dibuat'))}</dl>
   ${choice||reason.trim()?`<div class="rp-say"><b>${t('My decision|Keputusan saya')}${choice?': '+esc(choice):''}</b>${esc(reason.trim())}</div>`:''}
+  ${r.sure?.after?.some(Boolean)?`<p class="rp-then"><b>${t('Sure, but not right yet|Yakin, tetapi belum betul')}:</b> ${SKILLS.filter((_,i)=>r.sure.after[i]).map(k=>t(k.name)).join(', ')}</p>`:''}
   ${next?`<p class="rp-then"><b>${t('Next step|Langkah seterusnya')}:</b> ${t(next.name)}</p>`:''}</section>`
 }
 export const teacherHTML=say=>`<section class="rp-teacher"><h3>${esc(say('Teacher feedback|Maklum balas guru'))}</h3><i></i><i></i><i></i><p><span>${esc(say('Signature|Tandatangan'))}: ______________________</span><span>${esc(say('Date|Tarikh'))}: ________________</span></p></section>`;

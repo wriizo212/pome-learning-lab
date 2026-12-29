@@ -3,8 +3,8 @@ import {learner,demo,SLOTS} from './learner.mjs?v=lab116';
 import {goals,rubric,kssm} from './align.mjs?v=lab116';
 import {activities,places,question} from './proof.mjs?v=lab104';
 import {SKILLS} from './think-state.mjs?v=lab116';
-import {limits,millLine} from './report.mjs?v=lab116';
-import {fromStore,fromFile,again,classCSV} from './class-state.mjs?v=lab116';
+import {limits,millLine} from './report.mjs?v=lab117';
+import {fromStore,fromFile,again,toCorrect,classCSV} from './class-state.mjs?v=lab117';
 /* The teacher's summary: Rubric B with the evidence to show, the goals with their activities
    and checks, and the results of this class. The printed page is made from the same parts. */
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),p=t=>esc(pick(t));
@@ -20,9 +20,10 @@ const activityTables=answers=>goals.map(g=>`<h4>${p(g.goal)}</h4>`+table('fit-ac
 const score=g=>[g.before!==null||g.after!==null?pick('Tasks |Tugasan ')+`${g.before??'–'} → ${g.after??'–'} / ${g.quiz}`.replaceAll(' ','\u00a0'):'',g.tried?pick('First time |Kali pertama ')+`${g.first} / ${g.of}`.replaceAll(' ','\u00a0'):''].filter(Boolean).map(esc).join('<br>')||'–';
 function classTable(list){
  if(!list.length)return `<p class="fit-empty">${p('No results yet. They appear here after a learner on this computer finishes an activity or a quiz.|Belum ada keputusan. Ia muncul di sini selepas pelajar pada komputer ini menyiapkan satu aktiviti atau kuiz.')}</p>`;
- const weak=again(list);
+ const weak=again(list),fix=toCorrect(list),named=id=>activities.find(a=>a.id===id).name;
  return table('fit-class',['Learner|Pelajar',...goals.map(g=>g.goal),'Where POME starts, before and after|Punca POME, sebelum dan selepas','Written decision|Keputusan bertulis'],list.map(r=>[p(r.label.replace(/ (\d)/g,'\u00a0$1')),...r.goals.map(score),esc(millLine(r.mill)).replaceAll(' ','\u00a0')||'–',r.decision?`${r.decision.last} / 4 ${p('parts|bahagian')}`:'–']))
   +`<p class="muted">${p('“First time” counts answers that were right on the first try. The written decision shows which parts are there. Please read the reasons yourself.|“Kali pertama” mengira jawapan yang betul pada cubaan pertama. Keputusan bertulis menunjukkan bahagian yang ada. Sila baca sebabnya sendiri.')}</p>`
+  +(fix.length?h('Sure, but not right yet after the lesson|Yakin, tetapi belum betul selepas pelajaran')+`<ul>${fix.map(f=>`<li>${p(f.name)}: ${p(`${f.learners} of ${f.of} learners|${f.learners} daripada ${f.of} pelajar`)}. ${p('Activity that helps: |Aktiviti yang membantu: ')}${p(named(f.help))}</li>`).join('')}</ul>`:'')
   +(weak.length?h('Worth going over again|Elok diulang bersama kelas')+`<ul>${weak.map(w=>`<li>${p(w.name)}: ${p(`${w.first} of ${w.of} answers right first time, ${w.learners} ${w.learners===1?'learner':'learners'}|${w.first} daripada ${w.of} jawapan betul pada kali pertama, ${w.learners} pelajar`)}</li>`).join('')}</ul>`:'')
 }
 const limitList=()=>`<ul>${limits.map(l=>`<li>${p(l)}</li>`).join('')}</ul>`;

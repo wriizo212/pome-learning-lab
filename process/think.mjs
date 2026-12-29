@@ -60,6 +60,8 @@ function facts(t,box,now,set){
  for(const [id,text] of t.facts){const b=button('th-fact',null,()=>{const i=got.indexOf(id);if(i>=0)got.splice(i,1);else{if(got.length===2)got.shift();got.push(id)}show();set(got.length===2?got.slice():null)});b.dataset.id=id;b.append(el('i'),el('span','',text));list.append(b)}
  show();const side=el('div','th-side');side.append(tell,list);box.append(way,side)}
 const KINDS={levels,order,spot,mill,facts};
+// An answer that was given, as a picture only: nothing to press, and the words stand next to it.
+export function own(t,a){const box=el('div','th-own');box.dataset.kind=t.kind;box.inert=true;box.setAttribute('aria-hidden','true');KINDS[t.kind](t,box,a,()=>{});box.querySelectorAll('.th-hint,.th-levels,.th-tray,.th-names,.th-mill,.th-way[aria-pressed=false],.th-fact[aria-pressed=false],.th-claim b,.th-spot[aria-pressed=false]').forEach(e=>e.remove());return box}
 
 /* ---------- one round of six ---------- */
 // host: an empty element. when: 'pre' or 'post'. shelf: where an unfinished round waits (sessionStorage), under the name draft.

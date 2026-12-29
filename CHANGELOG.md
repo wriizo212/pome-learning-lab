@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab117, 29 December
+
+- "Then and now" opens after the second round: the learner's old and new answers stand side by side, as pictures, for each of the six skills.
+- An answer that is wrong and sure is shown first, with what exactly is not right in it and a button to the activity that corrects it. A right guess is told apart from a sure answer.
+- "Then and now" can be opened again from "More ways" and from the learning record.
+- The class table names the ideas that learners are sure of and that are still wrong after the lesson. The CSV has one more column for them.
+
 ## lab116, 29 December
 
 - "What do you think?" takes the place of the five quiz questions. Learners move the oxygen and the fish, put pictures in order, point to where the methane escapes, choose a system for a mill and pick two facts for a choice.
