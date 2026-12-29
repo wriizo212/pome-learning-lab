@@ -1,0 +1,27 @@
+/* Pictures for the key words. A closed card is a picture with its word; an open one takes the whole row. */
+.glossary.has-cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;grid-auto-flow:dense}
+.glossary.has-cards>div{scroll-margin-top:92px}
+.glossary.has-cards>div{display:flex;flex-direction:column;padding:0 0 14px;overflow:hidden}
+.glossary.has-cards dt{order:1;margin:12px 14px 0;font-size:17px}
+.glossary.has-cards dd{order:2;margin:4px 14px 0;font-size:15px}
+.glossary.has-cards .wc-box,.glossary.has-cards .wc-live{order:0;margin:0}
+.wc-pic{position:relative;display:block;width:100%;padding:0;border:0;border-radius:0;background:#17332b;cursor:pointer;overflow:hidden}
+.wc-pic img,.wc-live img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.wc-play{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--lime);color:#10271f}
+.wc-play .ico{margin:0!important;stroke:#10271f;fill:#10271f}
+.wc-pic:focus-visible{outline:3px solid var(--lime);outline-offset:-5px}
+@media(hover:hover){.wc-pic:hover .wc-play{background:#fff}}
+.wc-live{position:relative;background:#17332b;overflow:hidden}
+.wc-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s;touch-action:pan-y;cursor:grab}
+.wc-canvas.ready{opacity:1}.wc-canvas:active{cursor:grabbing}.wc-canvas:focus-visible{outline:3px solid var(--lime);outline-offset:-5px}
+.glossary.has-cards .on{grid-column:1/-1;border-color:var(--lime);padding-bottom:16px}
+.wc-more p{margin:10px 0 0;color:var(--ink);font-size:16px}
+.glossary.has-cards .wc-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;padding:0;border:0;border-radius:0;background:none}
+.wc-row button{min-height:46px;padding:10px 20px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+.wc-go{background:var(--lime);color:#10271f;border:0}.wc-shut{background:none;color:var(--ink);border:1px solid var(--line)}
+@media(min-width:760px){
+ .glossary.has-cards .on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);grid-template-rows:auto auto 1fr;padding:0}
+ .glossary.has-cards .on .wc-live{grid-column:1;grid-row:1/4}.glossary.has-cards .on dt{grid-column:2;margin:26px 24px 0;font-size:24px}.glossary.has-cards .on dd:not(.wc-live,.wc-box){grid-column:2;margin:8px 24px 0;font-size:17px}.on .wc-box{display:none}
+}
+@media(max-width:759px){.on .wc-box{display:none}}
+@media(prefers-reduced-motion:reduce){.wc-canvas{transition:none}}

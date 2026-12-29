@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
 import {progressCard} from './progress.mjs?v=lab101';
-import {near} from './near.mjs?v=lab110';
+import {near} from './near.mjs?v=lab111';
 import {wakeGraphics} from './swift-start.mjs?v=lab94';
 /*
  The way into the palm oil mill. The mill itself is loaded only when it is opened; until then this

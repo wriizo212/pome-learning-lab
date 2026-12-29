@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
 import {progressCard} from './progress.mjs?v=lab101';
-import {near} from './near.mjs?v=lab110';
+import {near} from './near.mjs?v=lab111';
 /*
  The way to "The river over 14 days". The 3D river is loaded only when it is opened. While it is
  open the 3D pictures in the page rest (window.pomeAway), as they do for the mill.

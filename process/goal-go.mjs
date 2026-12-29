@@ -5,13 +5,13 @@ const GAMES=['courier','flow','evidence','rescue','train','biogas','manager','ar
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const put=e=>e?.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});
 let job=0;
-async function view(way){
+export async function openView(way){
  const mine=++job;window.tab?.('studio');const b=q(`[data-option="${way}"]`);if(b&&!b.classList.contains('active'))b.click();put(q('.stage'));
  try{await window.pomeLoad3D?.(way?'reactor':'ponds')}catch{}
  const v=await until(()=>{if(mine!==job||q('.g3-stop'))return true;const x=q(way?'.reactor-view:not(.ponds-view):not([hidden])':'.ponds-view:not([hidden])');return x&&!x.hasAttribute('aria-busy')&&x.querySelector('.reactor-controls [data-skills]')&&x});
  if(!v||v===true||mine!==job)return null;v.querySelector('.tips3d button')?.click();v.querySelector('.opening-skip')?.click();return v
 }
-const press=(way,sel)=>async()=>{const v=await view(way),b=v?.querySelector(sel);if(!b)return false;if(b.getAttribute('aria-pressed')!=='true')b.click();return true};
+const press=(way,sel)=>async()=>{const v=await openView(way),b=v?.querySelector(sel);if(!b)return false;if(b.getAttribute('aria-pressed')!=='true')b.click();return true};
 const way=()=>+(q('[data-option].active')?.dataset.option??1);
 const lab=press(1,'.lab-visit');
 const PLACES={
@@ -22,7 +22,7 @@ const PLACES={
  bunch:async()=>{const m=await window.pomeMill?.(q('.mill-entry button'));m?.trip.start();return !!m},
  days:async()=>!!await window.pomeRiver?.(document.activeElement),
  case:async()=>!!await window.pomeCase?.(document.activeElement),
- live:async()=>{const v=await view(way()||1);q('.live-dock .ld-go')?.click();return !!v},
+ live:async()=>{const v=await openView(way()||1);q('.live-dock .ld-go')?.click();return !!v},
  runs:async()=>{window.tab?.('studio');put(q('.sc-out'));return true},
  conclude:async()=>{window.tab?.('studio');put(q('.mg-end:not([hidden])')||q('.sc-out'));return true},
  meeting:async()=>{window.tab?.('challenge');document.dispatchEvent(new CustomEvent('decide-step',{detail:0}));await wait(60);put(q('.ds-bar')||q('.meet'));return true},

@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab111, 29 December
+
+- Every key word in the Learning guide has a picture, taken from the site's own 3D models.
+- Pressing a picture opens the card: the model moves, can be turned, and one line says what to watch.
+- "See it in 3D" leads to the real place: a station in the mill, a unit of the plant, the laboratory, the river or the ponds.
+- The 3D part loads only when the first card is opened, and rests when the card is out of sight. With less motion it stands still.
+
 ## lab110, 29 December
 
 - The page opens with a still picture of the finished plant (or the ponds), taken from the 3D view itself and from the same place. It is there within about a second; before, the first 3D picture took five seconds on a first visit, and 18 on a 10 Mbit network.
