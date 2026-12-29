@@ -95,7 +95,8 @@ function start(at=0){
 }
 function toggle(){if(held!==null)return;if(!video.paused)return video.pause();if(ended){done.clear();jump(0)}run()}
 function jump(t){if(held!==null){held=null;ui.ask.hidden=true}ended=false;ui.end.hidden=true;last=t;video.currentTime=t;show();words()}
-function finish(){ended=true;resume=0;put(localStorage,SEEN,'1');ui.end.hidden=false;words();ui.end.querySelector('button').focus({preventScroll:true})}
+const free=()=>dispatchEvent(new Event('pome-film-rest')); // pwa.mjs waits for this
+function finish(){free();ended=true;resume=0;put(localStorage,SEEN,'1');ui.end.hidden=false;words();ui.end.querySelector('button').focus({preventScroll:true})}
 function question(i){
  held=i;const k=asks[i],say=el('p','film-why');say.setAttribute('role','status');const set=el('div','film-answers'),h=el('h2','',k.q),end=el('div','film-row');h.tabIndex=-1;
  const go=press('',()=>{held=null;ui.ask.hidden=true;last=video.currentTime;run();ui.play.focus({preventScroll:true})});go.textContent=pick('Continue the film|Sambung filem');
@@ -124,7 +125,7 @@ export function open(from=null){
 }
 export function close(quiet){
  if(!on)return;resume=ended?0:video.currentTime;video.pause();loop?.pause();held=null;ui.ask.hidden=true;on=false;put(sessionStorage,PASSED,'1');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
- for(const e of shut)e.inert=false;shut=[];root.classList.remove('film-on');box.hidden=true;dispatchEvent(new Event('resize'));
+ for(const e of shut)e.inert=false;shut=[];root.classList.remove('film-on');box.hidden=true;dispatchEvent(new Event('resize'));free();
  if(/[?&]film\b/.test(location.search))history.replaceState(null,'',location.pathname);
  if(quiet)return;if(away?.isConnected)away.focus({preventScroll:true});else{scrollTo(0,0);const h=q('.easy-path h1')||q('#studio h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 }

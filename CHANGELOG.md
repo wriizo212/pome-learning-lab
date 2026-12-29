@@ -2,6 +2,10 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab122, 30 December
+
+- On a first visit the film has the internet line to itself. The files for use without internet are saved after it is closed or over.
+
 ## lab121, 30 December
 
 - The film starts in 1080p on every computer. The smaller file is for telephones, 2G, data saving, and a film that really stops.

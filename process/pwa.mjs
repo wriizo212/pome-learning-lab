@@ -19,7 +19,9 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
  // there is internet, so most updates need no reload.
  const current=w=>new Promise(done=>{const c=new MessageChannel(),t=setTimeout(()=>done(false),1500);c.port1.onmessage=e=>{clearTimeout(t);done(e.data===true)};w.postMessage({ask:'current',urls:performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/\?v=/.test(u)&&!/\.mp[34]|\/vendor\//.test(u))},[c.port2])});
  const ready=async w=>{if(await current(w)){quiet=true;w.postMessage('take-over');return}banner(T('A newer version is ready. Your work is kept.','Versi baharu sudah tersedia. Kerja anda disimpan.'),[T('Update','Kemas kini'),()=>{quiet=false;asked=true;w.postMessage('take-over')}])};let asked=false;
- navigator.serviceWorker.register('./sw.js').then(reg=>{
+ // On a first visit the film has the line to itself: the offline files are saved once it is closed or over.
+ const calm=new Promise(go=>{const c=document.documentElement.classList;if(hadController||!c.contains('film-wait')&&!c.contains('film-on'))return go();addEventListener('pome-film-rest',()=>go(),{once:true});setTimeout(()=>{if(!c.contains('film-on'))go()},9000)});
+ calm.then(()=>navigator.serviceWorker.register('./sw.js')).then(reg=>{
   if(reg.waiting&&hadController)ready(reg.waiting);
   // Save anything the first visit could not save.
   setTimeout(()=>navigator.serviceWorker.controller?.postMessage('repair'),8000);
