@@ -44,13 +44,14 @@ export const licences=[
  ['MediaPipe, hand and face tracking|MediaPipe, pengesanan tangan dan wajah','Apache 2.0','ok'],
  ['Voices of the workers, the lab and Mira (English)|Suara pekerja, makmal dan Mira (Bahasa Inggeris)','Kokoro, Apache 2.0','ok'],
  ['Voice of Mira (Malay)|Suara Mira (Bahasa Melayu)','Microsoft Edge: no licence for sharing was found|Microsoft Edge: tiada lesen perkongsian ditemui','no'],
+ ['The film "One drop": pictures, music and sounds|Filem "Setitis air": gambar, muzik dan bunyi','Made for this project. The voice is Kokoro, Apache 2.0|Dibuat untuk projek ini. Suaranya Kokoro, Apache 2.0','group'],
  ['3D models, textures, icons and pictures|Model 3D, tekstur, ikon dan gambar','Made for this project. No downloaded models or photos|Dibuat untuk projek ini. Tiada model atau foto dimuat turun','group']
 ];
 export const licenceState={ok:'Clear|Jelas',no:'Not confirmed. Replace it with a recording by a group member|Belum disahkan. Ganti dengan rakaman ahli kumpulan',group:'The group must confirm|Kumpulan perlu sahkan'};
 export const ai=[
  ['ChatGPT (OpenAI)','The first version of the site|Versi pertama laman ini'],
- ['Claude Code (Anthropic)','Code, 3D models made with Blender scripts, wording in both languages, tests and the search for sources|Kod, model 3D melalui skrip Blender, ayat dalam dua bahasa, ujian dan carian sumber'],
- ['Kokoro','Synthetic voices of the workers, the lab and Mira in English|Suara sintetik pekerja, makmal dan Mira dalam Bahasa Inggeris'],
+ ['Claude Code (Anthropic)','Code, 3D models made with Blender scripts, the opening film, wording in both languages, tests and the search for sources|Kod, model 3D melalui skrip Blender, filem pembukaan, ayat dalam dua bahasa, ujian dan carian sumber'],
+ ['Kokoro','Synthetic voices of the workers, the lab, Mira in English and the film|Suara sintetik pekerja, makmal, Mira dalam Bahasa Inggeris dan filem'],
  ['Microsoft Edge','Synthetic voice of Mira in Malay|Suara sintetik Mira dalam Bahasa Melayu'],
  ['MediaPipe (Google)','Finds the hand in the camera picture while a learner plays. It runs on the device|Mengesan tangan dalam gambar kamera semasa pelajar bermain. Ia berjalan pada peranti']
 ];

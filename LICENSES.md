@@ -12,6 +12,7 @@
 | Crew clothes, boots, helmets, heads and gear, `process/models/crew1*` | Modelled in Blender with our own scripts, cloth folds from its cloth solver, `tools/crew/`. No downloaded models or photos, and no real person | The group's own work | Group to confirm |
 | Pond, palm, ground, animal and hill models, `process/models/nature1*` and `ponds1*` | Modelled and textured in Blender with our own scripts, `tools/nature/`. No downloaded models or photos | The group's own work | Group to confirm |
 | Backup pictures of the demo, `process/demo/*.webp` | Screenshots of the 3D worlds of this project | The group's own work | Group to confirm |
+| The film "One drop", `process/film/` | Scenes from the 3D worlds of this project and close-ups modelled and rendered in Blender. Music and sounds made with our own code, without samples. Voice: synthetic speech from the open Kokoro model, made on our own computer | The group's own work; the Kokoro model is published under Apache 2.0 | Group to confirm |
 | Cover pictures, `scene-*.webp` | Drawn in Blender from the 3D worlds of this project, `tools/scenes/`. They are not photographs, and the people are invented | The group's own work | Clear |
 
 ## Use of AI (draft for the group to confirm)
@@ -19,8 +20,8 @@
 | Tool | Used for |
 |---|---|
 | ChatGPT (OpenAI) | The first version of the site |
-| Claude Code (Anthropic) | Code, 3D models made with Blender scripts, wording in both languages, tests and the search for sources |
-| Kokoro | Synthetic voices of the workers, the lab and Mira in English |
+| Claude Code (Anthropic) | Code, 3D models made with Blender scripts, the opening film with its music and script, wording in both languages, tests and the search for sources |
+| Kokoro | Synthetic voices of the workers, the lab, Mira in English and the film |
 | Microsoft Edge online voices | Synthetic voice of Mira in Malay |
 | MediaPipe (Google) | Finds the hand in the camera picture. It runs on the device |
 

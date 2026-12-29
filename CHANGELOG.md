@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab120, 30 December
+
+- The site opens with a two-minute film in English, "One drop": what POME is, how it harms a river and the climate, three ways to treat it, and what this project does.
+- Captions in English and Bahasa Melayu, seven parts to jump to, and three short questions on the way. A wrong answer leads back to the scene that explains it.
+- A button beside the film opens the real 3D mill, river, ponds or plant that is on screen.
+- Shown once in each visit, and it can be passed with one button. The film is downloaded only after "Watch the film". "More ways" on the simulator page brings it back.
+
 ## lab119, 30 December
 
 - Conventional ponds on a full screen do about a third less graphics work for the same picture. Ground, stones, walls and tanks that rest are kept as a picture; water, people, trees and machines are drawn live on top.

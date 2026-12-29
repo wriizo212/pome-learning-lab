@@ -41,7 +41,7 @@ fs.writeFileSync('manifest.webmanifest',JSON.stringify({
 /* ---- service worker ---- */
 // The names and contents are those in Git's index, which is what GitHub Pages serves. Run
 // "git add" first. Each file keeps its Git blob id, so an update downloads only what changed.
-const index=execSync('git ls-files -s',{encoding:'utf8',maxBuffer:1e8}).trim().split('\n').map(l=>{const [,id,f]=l.match(/^\d+ (\w+) \d+\t(.*)$/);return [f,id]}).filter(([f])=>!/^(tools\/|README|CHANGELOG|LICENSES|\.|sw\.js$|offline-files\.json$)/.test(f)&&!/\.test\./.test(f)&&!/-2k\.webp$/.test(f)); // the sharpest maps are saved on first use; offline, the 1024 ones stand in
+const index=execSync('git ls-files -s',{encoding:'utf8',maxBuffer:1e8}).trim().split('\n').map(l=>{const [,id,f]=l.match(/^\d+ (\w+) \d+\t(.*)$/);return [f,id]}).filter(([f])=>!/^(tools\/|README|CHANGELOG|LICENSES|\.|sw\.js$|offline-files\.json$)/.test(f)&&!/\.test\./.test(f)&&!/-2k\.webp$|\.mp4$/.test(f)); // the film needs the internet; the sharpest maps are saved on first use; offline, the 1024 ones stand in
 const media=index.filter(([f])=>f.endsWith('.mp3')||/gesture\/vendor\//.test(f)),app=index.filter(e=>!media.includes(e));
 // The exact address each file is asked for, with its ?v=, so nothing is downloaded twice.
 const loaderV=/const V='(\w+)'/.exec(fs.readFileSync('process/loader3d.mjs','utf8'))[1],asked=new Map();

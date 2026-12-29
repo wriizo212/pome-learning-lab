@@ -110,6 +110,8 @@ function open(again){
 addEventListener('pome-lang',()=>{if(box)draw()});
 if(q('#studio')){
  window.pomeEasy=()=>open(true);
+ // The film opens a 3D place on the full page.
+ window.pomeEasyLeave=()=>{if(box)leave(false)};
  if(starts({store,own:OWN,search:location.search,hash:location.hash,demo}))open(false)
 }
 root.classList.remove('easy-wait');
