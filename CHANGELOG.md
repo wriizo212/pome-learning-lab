@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab113, 29 December
+
+- The Mill Arcade has the same name, menu and language button as the other pages. A menu link opens that page directly.
+- A new player sees one game for each goal. "Show all 10 games" opens the rest, and so does the first game result.
+- On a phone, Compare is one table of three columns whose rows line up, and the key words stand in two columns. Both pages are about half as long.
+- No text on the five pages is smaller than 14 px.
+
 ## lab112, 29 December
 
 - After the first path, the simulator page starts quiet: choose, change, save, and one next step.

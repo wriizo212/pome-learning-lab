@@ -12,6 +12,7 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const fmt=n=>Math.round(n).toLocaleString('en');
 const $=id=>document.getElementById(id);
 const PHOTO={ponds:'Open ponds beside the mill, seen from above|Kolam terbuka di sebelah kilang, dilihat dari atas',uasb:'A tall closed tank with an aerated basin beside it|Tangki tinggi tertutup dengan kolam berudara di sebelahnya',full:'The same closed tank, with a large tank in front that stores water to use again|Tangki tertutup yang sama, dengan tangki besar di hadapan yang menyimpan air untuk diguna semula'};
+const small=matchMedia('(max-width:700px)');
 let mill=1;const cards=[...document.querySelectorAll('#compare .cards>.panel')];
 if(cards.length===3)build();
 function build(){
@@ -43,7 +44,9 @@ function build(){
   mapSay.textContent=pick('Follow the waste from left to right. A thicker pipe carries more waste.|Ikut sisa dari kiri ke kanan. Paip yang lebih tebal membawa lebih banyak sisa.');numbers.textContent=pick('The same numbers side by side|Nombor yang sama, sebelah-menyebelah');map.set(m.flow);
   plots.forEach((p,k)=>p.set(WAYS.map(w=>outcome(w.id,m.flow)[MEASURES[k].id]),MEASURES[k].max));
   foot.textContent=pick('Teaching model, not measurements from a real mill. Cost, land and trained staff also matter: see the cards above.|Model pengajaran, bukan ukuran kilang sebenar. Kos, tanah dan pekerja terlatih juga penting: lihat kad di atas.');
-  more.replaceChildren(el('summary','','See the numbers and how they are made|Lihat nombor dan cara ia dikira'),table(),el('p','',`Each way starts with POME at ${fmt(START.cod)} mg/L COD. Methane capture is ${START.capture}% and water reuse is ${START.reuse}% where the way has them. The ways remove 90%, 95% and 98% of the COD.|Setiap cara bermula dengan POME pada ${fmt(START.cod)} mg/L COD. Tangkapan metana ${START.capture}% dan guna semula air ${START.reuse}% jika cara itu memilikinya. Cara ini membuang 90%, 95% dan 98% COD.`))
+  const sum=el('summary','','See the numbers and how they are made|Lihat nombor dan cara ia dikira');
+  // On a phone the bars repeat the picture above, so they wait with the numbers.
+  if(!small.matches)foot.before(numbers,charts);more.replaceChildren(sum,...(small.matches?[numbers,charts]:[]),table(),el('p','',`Each way starts with POME at ${fmt(START.cod)} mg/L COD. Methane capture is ${START.capture}% and water reuse is ${START.reuse}% where the way has them. The ways remove 90%, 95% and 98% of the COD.|Setiap cara bermula dengan POME pada ${fmt(START.cod)} mg/L COD. Tangkapan metana ${START.capture}% dan guna semula air ${START.reuse}% jika cara itu memilikinya. Cara ini membuang 90%, 95% dan 98% COD.`))
  }
  function table(){const m=MILLS[mill],t=el('table'),h=t.createTHead().insertRow(),b=t.createTBody();h.append(el('th','',m.name),...MEASURES.map(q=>{const c=el('th','',q.name);c.append(el('small','',q.unit));return c}));WAYS.forEach(w=>{const r=b.insertRow(),n=el('th','',w.name),o=outcome(w.id,m.flow);n.scope='row';r.append(n,...MEASURES.map(q=>{const c=el('td');c.textContent=fmt(o[q.id]);return c}))});return t}
  // 3. the learner's own runs, on both pages
@@ -54,12 +57,12 @@ function build(){
  const empty=()=>page.classList.toggle('no-runs',!list.children.length);
  const all=()=>{empty();cards.forEach(c=>{c.querySelector('.cmp-photo').say();c.say5()});ask();paint();mine.paint();evidence.paint()};
  new MutationObserver(()=>{empty();mine.paint();evidence.paint()}).observe(list,{childList:true});
- addEventListener('pome-lang',all);all()
+ addEventListener('pome-lang',all);small.addEventListener('change',paint);all()
 }
 // Five rows with the same names on every card, so the eye can go across. The words carry the meaning, the blocks only support it.
 function needs(card,way){
- const title=card.querySelector('h2'),list=el('dl','cmp-five'),fit=el('b','cmp-fit'),read=el('details','cmp-read'),sum=el('summary');list.dataset.noi18n=fit.dataset.noi18n=sum.dataset.noi18n='';
- read.append(sum);while(title.nextSibling)read.append(title.nextSibling);card.querySelector('.cmp-photo').append(fit);card.append(list,read);
+ const title=card.querySelector('h2'),list=el('dl','cmp-five'),fit=el('b','cmp-fit'),read=el('details','cmp-read'),sum=el('summary');read.name='cmp-read';list.dataset.noi18n=fit.dataset.noi18n=sum.dataset.noi18n='';
+ const said=el('div','cmp-told');read.append(sum,said);while(title.nextSibling)said.append(title.nextSibling);read.addEventListener('toggle',()=>card.classList.toggle('telling',read.open));card.querySelector('.cmp-photo').append(fit);card.append(list,read);
  card.say5=()=>{sum.textContent=pick('Read more|Baca lagi');list.replaceChildren(...NEEDS.map(n=>{const r=el('div','cmp-row5'),b=el('dd'),m=el('span','cmp-blocks');r.dataset.need=n.id;m.setAttribute('aria-hidden','true');for(let k=1;k<4;k++){const c=el('i');if(k<=n.level[way])c.className='on';m.append(c)}b.append(el('b','',wordOf(n,way)),m);r.append(el('dt','',n.row),b);return r}))}
 }
 // A set of bars that starts at zero. The name, the bar and the number share one row.

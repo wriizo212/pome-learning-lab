@@ -1,0 +1,48 @@
+/* One look on every page: the same header in the Mill Arcade, nothing smaller than 14 px, and shorter pages on a phone. */
+.page-links{display:flex;align-items:center;gap:4px}@media(min-width:801px){.page-links{margin:0}}
+.page-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:40px;color:#eff4e8;font-size:16px;text-decoration:none;white-space:nowrap}
+.page-links a:hover{text-decoration:underline}
+.page-links [aria-current]{background:#d9f58a;color:#102b27;text-decoration:none}
+header .brand span{color:#d9f58a}
+.page-links .nav-short{display:none}
+body>header .lang-switch{border-radius:999px;background:transparent;border:1px solid #d9f58a;color:#d9f58a;font-weight:800;min-width:49px;min-height:40px;padding:6px 12px}
+/* sizes */
+#studio .eyebrow,#compare .eyebrow,#challenge .eyebrow,#learn .eyebrow,.teach>summary,body>footer,main~footer,.pwa-install,.pwa-what,.world .toolbar small,.chem-legend>summary,.mill-gpu .tools-main button,.role-box :is(.g-tip,.role-note),.role-box kbd,.layout article small,main>p small,main>p small a,main>small,main>small a,
+.ds-bar small,.sc-step span,.cmp-mills small,.fm-chip small,.cmp-plot figcaption small{font-size:14px!important}
+.world .toolbar.unit-bar small{font-size:14px!important}
+html[data-calm~=progress] main>.goal-bar{display:block}html[data-calm~=progress] main>.goal-bar .gb-next{max-width:none}
+/* the first games */
+html[data-calm~=games] .games button:not([data-id=courier],[data-id=sorter],[data-id=manager]){display:none!important}
+html[data-calm~=games] .game-groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-calm~=games] .game-groups section{grid-column:auto}
+html[data-calm~=games] .game-groups .games{grid-template-columns:minmax(0,1fr)!important}
+html[data-calm~=gear] :is(.arc-top .turns,.arc-top label,.mill-gpu .learn-trail-btn,.mill-gpu .play-sound,.mill-gpu .tools-more,.unit-bar,.gesture-box){display:none!important}
+.game-groups+.calm-more{margin:0 0 18px;border:1px solid #2f5147;border-radius:14px;background:#122b24}
+.game-groups+.calm-more button{border-radius:10px;background:none}
+@media(max-width:800px){.page-links a{min-height:44px;padding:8px 11px;font-size:14px}.page-links .nav-long{display:none}.page-links .nav-short{display:inline}}
+@media(max-width:700px){
+ html[data-calm~=games] .game-groups{grid-template-columns:minmax(0,1fr)}
+ /* Compare: three narrow columns whose rows line up, so the eye goes across and not down three screens. */
+ #compare .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto repeat(5,auto) auto;gap:0 7px}
+ #compare .cards .cmp-card{display:grid;grid-row:1/-1;grid-template-rows:subgrid;margin:0;padding:0 8px;overflow:visible;border-radius:12px}
+ #compare .cards .cmp-card h2{margin:8px 0;font-size:15px;line-height:1.25;hyphens:none}
+ #compare .cards .cmp-photo{width:calc(100% + 16px);margin:0 -8px;border-radius:8px 8px 0 0}#compare .cards .cmp-photo img{aspect-ratio:4/3}
+ #compare .cards .cmp-photo>span{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+ #compare .cards .cmp-photo .cmp-fit{inset:auto 0 0;padding:4px 6px;border-radius:0;font-size:14px;line-height:1.2;text-align:center}
+ #compare .cards .cmp-five{display:grid;grid-row:3/8;grid-template-rows:subgrid}
+ #compare .cards .cmp-row5{grid-template-columns:minmax(0,1fr);align-content:start;gap:4px;min-height:0;margin:0 -8px;padding:8px}
+ #compare .cards .cmp-row5 dt{font-size:14px;line-height:1.25}#compare .cards .cmp-row5 dd{flex-direction:column;align-items:flex-start;gap:4px;font-weight:650;align-self:end}
+ #compare .cards .cmp-row5.on{border-radius:0}
+ #compare .cards .cmp-read{min-width:0;margin:0}#compare .cards .cmp-read summary{font-size:14px}
+ #compare .cards .cmp-read summary{gap:4px;padding:0}
+ #compare .cards .telling{position:relative;z-index:2;opacity:1}
+ #compare .cards .cmp-told{width:calc(300% + 62px);margin:0 0 10px -8px;padding:4px 14px 12px;border:1px solid #4c7a68;border-radius:12px;background:#12302a}
+ #compare .cards .cmp-card:nth-child(2) .cmp-told{margin-left:calc(-100% - 31px)}#compare .cards .cmp-card:nth-child(3) .cmp-told{margin-left:calc(-200% - 54px)}
+ #compare .cmp-need .cmp-answer{min-height:0}
+ .fm .fm-row{padding:11px 7px}.fm .fm-main{grid-template-columns:45px minmax(0,1fr) 84px minmax(0,1fr) 45px;gap:0 3px}.fm-row .fm-pic figcaption,.fm-row .fm-pipe span{font-size:14px}
+ /* Guide: the words in two columns. The meaning opens with the picture. */
+ .glossary.has-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .glossary.has-cards>div:not(.on){padding-bottom:10px}.glossary.has-cards>div:not(.on) dt{margin:10px 10px 0;font-size:15px;line-height:1.25}
+ .glossary.has-cards>div:not(.on)>dd:not(.wc-box,.wc-live){display:none}
+ #learn .timeline>div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 10px;padding:12px 14px}#learn .timeline>div>b{grid-row:1/3}#learn .timeline h3{margin:0 0 2px}#learn .timeline p{margin:0}
+}
