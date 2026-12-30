@@ -2,6 +2,10 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab126, 30 December
+
+- Behind a door, the picture is there at once on a slow line too: the small one stands in until the large one has arrived.
+
 ## lab125, 30 December
 
 - A new way in. After the opening film, or after skipping it, a visitor sees three doors: Learner, Teacher and Explore. Each one leads to two to four clear choices, and the first choice stands out.

@@ -33,22 +33,23 @@ function hall(){
  }
  box.replaceChildren(top(film),heading('Choose your way in|Pilih pintu masuk anda'),row)
 }
-function room(d){
+function room(d,here){
  const back=press('doors-plain doors-back',()=>go(null)),side=el('div','room-side'),list=el('div','room-ways'),mine=d.id==='murid'?card(store):null;back.textContent=pick('Back to the three doors|Kembali ke tiga pintu');
  d.ways.forEach((w,i)=>{
   const b=press('room-way'+(i?'':' first'),()=>enter(d,w)),going=w.id==='class'&&mine&&mine.stage!=='done';b.dataset.way=w.id;
   b.append(el('b','',going?'Go on with my class|Sambung kelas saya':w.name),el('span','',going?`You are ${label(mine.no)}${mine.cls?' in '+mine.cls:''}.|Anda ${label(mine.no)}${mine.cls?' dalam '+mine.cls:''}.`:w.say));list.append(b)});
- side.append(el('p','room-name',d.name),heading(d.ask),list,back);const body=el('div','room');body.append(picture(d.id,'room-pic',true),side);box.replaceChildren(top(),body)
+ side.append(el('p','room-name',d.name),heading(d.ask),list,back);const body=el('div','room');const pic=el('div','room-pic');if(here){here.className='room-here';here.style.viewTransitionName='';pic.append(here)}pic.append(picture(d.id,'room-big',true));body.append(pic,side);box.replaceChildren(top(),body)
 }
-function draw(){box.classList.toggle('is-room',!!at);box.setAttribute('aria-label',pick('Way in|Pintu masuk'));at?room(doorOf(at)):hall()}
+// The picture of the door is already here: it stands in until the larger one has arrived.
+function draw(){const here=at?box.querySelector(`[data-door="${at}"] picture,.room-here`):null;box.classList.toggle('is-room',!!at);box.setAttribute('aria-label',pick('Way in|Pintu masuk'));at?room(doorOf(at),here):hall()}
 // The picture of the door grows into the picture of the room, and back, where the browser can do that.
 function go(id){
  const was=at,swap=()=>{at=id;draw();box.scrollTop=0;const f=id?box.querySelector('h1'):box.querySelector(`[data-door="${was}"]`);f?.focus({preventScroll:true})};
  if(!document.startViewTransition||calm()||document.hidden)return swap();
  const name=(sel,v)=>{const p=box.querySelector(sel);if(p)p.style.viewTransitionName=v};
  name(id?`[data-door="${id}"] .door-pic`:'.room-pic','door-pic');
- const t=document.startViewTransition(async()=>{swap();name(id?'.room-pic':`[data-door="${was}"] .door-pic`,'door-pic');const p=box.querySelector(id?'.room-pic img':`[data-door="${was}"] img`);await Promise.race([p?.decode().catch(()=>{}),new Promise(r=>setTimeout(r,350))])});
- t.finished.finally(()=>{for(const p of box.querySelectorAll('picture'))p.style.viewTransitionName=''})
+ const t=document.startViewTransition(async()=>{swap();name(id?'.room-pic':`[data-door="${was}"] .door-pic`,'door-pic');const p=box.querySelector(id?'.room-big img':`[data-door="${was}"] img`);await Promise.race([p?.decode().catch(()=>{}),new Promise(r=>setTimeout(r,350))])});
+ t.finished.finally(()=>{for(const p of box.querySelectorAll('picture,.room-pic'))p.style.viewTransitionName=''})
 }
 // A place on this page may still be loading on a slow line.
 const ready=async f=>{for(let i=0;i<150;i++){const v=f();if(v)return v;await new Promise(r=>setTimeout(r,100))}return null};
