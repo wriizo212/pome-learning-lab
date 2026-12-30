@@ -15,6 +15,7 @@ Every value in the simulator and the laboratory is invented for class. Nothing h
 | Give a demonstration | Press **Lecturer demo**, or open `?demo=5`, `?demo=8` or `?demo=10`. Nothing done in a demo is saved to a learner. |
 | Visit the laboratory | Choose UASB, then **Visit 3D lab**, or open `#lab`. Stations 07 to 14 are inside. |
 | Run it with a whole class | Open `guru.html` and make a class. Learners open the link or `kelas.html` with the class code, get a number and an animal, and end with their own result. You see skills, objectives, graphs and groups. **See an example class** shows invented data. Results come in as a file or a short code, or by themselves on the same computer. Nothing is sent to the internet. |
+| Play a game with the whole class | Open `permainan.html` on the projector, or **Game for the class** in **More ways**. Choose two to six teams and five or nine rounds. Teams talk, hold up a card (printed, or `kad.html` on a phone), and the teacher taps what they show. Right answers clean one 3D river. Being fast gives nothing. The game asks other questions than the six tasks before and after the lesson. |
 | Try it with 3 to 5 learners | Open `trial.html#guru`. It has the guide, the observer sheet, the printed forms and the summary. Learners use `trial.html` and a number, not a name. |
 | Play | Open **Mill Arcade**. It has three jobs and five games. |
 | Collect the work | Press **Learning record**, then print it or save it as PDF or JSON. The JSON file has a learner number, not a name. |

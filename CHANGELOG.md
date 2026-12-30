@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab124, 30 December
+
+- New game for the whole class, `permainan.html`, made for the projector: two to six teams, five or nine rounds, one 3D river that clears with every right answer. Teams answer at the same time with cards A to D and say how sure they are. Speed gives nothing.
+- Three kinds of rounds: questions for all teams, relays where each team places one card, and a last decision where the class picks a system for a mill and watches the river for 14 days.
+- The closing is at the river in evening light: the drops of the whole class run in, and every team gets a title from what it did well. The rounds to look at again link to the right activity.
+- 18 questions, 6 relays and 3 mills, each with a reason for every answer. None of them is one of the six tasks before or after the lesson.
+- Answer cards to print (upright "sure", turned round "not sure"), and `kad.html`, one big letter on a phone. Nothing is sent to the internet.
+- The teacher's page opens the game, can mix the teams from the marks of a class, and shows earlier games and the hardest questions.
+
 ## lab123, 30 December
 
 - New class page for learners, `kelas.html`: a card with a number and one of eight animals, six tasks, 3D missions, six new tasks, a short look back and a result with marks, three objectives, six skills and the next step.

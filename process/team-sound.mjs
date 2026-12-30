@@ -1,0 +1,8 @@
+import {gainOf} from './sound-levels.mjs?v=lab101';
+/* Small sounds of the class game, made here with plain waves. Nothing plays before somebody presses a button. */
+let ctx=null,out=null,on=true;const KEY='pome-team-sound';try{on=localStorage.getItem(KEY)!=='0'}catch{}
+function ready(){if(!on)return false;try{if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();const l=ctx.createDynamicsCompressor();out=ctx.createGain();out.connect(l).connect(ctx.destination)}ctx.resume();out.gain.value=.5*gainOf('action');return true}catch{return false}}
+function note(f,at,len,{type='sine',gain=.3,to}={}){const t=ctx.currentTime+at,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+.008);g.gain.exponentialRampToValueAtTime(.0006,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.03)}
+const bell=(f,at,len,gain=.26)=>{note(f,at,len,{gain});note(f*2.01,at,len*.6,{gain:gain*.35});note(f*3.02,at,len*.35,{gain:gain*.16})};
+const PLAY={tick:()=>note(880,0,.07,{gain:.14}),beat:()=>bell(523,0,.35),up:()=>{bell(784,0,.9,.32);bell(1047,.1,1.1,.3)},right:()=>{bell(659,0,.5);bell(880,.12,.8)},wrong:()=>{note(230,0,.3,{type:'triangle',gain:.24,to:170})},drop:()=>note(1150,0,.16,{gain:.2,to:420}),place:()=>note(420,0,.09,{type:'triangle',gain:.2,to:300}),end:()=>[523,659,784,1047,1319].forEach((f,i)=>bell(f,i*.2,1.8,.28))};
+export const sound={get on(){return on},set(v){on=!!v;try{localStorage.setItem(KEY,v?'1':'0')}catch{}if(!on)ctx?.suspend();else ready()},play(name){if(ready())PLAY[name]?.()}};

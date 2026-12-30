@@ -14,6 +14,7 @@ import * as C from './class-card.mjs?v=lab123';
 import * as R from './class-room.mjs?v=lab123';
 import {sampleRoom} from './class-sample.mjs?v=lab123';
 import {el,put,button,link,animal,save,copy,mark,legend,river,printSheet,KIND,PICS} from './class-view.mjs?v=lab123';
+import {gamesPanel} from './guru-games.mjs?v=lab124';
 import {objectives,marksChart,answersBar} from './guru-charts.mjs?v=lab123';
 const main=document.getElementById('guru'),foot=document.querySelector('footer').appendChild(el('span')),TEACH=C.TEACH;
 let all=R.read(localStorage),demo=null,tab='all',names=false,sort='no',when='post',message='',asking=null,making=false,opened=null,clash=[];
@@ -50,7 +51,7 @@ function maker(first){
 function welcome(){
  const sample=button('','See an example class|Lihat kelas contoh',()=>{demo=sampleRoom();tab='all';message='';draw();scrollTo(0,0);main.querySelector('h1').focus({preventScroll:true})}),pics=put(el('div','gu-shoal'),C.FACES.map(([id])=>animal(id,120)));pics.setAttribute('aria-hidden','true');
  put(main,put(el('section','gu-hello'),river(1),pics,put(el('div'),heading('See how your class is doing|Lihat perkembangan kelas anda'),el('p','','Marks, skills, objectives and who needs help first. Make a class, then learners join with a code.|Markah, kemahiran, objektif dan murid yang perlu dibantu dahulu. Buat kelas, kemudian murid masuk dengan kod.'))),
-  put(el('div','gu-start'),put(el('section'),el('h2','','Make your class|Buat kelas anda'),maker(true)),put(el('section'),el('h2','','Look around first|Lihat dahulu'),el('p','','An invented class shows every page. Nothing of it is saved.|Kelas rekaan menunjukkan semua halaman. Tiada apa-apa disimpan.'),sample)),privacy())}
+  put(el('div','gu-start'),put(el('section'),el('h2','','Make your class|Buat kelas anda'),maker(true)),put(el('section'),el('h2','','Look around first|Lihat dahulu'),el('p','','An invented class shows every page. Nothing of it is saved.|Kelas rekaan menunjukkan semua halaman. Tiada apa-apa disimpan.'),sample)),gamesPanel(),privacy())}
 const privacy=()=>el('p','cl-hint gu-private','Names and results stay in this browser on this device. Nothing is sent to the internet. On a shared computer, delete the class when you finish.|Nama dan keputusan kekal dalam pelayar ini pada peranti ini. Tiada apa-apa dihantar ke internet. Pada komputer yang dikongsi, padam kelas selepas selesai.');
 
 /* ---------- the class on the river ---------- */
@@ -163,9 +164,9 @@ function draw(){
   const nav=el('nav','gu-tabs');nav.setAttribute('aria-label',pick('Parts of this page|Bahagian halaman'));for(const [k,t] of TABS){const b=button('',t,()=>{tab=k;asking=null;message='';draw();main.querySelector('.gu-tabs [aria-current]').focus()});if(k===tab)b.setAttribute('aria-current','page');nav.append(b)}main.append(nav);
   for(const c of clash){const old=r.results[c.no];if(!old||old.id===c.id)continue;main.append(put(el('div','gu-ask'),el('p','',`Two learners used ${C.label(c.no)}. Keep the one that is here, or use the new one? Ask the other learner to change their number.|Dua murid menggunakan ${C.label(c.no)}. Kekalkan yang sedia ada, atau guna yang baharu? Minta murid seorang lagi menukar nombor.`),button('','Keep the old one|Kekalkan yang lama',()=>{clash=clash.filter(x=>x!==c);draw()}),button('','Use the new one|Guna yang baharu',()=>{R.put(r,c,true);clash=clash.filter(x=>x!==c);keep();draw()})))}
   if(!s.here&&tab!=='class')put(main,put(el('section','gu-wait'),rapids(s),el('h2','','Waiting for the first learner|Menunggu murid pertama'),el('p','cl-lead',`Learners open the class page and type the code ${r.code}.|Murid membuka halaman kelas dan menaip kod ${r.code}.`),button('cl-go','Share the link, add results|Kongsi pautan, tambah keputusan',()=>{tab='class';draw();main.querySelector('.gu-tabs [aria-current]').focus()})));
-  else{if(tab==='all')main.append(rapids(s));put(main,{all:()=>overview(s),people:()=>people(s),ask:()=>questions(s),teams,class:setup}[tab]())}
+  else{if(tab==='all')main.append(rapids(s));put(main,{all:()=>overview(s),people:()=>people(s),ask:()=>questions(s),teams:()=>[...teams(),gamesPanel(demo?'':r.code)],class:setup}[tab]())}
  }
- say.textContent=message?pick(message):'';main.append(say);foot.replaceChildren(link('','POME Lab|POME Lab','index.html'),link('','Learner page|Halaman murid','kelas.html'),link('','Guide for the lesson|Panduan pelajaran','index.html#learn'));scrollTo(0,y)}
+ say.textContent=message?pick(message):'';main.append(say);foot.replaceChildren(link('','POME Lab|POME Lab','index.html'),link('','Learner page|Halaman murid','kelas.html'),link('','Game for the whole class|Permainan kelas','permainan.html'),link('','Guide for the lesson|Panduan pelajaran','index.html#learn'));scrollTo(0,y)}
 addEventListener('pome-lang',()=>{draw();if(opened)profile(opened)});
 let wait=0;const look=()=>{clearTimeout(wait);wait=setTimeout(()=>{const busy=document.activeElement?.matches?.('textarea,input')||dlg.open||making;if(here()&&!busy)draw()},400)};
 addEventListener('storage',e=>{if(e.key===R.KEY){all=R.read(localStorage);if(!dlg.open&&!making)draw()}else if(e.key)look()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
