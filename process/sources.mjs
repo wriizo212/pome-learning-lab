@@ -45,6 +45,7 @@ export const licences=[
  ['Voices of the workers, the lab and Mira (English)|Suara pekerja, makmal dan Mira (Bahasa Inggeris)','Kokoro, Apache 2.0','ok'],
  ['Voice of Mira (Malay)|Suara Mira (Bahasa Melayu)','Microsoft Edge: no licence for sharing was found|Microsoft Edge: tiada lesen perkongsian ditemui','no'],
  ['The film "One drop": pictures, music and sounds|Filem "Setitis air": gambar, muzik dan bunyi','Made for this project. The voice is Kokoro, Apache 2.0|Dibuat untuk projek ini. Suaranya Kokoro, Apache 2.0','group'],
+ ['Class animals, eight pictures|Haiwan kelas, lapan gambar','Made for this project in Blender|Dibuat untuk projek ini dalam Blender','group'],
  ['3D models, textures, icons and pictures|Model 3D, tekstur, ikon dan gambar','Made for this project. No downloaded models or photos|Dibuat untuk projek ini. Tiada model atau foto dimuat turun','group']
 ];
 export const licenceState={ok:'Clear|Jelas',no:'Not confirmed. Replace it with a recording by a group member|Belum disahkan. Ganti dengan rakaman ahli kumpulan',group:'The group must confirm|Kumpulan perlu sahkan'};

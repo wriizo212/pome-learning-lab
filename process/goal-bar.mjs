@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {store,demo,tab as visit} from './learner.mjs?v=lab118';
+import {store,demo,tab as visit} from './learner.mjs?v=lab123';
 import {isBack} from './letter-state.mjs?v=lab118';
 import {goals} from './align.mjs?v=lab116';
 import {shown,places} from './proof.mjs?v=lab104';

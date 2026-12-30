@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {store,tab as visit} from './learner.mjs?v=lab118';
+import {store,tab as visit} from './learner.mjs?v=lab123';
 import {goals} from './align.mjs?v=lab116';
 import {shown} from './proof.mjs?v=lab104';
 import {own} from './think.mjs?v=lab117';
@@ -7,7 +7,7 @@ import {riverGifts} from './river-gifts.mjs?v=lab115';
 import {riverBottle} from './river-bottle.mjs?v=lab118';
 import {lookAt,water,myRiver,FISH} from './my-river-state.mjs?v=lab115';
 import {PARTS,LONG,MOST,moments,levels,evidence,lacking,open,keepDraft,send,agree,isBack,days} from './letter-state.mjs?v=lab118';
-import {letterPage} from './letter-page.mjs?v=lab118';
+import {letterPage} from './letter-page.mjs?v=lab123';
 /*
  "Letter in a bottle" on the learner's own river: look back, write, send, and read it again on a
  later visit. The river belongs to river-time.mjs and the rules are in letter-state.mjs. What the

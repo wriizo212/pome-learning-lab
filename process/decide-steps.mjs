@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {store} from './learner.mjs?v=lab118';
+import {store} from './learner.mjs?v=lab123';
 import {readCase,CHOICES,REASONS,CONDITIONS} from './case-four-state.mjs?v=lab104';
 /*
  "Your decision" in three steps, one on the page at a time: talk with three people, write the answer,

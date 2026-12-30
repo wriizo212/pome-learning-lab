@@ -13,6 +13,7 @@
 | Pond, palm, ground, animal and hill models, `process/models/nature1*` and `ponds1*` | Modelled and textured in Blender with our own scripts, `tools/nature/`. No downloaded models or photos | The group's own work | Group to confirm |
 | Backup pictures of the demo, `process/demo/*.webp` | Screenshots of the 3D worlds of this project | The group's own work | Group to confirm |
 | The film "One drop", `process/film/` | Scenes from the 3D worlds of this project and close-ups modelled and rendered in Blender. Music and sounds made with our own code, without samples. Voice: synthetic speech from the open Kokoro model, made on our own computer | The group's own work; the Kokoro model is published under Apache 2.0 | Group to confirm |
+| Class animals, `process/class/*.webp` | Modelled and rendered in Blender with our own script, `tools/class/`. No downloaded models | The group's own work | Group to confirm |
 | Cover pictures, `scene-*.webp` | Drawn in Blender from the 3D worlds of this project, `tools/scenes/`. They are not photographs, and the people are invented | The group's own work | Clear |
 
 ## Use of AI (draft for the group to confirm)

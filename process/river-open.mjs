@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
 import {progressCard} from './progress.mjs?v=lab101';
-import {near} from './near.mjs?v=lab122';
+import {near} from './near.mjs?v=lab123';
 /*
  The way to "The river over 14 days", to the case and to "My river". The 3D river is loaded only when it is opened. While it is
  open the 3D pictures in the page rest (window.pomeAway), as they do for the mill.
@@ -27,12 +27,12 @@ export async function open(button,{lesson=null}={}){
  from=button||null;kind=lesson;near('river');if(!dlg)shell();words();if(!dlg.open)dlg.showModal();document.documentElement.classList.add('in-mill');away(true);
  if(!time){
   view.setAttribute('aria-busy','true');if(progress.card.hidden)progress.start('river');
-  try{loading??=import('./river-time.mjs?v=lab118').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
+  try{loading??=import('./river-time.mjs?v=lab123').then(m=>m.buildRiver(view,{close:failed}));time=await loading}catch(e){console.info('River not loaded.',e?.message);failed('load');return null}
   progress.stop();view.removeAttribute('aria-busy')
  }
- if(kind==='case'){try{const m=await import('./case-four.mjs?v=lab118');time.guest(m.caseLesson)}catch(e){console.info('Case not loaded.',e?.message);failed('load');return null}}
- else if(kind==='mine'){view.setAttribute('aria-busy','true');try{const m=await import('./my-river.mjs?v=lab118');time.guest(null);time.guest(m.myRiverLesson);await time.ready()}catch(e){console.info('My river not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
- else if(kind==='letter'){view.setAttribute('aria-busy','true');try{const m=await import('./letter.mjs?v=lab118');time.guest(null);time.guest(m.letterLesson);await time.ready()}catch(e){console.info('Letter not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
+ if(kind==='case'){try{const m=await import('./case-four.mjs?v=lab123');time.guest(m.caseLesson)}catch(e){console.info('Case not loaded.',e?.message);failed('load');return null}}
+ else if(kind==='mine'){view.setAttribute('aria-busy','true');try{const m=await import('./my-river.mjs?v=lab123');time.guest(null);time.guest(m.myRiverLesson);await time.ready()}catch(e){console.info('My river not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
+ else if(kind==='letter'){view.setAttribute('aria-busy','true');try{const m=await import('./letter.mjs?v=lab123');time.guest(null);time.guest(m.letterLesson);await time.ready()}catch(e){console.info('Letter not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
  else time.guest(null);
  if(dlg.open)time.show();return time
 }

@@ -6,7 +6,7 @@
 import {pick} from './words.mjs?v=lab101';
 import {SETS,SKILLS,TASKS,WHY,marks as correct,total,inWords,best,keep as keepRound} from './think-state.mjs?v=lab116';
 import {rounds} from './think.mjs?v=lab117';
-import {learner,store,OWN} from './learner.mjs?v=lab118';
+import {learner,store,OWN} from './learner.mjs?v=lab123';
 import {learnerReport} from './report.mjs?v=lab117';
 import * as T from './trial-state.mjs?v=lab116';
 import {printed} from './trial-print.mjs?v=lab116';

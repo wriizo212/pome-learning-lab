@@ -12,7 +12,7 @@ import {graphicsAwake,trustShaders,shaderReport} from './swift-start.mjs?v=lab94
 import {liquidClock} from './molecules.mjs?v=lab102';
 import {reach} from './mill-model.mjs?v=lab99';
 import {pick} from './words.mjs?v=lab101';
-import {keep,tried} from './proof-card.mjs?v=lab118';
+import {keep,tried} from './proof-card.mjs?v=lab123';
 import {riverWorld,OUTLET} from './river-world.mjs?v=lab115';
 import {DAYS,START,FULL,FISH,WAYS,ASK,LEVEL,NOTE,river} from './river-days.mjs?v=lab104';
 /*

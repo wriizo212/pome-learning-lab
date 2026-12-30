@@ -2,6 +2,13 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab123, 30 December
+
+- New class page for learners, `kelas.html`: a card with a number and one of eight animals, six tasks, 3D missions, six new tasks, a short look back and a result with marks, three objectives, six skills and the next step.
+- New teacher's page, `guru.html`: the class on a river, graphs before and after, every learner's skills, the wrong answers of each task, help groups, print and CSV. An example class shows it with invented data.
+- Results come in as a file, as a short code, or by themselves from the same computer. Nothing is sent to the internet. Learners use numbers; names are typed only by the teacher and are hidden until asked for.
+- A class bar leads learners from a mission back to their class page. Both pages are in "More ways" and in the teacher's guide.
+
 ## lab122, 30 December
 
 - On a first visit the film has the internet line to itself. The files for use without internet are saved after it is closed or over.

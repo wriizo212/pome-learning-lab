@@ -1,5 +1,5 @@
 import {pick} from './words.mjs?v=lab101';
-import {store} from './learner.mjs?v=lab118';
+import {store} from './learner.mjs?v=lab123';
 import {printPage} from './print.mjs?v=lab118';
 import {still} from './my-river-state.mjs?v=lab115';
 import {PARTS} from './letter-state.mjs?v=lab118';
