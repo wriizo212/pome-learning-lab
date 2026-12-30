@@ -10,7 +10,8 @@ Every value in the simulator and the laboratory is invented for class. Nothing h
 
 | I want to | Do this |
 |---|---|
-| Start for the first time | Follow the four steps: problem, prediction, lab, result. **Go to the simulator** leaves the steps at any time. The simulator starts with a few choices; **Show all tools** opens the rest. **Easy path** in the top bar opens the steps again. |
+| Start for the first time | Watch or skip the film, then choose a door: **Learner**, **Teacher** or **Explore**. `index.html?pintu` opens the doors again, and so does **The three doors** in **More ways**. |
+| Learn on your own | Behind **Learner**, press **On my own** and follow the four steps: problem, prediction, lab, result. **Go to the simulator** leaves the steps at any time. The simulator starts with a few choices; **Show all tools** opens the rest. **Easy path** in the top bar opens the steps again. |
 | Teach the 40-minute lesson | Press **Start the 40-minute lesson**. The bar keeps the time and gives the quiz before and after. |
 | Give a demonstration | Press **Lecturer demo**, or open `?demo=5`, `?demo=8` or `?demo=10`. Nothing done in a demo is saved to a learner. |
 | Visit the laboratory | Choose UASB, then **Visit 3D lab**, or open `#lab`. Stations 07 to 14 are inside. |

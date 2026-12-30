@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
 import {shows,chapters,places,placeAt,chapterAt,asks,due,clock,small,LENGTH} from './film-state.mjs';
 assert(shows());assert(!shows({passed:true}));assert(shows({passed:true,search:'?film'}));
-for(const q of ['?debug=1','?demo=5','?go=lab','?easy'])assert(!shows({search:q}),q);
+for(const q of ['?debug=1','?demo=5','?go=lab','?easy','?pintu'])assert(!shows({search:q}),q);
 assert(!shows({hash:'#lab'}));assert(!shows({step:2}));assert(shows({step:1}));
 for(let i=1;i<chapters.length;i++)assert(chapters[i].at>chapters[i-1].at);assert.equal(chapters[0].at,0);
 for(const p of places){assert(p.from<p.till&&p.till<=LENGTH);if(p.to.mill)assert(p.to.mill>=1&&p.to.mill<=8)}

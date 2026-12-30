@@ -1,0 +1,46 @@
+/* The way in: three doors after the film. The page waits behind; if the script never comes, it gives way after six seconds. */
+.doors{display:none}
+html:is(.doors-wait,.doors-on) .doors{position:fixed;inset:0;z-index:2147479000;display:flex;flex-direction:column;background:#04100f;color:#f4f8f0;overflow:auto;overscroll-behavior:contain}
+html.doors-wait .doors{animation:doors-give-way 0s 6s both}@keyframes doors-give-way{to{visibility:hidden}}
+html:is(.doors-wait,.doors-on),html:is(.doors-wait,.doors-on) body{overflow:hidden}
+html.doors-on :is(body>main,.easy-path){display:none!important}
+.doors-top{display:flex;align-items:center;gap:8px;padding:10px clamp(14px,2.4vw,36px) 0}
+.doors-brand{margin-right:auto;font-size:21px;font-weight:700;letter-spacing:-.03em}.doors-brand span{color:var(--lime)}
+.doors button{color:#f4f8f0;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+.doors .doors-plain{min-height:44px;padding:10px 14px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:16px}.doors .doors-plain:hover{background:#f4f8f0;color:#0b2320}
+.doors h1{margin:0;outline:0;font-weight:700;letter-spacing:-.04em;line-height:1.05;text-wrap:balance}
+.doors>h1{padding:2px clamp(14px,2.4vw,36px) clamp(12px,2vh,22px);font-size:clamp(30px,3.5vw,62px)}
+.doors-row{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.doors .door{position:relative;display:block;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:#0d2a26;overflow:hidden;contain:strict}
+.door-pic,.door-pic img{position:absolute;inset:0;width:100%;height:100%}.door-pic img{object-fit:cover;object-position:50% 100%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.door::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#03130ff5 0,#03130fdb 15%,#03130f00 38%)}
+.door::after{content:"";position:absolute;inset:0;z-index:3;background:#04100f;opacity:0;transition:opacity .35s;pointer-events:none}
+.door-text{position:absolute;z-index:2;left:0;right:0;bottom:0;display:grid;gap:6px;padding:0 clamp(16px,2vw,38px) clamp(18px,3.4vh,40px)}
+.door-text b{font-size:clamp(36px,4.6vw,88px);line-height:.98;letter-spacing:-.05em;font-weight:700}.door-text span{font-size:clamp(16px,1.25vw,21px);line-height:1.4;max-width:30ch;color:#e9f0e4;text-wrap:pretty}
+.door-text em{font-style:normal;font-size:15px;color:var(--lime);order:-1}
+@media(hover:hover) and (pointer:fine){.doors-row:has(.door:hover) .door:not(:hover)::after{opacity:.42}.door:hover .door-pic img{transform:scale(1.035)}.door:hover b{color:var(--lime)}}
+.door:active b{color:var(--lime)}.doors button:focus-visible{outline:4px solid #fff;outline-offset:-6px}.doors :is(.doors-plain,.room-way):focus-visible{outline-offset:2px}
+.doors-on .door{animation:door-in .6s cubic-bezier(.2,.7,.2,1) backwards}.doors-on .door:nth-child(2){animation-delay:.09s}.doors-on .door:nth-child(3){animation-delay:.18s}@keyframes door-in{from{opacity:0}}.doors-on .door-text{animation:door-text .7s cubic-bezier(.2,.7,.2,1) backwards}.doors-on .door:nth-child(2) .door-text{animation-delay:.09s}.doors-on .door:nth-child(3) .door-text{animation-delay:.18s}@keyframes door-text{from{transform:translateY(34px)}}
+/* behind a door */
+.room{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minmax(400px,42fr);margin-top:10px}
+.room-pic{position:relative;overflow:hidden;min-height:0;background:#0d2a26}.room-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.room-side{display:flex;flex-direction:column;justify-content:center;gap:0;padding:clamp(16px,3vh,40px) clamp(20px,3.4vw,68px);overflow:auto}
+.room-name{margin:0 0 6px;font-size:19px;font-weight:650;color:var(--lime)}.room h1{font-size:clamp(30px,3.3vw,58px)}
+.room-ways{display:grid;gap:10px;margin:clamp(16px,3.4vh,34px) 0 clamp(10px,2vh,20px)}
+.doors .room-way{display:grid;gap:2px;width:100%;margin:0;padding:clamp(12px,1.9vh,20px) 22px;border:1px solid #f4f8f030;border-radius:14px;background:#0c2723;transition:background .2s,border-color .2s}
+.room-way b{font-size:clamp(20px,1.55vw,27px);line-height:1.2;letter-spacing:-.02em}.room-way span{font-size:clamp(16px,1.1vw,19px);line-height:1.4;color:#c9d8cd;text-wrap:pretty}
+.doors .room-way:hover{border-color:#f4f8f0;background:#14403a}
+.doors .room-way.first{background:var(--lime);border-color:var(--lime);color:#12302a}.room-way.first span{color:#27453c}.doors .room-way.first:hover{background:#ecffb0}
+.doors-back{align-self:flex-start;margin-left:-14px!important;text-decoration:underline;text-underline-offset:4px}
+::view-transition-group(door-pic){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}::view-transition-old(door-pic),::view-transition-new(door-pic){height:100%;width:100%;object-fit:cover;animation-duration:.4s}
+@media(max-width:760px),(max-width:1100px) and (orientation:portrait){
+ .doors-top{padding:6px 8px 0 16px}.doors>h1{padding:2px 16px 12px;font-size:30px}.doors-row{grid-template-columns:none;grid-template-rows:repeat(3,minmax(168px,1fr))}
+ .door-pic img{object-position:50% 60%}.door::before{background:linear-gradient(0deg,#03130ff5 0,#03130fd1 26%,#03130f00 56%)}.door-text{gap:2px;padding:0 16px 14px}.door-text b{font-size:34px}.door-text span{max-width:none}
+}
+@media(max-width:900px),(max-width:1100px) and (orientation:portrait){
+ .room{grid-template-columns:none;grid-template-rows:clamp(150px,27vh,460px) auto;align-content:start;margin-top:6px}.room-side{justify-content:flex-start;padding:16px 16px 24px;overflow:visible}.room-pic img{object-position:50% 45%}
+}
+@media(min-width:761px) and (orientation:portrait){.doors>h1{font-size:42px}.door-text{padding:0 28px 26px}.door-text b{font-size:56px}.door-text span{font-size:19px}.room{grid-template-rows:38vh auto}.room-side{padding:28px}.room h1{font-size:42px}}
+@media(max-height:480px) and (min-width:561px){.doors-row{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}.doors>h1{font-size:24px;padding-bottom:8px}.door-text b{font-size:30px}.door-text span{font-size:15px}.room{grid-template-columns:36vw minmax(0,1fr);grid-template-rows:none}.room-side{overflow:auto}}
+@media(prefers-reduced-motion:reduce){.doors-on :is(.door,.door-text){animation:none}.door-pic img,.door::after{transition:none}.door:hover .door-pic img{transform:none}}
+@media(forced-colors:active){.doors .door,.doors .room-way{border:2px solid ButtonText}.door::before{forced-color-adjust:none}}

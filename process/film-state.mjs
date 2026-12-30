@@ -7,7 +7,7 @@ export const PASSED='pome-film-passed',SEEN='pome-film-seen',LENGTH=120;
 // demonstration, the teacher's own checks and a learner in the middle of a lab test go straight on.
 export function shows({search='',hash='',passed=false,step=null}={}){
  const q=new URLSearchParams(search);if(q.has('film'))return true;
- if(['debug','demo','go','easy'].some(k=>q.has(k))||hash.length>1)return false;
+ if(['debug','demo','go','easy','pintu'].some(k=>q.has(k))||hash.length>1)return false;
  return !passed&&step!==2
 }
 // to: the real 3D place shown in that part. mill = a station from 1 to 8, way = a treatment pathway.

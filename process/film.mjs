@@ -1,5 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
-import {PASSED,SEEN,LENGTH,shows,chapters,placeAt,chapterAt,asks,due,clock,small} from './film-state.mjs?v=lab121';
+import {PASSED,SEEN,LENGTH,shows,chapters,placeAt,chapterAt,asks,due,clock,small} from './film-state.mjs?v=lab125';
+import {next as doors,warm} from './doors.mjs?v=lab125';
 /*
  "One drop", the two-minute film that opens the site. The picture, the words and the buttons
  share one screen: captions and controls stand below the picture and never cover it. The film
@@ -47,7 +48,8 @@ function build(){
 function words(){
  if(!built)return;const seen=get(localStorage,SEEN),label=(b,t)=>{b.setAttribute('aria-label',pick(t));b.title=pick(t)};
  box.setAttribute('aria-label',pick('Film: One drop|Filem: Setitis air'));ui.lang.textContent=pick('Bahasa Melayu|English');
- ui.skip.textContent=ui.lab.textContent=pick('Go to the lab|Terus ke makmal');
+ // Opened from the menu the film leads back to the page; on the way in it leads to the three doors.
+ const skip=away?'Back to the page|Kembali ke halaman':'Skip the film|Langkau filem',end=away?skip:'Next|Seterusnya';ui.skip.textContent=ui.lab.textContent=pick(skip);
  ui.h.textContent=pick('One drop|Setitis air');ui.p.textContent=pick('Where does POME come from, how can it harm a river, and how can we treat it? A two-minute film with three short questions.|Dari mana datangnya POME, bagaimana ia boleh merosakkan sungai, dan bagaimana kita merawatnya? Filem dua minit dengan tiga soalan ringkas.');
  ui.go.innerHTML=glyph(G.play);ui.go.append(pick(resume>1?'Continue the film|Sambung filem':seen?'Watch again|Tonton semula':'Watch the film|Tonton filem'));
  ui.go.classList.toggle('primary',!seen||resume>1);ui.lab.classList.toggle('primary',!!seen&&!(resume>1));
@@ -56,7 +58,7 @@ function words(){
  const f=!!document.fullscreenElement;ui.full.innerHTML=glyph(f?G.less:G.full);label(ui.full,f?'Leave full screen|Keluar dari skrin penuh':'Full screen|Skrin penuh');ui.full.hidden=!box.requestFullscreen;
  ui.cc.textContent=pick('Captions|Sari kata');ui.cc.setAttribute('aria-pressed',String(settings.cc));ui.qs.textContent=pick('Questions|Soalan');ui.qs.setAttribute('aria-pressed',String(settings.ask));
  label(ui.seek,'Place in the film|Kedudukan dalam filem');ui.list.setAttribute('aria-label',pick('Parts of the film|Bahagian filem'));ui.parts.forEach((b,i)=>b.textContent=pick(chapters[i].name));
- ui.end.replaceChildren();const a=press('primary',()=>close());a.textContent=pick('Go to the lab|Terus ke makmal');const b=press('',()=>{done.clear();jump(0);run()});b.textContent=pick('Watch again|Tonton semula');ui.end.append(a,b);show()
+ ui.end.replaceChildren();const a=press('primary',()=>close());a.textContent=pick(end);const b=press('',()=>{done.clear();jump(0);run()});b.textContent=pick('Watch again|Tonton semula');ui.end.append(a,b);show()
 }
 function caption(){
  if(!built)return;const i=window.pomeLang?.()==='en'?0:1,c=ui.tracks[i].track.activeCues?.[0];ui.cap.textContent=settings.cc&&c?c.text:'';ui.cap.lang=i?'ms':'en'
@@ -88,7 +90,7 @@ function widen(){
  box.style.setProperty('--grow',`translate(${innerWidth/2-v.left-v.width/2}px,${h/2-v.top-v.height/2}px) scale(${k})`);box.style.setProperty('--sink',innerHeight-8-c.bottom+'px');box.classList.add('is-idle')
 }
 function run(){return video.play()?.catch(e=>{if(e.name==='NotAllowedError'){video.muted=true;return video.play().catch(()=>{})}if(e.name!=='AbortError')trouble()})}
-function trouble(){ui.wait.hidden=true;ui.ask.hidden=false;ui.ask.replaceChildren(el('h2','','The film did not load|Filem tidak dapat dimuatkan'),el('p','','It needs the internet. The lab works without it.|Filem ini memerlukan internet. Makmal boleh digunakan tanpanya.'));const b=press('primary',()=>close());b.textContent=pick('Go to the lab|Terus ke makmal');const r=press('',()=>{ui.ask.hidden=true;quality='';source('720');run()});r.textContent=pick('Try again|Cuba lagi');const w=el('div','film-row');w.append(b,r);ui.ask.append(w)}
+function trouble(){ui.wait.hidden=true;ui.ask.hidden=false;ui.ask.replaceChildren(el('h2','','The film did not load|Filem tidak dapat dimuatkan'),el('p','','It needs the internet. The rest works without it.|Filem ini memerlukan internet. Bahagian lain boleh digunakan tanpanya.'));const b=press('primary',()=>close());b.textContent=pick(away?'Back to the page|Kembali ke halaman':'Next|Seterusnya');const r=press('',()=>{ui.ask.hidden=true;quality='';source('720');run()});r.textContent=pick('Try again|Cuba lagi');const w=el('div','film-row');w.append(b,r);ui.ask.append(w)}
 function start(at=0){
  box.classList.add('is-playing');const c=navigator.connection||{};if(!quality)source(small({width:Math.max(innerWidth,innerHeight),ratio:devicePixelRatio,save:c.saveData,line:c.effectiveType})?'720':'1080');
  loop?.pause();if(at)jump(at);run();ui.play.focus({preventScroll:true})
@@ -121,13 +123,14 @@ const rest=()=>[...document.body.children].filter(e=>e!==box&&!/^(SCRIPT|STYLE|D
 export function open(from=null){
  if(!box||on)return;if(!built)build();on=true;away=from;box.hidden=false;root.classList.add('film-on');root.classList.remove('film-wait');shut=rest();for(const e of shut)e.inert=true;box.classList.remove('is-playing');words();
  if(!loop&&!still()&&!navigator.connection?.saveData&&!/2g/.test(navigator.connection?.effectiveType)){loop=el('video','film-loop');loop.muted=loop.loop=loop.playsInline=true;loop.autoplay=true;loop.setAttribute('aria-hidden','true');loop.tabIndex=-1;loop.src=new URL('./film/loop.mp4?v=lab120',import.meta.url).href;loop.addEventListener('playing',()=>loop.classList.add('on'),{once:true});box.querySelector('.film-poster').after(loop)}else loop?.play().catch(()=>{});
+ if(!from)(window.requestIdleCallback||setTimeout)(warm);
  if(from)(ui.go.classList.contains('primary')?ui.go:ui.lab).focus({preventScroll:true})
 }
 export function close(quiet){
  if(!on)return;resume=ended?0:video.currentTime;video.pause();loop?.pause();held=null;ui.ask.hidden=true;on=false;put(sessionStorage,PASSED,'1');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  for(const e of shut)e.inert=false;shut=[];root.classList.remove('film-on');box.hidden=true;dispatchEvent(new Event('resize'));free();
  if(/[?&]film\b/.test(location.search))history.replaceState(null,'',location.pathname);
- if(quiet)return;if(away?.isConnected)away.focus({preventScroll:true});else{scrollTo(0,0);const h=q('.easy-path h1')||q('#studio h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+ if(quiet)return;if(away?.isConnected)away.focus({preventScroll:true});else{scrollTo(0,0);doors()}
 }
 if(box){
  window.pomeFilm=open; // the way back stands in "More ways", lesson.mjs

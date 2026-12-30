@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab125, 30 December
+
+- A new way in. After the opening film, or after skipping it, a visitor sees three doors: Learner, Teacher and Explore. Each one leads to two to four clear choices, and the first choice stands out.
+- Learner: the class page or the four short steps. Teacher: the teacher's page, the class game, the 40-minute lesson or an example class. Explore: the treatment plant, the mill, the river or Mill Arcade.
+- The three pictures come from the site's own 3D plant, rebuilt in Blender with a river, animals on rafts, a teacher's shelter and a lookout. The chosen door grows into the next picture.
+- The doors come once in each visit and remember the last one used. More ways has them, `index.html?pintu` opens them, and so does the name of the site on the class page, the teacher's page and the class game.
+- Links to one activity, class links, demonstrations and the teacher's checks go straight on, as before. No 3D view is built behind the doors.
+
 ## lab124, 30 December
 
 - New game for the whole class, `permainan.html`, made for the projector: two to six teams, five or nine rounds, one 3D river that clears with every right answer. Teams answer at the same time with cards A to D and say how sure they are. Speed gives nothing.
