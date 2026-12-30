@@ -10,10 +10,20 @@ import {FACES,MOST,classCode} from './class-card.mjs?v=lab123';
 export const KEY='pome-team-game',PAST='pome-games',KEEP=20,LENGTHS={short:['ask','ask','relay','ask','mill'],full:['ask','ask','relay','ask','ask','relay','ask','ask','mill']},THINK=[30,60,90];
 export const NEED={ask:2,mill:2,relay:1};
 const ALL={ask:ASKS,relay:RELAYS,mill:MILLS},GOALS=['harm','systems','choose'];
-export const find=r=>ALL[r.kind].find(x=>x.id===r.id);
+// A question that a teacher wrote travels inside its round as x; a finished game keeps only what it asked.
+export const find=r=>r.x||ALL[r.kind].find(x=>x.id===r.id)||{id:r.id,goal:'harm',ask:r.say||''};
+const line=(v,n)=>typeof v==='string'?v.slice(0,n):'',theirs=(x,kind)=>{if(!x||!/^own-[0-9a-f]{8}-\d{1,2}$/.test(x.id))return null;const l=x[kind==='ask'?'answers':'cards'];if(!Array.isArray(l)||l.length<(kind==='ask'?2:3)||l.length>(kind==='ask'?4:6)||!l.every(a=>line(a?.[0],400)))return null;
+ const y={id:x.id,goal:GOALS.includes(x.goal)?x.goal:'harm',pic:/^[\w/-]{3,40}$/.test(x.pic)?x.pic:'story-river',ask:line(x.ask,400)},list=l.map(a=>[line(a[0],400),line(a[1],400)]);return kind==='ask'?{...y,answers:list}:{...y,kind:'order',cards:list}};
 export function random(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 export const mix=(l,rnd)=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=rnd()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
 export const cardsFor=n=>({4:8,5:5})[n]||6;
+const lay=(kind,x,teams,rnd)=>{
+ if(kind==='ask')return {kind,id:x.id,order:mix(x.answers.map((_,i)=>i),rnd)};if(kind==='mill')return {kind,id:x.id};
+ if(x.kind==='order'){const right=x.cards.map((_,i)=>i);let o=mix(right,rnd);while(o.every((v,i)=>v===i))o=mix(right,rnd);return {kind,id:x.id,order:o}}
+ // Every box gets at least one card.
+ const n=cardsFor(teams),all=mix(x.cards.map((_,i)=>i),rnd),first=x.bins.map((_,b)=>all.find(i=>x.cards[i][1]===b)),order=mix([...first,...all.filter(i=>!first.includes(i)).slice(0,n-first.length)],rnd);return {kind,id:x.id,order}};
+// The rounds of an activity that a teacher made, see activity.mjs.
+const chosenPlan=(rounds,teams,rnd)=>rounds.slice(0,12).map(r=>({...lay(r.kind,find(r),teams,rnd),...(r.x?{x:r.x}:{})}));
 // Rounds of one game. What the class saw lately comes last.
 export function plan(kinds,teams,rnd,seen=[]){
  const age=id=>{const i=seen.lastIndexOf(id);return i<0?-1:i},pickFrom=(list,taken)=>mix(list.filter(x=>!taken.has(x.id)),rnd).sort((a,b)=>age(a.id)-age(b.id))[0];
@@ -22,14 +32,11 @@ export function plan(kinds,teams,rnd,seen=[]){
   let x;if(kind==='ask'){const goal=turn[g++%3];x=pickFrom(ASKS.filter(a=>a.goal===goal),taken)}
   // One relay sorts, the next one makes a chain.
   else if(kind==='relay'){const want=sorts++%2?'order':'sort';x=pickFrom(RELAYS.filter(r=>r.kind===want),taken)}else x=pickFrom(MILLS,taken);
-  taken.add(x.id);if(kind==='ask')return {kind,id:x.id,order:mix(x.answers.map((_,i)=>i),rnd)};if(kind==='mill')return {kind,id:x.id};
-  if(x.kind==='order'){const right=x.cards.map((_,i)=>i);let o=mix(right,rnd);while(o.every((v,i)=>v===i))o=mix(right,rnd);return {kind,id:x.id,order:o}}
-  // Every box gets at least one card.
-  const n=cardsFor(teams),all=mix(x.cards.map((_,i)=>i),rnd),first=x.bins.map((_,b)=>all.find(i=>x.cards[i][1]===b)),order=mix([...first,...all.filter(i=>!first.includes(i)).slice(0,n-first.length)],rnd);return {kind,id:x.id,order}})
+  taken.add(x.id);return lay(kind,x,teams,rnd)})
 }
-export function fresh({faces,length='short',think=60,cls='',code='',who=[],seed,seen=[]},now=new Date().toISOString()){
+export function fresh({faces,length='short',think=60,cls='',code='',who=[],seed,seen=[],rounds=null},now=new Date().toISOString()){
  seed??=crypto.getRandomValues(new Uint32Array(1))[0];
- return {v:1,at:now,seed,cls:String(cls).trim().slice(0,24),code:classCode(code),think,teams:faces.map((face,i)=>({face,who:who[i]||[]})),plan:plan(LENGTHS[length],faces.length,random(seed),seen),i:0,log:[]}
+ return {v:1,at:now,seed,cls:String(cls).trim().slice(0,24),code:classCode(code),think,teams:faces.map((face,i)=>({face,who:who[i]||[]})),plan:rounds?chosenPlan(rounds,faces.length,random(seed)):plan(LENGTHS[length],faces.length,random(seed),seen),i:0,log:[]}
 }
 /* ---------- playing ---------- */
 export const now=G=>G.i<G.plan.length?G.plan[G.i]:null;
@@ -80,7 +87,7 @@ const whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 export function repair(v){try{
  if(v?.v!==1||!Number.isFinite(Date.parse(v.at))||!Array.isArray(v.teams)||!whole(v.teams.length,2,6)||!Array.isArray(v.plan)||!whole(v.plan.length,1,12)||!whole(v.i,0,v.plan.length))return null;const T=v.teams.length;
  const teams=v.teams.map(t=>({face:FACES.some(f=>f[0]===t.face)?t.face:FACES[0][0],who:Array.isArray(t.who)?t.who.filter(n=>whole(n,1,MOST)):[]}));if(new Set(teams.map(t=>t.face)).size!==T)return null;
- const plan=v.plan.map(r=>{const x=ALL[r.kind]?.find(y=>y.id===r.id);if(!x)throw 0;if(r.kind==='mill')return {kind:'mill',id:r.id};const n=(x.answers||x.cards).length;if(!Array.isArray(r.order)||!r.order.every(i=>whole(i,0,n-1))||new Set(r.order).size!==r.order.length||r.order.length<3)throw 0;return {kind:r.kind,id:r.id,order:r.order.slice()}});
+ const plan=v.plan.map(r=>{const own=r.x?theirs(r.x,r.kind):null,x=own?.id===r.id?own:ALL[r.kind]?.find(y=>y.id===r.id);if(!x)throw 0;if(r.kind==='mill')return {kind:'mill',id:r.id};const n=(x.answers||x.cards).length;if(!Array.isArray(r.order)||!r.order.every(i=>whole(i,0,n-1))||new Set(r.order).size!==r.order.length||r.order.length<Math.min(3,n))throw 0;return {kind:r.kind,id:r.id,order:r.order.slice(),...(own?{x:own}:{})}});
  const G={v:1,at:v.at,seed:v.seed>>>0,cls:String(v.cls??'').slice(0,24),code:classCode(v.code),think:THINK.includes(v.think)?v.think:60,teams,plan,i:v.i,log:[]};
  for(let i=0;i<=Math.min(v.i,plan.length-1);i++){const l=v.log?.[i],r=plan[i];if(!l){if(i<v.i)return null;continue}
   if(r.kind==='relay'){if(!Array.isArray(l.moves)||l.moves.length>r.order.length)return null;G.log[i]={moves:l.moves.map(m=>{if(!whole(m.team,0,T-1)||!r.order.includes(m.card))throw 0;return {team:m.team,card:m.card,right:!!m.right}})};if(i<v.i&&l.moves.length!==r.order.length)return null}
@@ -89,8 +96,8 @@ export function repair(v){try{
 export const read=store=>{try{return repair(JSON.parse(store.getItem(KEY)))}catch{return null}};
 export const write=(store,G)=>{try{G?store.setItem(KEY,JSON.stringify(G)):store.removeItem(KEY);return true}catch{return false}};
 // Finished games of this device, newest last: only counts, for the teacher's page and to ask something new next time.
-export function past(store){try{const l=JSON.parse(store.getItem(PAST));return Array.isArray(l)?l.filter(g=>Number.isFinite(Date.parse(g?.at))&&whole(g.teams,2,6)&&Array.isArray(g.rounds)&&g.rounds.every(r=>ALL[r?.kind]?.some(x=>x.id===r.id)&&whole(r.right,0,20)&&whole(r.of,0,20))&&whole(g.total,0,999)&&whole(g.top,1,999)).slice(-KEEP):[]}catch{return []}}
-export const record=G=>{const s=summary(G);return {at:G.at,cls:G.cls,code:G.code,teams:G.teams.length,total:s.total,top:s.top,rounds:s.rounds.map(({kind,id,right,of,sureWrong})=>({kind,id,right,of,sureWrong}))}};
+export function past(store){try{const l=JSON.parse(store.getItem(PAST));return Array.isArray(l)?l.filter(g=>Number.isFinite(Date.parse(g?.at))&&whole(g.teams,2,6)&&Array.isArray(g.rounds)&&g.rounds.every(r=>(ALL[r?.kind]?.some(x=>x.id===r.id)||/^own-/.test(r?.id)&&!!line(r.say,200))&&whole(r.right,0,20)&&whole(r.of,0,20))&&whole(g.total,0,999)&&whole(g.top,1,999)).slice(-KEEP):[]}catch{return []}}
+export const record=G=>{const s=summary(G);return {at:G.at,cls:G.cls,code:G.code,teams:G.teams.length,total:s.total,top:s.top,rounds:s.rounds.map(({kind,id,name,right,of,sureWrong})=>({kind,id,right,of,sureWrong,...(/^own-/.test(id)?{say:name.split('|')[0].slice(0,200)}:{})}))}};
 export function keep(store,G){try{store.setItem(PAST,JSON.stringify([...past(store).filter(g=>g.at!==G.at),record(G)].slice(-KEEP)));return true}catch{return false}}
 export const seen=store=>past(store).slice(-4).flatMap(g=>g.rounds.map(r=>r.id));
 /* ---------- teams from a class ---------- */

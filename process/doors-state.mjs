@@ -16,7 +16,7 @@ export const doors=[
   {id:'class',name:'My class|Kelas saya',say:'Your teacher gives you a number and a code.|Guru memberi anda nombor dan kod.',to:'./kelas.html'},
   {id:'alone',name:'On my own|Belajar sendiri',say:'Four short steps with two bottles of water.|Empat langkah ringkas dengan dua botol air.',to:'easy'}]},
  {id:'guru',name:'Teacher|Guru',say:'Run a lesson and see how the class is doing.|Jalankan pelajaran dan lihat kemajuan kelas.',ask:'What do you want to do?|Apa yang anda mahu lakukan?',ways:[
-  {id:'room',name:'Teacher’s page|Pusat guru',say:'Results, graphs, objectives and groups.|Keputusan, graf, objektif dan kumpulan.',to:'./guru.html'},
+  {id:'room',name:'Teacher’s page|Pusat guru',say:'Results, groups and your own activities.|Keputusan, kumpulan dan aktiviti anda sendiri.',to:'./guru.html'},
   {id:'game',name:'Game for the class|Permainan kelas',say:'Teams answer together on the big screen.|Pasukan menjawab serentak pada skrin besar.',to:'./permainan.html'},
   {id:'lesson',name:'40-minute lesson|Pelajaran 40 minit',say:'Five steps with a timer.|Lima langkah dengan pemasa.',to:'lesson'},
   {id:'sample',name:'Try an example class|Cuba kelas contoh',say:'Made-up learners, so you can look around first.|Murid rekaan, supaya anda boleh melihat dahulu.',to:'./guru.html?contoh'}]},

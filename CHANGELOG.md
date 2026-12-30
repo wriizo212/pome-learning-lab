@@ -2,6 +2,15 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab127, 31 December
+
+- Teachers can make their own activity on `bina.html`: choose questions, cards, mill decisions and 3D missions, write own questions or steps, and set a level and a time limit.
+- An activity is shared as a link or a QR code that holds the questions themselves. No server and no accounts.
+- Learners do it on `aktiviti.html`, leave for a 3D mission and come back, and finish with a result code and a QR code.
+- Results on the teacher's device: every part, every learner, what to talk about first, names on request, CSV.
+- The same activity can be played as the class game or printed as a worksheet with answers.
+- The teacher's page has a tab for activities.
+
 ## lab126, 30 December
 
 - Behind a door, the picture is there at once on a slow line too: the small one stands in until the large one has arrived.

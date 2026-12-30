@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
 import {el,put,link} from './class-view.mjs?v=lab123';
-import {past,find} from './team-game.mjs?v=lab124';
+import {past,find} from './team-game.mjs?v=lab127';
 /* The class game on the teacher's page: the way in, and what earlier games on this device showed. */
 export function gamesPanel(code=''){
  const mine=past(localStorage).filter(g=>!code||g.code===code).reverse().slice(0,5),name=r=>{const x=find(r);return x.name||x.ask};

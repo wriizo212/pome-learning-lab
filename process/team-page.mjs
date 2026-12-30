@@ -4,7 +4,7 @@
  picture of the river is there from the start, so the game also works where 3D does not.
 */
 import {pick} from './words.mjs?v=lab101';
-import * as G from './team-game.mjs?v=lab124';
+import * as G from './team-game.mjs?v=lab127';
 import {LETTERS} from './team-bank.mjs?v=lab124';
 import {WAYS} from './think-state.mjs?v=lab116';
 import {LEVEL,NOTE} from './river-days.mjs?v=lab104';
@@ -16,10 +16,13 @@ import {goals} from './align.mjs?v=lab116';
 import {SHORT} from './goal-model.mjs?v=lab107';
 import {inArcade} from './goal-go.mjs?v=lab112';
 import {sound} from './team-sound.mjs?v=lab124';
+import {readAll,rounds} from './activity.mjs?v=lab127';
 const main=document.getElementById('game'),board=main.querySelector('.tg-board'),stage=main.querySelector('.tg-stage'),canvas=stage.querySelector('canvas'),labels=stage.querySelector('.tg-names'),bar=document.getElementById('tg-bar'),store=localStorage;
 let g=G.read(store),at='setup',water=null,picks=[],clock=null,left=0,running=false,last=null,held=null,shownDays=null,message='';
 const flat=river(0);stage.querySelector('.tg-flat').append(flat);
 const rooms=Rooms.read(store).rooms.filter(r=>Object.keys(r.results).length>1),choice={faces:FACES.slice(0,4).map(f=>f[0]),length:'short',think:60,room:null,who:[]};
+// An activity that the teacher made can take the place of the ready questions.
+let own=(()=>{const id=new URLSearchParams(location.search).get('aktiviti'),a=id&&readAll(store).find(e=>e.act.id===id)?.act,l=a?rounds(a):[];return l.length?{title:a.title,rounds:l}:null})();
 {const k=new URLSearchParams(location.search).get('kelas'),r=rooms.find(r=>r.code===k);if(r)choice.room=r}
 const say=el('p','tg-say');say.setAttribute('role','status');const keep=()=>{if(!G.write(store,g))message='This device could not save the game.|Peranti ini tidak dapat menyimpan permainan.'};
 const pic=(name,cls)=>{const i=el('img',cls),n=name.includes('/')?`./process/${name}.webp`:`./${name}.webp`;i.src=n;i.alt='';i.decoding='async';return i};
@@ -65,8 +68,8 @@ function setup(){
  put(board,put(el('div','tg-hello'),heading('Clean the river|Pulihkan Sungai'),el('p','cl-lead','One class, one river. Teams talk, hold up their answers together, and every right answer clears the water.|Satu kelas, satu sungai. Pasukan berbincang, mengangkat jawapan serentak, dan setiap jawapan betul menjernihkan air.')),
   old&&put(el('div','tg-old'),el('p','',`A game is waiting at round ${old.i+1} of ${old.plan.length}.|Ada permainan yang belum tamat, pusingan ${old.i+1} daripada ${old.plan.length}.`),button('','Go on with it|Sambung',()=>enter(resume()))),
   put(el('fieldset','tg-set'),el('legend','',`Teams: ${choice.faces.length}|Pasukan: ${choice.faces.length}`),pickFace),
-  put(el('div','tg-opts'),radio('len','Length|Panjang permainan',[['short','5 rounds|5 pusingan'],['full','9 rounds|9 pusingan']],choice.length,v=>{choice.length=v}),radio('think','Time to talk|Masa berbincang',G.THINK.map(t=>[t,`${t} seconds|${t} saat`]),choice.think,v=>{choice.think=v}),roomSel),
-  put(el('div','tg-foot'),go('Start the game|Mula permainan',()=>{const r=choice.room;g=G.fresh({...choice,cls:r?.name||'',code:r?.code||'',seen:G.seen(store)});keep();sound.play('beat');enter('how')}),button('','Print answer cards|Cetak kad jawapan',cards),link('','Cards on a phone|Kad pada telefon','kad.html')))}
+  put(el('div','tg-opts'),own?put(el('div','tg-set tg-own'),el('b','','Activity|Aktiviti'),el('span','',both(j=>`${own.title}, ${own.rounds.length} ${j?'pusingan':own.rounds.length===1?'round':'rounds'}`)),button('','Use the ready questions|Guna soalan sedia ada',()=>{own=null;draw();board.querySelector('.tg-opts input')?.focus()})):radio('len','Length|Panjang permainan',[['short','5 rounds|5 pusingan'],['full','9 rounds|9 pusingan']],choice.length,v=>{choice.length=v}),radio('think','Time to talk|Masa berbincang',G.THINK.map(t=>[t,`${t} seconds|${t} saat`]),choice.think,v=>{choice.think=v}),roomSel),
+  put(el('div','tg-foot'),go('Start the game|Mula permainan',()=>{const r=choice.room;g=G.fresh({...choice,cls:r?.name||'',code:r?.code||'',seen:G.seen(store),rounds:own?.rounds});keep();sound.play('beat');enter('how')}),button('','Print answer cards|Cetak kad jawapan',cards),link('','Cards on a phone|Kad pada telefon','kad.html')))}
 function how(){
  const step=(art,t,s)=>put(el('li'),art,el('h2','',t),el('p','',s)),card=(l,up)=>{const c=el('span','tg-mini kd-'+l+(up?' up':''),l+'|'+l);return c};
  put(board,heading('How to play|Cara bermain'),put(el('ol','tg-how'),
@@ -137,8 +140,8 @@ const HELP={air:'days',two:'river',eat:'live',heat:'versus',back:'days',fruit:'d
 let shown=false;
 function end(){
  const s=G.summary(g),count=el('strong','',''),title=heading(s.ending),teams=put(el('div','tg-teams'),g.teams.map((t,i)=>{const c=put(el('section'),animal(t.face,120),put(el('div'),el('h2','',name(i)),el('p','',s.titles[i]),put(el('b'),document.createTextNode(String(s.drops[i])+' '),el('span','','drops|titisan'))));c.style.setProperty('--d',i*.18+'s');return c}));
- const again=s.again.length?put(el('section','tg-again'),el('h2','','Look at this again|Untuk diulang bersama'),put(el('ul'),s.again.slice(0,2).map(r=>{const a=activities.find(a=>a.id===HELP[r.id]),l=a&&link('',a.name,(inArcade(a.id)?'arcade':'index')+'.html?go='+a.id);return put(el('li'),put(el('span'),el('b','',r.name),el('small','',`${r.right} of ${r.of} right|${r.right} daripada ${r.of} betul`)),l)}))):el('p','tg-soft',g.plan.length>5?'Every round went well.|Semua pusingan berjalan dengan baik.':'Every round went well. Try nine rounds next time.|Semua pusingan berjalan dengan baik. Cuba sembilan pusingan nanti.');
- const more=put(el('div','tg-after'),teams,again,put(el('div','tg-foot'),go('Play again with new questions|Main lagi dengan soalan baharu',()=>{shown=false;const {teams:t,cls,code,think}=g;g=G.fresh({faces:t.map(x=>x.face),who:t.map(x=>x.who),length:g.plan.length>5?'full':'short',think,cls,code,seen:G.seen(store)});keep();water?.evening(false);enter(open())}),button('','Other teams|Tukar pasukan',()=>{shown=false;g=null;keep();water?.evening(false);faces='';enter('setup')}),button('','Print the summary|Cetak ringkasan',()=>paper(s)),link('','Teacher’s page|Pusat guru','guru.html')));
+ const again=s.again.length?put(el('section','tg-again'),el('h2','','Look at this again|Untuk diulang bersama'),put(el('ul'),s.again.slice(0,2).map(r=>{const a=activities.find(a=>a.id===HELP[r.id]),l=a&&link('',a.name,(inArcade(a.id)?'arcade':'index')+'.html?go='+a.id);return put(el('li'),put(el('span'),el('b','',r.name),el('small','',`${r.right} of ${r.of} right|${r.right} daripada ${r.of} betul`)),l)}))):el('p','tg-soft',own||g.plan.length>5?'Every round went well.|Semua pusingan berjalan dengan baik.':'Every round went well. Try nine rounds next time.|Semua pusingan berjalan dengan baik. Cuba sembilan pusingan nanti.');
+ const more=put(el('div','tg-after'),teams,again,put(el('div','tg-foot'),go(own?'Play it again|Main lagi':'Play again with new questions|Main lagi dengan soalan baharu',()=>{shown=false;const {teams:t,cls,code,think}=g;g=G.fresh({faces:t.map(x=>x.face),who:t.map(x=>x.who),length:g.plan.length>5?'full':'short',think,cls,code,seen:G.seen(store),rounds:own?.rounds});keep();water?.evening(false);enter(open())}),button('','Other teams|Tukar pasukan',()=>{shown=false;g=null;keep();water?.evening(false);faces='';enter('setup')}),button('','Print the summary|Cetak ringkasan',()=>paper(s)),link('','Teacher’s page|Pusat guru','guru.html')));
  const sum=put(el('p','tg-total'),count,el('span','',`of ${s.top} clean drops from the whole class|daripada ${s.top} titisan bersih hasil seluruh kelas`));put(board,put(el('div','tg-end'),title,sum,el('small','','This is the river of our game, not a real measurement.|Ini sungai dalam permainan kita, bukan ukuran sebenar.')),more);
  if(shown||still()){count.textContent=s.total;told();water?.evening(true);return}
  // The river is brown once more, and then the drops of the whole class run into it.

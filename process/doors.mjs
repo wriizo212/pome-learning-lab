@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab101';
 import {store} from './learner.mjs?v=lab123';
 import {read as card,label} from './class-card.mjs?v=lab123';
-import {WAIT,LAST,shows,doors,doorOf} from './doors-state.mjs?v=lab125';
+import {WAIT,LAST,shows,doors,doorOf} from './doors-state.mjs?v=lab127';
 import {PASSED} from './film-state.mjs?v=lab125';
 /*
  The way in. After the film a visitor chooses one of three doors: learner, teacher or explore.
