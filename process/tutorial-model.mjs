@@ -8,7 +8,7 @@ import * as T from './three.module.min.js';
 import {TIERS,resolveTier} from './quality.mjs?v=lab59';
 import {deepShadow} from './light-cost.mjs?v=lab64';
 import {pinch} from './pinch.mjs?v=lab128';
-import {turned,CLOSE} from './tutorial-state.mjs?v=lab128';
+import {turned,CLOSE} from './tutorial-state.mjs?v=lab129';
 export function shapes(buffer){
  const n=new DataView(buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,n)));let at=4+n;
  const p=new Uint16Array(buffer,at,h.count*4);at+=h.count*8;const q=new Int8Array(buffer,at,h.count*4);at+=h.count*4;return {...h,position:p,normal:q,index:new Uint16Array(buffer,at,h.index)}

@@ -12,6 +12,7 @@ Every value in the simulator and the laboratory is invented for class. Nothing h
 |---|---|
 | Start for the first time | Watch or skip the film, then choose a door: **Learner**, **Teacher** or **Explore**. `index.html?pintu` opens the doors again, and so does **The three doors** in **More ways**. |
 | Show learners how to start | Press **Tutorial** at the top, or open `tutorial.html`. A video of two and a half minutes shows the eight steps of a first lesson and stops four times so that learners can try them. `tutorial.html?langkah=card`, `before`, `mission` or `look` opens one practice. Practice is not kept. |
+| Learn how to follow a class | Open `tutorial.html?guru`, or press **Watch the teacher tutorial** on the teacher's page. The video shows eight steps, from making a class to the closing reflection. `guru.html?latihan=make`, `add`, `help` or `reflect` opens one practice with an invented class. Practice is not kept. |
 | Learn on your own | Behind **Learner**, press **On my own** and follow the four steps: problem, prediction, lab, result. **Go to the simulator** leaves the steps at any time. The simulator starts with a few choices; **Show all tools** opens the rest. **Easy path** in the top bar opens the steps again. |
 | Teach the 40-minute lesson | Press **Start the 40-minute lesson**. The bar keeps the time and gives the quiz before and after. |
 | Give a demonstration | Press **Lecturer demo**, or open `?demo=5`, `?demo=8` or `?demo=10`. Nothing done in a demo is saved to a learner. |
@@ -29,6 +30,7 @@ If the picture is slow on a laptop with two graphics chips, open Windows **Setti
 ## Cara guna (BM)
 
 - **Tunjuk cara mula kepada murid:** tekan **Tutorial** di bahagian atas, atau buka `tutorial.html`. Video dua setengah minit menunjukkan lapan langkah pelajaran pertama dan berhenti empat kali supaya murid boleh mencuba. Latihan tidak disimpan.
+- **Belajar cara mengikuti kelas:** buka `tutorial.html?guru`, atau tekan **Tonton tutorial guru** di pusat guru. Video menunjukkan lapan langkah, dari membuat kelas hingga refleksi penutup. Empat latihan menggunakan kelas rekaan dan tidak disimpan.
 - **Kali pertama:** ikut empat langkah: masalah, ramalan, makmal, keputusan. **Terus ke simulator** keluar daripada langkah itu bila-bila masa. Simulator bermula dengan beberapa pilihan sahaja; **Tunjuk semua alat** membuka yang lain. **Laluan mudah** membuka langkah itu semula.
 - **Mengajar:** tekan **Mula pelajaran 40 minit**.
 - **Demonstrasi:** tekan **Demo pensyarah** dan pilih 5, 8 atau 10 minit. Kerja dalam demo tidak disimpan kepada pelajar. Tekan **Semak komputer ini** sebelum membentang, dan cetak kad demo dari tempat yang sama.

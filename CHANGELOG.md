@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab129, 31 December
+
+- The Tutorial page now has two sides, **Learner** and **Teacher**. The new video for teachers is just under three minutes and shows eight steps, from opening the teacher's page to the closing reflection. English voice, captions in English and Bahasa Melayu.
+- The screens in the video are the real teacher's page with an invented class.
+- The video stops four times for a practice on the real teacher's page: make a class, add results, find who needs help, and close with a reflection. A ring shows what to press, and a wrong press is explained.
+- The practice class is invented and stays in memory only. Classes that are really on the device are not read or changed, and no file, print window or copy is made.
+- The teacher's page and the teacher's door lead to this tutorial.
+
 ## lab128, 31 December
 
 - New page `tutorial.html`: a video of two and a half minutes that shows a learner's first lesson in eight steps, from the link to the reflection and the result. English voice, captions in English and Bahasa Melayu.

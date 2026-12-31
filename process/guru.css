@@ -50,3 +50,5 @@ main{width:min(1320px,100%);margin:0 auto;padding:4px max(16px,2.4vw) 40px;flex:
 
 .gu-acts .gu-open{margin-bottom:4px}.gu-actlist{list-style:none;margin:6px 0 0;padding:0;width:100%}.gu-actlist li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:8px 0;border-top:1px solid #2c5446}.gu-actlist img{width:76px;height:50px;object-fit:cover;border-radius:10px}.gu-actlist div{display:grid;min-width:0}.gu-actlist b{overflow-wrap:anywhere}.gu-actlist a{display:inline-flex;align-items:center;min-height:44px}.gu-acts>img{object-position:50% 70%}.gu-acts>div{align-content:start}
 @media(max-width:560px){.gu-tabs{display:grid;grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){.gu-actlist li{grid-template-columns:minmax(0,1fr)}.gu-actlist img{display:none}}
+.gu-learn{margin-left:18px}@media(max-width:760px){.gu-learn{margin-left:14px}}
+@media(max-width:360px){.gu-sort{flex-wrap:wrap}.gu-sort select{max-width:100%}.gu-nav{gap:5px}.gu-dialog .gu-nav button{padding-left:7px;padding-right:7px;font-size:15px}}

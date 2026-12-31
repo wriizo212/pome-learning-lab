@@ -8,7 +8,7 @@ import {FACES,TEACH,label,classCode} from './class-card.mjs?v=lab123';
 import {el,put,button,link,animal,animalName,mark,legend,river,KIND} from './class-view.mjs?v=lab123';
 import {rounds} from './think.mjs?v=lab128';
 import {PRACTICE,good} from './tutorial-practice.mjs?v=lab128';
-import {cardFaults,NUMBERS} from './tutorial-state.mjs?v=lab128';
+import {cardFaults,NUMBERS} from './tutorial-state.mjs?v=lab129';
 const letter=(t,it)=>it.a===null?'n':good(t,it.a)?it.s===1?'b':'a':it.s===3?'z':'x';
 
 export function open(host,step,{memory:M,back,done}){
@@ -57,7 +57,7 @@ export function open(host,step,{memory:M,back,done}){
    say.textContent=pick(failed?'This device cannot show the 3D model. Go on with the video.|Peranti ini tidak dapat memaparkan model 3D. Sambung video.':!api?'Getting the model ready…|Menyediakan model…':all()?`Yes, it is ${number}. You turn and look closer in the same way in the missions.|Ya, nombor ${number}. Cara memusing dan melihat dekat ini sama dalam misi.`:wrong?'Not that one. Turn the otter and look again.|Bukan yang itu. Pusing memerang dan lihat semula.':'The otter carries a sign on its back.|Memerang ini membawa papan tanda di belakangnya.');
    after.replaceChildren(...(all()||failed?[onward()]:[]))};
   again=draw;show(...head('Turn a 3D model|Pusing model 3D'),put(el('div','tt-model'),view,put(el('div','tt-side'),say,list,pickOne,after,keys)));draw();
-  import('./tutorial-model.mjs?v=lab128').then(m=>m.otter({canvas:cv,number,see:s=>{if(s.turned&&!state.turned||s.close&&!state.close){state.turned||=s.turned;state.close||=s.close;draw()}},lost:()=>{failed=true;api=null;finish();draw()}})).then(a=>{if(gone){a?.close();return}api=a;view.classList.add('on');draw()}).catch(e=>{console.warn(e);failed=true;finish();draw()});
+  import('./tutorial-model.mjs?v=lab129').then(m=>m.otter({canvas:cv,number,see:s=>{if(s.turned&&!state.turned||s.close&&!state.close){state.turned||=s.turned;state.close||=s.close;draw()}},lost:()=>{failed=true;api=null;finish();draw()}})).then(a=>{if(gone){a?.close();return}api=a;view.classList.add('on');draw()}).catch(e=>{console.warn(e);failed=true;finish();draw()});
   clean=()=>{gone=true;api?.close();api=null}
  }
 

@@ -23,7 +23,7 @@ function picture(id,cls,big){
 }
 const lang=()=>{const b=press('doors-plain',()=>q('.lang-switch')?.click());b.dataset.lang='';const l=el('span','dl-long'),k=el('span','dl-short');l.textContent=pick('Bahasa Melayu|English');k.textContent=pick('BM|EN');b.setAttribute('aria-label',pick('BM, Bahasa Melayu|EN, English'));b.append(l,k);return b};
 // A first visit starts with the tutorial: how to begin, step by step.
-const help=()=>{const b=press('doors-plain doors-help',()=>{location.href='./tutorial.html'});b.textContent='Tutorial';return b};
+const help=guru=>{const b=press('doors-plain doors-help',()=>{location.href='./tutorial.html'+(guru?'?guru':'')});b.textContent='Tutorial';return b};
 function top(...more){const t=el('div','doors-top'),brand=el('div','doors-brand');brand.innerHTML='◈ POME<span>lab</span>';t.append(brand,...more,lang());return t}
 const heading=(text)=>{const h=el('h1','',text);h.tabIndex=-1;return h};
 
@@ -40,7 +40,7 @@ function room(d,here){
  d.ways.forEach((w,i)=>{
   const b=press('room-way'+(i?'':' first'),()=>enter(d,w)),going=w.id==='class'&&mine&&mine.stage!=='done';b.dataset.way=w.id;
   b.append(el('b','',going?'Go on with my class|Sambung kelas saya':w.name),el('span','',going?`You are ${label(mine.no)}${mine.cls?' in '+mine.cls:''}.|Anda ${label(mine.no)}${mine.cls?' dalam '+mine.cls:''}.`:w.say));list.append(b)});
- side.append(el('p','room-name',d.name),heading(d.ask),list,back);const body=el('div','room');const pic=el('div','room-pic');if(here){here.className='room-here';here.style.viewTransitionName='';pic.append(here)}pic.append(picture(d.id,'room-big',true));body.append(pic,side);box.replaceChildren(top(...(d.id==='murid'?[help()]:[])),body)
+ side.append(el('p','room-name',d.name),heading(d.ask),list,back);const body=el('div','room');const pic=el('div','room-pic');if(here){here.className='room-here';here.style.viewTransitionName='';pic.append(here)}pic.append(picture(d.id,'room-big',true));body.append(pic,side);box.replaceChildren(top(...(d.id==='teroka'?[]:[help(d.id==='guru')])),body)
 }
 // The picture of the door is already here: it stands in until the larger one has arrived.
 function draw(){const here=at?box.querySelector(`[data-door="${at}"] picture,.room-here`):null;box.classList.toggle('is-room',!!at);box.setAttribute('aria-label',pick('Way in|Pintu masuk'));at?room(doorOf(at),here):hall()}

@@ -16,9 +16,9 @@ export const STEPS=[
  {id:'result',at:131.9,till:149.2,name:'Your result|Keputusan anda',say:'See your river, then hand in.|Lihat sungai anda, kemudian hantar.'}
 ];
 export const stops=STEPS.filter(s=>s.do);
-export const stepAt=t=>{let i=0;while(i<STEPS.length-1&&t>=STEPS[i+1].at)i++;return i};
+export const stepAt=(t,steps=STEPS)=>{let i=0;while(i<steps.length-1&&t>=steps[i+1].at)i++;return i};
 // The stop that was just passed while the video played. A jump over a stop does not count.
-export const passed=(before,now,done)=>now>before&&now-before<1.5?stops.find(s=>!done.has(s.id)&&before<s.till&&now>=s.till)||null:null;
+export const passed=(before,now,done,steps=STEPS)=>now>before&&now-before<1.5?steps.find(s=>s.do&&!done.has(s.id)&&before<s.till&&now>=s.till)||null:null;
 // The practice card asks for the same things as the real one and says what is missing in the same words.
 export function cardFaults({no='',code='',face=''},most=60){
  const n=Number(no),bad={};
