@@ -2,6 +2,14 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab128, 31 December
+
+- New page `tutorial.html`: a video of two and a half minutes that shows a learner's first lesson in eight steps, from the link to the reflection and the result. English voice, captions in English and Bahasa Melayu.
+- The screens in the video are the real pages, recorded with an invented learner. The tasks in it are practice examples, so no answer of the lesson is given away.
+- The video stops four times so that the learner can try the step: a class card, four practice tasks, one 3D model and looking back. Practice is not marked, kept or sent.
+- **Tutorial** is in the menu at the top, on the three doors and on the class card.
+- Two fingers now bring the 3D plant and the 3D ponds closer on a phone or a tablet.
+
 ## lab127, 31 December
 
 - Teachers can make their own activity on `bina.html`: choose questions, cards, mill decisions and 3D missions, write own questions or steps, and set a level and a time limit.

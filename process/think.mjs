@@ -55,7 +55,7 @@ function mill(t,box,now,set){
  list.append(...all);show(now);box.append(facts,list)}
 
 function facts(t,box,now,set){
- const got=now?now.slice():[],way=el('div','th-claim'),p=el('img');p.src='./'+WAYS[t.way].pic;p.width=960;p.height=540;p.alt='';way.append(p,el('b','',WAYS[t.way].name));
+ const got=now?now.slice():[],way=el('div','th-claim'),p=el('img');p.src='./'+(t.look?.pic||WAYS[t.way].pic);p.width=960;p.height=540;p.alt='';way.append(p,el('b','',t.look?.name||WAYS[t.way].name));
  const tell=el('p','th-hint');tell.setAttribute('role','status');const list=el('div','th-facts'),show=()=>{for(const b of list.children)b.setAttribute('aria-pressed',String(got.includes(b.dataset.id)));tell.textContent=pick(got.length===2?'Tap a fact again to change it.|Tekan fakta sekali lagi untuk menukarnya.':`Choose ${2-got.length} more.|Pilih ${2-got.length} lagi.`)};
  for(const [id,text] of t.facts){const b=button('th-fact',null,()=>{const i=got.indexOf(id);if(i>=0)got.splice(i,1);else{if(got.length===2)got.shift();got.push(id)}show();set(got.length===2?got.slice():null)});b.dataset.id=id;b.append(el('i'),el('span','',text));list.append(b)}
  show();const side=el('div','th-side');side.append(tell,list);box.append(way,side)}
@@ -65,24 +65,25 @@ export function own(t,a){const box=el('div','th-own');box.dataset.kind=t.kind;bo
 
 /* ---------- one round of six ---------- */
 // host: an empty element. when: 'pre' or 'post'. shelf: where an unfinished round waits (sessionStorage), under the name draft.
-export function rounds(host,{when,shelf=null,draft='',done,later=null}){
- const set=when==='pre'?'a':'b',tasks=SETS[set],items=Array(TASKS).fill(null),root=el('section','th');root.dataset.noi18n='';let n=0,answer=null,shut=false;
+// own: other tasks than the six, for the practice of the tutorial. say: the words above them.
+export function rounds(host,{when,shelf=null,draft='',done,later=null,own=null,say=null}){
+ const set=own?'own':when==='pre'?'a':'b',tasks=own||SETS[set],total=tasks.length,items=Array(total).fill(null),root=el('section','th');root.dataset.noi18n='';let n=0,answer=null,shut=false;
  const name=draft&&'pome-think-draft'+draft+':'+when;
- try{const d=JSON.parse(shelf?.getItem(name));if(Array.isArray(d)&&d.length===TASKS)d.forEach((x,i)=>{if(!x)return;const a=clean(tasks[i],x.a);items[i]=a===null?{a:null,s:0}:{a,s:[1,2,3].includes(x.s)?x.s:1}})}catch{}
- n=items.findIndex(x=>!x);if(n<0)n=TASKS-1;
+ try{const d=JSON.parse(shelf?.getItem(name));if(Array.isArray(d)&&d.length===total)d.forEach((x,i)=>{if(!x)return;const a=clean(tasks[i],x.a);items[i]=a===null?{a:null,s:0}:{a,s:[1,2,3].includes(x.s)?x.s:1}})}catch{}
+ n=items.findIndex(x=>!x);if(n<0)n=total-1;
  const store=()=>{try{shelf?.setItem(name,JSON.stringify(items))}catch{}};
  function give(s){
   if(s&&answer===null)return;items[n]={a:s?answer:null,s};store();
-  if(n<TASKS-1){n++;draw(true);return}
+  if(n<total-1){n++;draw(true);return}
   const gap=items.findIndex(x=>!x);if(gap>=0){n=gap;draw(true);return}
   try{shelf?.removeItem(name)}catch{}shut=true;removeEventListener('pome-lang',again);done({v:1,set,at:new Date().toISOString(),items:items.map(x=>({...x}))})}
  function draw(move){
   const t=tasks[n],had=items[n];answer=had?.a??null;root.dataset.kind=t.kind;
   const head=el('div','th-head'),dots=el('ol','th-dots');items.forEach((x,i)=>{const d=el('li',i===n?'now':x?'done':'');dots.append(d)});dots.setAttribute('aria-hidden','true');
-  head.append(el('b','',when==='pre'?'What do you think?|Apa anda fikir?':'What do you think now?|Apa anda fikir sekarang?'),dots,el('span','th-count',`${n+1} of ${TASKS}|${n+1} daripada ${TASKS}`));if(later)head.append(button('th-later','Later|Nanti',()=>later()));
+  head.append(el('b','',say||(when==='pre'?'What do you think?|Apa anda fikir?':'What do you think now?|Apa anda fikir sekarang?')),dots,el('span','th-count',`${n+1} of ${total}|${n+1} daripada ${total}`));if(later)head.append(button('th-later','Later|Nanti',()=>later()));
   const ask=el('h2','th-ask',t.ask);ask.tabIndex=-1;const body=el('div','th-body'),foot=el('div','th-foot'),q=el('p','th-sure'),row=el('div','th-row');
   const sure=[1,2,3].map(s=>{const b=button('th-s th-s'+s,SURE[s],()=>give(s));if(had?.a!=null&&had.s===s)b.classList.add('was');return b});
-  const ready=()=>{for(const b of sure)b.disabled=answer===null;q.textContent=pick(answer===null?n===0&&when==='pre'?'This is not an exam. You will see the answers after you have learned.|Ini bukan peperiksaan. Anda akan melihat jawapannya selepas belajar.':'Not sure what to do? You can say that you do not know yet.|Tidak pasti? Anda boleh pilih “Saya belum tahu”.':n===TASKS-1?'How sure are you? This saves your answers.|Sejauh mana anda pasti? Ini menyimpan jawapan anda.':'How sure are you? This takes you to the next one.|Sejauh mana anda pasti? Ini membawa anda ke tugasan seterusnya.')};
+  const ready=()=>{for(const b of sure)b.disabled=answer===null;q.textContent=pick(answer===null?n===0&&when==='pre'?'This is not an exam. You will see the answers after you have learned.|Ini bukan peperiksaan. Anda akan melihat jawapannya selepas belajar.':'Not sure what to do? You can say that you do not know yet.|Tidak pasti? Anda boleh pilih “Saya belum tahu”.':n===total-1?'How sure are you? This saves your answers.|Sejauh mana anda pasti? Ini menyimpan jawapan anda.':'How sure are you? This takes you to the next one.|Sejauh mana anda pasti? Ini membawa anda ke tugasan seterusnya.')};
   KINDS[t.kind](t,body,answer,a=>{answer=a;ready()});ready();
   row.append(...(n?[button('th-back','Back|Kembali',()=>{n--;draw(true)})]:[]),button('th-none',SURE[0],()=>give(0)),...sure);foot.append(q,row);
   root.replaceChildren(head,ask,body,foot);if(move){ask.focus({preventScroll:true});root.closest('dialog')?.scrollTo(0,0);if(!root.closest('dialog'))scrollTo(0,0)}}

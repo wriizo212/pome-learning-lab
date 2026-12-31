@@ -6,8 +6,8 @@
 import {pick} from './words.mjs?v=lab101';
 import {learner,SLOTS} from './learner.mjs?v=lab123';
 import {SKILLS,TASKS,read as readThink,keep as keepRound} from './think-state.mjs?v=lab116';
-import {rounds} from './think.mjs?v=lab117';
-import {thenAndNow} from './think-now.mjs?v=lab118';
+import {rounds} from './think.mjs?v=lab128';
+import {thenAndNow} from './think-now.mjs?v=lab128';
 import {activities,shown,places} from './proof.mjs?v=lab104';
 import {goals} from './align.mjs?v=lab116';
 import {CORE,SHORT,UNTIL,ORDER,passed} from './goal-model.mjs?v=lab107';
@@ -52,6 +52,7 @@ function card(){
  const f=el('form','cc-form');f.noValidate=true;f.onsubmit=start;const b=el('button','cl-go','Start|Mula');b.type='submit';
  put(f,put(el('div','cc-two'),no,cls),code,faces,own,put(el('div','cl-row'),b,el('small','','Your answers stay on this device until you hand them in.|Jawapan anda kekal pada peranti ini sehingga anda menghantarnya.')));
  put(main,heading(invite.cls?`Welcome, ${invite.cls}|Selamat datang, ${invite.cls}`:'Make your class card|Buat kad kelas anda'),el('p','cl-lead','Six short tasks, missions in 3D, then six new tasks. At the end you see your result.|Enam tugasan pendek, misi 3D, kemudian enam tugasan baharu. Akhir sekali, anda melihat keputusan anda.'),
+  put(el('p','cc-first'),link('','First time here? Watch the tutorial|Kali pertama di sini? Tonton tutorial','tutorial.html')),
   here.length>0&&put(el('section','cc-back'),el('h2','','Already started on this computer?|Sudah mula pada komputer ini?'),put(el('div','cc-people'),here.map(x=>{const b=button('cc-person',null,()=>{learner.choose(x.n);S=C.read(store);message='';inClass(S.stage!=='done');draw();top()});return put(b,animal(x.card.face,64),put(el('span'),el('b','',C.label(x.card.no)+(x.card.cls?' · '+x.card.cls:'')),el('small','',C.PARTS[C.STAGES.indexOf(x.card.stage)])))}))),
   put(el('div','cc'),f,shape))}
 // Four learners fit on one computer. A place is freed only after a clear yes.

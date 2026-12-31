@@ -1,7 +1,7 @@
 import {pick} from './words.mjs?v=lab101';
 import {changes,start,headline,KINDS} from './think-change.mjs?v=lab117';
 import {activities} from './proof.mjs?v=lab104';
-import {own} from './think.mjs?v=lab117';
+import {own} from './think.mjs?v=lab128';
 /*
  "Then and now" on the screen: six skills in a row, and for the one that is open the learner's own
  two pictures side by side. What it says about an answer is in think-change.mjs.

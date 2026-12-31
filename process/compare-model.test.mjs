@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import {outcome,MILLS,WAYS,MEASURES,START,changes,wayOf,evidenceLine} from './compare-model.mjs';
 const page=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 // The page's own model, run with the same inputs.
-const src=page.match(/function values\(\)\{(.*?)\}\n/s)[1];
+const src=page.match(/function values\(\)\{(.*?)\}\r?\n/s)[1];
 const page$=(way,flow)=>new Function('$','option','names',src)(id=>({value:{flow,cod:START.cod,capture:START.capture,reuse:START.reuse,scenario:'medium'}[id]}),way,['Conventional ponds','UASB + aerobic treatment','Integrated resource recovery']);
 test('the comparison uses the same model as the simulator',()=>{for(const m of MILLS)for(const w of WAYS){const a=outcome(w.id,m.flow),b=page$(w.id,m.flow);assert.ok(Math.abs(a.residual-b.residual)<1e-6);assert.ok(Math.abs(a.gas-b.gas)<1e-6);assert.ok(Math.abs(a.water-b.water)<1e-6)}});
 test('every bar fits its scale and the longest bar fills it',()=>{for(const q of MEASURES){const all=MILLS.flatMap(m=>WAYS.map(w=>outcome(w.id,m.flow)[q.id]));assert.ok(Math.max(...all)<=q.max+1e-6);assert.ok(Math.max(...all)>q.max*.98)}});

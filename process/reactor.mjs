@@ -47,6 +47,7 @@ import {skillsButton} from './skills-panel.mjs?v=lab123';
 import {learnTools,lookTools,tidyTools} from './toolbar.mjs?v=lab103';
 import {openReactor,SINK} from './open-reactor.mjs?v=lab101';
 import {dropletRide} from './droplet-ride.mjs?v=lab101';
+import {pinch} from './pinch.mjs?v=lab128';
 import {sideBySide} from './side-by-side.mjs?v=lab123';
 import {legend} from './molecules.mjs?v=lab102';
 import {liveDrive} from './live-drive.mjs?v=lab83';
@@ -363,6 +364,7 @@ async function build(){
   else if(!play.handleClick(u,v)){ray.setFromCamera(new T.Vector2(u*2-1,1-v*2),camera);const hit=ray.intersectObjects(pickables,false).find(h=>h.object.visible);if(hit){const id=hit.object.parent.userData.id;if(visitor.isWalking())play.showInfo(UNIT_INFO[id]);else inspect(id)}}}drag=null};
  // The wheel scrolls the page until the model has been selected, so nobody gets stuck on it.
  canvas.onwheel=e=>{if(document.activeElement!==canvas&&!document.fullscreenElement)return;e.preventDefault();zoom(Math.sign(e.deltaY)*.6)};
+ pinch(canvas,k=>{if(!visitor.isWalking())dist=T.MathUtils.clamp(dist/k,3.4,34)});
  canvas.onkeydown=e=>{const actions={ArrowLeft:()=>yaw-=.13,ArrowRight:()=>yaw+=.13,ArrowUp:()=>pitch=Math.min(1.4,pitch+.1),ArrowDown:()=>pitch=Math.max(.11,pitch-.1),'+':()=>zoom(-1),'-':()=>zoom(1),Home:home};if(actions[e.key]){e.preventDefault();actions[e.key]()}};
  // One 3D plant serves both recovery pathways; the integrated one adds the poster's resource-recovery units.
  const shift=fieldShift({view,canvas,world,scene,visitor,weather,play,adventure,mode,camera});

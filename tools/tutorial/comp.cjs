@@ -1,0 +1,6 @@
+// comp.cjs still t t t ... | render A B out.mp4
+const {open}=require('./kit.cjs'),fs=require('fs'),http=require('http'),cp=require('child_process');const [,,mode,...a]=process.argv;
+(async()=>{const p=await open({w:1920,h:1080,root:__dirname});await p.go('/comp.html');if(!await p.ev('until(()=>window.ready,40000)')){console.log('not ready',p.errs);process.exit(1)}
+try{if(mode==='still'){for(const t of a){await p.ev(`frame(${Math.round(+t*30)}).then(()=>1)`);const b=await p.ev(`document.getElementById('c').toDataURL('image/jpeg',.92).split(',')[1]`);fs.writeFileSync('out/cp/'+String(t).padStart(6,'0')+'.jpg',Buffer.from(b,'base64'))}}
+else{const [A,B,out]=a;const s=http.createServer((q,r)=>{r.setHeader('Access-Control-Allow-Origin','*');r.setHeader('Access-Control-Allow-Methods','PUT');r.setHeader('Access-Control-Allow-Headers','*');if(q.method==='OPTIONS')return r.end();const f=fs.createWriteStream(out);q.pipe(f);f.on('finish',()=>r.end('ok'))});await new Promise(r=>s.listen(0,'127.0.0.1',r));console.log(out,await p.ev(`code(${A},${B},'http://127.0.0.1:${s.address().port}')`),'s');s.close();s.closeAllConnections()}
+}catch(e){console.log(e.message.slice(0,600))}console.log(p.errs.filter(e=>!/favicon/.test(e)).slice(0,5));await p.close();process.exit()})();

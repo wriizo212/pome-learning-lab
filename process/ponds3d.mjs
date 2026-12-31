@@ -1,4 +1,5 @@
 import {stopped} from './keep.mjs?v=lab123';
+import {pinch} from './pinch.mjs?v=lab128';
 import {twoViews} from './sign-far.mjs?v=lab106';
 import {smoothEdges,drawSmooth,edgesOf} from './smooth-edges.mjs?v=lab105';
 import {stillScenery,solidParts} from './still-scenery.mjs?v=lab119';
@@ -687,6 +688,7 @@ async function mount(){
  canvasEl.addEventListener('pointerup',e=>{if(drag&&moved<6&&document.pointerLockElement!==canvasEl){const r=canvasEl.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;if(visitor.isWalking())play.handleClick(u,v);else pick(u,v)}drag=null});
  await step(354);
  canvasEl.addEventListener('pointercancel',()=>drag=null);
+ pinch(canvasEl,k=>{if(!visitor.isWalking())dist=Math.max(3.5,Math.min(34,dist/k))});
  await step(355);
  canvasEl.addEventListener('wheel',e=>{if(visitor.isWalking()||document.activeElement!==canvasEl&&!document.fullscreenElement)return;e.preventDefault();dist=Math.max(3.5,Math.min(34,dist*(e.deltaY>0?1.1:.9)))},{passive:false});
  await step(356);

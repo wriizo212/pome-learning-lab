@@ -1,6 +1,6 @@
 import {pick} from './words.mjs?v=lab101';
 import {progressCard} from './progress.mjs?v=lab101';
-import {near} from './near.mjs?v=lab127';
+import {near} from './near.mjs?v=lab128';
 /*
  The way to "The river over 14 days", to the case and to "My river". The 3D river is loaded only when it is opened. While it is
  open the 3D pictures in the page rest (window.pomeAway), as they do for the mill.
@@ -32,7 +32,7 @@ export async function open(button,{lesson=null}={}){
  }
  if(kind==='case'){try{const m=await import('./case-four.mjs?v=lab123');time.guest(m.caseLesson)}catch(e){console.info('Case not loaded.',e?.message);failed('load');return null}}
  else if(kind==='mine'){view.setAttribute('aria-busy','true');try{const m=await import('./my-river.mjs?v=lab123');time.guest(null);time.guest(m.myRiverLesson);await time.ready()}catch(e){console.info('My river not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
- else if(kind==='letter'){view.setAttribute('aria-busy','true');try{const m=await import('./letter.mjs?v=lab123');time.guest(null);time.guest(m.letterLesson);await time.ready()}catch(e){console.info('Letter not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
+ else if(kind==='letter'){view.setAttribute('aria-busy','true');try{const m=await import('./letter.mjs?v=lab128');time.guest(null);time.guest(m.letterLesson);await time.ready()}catch(e){console.info('Letter not loaded.',e?.message);failed('load');return null}view.removeAttribute('aria-busy')}
  else time.guest(null);
  if(dlg.open)time.show();return time
 }

@@ -21,7 +21,9 @@ function picture(id,cls,big){
  const p=el('picture',cls),img=el('img'),wide=el('source');wide.media=big?'(max-width:900px),(max-width:1100px) and (orientation:portrait),(min-aspect-ratio:21/10)':'(max-width:760px),(max-width:1100px) and (orientation:portrait)';wide.srcset=`${file(id+'-ws')} 960w, ${file(id+'-w')} 2000w`;wide.sizes='100vw';
  img.srcset=`${file(id+'-s')} 760w, ${file(id)} 1360w`;img.sizes=big?'58vw':'34vw';img.src=file(id+'-s');img.alt='';img.width=1360;img.height=2000;img.decoding='async';p.append(wide,img);return p
 }
-const lang=()=>{const b=press('doors-plain',()=>q('.lang-switch')?.click());b.dataset.lang='';b.textContent=pick('Bahasa Melayu|English');return b};
+const lang=()=>{const b=press('doors-plain',()=>q('.lang-switch')?.click());b.dataset.lang='';const l=el('span','dl-long'),k=el('span','dl-short');l.textContent=pick('Bahasa Melayu|English');k.textContent=pick('BM|EN');b.setAttribute('aria-label',pick('BM, Bahasa Melayu|EN, English'));b.append(l,k);return b};
+// A first visit starts with the tutorial: how to begin, step by step.
+const help=()=>{const b=press('doors-plain doors-help',()=>{location.href='./tutorial.html'});b.textContent='Tutorial';return b};
 function top(...more){const t=el('div','doors-top'),brand=el('div','doors-brand');brand.innerHTML='◈ POME<span>lab</span>';t.append(brand,...more,lang());return t}
 const heading=(text)=>{const h=el('h1','',text);h.tabIndex=-1;return h};
 
@@ -31,14 +33,14 @@ function hall(){
  for(const d of doors){
   const b=press('door',()=>go(d.id)),t=el('span','door-text');b.dataset.door=d.id;t.append(el('b','',d.name),el('span','',d.say));if(d.id===last)t.append(el('em','','You came in here last time|Anda masuk di sini kali lepas'));b.append(picture(d.id,'door-pic'),t);row.append(b)
  }
- box.replaceChildren(top(film),heading('Choose your way in|Pilih pintu masuk anda'),row)
+ box.replaceChildren(top(help(),film),heading('Choose your way in|Pilih pintu masuk anda'),row)
 }
 function room(d,here){
  const back=press('doors-plain doors-back',()=>go(null)),side=el('div','room-side'),list=el('div','room-ways'),mine=d.id==='murid'?card(store):null;back.textContent=pick('Back to the three doors|Kembali ke tiga pintu');
  d.ways.forEach((w,i)=>{
   const b=press('room-way'+(i?'':' first'),()=>enter(d,w)),going=w.id==='class'&&mine&&mine.stage!=='done';b.dataset.way=w.id;
   b.append(el('b','',going?'Go on with my class|Sambung kelas saya':w.name),el('span','',going?`You are ${label(mine.no)}${mine.cls?' in '+mine.cls:''}.|Anda ${label(mine.no)}${mine.cls?' dalam '+mine.cls:''}.`:w.say));list.append(b)});
- side.append(el('p','room-name',d.name),heading(d.ask),list,back);const body=el('div','room');const pic=el('div','room-pic');if(here){here.className='room-here';here.style.viewTransitionName='';pic.append(here)}pic.append(picture(d.id,'room-big',true));body.append(pic,side);box.replaceChildren(top(),body)
+ side.append(el('p','room-name',d.name),heading(d.ask),list,back);const body=el('div','room');const pic=el('div','room-pic');if(here){here.className='room-here';here.style.viewTransitionName='';pic.append(here)}pic.append(picture(d.id,'room-big',true));body.append(pic,side);box.replaceChildren(top(...(d.id==='murid'?[help()]:[])),body)
 }
 // The picture of the door is already here: it stands in until the larger one has arrived.
 function draw(){const here=at?box.querySelector(`[data-door="${at}"] picture,.room-here`):null;box.classList.toggle('is-room',!!at);box.setAttribute('aria-label',pick('Way in|Pintu masuk'));at?room(doorOf(at),here):hall()}

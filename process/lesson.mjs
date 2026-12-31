@@ -91,7 +91,7 @@ const dlg=document.createElement('dialog');dlg.className='th-dialog';dlg.dataset
 const css=document.createElement('link');css.rel='stylesheet';css.href='./process/think.css?v=lab117';document.head.append(css);
 let round=null,opened=null,after=null;
 async function openTest(when,from=null,then=null){
- const {rounds}=await import('./think.mjs?v=lab117');round?.close();opened=from??document.activeElement;after=when==='pre'?then:null;dlg.replaceChildren();dlg.classList.remove('over');
+ const {rounds}=await import('./think.mjs?v=lab128');round?.close();opened=from??document.activeElement;after=when==='pre'?then:null;dlg.replaceChildren();dlg.classList.remove('over');
  dlg.setAttribute('aria-label',when==='pre'?tx('What do you think?','Apa anda fikir?'):tx('What do you think now?','Apa anda fikir sekarang?'));
  round=rounds(dlg,{when,shelf:brief,draft:String(learner.slot),later:()=>dlg.close(),done(r){keepRound(store,when,r);fresh();refresh();render();ended(when,then)}});
  if(!dlg.open)dlg.showModal()}
@@ -103,7 +103,7 @@ function ended(when,then){
  box.querySelector('.th-go').onclick=()=>dlg.close();dlg.append(box);dlg.classList.add('over');dlg.scrollTo(0,0);box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus()}
 // Before and after, side by side. It can be opened again at any time after the second round.
 async function openNow(from=null,then=null){
- const {thenAndNow}=await import('./think-now.mjs?v=lab118');round?.close();dlg.replaceChildren();dlg.classList.remove('over');if(!dlg.open)opened=from??document.activeElement;dlg.setAttribute('aria-label',tx('Then and now','Dulu dan kini'));
+ const {thenAndNow}=await import('./think-now.mjs?v=lab128');round?.close();dlg.replaceChildren();dlg.classList.remove('over');if(!dlg.open)opened=from??document.activeElement;dlg.setAttribute('aria-label',tx('Then and now','Dulu dan kini'));
  const passed=proofs(store);round=thenAndNow(dlg,{store,done:id=>!!passed[id]&&pass(passed[id]),close:()=>dlg.close(),record(){dlg.close();(then||showRecord)()},...(window.pomeLetter?{letter(){opened=null;dlg.close();window.pomeLetter()}}:{}),go(id){opened=null;dlg.close();window.pomeGoals?.start(id)}});
  if(!dlg.open)dlg.showModal();dlg.scrollTo(0,0)}
 window.pomeThink=openTest;window.pomeNow=openNow;
