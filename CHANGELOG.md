@@ -2,6 +2,11 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab130, 1 January
+
+- The first page of the teacher's page can now open a class file. A teacher who changes computer no longer has to make an empty class first.
+- A file that is not a class file, or a learner's result file, gets a clear message there.
+
 ## lab129, 31 December
 
 - The Tutorial page now has two sides, **Learner** and **Teacher**. The new video for teachers is just under three minutes and shows eight steps, from opening the teacher's page to the closing reflection. English voice, captions in English and Bahasa Melayu.

@@ -37,6 +37,8 @@ async function files(l){
  const list=[];let bad=0;
  for(const f of l){let raw='';try{if(f.size<3e6)raw=await f.text()}catch{}const moved=R.readRoom(raw);if(moved){if(all.rooms.some(r=>r.code===moved.code)){note('This class is already on this device.|Kelas ini memang sudah ada pada peranti ini.');continue}all.rooms.push(moved);all.now=moved.code;keep();draw();note('The class is here.|Kelas sudah dibuka.');return}
   const r=R.fromText(raw);list.push(...r.list);bad+=r.bad}
+ // Before there is a class, learners' results have no place to go.
+ if(!room()){if(list.length||bad)note(list.length?'These are results of learners. Make the class first, then add them.|Ini keputusan murid. Buat kelas dahulu, kemudian tambah keputusan itu.':'This is not a class file. Its name starts with POME-kelas.|Ini bukan fail kelas. Nama fail kelas bermula dengan POME-kelas.');return}
  if(list.length||bad)bring(list,bad)}
 // Learners on this same computer appear by themselves, also while they work in another tab.
 function here(){const r=room();if(!r||demo||coached)return false;const o=R.take(r,R.onDevice(Array.from({length:SLOTS},(_,i)=>learner.peek(i+1)),r.code));for(const c of o.clash)if(!clash.some(x=>x.id===c.id))clash.push(c);if(o.added.length+o.newer.length)keep();return o.added.length+o.newer.length+o.clash.length>0}
@@ -49,10 +51,15 @@ function maker(first){
   if(all.rooms.length>=R.ROOMS){err.textContent=pick(`This device keeps ${R.ROOMS} classes. Delete one first.|Peranti ini menyimpan ${R.ROOMS} kelas. Padam satu dahulu.`);return}
   const r=R.freshRoom(n.value,+s.value,all.rooms.map(x=>x.code));all.rooms.push(r);all.now=r.code;making=false;tab='class';keep();draw();main.querySelector('h1')?.focus();note('The class is ready. Give your learners the link or the code.|Kelas sudah sedia. Beri murid pautan atau kod.')};
  return put(f,name,size,go,!first&&button('','Cancel|Batal',()=>{making=false;draw()}),err)}
+// A class from another computer: the first page opens it, no empty class is needed.
+function carried(){
+ const file=el('input');file.type='file';file.accept='.json,application/json';file.id='gn-file';file.hidden=true;
+ file.onchange=async()=>{const l=[...file.files];file.value='';await files(l);if(room()){scrollTo(0,0);main.querySelector('h1')?.focus({preventScroll:true})}};
+ return put(el('div','gu-have'),el('h3','','Already have a class file?|Sudah ada fail kelas?'),el('p','','Open the class that you saved on another computer, with its names and results.|Buka kelas yang anda simpan pada komputer lain, lengkap dengan nama dan keputusan.'),button('','Open a class file|Buka fail kelas',()=>file.click()),file)}
 function welcome(){
  const sample=button('','See an example class|Lihat kelas contoh',()=>{demo=sampleRoom();tab='all';message='';draw();scrollTo(0,0);main.querySelector('h1').focus({preventScroll:true})}),pics=put(el('div','gu-shoal'),C.FACES.map(([id])=>animal(id,120)));pics.setAttribute('aria-hidden','true');
  put(main,put(el('section','gu-hello'),river(1),pics,put(el('div'),heading('See how your class is doing|Lihat perkembangan kelas anda'),el('p','','Marks, skills, objectives and who needs help first. Make a class, then learners join with a code.|Markah, kemahiran, objektif dan murid yang perlu dibantu dahulu. Buat kelas, kemudian murid masuk dengan kod.'))),
-  put(el('div','gu-start'),put(el('section'),el('h2','','Make your class|Buat kelas anda'),maker(true)),put(el('section'),el('h2','','Look around first|Lihat dahulu'),el('p','','An invented class shows every page. Nothing of it is saved.|Kelas rekaan menunjukkan semua halaman. Tiada apa-apa disimpan.'),sample,link('gu-a gu-learn','Watch the teacher tutorial|Tonton tutorial guru','tutorial.html?guru'))),!coached&&actsPanel(),!coached&&gamesPanel(),privacy())}
+  put(el('div','gu-start'),put(el('section'),el('h2','','Make your class|Buat kelas anda'),maker(true),!coached&&carried()),put(el('section'),el('h2','','Look around first|Lihat dahulu'),el('p','','An invented class shows every page. Nothing of it is saved.|Kelas rekaan menunjukkan semua halaman. Tiada apa-apa disimpan.'),sample,link('gu-a gu-learn','Watch the teacher tutorial|Tonton tutorial guru','tutorial.html?guru'))),!coached&&actsPanel(),!coached&&gamesPanel(),privacy())}
 const privacy=()=>el('p','cl-hint gu-private','Names and results stay in this browser on this device. Nothing is sent to the internet. On a shared computer, delete the class when you finish.|Nama dan keputusan kekal dalam pelayar ini pada peranti ini. Tiada apa-apa dihantar ke internet. Pada komputer yang dikongsi, padam kelas selepas selesai.');
 
 /* ---------- the class on the river ---------- */
