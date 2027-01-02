@@ -5,6 +5,7 @@
 */
 const rows=[
 ["Learn by testing.","Belajar dengan menguji."],
+["Created by Sir Eston, Sir Bavanraj, Miss Mona Lisa and Miss Zihan","Dicipta oleh Sir Eston, Sir Bavanraj, Miss Mona Lisa dan Miss Zihan"],
 ["Decide with evidence.","Buat keputusan dengan bukti."],
 ["Your 40-minute lesson","Pelajaran 40 minit anda"],
 ["Read the","Baca poster"],

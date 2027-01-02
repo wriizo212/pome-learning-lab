@@ -2,6 +2,11 @@
 
 Dates are in 2026. Each version is the `?v=` tag used by the pages.
 
+## lab131, 2 January 2027
+
+- A teacher can rename a class with one button beside the class name, from every tab. The code, the names of the learners and the results stay the same, and the link for learners carries the new name.
+- The course, SBV60104 ENVIRONMENTAL TECHNOLOGY, and the names of the people who made the site stand on the page with the three doors and on the main page, in both languages. On a telephone the names are at the foot of the main page, so the 3D model stays on the first screen.
+
 ## lab130, 1 January
 
 - The first page of the teacher's page can now open a class file. A teacher who changes computer no longer has to make an empty class first.

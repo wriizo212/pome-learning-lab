@@ -8,7 +8,7 @@
  window.pomeWords(rows), where {} marks a part that changes. Other modules can call
  window.pomeT(text) and listen for the "pome-lang" event.
 */
-import './words-page.mjs?v=lab92';
+import './words-page.mjs?v=lab131';
 import {byTouch,onTouch} from './by-touch.mjs?v=lab79';
 const TOUCH=onTouch();
 const KEY='pome-lang';

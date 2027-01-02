@@ -18,12 +18,23 @@ import {gamesPanel} from './guru-games.mjs?v=lab127';
 import {actsPanel} from './guru-acts.mjs?v=lab127';
 import {objectives,marksChart,answersBar} from './guru-charts.mjs?v=lab123';
 const main=document.getElementById('guru'),foot=document.querySelector('footer').appendChild(el('span')),TEACH=C.TEACH;
-let all=R.read(localStorage),demo=null,tab='all',names=false,sort='no',when='post',message='',asking=null,making=false,opened=null,clash=[],coached=false;
+let all=R.read(localStorage),demo=null,tab='all',names=false,sort='no',when='post',message='',asking=null,making=false,opened=null,clash=[],coached=false,naming=null;
 const room=()=>demo||all.rooms.find(r=>r.code===all.now)||null,goalNames=goals.map(g=>SHORT[g.id]),act=id=>activities.find(a=>a.id===id);
 const say=el('p','cl-say');say.setAttribute('role','status');const note=t=>{message=t;say.textContent=pick(t)};
 const keep=()=>{if(demo||coached)return true;const ok=R.write(localStorage,all);if(!ok)note('This device could not save. Save the class file now.|Peranti ini tidak dapat menyimpan. Simpan fail kelas sekarang.');return ok};
 const who=p=>p.tag+(names&&p.name?' '+p.name:'');
 const heading=(t,cls)=>{const h=el('h1',cls,t);h.tabIndex=-1;return h};
+
+/* ---------- a new name for the class ---------- */
+// The code stays the same, so every result still finds its class. What is typed survives a redraw.
+const rename=r=>button('gu-rename','Rename|Tukar nama',()=>{naming={code:r.code,text:r.name};message='';draw();const i=main.querySelector('#gu-newname');i.focus();i.select()});
+function renamer(){
+ const f=el('form','gu-naming'),l=el('label','','New class name|Nama kelas baharu'),i=el('input'),err=el('p','gu-wrong'),go=el('button','cl-go','Save|Simpan'),end=()=>{naming=null;draw();main.querySelector('.gu-rename')?.focus({preventScroll:true})};
+ f.noValidate=true;go.type='submit';l.htmlFor=i.id='gu-newname';err.id='gu-newname-e';err.setAttribute('aria-live','polite');Object.assign(i,{type:'text',maxLength:24,autocomplete:'off',value:naming.text});i.setAttribute('aria-describedby',err.id);
+ i.oninput=()=>{naming.text=i.value;err.textContent='';i.removeAttribute('aria-invalid')};f.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();end()}};
+ f.onsubmit=e=>{e.preventDefault();const n=i.value.replace(/\s+/g,' ').trim(),r=all.rooms.find(x=>x.code===naming.code);if(!n){err.textContent=pick('Write the class first.|Tulis nama kelas dahulu.');i.setAttribute('aria-invalid','true');i.focus();return}
+  if(!r||r.name===n){end();return}r.name=n;const ok=keep();end();if(ok)note('The class has a new name. The code and the results stay the same.|Nama kelas sudah ditukar. Kod dan keputusan kekal sama.')};
+ return put(f,l,i,go,button('','Cancel|Batal',end),err)}
 
 /* ---------- results that come in ---------- */
 function told(o,bad=0){
@@ -162,13 +173,13 @@ function paper(s){
 /* ---------- page ---------- */
 const TABS=[['all','Overview|Ringkasan'],['people','Learners|Murid'],['ask','Questions|Soalan'],['teams','Groups|Kumpulan'],['acts','Activities|Aktiviti'],['class','Class|Kelas']];
 function draw(){
- const r=room(),y=scrollY;main.replaceChildren();document.title=pick("POME Lab · Teacher's page|POME Lab · Pusat guru");main.dataset.tab=r?tab:'hello';
+ const r=room(),y=scrollY;if(naming&&(demo||making||naming.code!==r?.code))naming=null;main.replaceChildren();document.title=pick("POME Lab · Teacher's page|POME Lab · Pusat guru");main.dataset.tab=r?tab:'hello';
  if(!r||making){if(making)put(main,heading('New class|Kelas baharu'),maker(false));else welcome()}
  else{
   const s=R.summary(r),show=button('',names?'Hide names|Sembunyi nama':'Show names|Tunjuk nama',()=>{names=!names;draw();main.querySelector('.gu-names').focus()});show.classList.add('gu-names');show.setAttribute('aria-pressed',String(names));
   if(demo)put(main,put(el('div','gu-demo'),el('p','','Example class. Every name and answer here is invented.|Kelas contoh. Semua nama dan jawapan di sini ialah rekaan.'),button('','Leave the example|Keluar daripada contoh',()=>{demo=null;tab='all';clash=[];message='';draw();scrollTo(0,0);main.querySelector('h1').focus({preventScroll:true})})));
   const many=all.rooms.length>0&&!demo,sel=el('select');sel.setAttribute('aria-label',pick('Choose a class|Pilih kelas'));sel.append(...all.rooms.map(x=>new Option(x.name+' · '+x.code,x.code,false,x.code===r.code)),new Option(pick('New class…|Kelas baharu…'),'new'));sel.onchange=()=>{message='';clash=[];if(sel.value==='new')making=true;else{all.now=sel.value;keep();here()}draw();(making?main.querySelector('#gn-name'):main.querySelector('.gu-top select')).focus()};
-  put(main,put(el('div','gu-top'),heading(r.name+'|'+r.name),put(el('p','gu-kod'),el('span','','Code|Kod'),el('b','',r.code)),put(el('div','gu-tools'),many&&sel,show,button('','Print|Cetak',()=>paper(s)),button('','Save as CSV|Simpan CSV',()=>{save(`POME-${r.name.replace(/[^\p{L}\p{N}]+/gu,'')||'kelas'}.csv`,'text/csv;charset=utf-8',R.csv(r,pick,names));note(names?'Saved in Downloads, with names.|Disimpan dalam Muat turun, dengan nama.':'Saved in Downloads, without names.|Disimpan dalam Muat turun, tanpa nama.')}))));
+  put(main,put(el('div','gu-top'),naming?renamer():put(el('div','gu-title'),heading(r.name+'|'+r.name),!demo&&!coached&&rename(r)),put(el('p','gu-kod'),el('span','','Code|Kod'),el('b','',r.code)),put(el('div','gu-tools'),many&&sel,show,button('','Print|Cetak',()=>paper(s)),button('','Save as CSV|Simpan CSV',()=>{save(`POME-${r.name.replace(/[^\p{L}\p{N}]+/gu,'')||'kelas'}.csv`,'text/csv;charset=utf-8',R.csv(r,pick,names));note(names?'Saved in Downloads, with names.|Disimpan dalam Muat turun, dengan nama.':'Saved in Downloads, without names.|Disimpan dalam Muat turun, tanpa nama.')}))));
   const nav=el('nav','gu-tabs');nav.setAttribute('aria-label',pick('Parts of this page|Bahagian halaman'));for(const [k,t] of TABS){const b=button('',t,()=>{tab=k;asking=null;message='';draw();main.querySelector('.gu-tabs [aria-current]').focus()});if(k===tab)b.setAttribute('aria-current','page');nav.append(b)}main.append(nav);
   for(const c of clash){const old=r.results[c.no];if(!old||old.id===c.id)continue;main.append(put(el('div','gu-ask'),el('p','',`Two learners used ${C.label(c.no)}. Keep the one that is here, or use the new one? Ask the other learner to change their number.|Dua murid menggunakan ${C.label(c.no)}. Kekalkan yang sedia ada, atau guna yang baharu? Minta murid seorang lagi menukar nombor.`),button('','Keep the old one|Kekalkan yang lama',()=>{clash=clash.filter(x=>x!==c);draw()}),button('','Use the new one|Guna yang baharu',()=>{R.put(r,c,true);clash=clash.filter(x=>x!==c);keep();draw()})))}
   if(!s.here&&tab!=='class'&&tab!=='acts')put(main,put(el('section','gu-wait'),rapids(s),el('h2','','Waiting for the first learner|Menunggu murid pertama'),el('p','cl-lead',`Learners open the class page and type the code ${r.code}.|Murid membuka halaman kelas dan menaip kod ${r.code}.`),button('cl-go','Share the link, add results|Kongsi pautan, tambah keputusan',()=>{tab='class';draw();main.querySelector('.gu-tabs [aria-current]').focus()})));
@@ -176,8 +187,8 @@ function draw(){
  }
  say.textContent=message?pick(message):'';main.append(say);foot.replaceChildren(link('','POME Lab|POME Lab','index.html'),link('','Learner page|Halaman murid','kelas.html'),link('','Teacher tutorial|Tutorial guru','tutorial.html?guru'),link('','Make an activity|Bina aktiviti','bina.html'),link('','Game for the whole class|Permainan kelas','permainan.html'),link('','Guide for the lesson|Panduan pelajaran','index.html#learn'));scrollTo(0,y)}
 addEventListener('pome-lang',()=>{draw();if(opened)profile(opened)});
-let wait=0;const look=()=>{clearTimeout(wait);wait=setTimeout(()=>{const busy=document.activeElement?.matches?.('textarea,input')||dlg.open||making;if(here()&&!busy)draw()},400)};
-addEventListener('storage',e=>{if(coached)return;if(e.key===R.KEY){all=R.read(localStorage);if(!dlg.open&&!making)draw()}else if(e.key)look()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!coached)look()});
+let wait=0;const look=()=>{clearTimeout(wait);wait=setTimeout(()=>{const busy=document.activeElement?.matches?.('textarea,input')||dlg.open||making||naming;if(here()&&!busy)draw()},400)};
+addEventListener('storage',e=>{if(coached)return;if(e.key===R.KEY){all=R.read(localStorage);if(!dlg.open&&!making&&!naming)draw()}else if(e.key)look()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!coached)look()});
 if(new URLSearchParams(location.search).has('contoh'))demo=sampleRoom();
 // guru.html?latihan=make, add, help or reflect: a practice with an invented class that is never kept.
 {const id=new URLSearchParams(location.search).get('latihan');if(id&&!demo){const m=await import('./guru-coach.mjs?v=lab129');if(m.known(id)){coached=true;m.begin(id,{R,C,room,files,note,dlg,opened:()=>opened,set(a,t){all=a;tab=t;draw()}})}}}

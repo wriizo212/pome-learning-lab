@@ -25,6 +25,8 @@ const lang=()=>{const b=press('doors-plain',()=>q('.lang-switch')?.click());b.da
 // A first visit starts with the tutorial: how to begin, step by step.
 const help=guru=>{const b=press('doors-plain doors-help',()=>{location.href='./tutorial.html'+(guru?'?guru':'')});b.textContent='Tutorial';return b};
 function top(...more){const t=el('div','doors-top'),brand=el('div','doors-brand');brand.innerHTML='◈ POME<span>lab</span>';t.append(brand,...more,lang());return t}
+// The course and the people who made this, beside the first heading.
+const course=()=>{const c=el('div','doors-by');c.append(el('p','doors-course','SBV60104 ENVIRONMENTAL TECHNOLOGY'),el('p','','Created by Sir Eston, Sir Bavanraj, Miss Mona Lisa and Miss Zihan|Dicipta oleh Sir Eston, Sir Bavanraj, Miss Mona Lisa dan Miss Zihan'));return c};
 const heading=(text)=>{const h=el('h1','',text);h.tabIndex=-1;return h};
 
 function hall(){
@@ -33,7 +35,7 @@ function hall(){
  for(const d of doors){
   const b=press('door',()=>go(d.id)),t=el('span','door-text');b.dataset.door=d.id;t.append(el('b','',d.name),el('span','',d.say));if(d.id===last)t.append(el('em','','You came in here last time|Anda masuk di sini kali lepas'));b.append(picture(d.id,'door-pic'),t);row.append(b)
  }
- box.replaceChildren(top(help(),film),heading('Choose your way in|Pilih pintu masuk anda'),row)
+ box.replaceChildren(top(help(),film),heading('Choose your way in|Pilih pintu masuk anda'),course(),row)
 }
 function room(d,here){
  const back=press('doors-plain doors-back',()=>go(null)),side=el('div','room-side'),list=el('div','room-ways'),mine=d.id==='murid'?card(store):null;back.textContent=pick('Back to the three doors|Kembali ke tiga pintu');

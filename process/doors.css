@@ -45,3 +45,9 @@ html.doors-on :is(body>main,.easy-path){display:none!important}
 @media(max-width:350px){.doors-top{padding-left:10px;gap:0}.doors-brand{font-size:15px}.doors-top .doors-plain.doors-plain{padding:6px;font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.doors-on :is(.door,.door-text){animation:none}.door-pic img,.door::after{transition:none}.door:hover .door-pic img{transform:none}}
 @media(forced-colors:active){.doors .door,.doors .room-way{border:2px solid ButtonText}.door::before{forced-color-adjust:none}}
+/* the course and its makers: beside the heading on a computer, below it on a telephone */
+.doors-by{display:grid;gap:2px;padding:0 clamp(14px,2.4vw,36px) clamp(12px,2vh,20px)}.doors-by p{margin:0;font-size:16px;line-height:1.4;color:#c9d8cd;text-wrap:balance}.doors-by .doors-course{font-weight:700;letter-spacing:.03em;color:#f4f8f0}
+@media(min-width:1001px) and (min-height:481px){.doors{--head:calc(clamp(30px,3.5vw,62px)*1.05 + 2px + clamp(12px,2vh,22px))}.doors>.doors-by{align-self:flex-end;margin-top:calc(-1*var(--head));min-height:var(--head);align-content:end;text-align:right}}
+@media(max-width:1000px){.doors:has(>.doors-by)>h1{padding-bottom:4px}.doors>.doors-by{padding-inline:16px;padding-bottom:10px}.doors-by p{font-size:15px;line-height:1.35}}
+@media(max-width:350px){.doors-by p{font-size:14px}.doors-by .doors-course{letter-spacing:0}}
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait){.doors-row{grid-template-rows:repeat(3,minmax(145px,1fr))}}
